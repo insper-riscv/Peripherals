@@ -53,6 +53,7 @@ Periféricos mapeados em memória do SoC RISC-V RV32: os blocos com que o núcle
 | :--- | :--- |
 | `src/common/` | Submódulo Common-Components, editado só na origem |
 | `src/GPIO/soc/` | Entrada e saída de uso geral: blocos de grupos adaptativos (partição, direção fixa e polaridade por pino vindas de generics) com direção, saída (carga, set, clear, toggle), leitura sincronizada dos pinos e interrupções por borda de subida, de descida ou por nível em cada pino |
+| `src/GPIO/asic/` | Os pinos do GPIO no alvo ASIC, sobre o banco de células de E/S da biblioteca como caixa-preta, com o modelo de simulação em `sim/` |
 | `src/TIMER/soc/` | Temporizador e PWM: contador com `TOP`, prescaler, comparador de duty cycle, status de overflow e interrupção |
 | `src/CLINT/soc/` | CLINT: `mtime` de 64 bits com vai-um registrado, `mtimecmp`, `msip` e as saídas de interrupção de timer e de software |
 | `src/UART/serial/` | UART mapeada em memória (8N1 por padrão, com paridade e segundo bit de parada opcionais): filas parametrizáveis de RX e TX, registradores separados, níveis, flags de status e de erro, controle de fluxo RTS e CTS opcional e interrupção de RX opcional; a camada física é a `uart2bus` do OpenCores, trazida para o repositório |
@@ -114,7 +115,7 @@ Cada grupo do bloco tem o seu arquivo de 16 palavras (64 bytes), e o grupo $g$ c
 | 2 | Reset do contador (a escrita o zera) |
 | 3, 4 | `TOP` (reinicia com todos os bits em 1) e duty cycle |
 | 5 | Status de overflow (a leitura devolve o valor e o limpa) |
-| 6 | Saída PWM |
+| 6 | Comparador do PWM: 1 enquanto o contador está abaixo do duty cycle, com o PWM habilitado ou não |
 | 7 | Prescaler (o contador avança a cada `prescaler + 1` ciclos) |
 
 ### 3.3. Registradores do CLINT

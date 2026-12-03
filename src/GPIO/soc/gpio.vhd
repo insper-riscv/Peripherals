@@ -90,6 +90,12 @@ architecture rtl of gpio is
     signal group_irq   : std_logic_vector(group_count - 1 downto 0);
     -- Índice do grupo endereçado.
     signal group_sel   : natural range 0 to 2 ** group_index_bits(group_count) - 1;
+    -- Nível de cada pino físico, na numeração do bloco.
+    signal pad_in      : std_logic_vector(pin_count - 1 downto 0);
+    -- Valor dirigido a cada pino físico.
+    signal pad_data    : std_logic_vector(pin_count - 1 downto 0);
+    -- Habilitação do driver de cada pino físico ('1' dirige).
+    signal pad_enable  : std_logic_vector(pin_count - 1 downto 0);
 
 begin
 
@@ -121,6 +127,17 @@ begin
     gen_sel_many : if group_count > 1 generate
         group_sel <= to_integer(unsigned(i_address(i_address'high downto GROUP_WORD_BITS)));
     end generate gen_sel_many;
+
+    u_pads : entity work.gpio_pads
+        generic map (
+            pin_count => pin_count
+        )
+        port map (
+            io_pins  => io_gpio_pins,
+            i_data   => pad_data,
+            i_enable => pad_enable,
+            o_data   => pad_in
+        );
 
     -----------------------------------------------------------------------------
     -- Grupos
@@ -174,8 +191,9 @@ begin
             constant PIN : natural := field_value(group_members, FIRST + k);
         begin
 
-            pins_i(k)          <= io_gpio_pins(PIN);
-            io_gpio_pins(PIN) <= pins_d(k) when pins_e(k) = '1' else 'Z';
+            pins_i(k)       <= pad_in(PIN);
+            pad_data(PIN)   <= pins_d(k);
+            pad_enable(PIN) <= pins_e(k);
 
         end generate gen_pins;
 
@@ -231,11 +249,13 @@ begin
         gen_off_pin : if not is_member(group_members, member_count, p) generate
 
             gen_hold : if to_mode(DIRS(2 * p + 1 downto 2 * p)) = DIR_OUTPUT generate
-                io_gpio_pins(p) <= LOWS(p);
+                pad_data(p)   <= LOWS(p);
+                pad_enable(p) <= '1';
             end generate gen_hold;
 
             gen_float : if to_mode(DIRS(2 * p + 1 downto 2 * p)) /= DIR_OUTPUT generate
-                io_gpio_pins(p) <= 'Z';
+                pad_data(p)   <= '0';
+                pad_enable(p) <= '0';
             end generate gen_float;
 
         end generate gen_off_pin;

@@ -46,7 +46,7 @@ expect() {
 common=(utils_pkg flip_flop generic_register clearable_register synchronizer adder mux_2x1 mux_4x1 mux_8x1 tristate_buffer_1bit)
 timer_srcs=(alu_ge_unsigned counter_overflow clock_prescaler timer_operation_decoder timer)
 gpio_srcs=(gpio_operation_decoder gpio_cell)
-gpio_block_srcs=(config_pkg gpio_pkg gpio_operation_decoder gpio_cell gpio_group gpio)
+gpio_block_srcs=(config_pkg gpio_pkg gpio_operation_decoder gpio_cell gpio_group gpio_pads gpio)
 clint_srcs=(alu_ge_unsigned clint_consts config_pkg counter64 clint)
 fifo_srcs=(uart_fifo)
 flash_srcs=(config_pkg flash_controller)
@@ -58,7 +58,7 @@ tvc_srcs=(tv_consts tv_capture)
 declare -A path_of
 for n in "${common[@]}"; do path_of[$n]="$root/src/common/src/$n.vhd"; done
 for n in "${timer_srcs[@]}"; do path_of[$n]="$root/src/TIMER/soc/$n.vhd"; done
-for n in gpio_pkg gpio_operation_decoder gpio_cell gpio_group gpio; do path_of[$n]="$root/src/GPIO/soc/$n.vhd"; done
+for n in gpio_pkg gpio_operation_decoder gpio_cell gpio_group gpio_pads gpio; do path_of[$n]="$root/src/GPIO/soc/$n.vhd"; done
 for n in baudGen uartRx uartTx uart2BusTop_pkg uartTop; do path_of[$n]="$root/src/UART/serial/vendor/opencores_uart2bus/$n.vhd"; done
 for n in clint_consts clint; do path_of[$n]="$root/src/CLINT/soc/$n.vhd"; done
 # The mtime counter of the CLINT is the counter64 of Common-Components, proved there on its own.
@@ -122,7 +122,11 @@ netlist() {
   # The messages of GHDL go to a log that scan_warnings reads; without a warning the log is empty.
   local log="$out/$name.ghdl.log"
   ghdl -a --std=08 --workdir="$work" "${files[@]}" 2> "$log" || { cat "$log" >&2; exit 1; }
-  ghdl --synth --std=08 --workdir="$work" --out=verilog "${gen[@]}" "$ent" > "$name.v" 2>> "$log" || { cat "$log" >&2; exit 1; }
+  # A block whose bidirectional pins are opened (mut_pins) is flattened: GHDL writes an inout port that crosses an
+  # instance as a Verilog hierarchy in which the driver does not reach the pin.
+  local flat=()
+  [ "$mut_pins" = 1 ] && flat=(--keep-hierarchy=no)
+  ghdl --synth --std=08 --workdir="$work" "${flat[@]}" --out=verilog "${gen[@]}" "$ent" > "$name.v" 2>> "$log" || { cat "$log" >&2; exit 1; }
   scan_warnings "$log"
 }
 
@@ -663,8 +667,8 @@ mut_expose=(); mut_pins=1
 gb="$f/gpio_props.sv"
 mutant gpio "$gb" gpio '-DPART_A' gpio_block_all_groups_hit "s/hit <= '1' when group_sel = g else '0';/hit <= '1';/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"
 mutant gpio "$gb" gpio '-DPART_B' gpio_block_pin_reversed "s/constant PIN : natural := field_value(group_members, FIRST + k);/constant PIN : natural := field_value(group_members, FIRST + SIZE - 1 - k);/" 8 "${gpio_block_srcs[@]}" -- "${gpio_b[@]}"
-mutant gpio "$gb" gpio '-DPART_A' gpio_block_hold_active_high "s/io_gpio_pins(p) <= LOWS(p);/io_gpio_pins(p) <= '0';/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"
-mutant gpio "$gb" gpio '-DPART_A' gpio_block_float_off_output "s/io_gpio_pins(p) <= 'Z';/io_gpio_pins(p) <= '1';/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"
+mutant gpio "$gb" gpio '-DPART_A' gpio_block_hold_active_high "s/pad_data(p) <= LOWS(p);/pad_data(p) <= '0';/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"
+mutant gpio "$gb" gpio '-DPART_A' gpio_block_float_off_output "s/pad_data(p) <= '0';/pad_data(p) <= '1';/;s/pad_enable(p) <= '0';/pad_enable(p) <= '1';/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"
 mutant gpio "$gb" gpio '-DPART_A' gpio_block_read_last_wins "s/acc := acc or group_rdata(g);/acc := group_rdata(g);/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"
 mutant gpio_pkg "$gb" gpio '-DPART_A' gpio_pkg_polarity_by_bit "s/result(k) := l(field_value(members, first + k));/result(k) := l(k);/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"
 mutant gpio_pkg "$gb" gpio '-DPART_A' gpio_pkg_dir_by_bit "s/result(2 \* k + 1 downto 2 \* k) := d(2 \* p + 1 downto 2 \* p);/result(2 * k + 1 downto 2 * k) := d(2 * k + 1 downto 2 * k);/" 8 "${gpio_block_srcs[@]}" -- "${gpio_a[@]}"

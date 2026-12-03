@@ -28,6 +28,7 @@
             "src/GPIO/soc/gpio_operation_decoder.vhd",
             "src/GPIO/soc/gpio_cell.vhd",
             "src/GPIO/soc/gpio_group.vhd",
+            "src/GPIO/soc/gpio_pads.vhd",
             "src/GPIO/soc/gpio.vhd",
             "tests/vhdl/gpio_partition_pkg.vhd",
             "tests/vhdl/gpio_tb.vhd"
@@ -65,6 +66,7 @@
             "src/GPIO/soc/gpio_operation_decoder.vhd",
             "src/GPIO/soc/gpio_cell.vhd",
             "src/GPIO/soc/gpio_group.vhd",
+            "src/GPIO/soc/gpio_pads.vhd",
             "src/GPIO/soc/gpio.vhd",
             "tests/vhdl/gpio_partition_pkg.vhd",
             "tests/vhdl/gpio_tb.vhd"
@@ -96,6 +98,7 @@
             "src/GPIO/soc/gpio_operation_decoder.vhd",
             "src/GPIO/soc/gpio_cell.vhd",
             "src/GPIO/soc/gpio_group.vhd",
+            "src/GPIO/soc/gpio_pads.vhd",
             "src/GPIO/soc/gpio.vhd",
             "tests/vhdl/gpio_partition_pkg.vhd",
             "tests/vhdl/gpio_tb.vhd"
@@ -130,6 +133,7 @@
             "src/GPIO/soc/gpio_operation_decoder.vhd",
             "src/GPIO/soc/gpio_cell.vhd",
             "src/GPIO/soc/gpio_group.vhd",
+            "src/GPIO/soc/gpio_pads.vhd",
             "src/GPIO/soc/gpio.vhd",
             "tests/vhdl/gpio_partition_pkg.vhd",
             "tests/vhdl/gpio_tb.vhd"
@@ -164,6 +168,7 @@
             "src/GPIO/soc/gpio_operation_decoder.vhd",
             "src/GPIO/soc/gpio_cell.vhd",
             "src/GPIO/soc/gpio_group.vhd",
+            "src/GPIO/soc/gpio_pads.vhd",
             "src/GPIO/soc/gpio.vhd",
             "tests/vhdl/gpio_partition_pkg.vhd",
             "tests/vhdl/gpio_tb.vhd"
@@ -198,6 +203,7 @@
             "src/GPIO/soc/gpio_operation_decoder.vhd",
             "src/GPIO/soc/gpio_cell.vhd",
             "src/GPIO/soc/gpio_group.vhd",
+            "src/GPIO/soc/gpio_pads.vhd",
             "src/GPIO/soc/gpio.vhd",
             "tests/vhdl/gpio_partition_pkg.vhd",
             "tests/vhdl/gpio_tb.vhd"
@@ -232,6 +238,7 @@
             "src/GPIO/soc/gpio_operation_decoder.vhd",
             "src/GPIO/soc/gpio_cell.vhd",
             "src/GPIO/soc/gpio_group.vhd",
+            "src/GPIO/soc/gpio_pads.vhd",
             "src/GPIO/soc/gpio.vhd",
             "tests/vhdl/gpio_partition_pkg.vhd",
             "tests/vhdl/gpio_tb.vhd"
@@ -4852,5 +4859,38 @@
             "v_scale_num": 12,
             "v_scale_den": 5
         }
+    },
+    "GPIOPads": {
+        "toplevel": "gpio_pads",
+        "sources": [
+            "src/GPIO/soc/gpio_pads.vhd"
+        ],
+        "test_module": "tests.python.unittests.GPIO.gpio_pads",
+        "parameters": {
+            "pin_count": 4
+        },
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "GPIOPadsAsic": {
+        "toplevel": "gpio_pads",
+        "sources": [
+            "src/GPIO/asic/sim/io_pad_bidir.vhd",
+            "src/GPIO/asic/gpio_pads.vhd"
+        ],
+        "test_module": "tests.python.unittests.GPIO.gpio_pads",
+        "parameters": {
+            "pin_count": 4
+        },
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
     }
 }

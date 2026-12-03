@@ -53,6 +53,7 @@ Memory-mapped peripherals of the RISC-V RV32 SoC: the blocks the core talks to o
 | :--- | :--- |
 | `src/common/` | Common-Components submodule, edited only at its source |
 | `src/GPIO/soc/` | General-purpose I/O: adaptive blocks of groups (partition, fixed direction and polarity per pin from generics) with direction, output (load, set, clear, toggle), synchronized pin read, and per-pin rising-edge, falling-edge or level interrupts |
+| `src/GPIO/asic/` | The GPIO pins of the ASIC target, over the bank of I/O cells of the library as a black box, with the simulation model in `sim/` |
 | `src/TIMER/soc/` | Timer and PWM: a counter with `TOP`, a prescaler, a duty-cycle comparator, an overflow status, and an interrupt |
 | `src/CLINT/soc/` | CLINT: 64-bit `mtime` with a registered carry, `mtimecmp`, `msip` and the timer and software interrupt outputs |
 | `src/UART/serial/` | Memory-mapped UART (8N1 by default, with optional parity and second stop bit): parameterized RX and TX queues, separate registers, levels, status and error flags, optional RTS and CTS flow control, and an optional RX interrupt; the physical layer is the OpenCores `uart2bus`, vendored in the repository |
@@ -114,7 +115,7 @@ Each group of the block has its own 16-word (64-byte) file, and group $g$ starts
 | 2 | Counter reset (a write clears it) |
 | 3, 4 | `TOP` (resets to all ones) and duty cycle |
 | 5 | Overflow status (a read returns the value and clears it) |
-| 6 | PWM output |
+| 6 | PWM comparator: 1 while the counter is below the duty cycle, with the PWM enabled or not |
 | 7 | Prescaler (the counter advances every `prescaler + 1` cycles) |
 
 ### 3.3. CLINT Registers

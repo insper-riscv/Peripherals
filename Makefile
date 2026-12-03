@@ -6,8 +6,9 @@ WDIR  := build/ghdl
 # The peripherals use the blocks of Common-Components, included as a submodule in src/common. The Quartus
 # shells of src/*/cyclone-v/ need Intel's megafunctions, which the toolchain image does not carry.
 # The files of an altera/ folder wrap the megafunctions of Intel, which the toolchain image does not carry, and
-# stand in the board build for the model of the sibling sim/ folder.
-VHDL      := $(shell find src tests/vhdl -name '*.vhd' -not -path 'src/common/*' -not -path '*/cyclone-v/*' -not -path '*/max10/*' -not -path '*/altera/*' | sort) $(sort $(wildcard src/common/src/*.vhd))
+# stand in the board build for the model of the sibling sim/ folder. The asic/ folders redeclare entities of the
+# soc/ ones for the ASIC target, so they are analyzed apart.
+VHDL      := $(shell find src tests/vhdl -name '*.vhd' -not -path 'src/common/*' -not -path '*/cyclone-v/*' -not -path '*/max10/*' -not -path '*/altera/*' -not -path '*/asic/*' | sort) $(sort $(wildcard src/common/src/*.vhd))
 
 .PHONY: check test driver-test new-driver-test usb-driver-test paths formal clean
 
@@ -15,6 +16,8 @@ VHDL      := $(shell find src tests/vhdl -name '*.vhd' -not -path 'src/common/*'
 check:
 	@mkdir -p $(WDIR)
 	@$(GHDL) -a $(STD) --work=work --workdir=$(WDIR) $$(riscv-tools vhdl-sort $(VHDL))
+	@mkdir -p $(WDIR)/asic
+	@$(GHDL) -a $(STD) --work=work --workdir=$(WDIR)/asic src/GPIO/asic/sim/io_pad_bidir.vhd src/GPIO/asic/gpio_pads.vhd
 	@echo "VHDL syntax check passed"
 
 # Per-entity cocotb tests; `make test TEST=GPIO` for one entry of tests/python/tests.json.
