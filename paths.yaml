@@ -140,8 +140,23 @@ provides:
     sources:
       - src/CLINT/soc/clint_consts.vhd
       - src/CLINT/soc/clint.vhd
+  # The pins of the GPIO, the only place that drives the wires.
+  gpio_pads:
+    requires: []
+    sources:
+      - src/GPIO/soc/gpio_pads.vhd
+  # The gpio_pads of the ASIC target: the I/O cells of the library as a black box in synthesis.
+  gpio_pads_asic:
+    requires: []
+    sources:
+      - src/GPIO/asic/gpio_pads.vhd
+  # The behavioural model of the I/O cells of gpio_pads_asic; only for simulation.
+  asic_pad_models:
+    requires: []
+    sources:
+      - src/GPIO/asic/sim/io_pad_bidir.vhd
   GPIO:
-    requires: [Common-Components/config, Common-Components/registers, Common-Components/mux, Common-Components/synchronizer, Common-Components/utils]
+    requires: [Common-Components/config, Common-Components/registers, Common-Components/mux, Common-Components/synchronizer, Common-Components/utils, gpio_pads]
     sources:
       - src/GPIO/soc/gpio_pkg.vhd
       - src/GPIO/soc/gpio_operation_decoder.vhd

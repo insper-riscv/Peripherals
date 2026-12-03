@@ -139,7 +139,18 @@ With the bit of `pin_active_low` at 1, the `gpio_cell` inverts both senses of th
 
 On a fixed-direction pin the internal direction register still takes the write, but the effective value is the fixed one, which `DIR` reads and which enables or releases the tristate. A pin fixed as output stays driven at all times, reset included.
 
-## 8. Verification
+## 8. Pins and the ASIC target
+
+The wires are driven in a single place, an entity that takes the value and the enable of each pin and returns the level read. In the FPGA and in simulation it makes the tri-state in VHDL. In the ASIC target the entity of the same name in `src/GPIO/asic/` instantiates the bank of I/O cells `io_pad_bidir` as a black box, so the netlist has no tri-state.
+
+| `io_pad_bidir` port | Direction | Meaning |
+| :--- | :--- | :--- |
+| `io_pad` | bidirectional | Terminals, `width` bits |
+| `i_data` | input | Value the core drives |
+| `i_enable` | input | `'1'` drives the terminal, `'0'` releases it |
+| `o_data` | output | Level of the terminal |
+
+## 9. Verification
 
 The entity tests cover the partitions `solo`, `pairs`, explicit (`[[0,1,2,3],[5,6]]` with one pin off), a group with the order of its pins reversed, `all`, a mixed block with fixed directions, polarities and an output pin that is off, the cell with a fixed direction and the group of 32 pins. The formal proof of the block (`gpio_props.sv`) compares the read of `DIR` and `OUT`, the read of the addresses without a register and the value driven on each pin with an ideal model, in two partitions, and the proof of the cell (`gpio_cell_props.sv`) includes the polarity, the level mode and both fixed directions, each with its mutants.
 

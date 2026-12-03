@@ -139,7 +139,18 @@ Com o bit de `pin_active_low` em 1, a `gpio_cell` inverte os dois sentidos do pi
 
 Num pino de direção fixa, o registrador interno de direção ainda aceita a escrita, mas o valor efetivo é o fixo, que `DIR` lê e que habilita ou solta o tristate. A direção fixa em saída mantém o pino sempre dirigido, inclusive durante o reset.
 
-## 8. Verificação
+## 8. Pinos e alvo ASIC
+
+Os fios são dirigidos num só ponto, uma entidade que recebe o valor e a habilitação de cada pino e devolve o nível lido. Na FPGA e na simulação ela faz o tri-state em VHDL. No alvo ASIC a entidade de mesmo nome em `src/GPIO/asic/` instancia o banco de células de E/S `io_pad_bidir` como caixa-preta, de modo que a netlist não tem tri-state.
+
+| Porta do `io_pad_bidir` | Direção | Significado |
+| :--- | :--- | :--- |
+| `io_pad` | bidirecional | Terminais, `width` bits |
+| `i_data` | entrada | Valor que o núcleo dirige |
+| `i_enable` | entrada | `'1'` dirige o terminal, `'0'` o solta |
+| `o_data` | saída | Nível do terminal |
+
+## 9. Verificação
 
 Os testes de entidade cobrem as partições `solo`, `pairs`, explícita (`[[0,1,2,3],[5,6]]` com um pino desligado), um grupo com a ordem dos pinos invertida, `all`, um bloco misto com direções fixas, polaridades e um pino desligado em saída, a célula com direção fixa e o grupo de 32 pinos. A prova formal do bloco (`gpio_props.sv`) compara a leitura de `DIR` e de `OUT`, a leitura dos endereços sem registrador e o valor dirigido a cada pino com um modelo ideal, em duas partições, e a da célula (`gpio_cell_props.sv`) inclui a polaridade, o modo de nível e as duas direções fixas, cada uma com os seus mutantes.
 
