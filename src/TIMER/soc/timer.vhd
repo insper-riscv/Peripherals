@@ -75,8 +75,6 @@ architecture rtl of timer is
     signal irq_mask        : std_logic;
     -- Status de overflow, limpo ao ler o registrador.
     signal overflow_status : std_logic;
-    -- Saída PWM antes do buffer de saída.
-    signal pwm_out         : std_logic;
     -- Resultado da comparação do PWM (contador contra ciclo de trabalho).
     signal pwm_alu         : std_logic;
     -- Requisição de interrupção em formato de vetor de 1 bit.
@@ -386,16 +384,15 @@ begin
     ---------------------------------------------------------------------------
     -- Buffer tristate do PWM
     -- Controla a saída PWM.
-    -- Com o PWM habilitado, a saída é dirigida pelo comparador.
+    -- Com o PWM habilitado, a saída é dirigida pelo comparador. O buffer alimenta só a porta, porque um
+    -- tri-state lido dentro do chip não existe em células padrão (a FPGA o converte em fio).
     ---------------------------------------------------------------------------
     u_pwm_tristate : entity work.tristate_buffer_1bit
         port map (
             i_d      => pwm_inverted,
             i_enable => pwm_en,
-            o_d      => pwm_out
+            o_d      => o_pwm
         );
-
-    o_pwm <= pwm_out; -- Liga a saída PWM à porta
 
     ---------------------------------------------------------------------------
     -- Seletor do dado de leitura
@@ -405,8 +402,8 @@ begin
     ---------------------------------------------------------------------------
     -- Concatena os registradores para o multiplexador.
     configs_readback  <= (data_width - 1 downto 4 => '0') & (irq_mask & pwm_en & mode_signal & start_signal);
-    -- Concatena a saída PWM para o multiplexador.
-    pwm_readback      <= (data_width - 1 downto 1 => '0') & pwm_out;
+    -- Concatena o comparador do PWM para o multiplexador, com ou sem o PWM habilitado.
+    pwm_readback      <= (data_width - 1 downto 1 => '0') & pwm_inverted;
     -- Concatena o status de overflow para o multiplexador.
     overflow_readback <= (data_width - 1 downto 1 => '0') & overflow_status;
 
