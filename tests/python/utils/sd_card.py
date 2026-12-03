@@ -248,15 +248,19 @@ class SpiCard:
         reply = self._reply(index, argument, app)
         self._queue([0xFF, *reply])
 
+    def _go_idle(self) -> list[int]:
+        """Volte ao estado ocioso e confira os clocks de partida."""
+        if self.start_clocks < START_CLOCKS:
+            self.errors.append("menos de 74 clocks com CS alto")
+        self.state.ready = False
+        return [R1_IDLE]
+
     def _reply(self, index: int, argument: int, app: bool) -> list[int]:
         """Escolha os bytes de resposta a um comando."""
         state = self.state
         idle = 0x00 if state.ready else R1_IDLE
         if index == CMD_GO_IDLE:
-            if self.start_clocks < START_CLOCKS:
-                self.errors.append("menos de 74 clocks com CS alto")
-            state.ready = False
-            return [R1_IDLE]
+            return self._go_idle()
         if index == CMD_SEND_IF:
             return [R1_IDLE, *R7_BODY]
         if index == CMD_APP:
