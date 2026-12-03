@@ -7,6 +7,7 @@ from tests.python.unittests.TIMER.registers import (
     DUTY,
     OVF_STATUS,
     PRESCALER,
+    PWM,
     TIMER_LOAD,
     TIMER_RESET,
     TOP,
@@ -153,9 +154,11 @@ async def test_pwm_pin_is_released_when_disabled(dut: TimerDut) -> None:
     """The PWM pin is high impedance when the PWM is disabled."""
     await bus.reset(dut)
     await bus.write(dut, DUTY, DUTY_SMALL)
+    check(await bus.read(dut, PWM) == 1, "counter below duty, PWM off")
     await bus.write(dut, CONFIG, START)
     await bus.cycles(dut, 3)
     check(str(dut.o_pwm.value) == "Z")
+    check(await bus.read(dut, PWM) == 0, "counter above duty, PWM off")
 
 
 @cocotb.test()

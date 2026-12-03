@@ -965,3 +965,12 @@ class WifiDut(WifiRegsDut, Protocol):
     o_wm_rx: LogicObject
     i_wm_rts: LogicObject
     o_wm_cts: LogicObject
+
+
+class GpioPadsDut(Protocol):
+    """Signals of the pins of the GPIO."""
+
+    io_pins: LogicArrayObject
+    i_data: LogicArrayObject
+    i_enable: LogicArrayObject
+    o_data: LogicArrayObject

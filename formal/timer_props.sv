@@ -69,13 +69,14 @@ module props (input clk);
     // 4. O PWM é alto enquanto o contador está abaixo do ciclo de trabalho.
     assert (d_pwm_inv == !(m_cnt >= m_duty));
     // 5. A leitura pelo barramento devolve o registrador do endereço (config, contador, topo, ciclo de
-    //    trabalho, status, prescaler), e nenhum outro dado escapa.
+    //    trabalho, status, comparador do PWM, prescaler), e nenhum outro dado escapa.
     case (addr)
       3'd0: assert (rdata == {28'b0, m_config});
       3'd1, 3'd2: assert (rdata == m_cnt);
       3'd3: assert (rdata == m_top);
       3'd4: assert (rdata == m_duty);
       3'd5: assert (rdata == {31'b0, m_status});
+      3'd6: assert (rdata == {31'b0, d_pwm_inv});
       3'd7: assert (rdata == m_presc);
       default: ;
     endcase
