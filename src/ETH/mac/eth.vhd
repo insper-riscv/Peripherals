@@ -281,7 +281,7 @@ begin
 
     reset_req <= i_rst or soft_reset;
 
-    u_reset : entity work.eth_reset_stretch
+    inst_reset : entity work.eth_reset_stretch
         generic map (
             cycles => reset_cycles
         )
@@ -291,7 +291,7 @@ begin
             o_rst => rst
         );
 
-    u_rst_tx : entity work.synchronizer
+    inst_rst_tx : entity work.synchronizer
         generic map (
             stages     => sync_stages,
             data_width => 1
@@ -303,7 +303,7 @@ begin
             o_d    => rst_tx_vec
         );
 
-    u_rst_rx : entity work.synchronizer
+    inst_rst_rx : entity work.synchronizer
         generic map (
             stages     => sync_stages,
             data_width => 1
@@ -322,7 +322,7 @@ begin
     -- Registradores
     -----------------------------------------------------------------------------
 
-    u_regs : entity work.eth_regs
+    inst_regs : entity work.eth_regs
         generic map (
             tx_buffer_addr_bits => tx_buffer_addr_bits,
             rx_buffer_addr_bits => rx_buffer_addr_bits
@@ -376,7 +376,7 @@ begin
     -- Envio
     -----------------------------------------------------------------------------
 
-    u_tx_ram : entity work.eth_dpram
+    inst_tx_ram : entity work.eth_dpram
         generic map (
             data_width => 32,
             addr_width => tx_buffer_addr_bits
@@ -391,7 +391,7 @@ begin
             o_rdata => tx_ram_rdata
         );
 
-    u_tx_start : entity work.eth_pulse_cdc
+    inst_tx_start : entity work.eth_pulse_cdc
         generic map (
             sync_stages => sync_stages
         )
@@ -404,7 +404,7 @@ begin
             o_pulse   => tx_start_phy
         );
 
-    u_mac_tx : entity work.eth_mac_tx
+    inst_mac_tx : entity work.eth_mac_tx
         generic map (
             buffer_addr_bits => tx_buffer_addr_bits
         )
@@ -423,7 +423,7 @@ begin
             o_done     => tx_done_phy
         );
 
-    u_tx_done : entity work.eth_pulse_cdc
+    inst_tx_done : entity work.eth_pulse_cdc
         generic map (
             sync_stages => sync_stages
         )
@@ -444,7 +444,7 @@ begin
     -- Recepção
     -----------------------------------------------------------------------------
 
-    u_mac_rx : entity work.eth_mac_rx
+    inst_mac_rx : entity work.eth_mac_rx
         port map (
             i_clk     => i_mii_rx_clk,
             i_rst     => rst_rx,
@@ -458,7 +458,7 @@ begin
             i_full_next => fifo_full_next
         );
 
-    u_rx_fifo : entity work.eth_async_fifo
+    inst_rx_fifo : entity work.eth_async_fifo
         generic map (
             data_width  => 9,
             addr_bits   => rx_fifo_addr_bits,
@@ -478,7 +478,7 @@ begin
             o_empty => fifo_empty
         );
 
-    u_rx_store : entity work.eth_rx_store
+    inst_rx_store : entity work.eth_rx_store
         generic map (
             buffer_addr_bits => rx_buffer_addr_bits
         )
@@ -507,7 +507,7 @@ begin
             o_ev_filtered   => ev_filtered
         );
 
-    u_rx_ram : entity work.eth_dpram
+    inst_rx_ram : entity work.eth_dpram
         generic map (
             data_width => 32,
             addr_width => rx_buffer_addr_bits
@@ -530,7 +530,7 @@ begin
 
     g_speed : if gigabit generate
 
-        u_speed : entity work.eth_speed
+        inst_speed : entity work.eth_speed
             generic map (
                 phy_addr    => phy_addr,
                 poll_cycles => poll_cycles
@@ -554,7 +554,7 @@ begin
                 o_speed         => speed_sys
             );
 
-        u_speed_tx : entity work.synchronizer
+        inst_speed_tx : entity work.synchronizer
             generic map (
                 stages     => sync_stages,
                 data_width => 2
@@ -566,7 +566,7 @@ begin
                 o_d   => speed_tx
             );
 
-        u_wide_rx : entity work.synchronizer
+        inst_wide_rx : entity work.synchronizer
             generic map (
                 stages     => sync_stages,
                 data_width => 1
@@ -587,7 +587,7 @@ begin
         mdio_done  <= m_done and not poll_hold;
         mdio_no_ack <= sw_no_ack;
 
-        p_no_ack : process (i_clk) is
+        proc_no_ack : process (i_clk) is
         begin
 
             if rising_edge(i_clk) then
@@ -598,7 +598,7 @@ begin
                 end if;
             end if;
 
-        end process p_no_ack;
+        end process proc_no_ack;
 
     else generate
 
@@ -625,7 +625,7 @@ begin
     -- MDIO e pinos de gerenciamento do PHY
     -----------------------------------------------------------------------------
 
-    u_mdio : entity work.eth_mdio
+    inst_mdio : entity work.eth_mdio
         generic map (
             clk_freq_hz => clk_freq_hz,
             mdc_freq_hz => mdc_freq_hz
@@ -648,7 +648,7 @@ begin
             o_mdio_oe  => o_mdio_oe
         );
 
-    u_phy_int : entity work.synchronizer
+    inst_phy_int : entity work.synchronizer
         generic map (
             stages     => sync_stages,
             data_width => 1
@@ -662,14 +662,14 @@ begin
 
     phy_int <= not phy_int_sync(0);
 
-    p_phy_rst : process (i_clk) is
+    proc_phy_rst : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
             phy_rst_n_reg <= not phy_reset;
         end if;
 
-    end process p_phy_rst;
+    end process proc_phy_rst;
 
     o_phy_rst_n <= phy_rst_n_reg;
 

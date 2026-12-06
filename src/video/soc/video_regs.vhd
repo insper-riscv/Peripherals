@@ -172,7 +172,7 @@ begin
     o_pal_addr <= pal_addr_q;
 
     -- Leitura combinacional dos registradores; o framebuffer e a paleta não são legíveis.
-    p_read : process (reg_hit, space_idx, enable_reg, i_vsync, i_vblank, frame_count) is
+    proc_read : process (reg_hit, space_idx, enable_reg, i_vsync, i_vblank, frame_count) is
     begin
 
         o_data_out <= (others => '0');
@@ -205,10 +205,10 @@ begin
             end case;
         end if;
 
-    end process p_read;
+    end process proc_read;
 
     -- Escritas: o controle muda no ciclo do pulso; o framebuffer e a paleta saem registrados.
-    p_write : process (i_clk) is
+    proc_write : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -247,6 +247,6 @@ begin
             end if;
         end if;
 
-    end process p_write;
+    end process proc_write;
 
 end architecture rtl;

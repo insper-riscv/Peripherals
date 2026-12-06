@@ -112,7 +112,7 @@ architecture rtl of eth_rgmii_mac is
 
 begin
 
-    u_mac : entity work.eth
+    inst_mac : entity work.eth
         generic map (
             gigabit             => true,
             clk_freq_hz         => clk_freq_hz,
@@ -152,7 +152,7 @@ begin
             o_phy_rst_n  => o_phy_rst_n
         );
 
-    u_rgmii : entity work.eth_rgmii
+    inst_rgmii : entity work.eth_rgmii
         generic map (
             shifted_txc => shifted_txc
         )

@@ -279,7 +279,7 @@ begin
     pins_async(0) <= i_tx_int;
     pins_async(1) <= i_i2c_sda;
 
-    u_rst_sync : entity work.synchronizer
+    inst_rst_sync : entity work.synchronizer
         port map (
             i_clk => i_pixel_clk,
             i_rst => '0',
@@ -289,7 +289,7 @@ begin
 
     pix_rst <= pix_rst_vec(0);
 
-    u_enable_sync : entity work.synchronizer
+    inst_enable_sync : entity work.synchronizer
         port map (
             i_clk => i_pixel_clk,
             i_rst => pix_rst,
@@ -299,7 +299,7 @@ begin
 
     enable_pix <= enable_pix_vec(0);
 
-    u_frame_sync : entity work.synchronizer
+    inst_frame_sync : entity work.synchronizer
         generic map (
             data_width => 2
         )
@@ -310,7 +310,7 @@ begin
             o_d   => frame_sys
         );
 
-    u_pins_sync : entity work.synchronizer
+    inst_pins_sync : entity work.synchronizer
         generic map (
             data_width => 2
         )
@@ -325,7 +325,7 @@ begin
     int_active <= pins_sync(0) xor to_sl(int_active_low);
     sda_sync   <= pins_sync(1);
 
-    u_regs : entity work.video_regs
+    inst_regs : entity work.video_regs
         generic map (
             fb_width     => fb_width,
             fb_height    => fb_height,
@@ -352,7 +352,7 @@ begin
             o_pal_addr => pal_waddr
         );
 
-    u_hdmi_regs : entity work.hdmi_regs
+    inst_hdmi_regs : entity work.hdmi_regs
         generic map (
             addr_width      => addr_width,
             mode_id         => mode_id,
@@ -380,7 +380,7 @@ begin
             o_irq        => o_irq
         );
 
-    u_fb_ram : entity work.video_dpram
+    inst_fb_ram : entity work.video_dpram
         generic map (
             lanes      => 4,
             lane_width => 8,
@@ -401,7 +401,7 @@ begin
         pal_we_vec(0) <= pal_we;
         pal_wdata     <= wdata(COLOR_BITS - 1 downto 0);
 
-        u_pal_ram : entity work.video_dpram
+        inst_pal_ram : entity work.video_dpram
             generic map (
                 lanes      => 1,
                 lane_width => COLOR_BITS,
@@ -425,7 +425,7 @@ begin
         pal_rdata  <= (others => '0');
     end generate gen_no_palette;
 
-    u_timing : entity work.video_timing
+    inst_timing : entity work.video_timing
         generic map (
             fb_width        => fb_width,
             fb_height       => fb_height,
@@ -454,7 +454,7 @@ begin
             o_fb_y    => fb_y
         );
 
-    u_scanout : entity work.hdmi_scanout
+    inst_scanout : entity work.hdmi_scanout
         generic map (
             fb_width     => fb_width,
             fb_height    => fb_height,
@@ -483,7 +483,7 @@ begin
             o_vs       => scan_vs
         );
 
-    u_out : entity work.hdmi_out
+    inst_out : entity work.hdmi_out
         generic map (
             h_sync_positive => h_sync_positive,
             v_sync_positive => v_sync_positive
@@ -503,7 +503,7 @@ begin
         );
 
     gen_init : if init_enable generate
-        u_seq : entity work.hdmi_init_seq
+        inst_seq : entity work.hdmi_init_seq
             generic map (
                 init_table => init_table,
                 audio_table => audio_init_table,
@@ -525,7 +525,7 @@ begin
                 o_nacks     => seq_nacks
             );
 
-        u_i2c : entity work.hdmi_i2c_writer
+        inst_i2c : entity work.hdmi_i2c_writer
             generic map (
                 clk_freq => clk_freq,
                 i2c_freq => i2c_freq,

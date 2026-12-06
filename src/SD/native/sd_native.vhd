@@ -299,7 +299,7 @@ begin
 
     o_irq <= (cmd_irq_en and cmd_done_flag_v) or (data_irq_en and data_done_flag_v) or (err_irq_en and any_error);
 
-    u_clock : entity work.sd_clock_gen
+    inst_clock : entity work.sd_clock_gen
         generic map (
             divider_width => DIVIDER_WIDTH
         )
@@ -313,7 +313,7 @@ begin
             o_fall    => sclk_fall
         );
 
-    u_cmd : entity work.sd_cmd
+    inst_cmd : entity work.sd_cmd
         port map (
             i_clk         => i_clk,
             i_rst         => i_rst,
@@ -340,7 +340,7 @@ begin
             o_err_frame   => cmd_errors(3)
         );
 
-    u_data : entity work.sd_data
+    inst_data : entity work.sd_data
         port map (
             i_clk           => i_clk,
             i_rst           => i_rst,
@@ -368,7 +368,7 @@ begin
             o_err_write     => data_errors(4)
         );
 
-    u_buffer : entity work.sd_block_buffer
+    inst_buffer : entity work.sd_block_buffer
         port map (
             i_clk           => i_clk,
             i_write_enable  => buf_we,
@@ -378,7 +378,7 @@ begin
             o_read_data     => buf_rdata
         );
 
-    p_bus : process (i_clk) is
+    proc_bus : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -397,7 +397,7 @@ begin
             bypass_data <= buf_wdata;
         end if;
 
-    end process p_bus;
+    end process proc_bus;
 
     -- Efeito pendente da escrita registrada, que o software já deve ver neste ciclo.
     cmd_busy_v      <= (cmd_busy or cmd_start) and not abort;
@@ -410,7 +410,7 @@ begin
     cmd_word_v      <= data_q(10 downto 0) when cmd_start = '1'
                        else cmd_data_wr & cmd_data_en & cmd_wait_busy & cmd_response & cmd_index;
 
-    p_sync : process (i_clk) is
+    proc_sync : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -427,9 +427,9 @@ begin
             end if;
         end if;
 
-    end process p_sync;
+    end process proc_sync;
 
-    p_registers : process (i_clk) is
+    proc_registers : process (i_clk) is
 
         -- Erros persistentes no próximo ciclo, com a limpeza e os eventos aplicados.
         variable next_errors : std_logic_vector(9 downto 0);
@@ -548,9 +548,9 @@ begin
             end if;
         end if;
 
-    end process p_registers;
+    end process proc_registers;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, response, errors_v, cmd_word_v, cmd_busy_v, data_busy_v, cmd_done_flag_v,
                           data_done_flag_v, bypass_q, bypass_data, clk_enable, wide_bus, cmd_irq_en, data_irq_en, err_irq_en, divider,
                           timeout, buf_rdata, ptr, arg_reg, dat_q, cmd_q, write_token
@@ -640,6 +640,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

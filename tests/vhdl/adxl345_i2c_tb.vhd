@@ -79,7 +79,7 @@ begin
     o_scl    <= scl_line;
     o_sda    <= sda_line;
 
-    u_dut : entity work.adxl345_i2c
+    inst_dut : entity work.adxl345_i2c
         generic map (
             clock_hz            => clock_hz,
             scl_hz              => scl_hz,

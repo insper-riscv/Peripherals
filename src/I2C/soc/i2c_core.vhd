@@ -145,7 +145,7 @@ begin
     o_sda_low    <= sda_low;
 
     -- Contador do divisor, parado quando não há comando.
-    p_count : process (i_clk) is
+    proc_count : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -156,10 +156,10 @@ begin
             end if;
         end if;
 
-    end process p_count;
+    end process proc_count;
 
     -- Máquina de estados de linha.
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
 
         -- A fase atual terminou.
         variable v_finish : boolean;
@@ -342,6 +342,6 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

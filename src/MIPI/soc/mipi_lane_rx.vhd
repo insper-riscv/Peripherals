@@ -74,7 +74,7 @@ begin
                   '0';
     o_locked   <= locked;
 
-    p_lane : process (i_clk) is
+    proc_lane : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -107,6 +107,6 @@ begin
             end if;
         end if;
 
-    end process p_lane;
+    end process proc_lane;
 
 end architecture rtl;

@@ -125,7 +125,7 @@ begin
     o_busy <= '0' when state = st_idle else
               '1';
 
-    p_capture : process (i_clk) is
+    proc_capture : process (i_clk) is
 
         -- Posição do byte na palavra da memória.
         variable slot : natural range 0 to 7;
@@ -232,6 +232,6 @@ begin
             end if;
         end if;
 
-    end process p_capture;
+    end process proc_capture;
 
 end architecture rtl;

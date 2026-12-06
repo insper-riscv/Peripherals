@@ -56,7 +56,7 @@ architecture rtl of jtag_uart_shell is
 
 begin
 
-    u_vjtag : entity work.virtual_jtag
+    inst_vjtag : entity work.virtual_jtag
         generic map (
             instance_index      => 1,
             auto_instance_index => "NO",
@@ -73,7 +73,7 @@ begin
             o_state_uir => st_uir
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => i_clk,
             i_rst       => i_rst,

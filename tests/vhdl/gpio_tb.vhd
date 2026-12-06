@@ -75,7 +75,7 @@ begin
 
     o_pins <= gpio_pins;
 
-    u_dut : entity work.gpio
+    inst_dut : entity work.gpio
         generic map (
             pin_count      => pins,
             group_count    => count_groups(partition),

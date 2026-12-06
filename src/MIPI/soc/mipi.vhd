@@ -180,7 +180,7 @@ begin
         report "mipi: fb_line_bytes deve ser múltiplo de quatro"
         severity failure;
 
-    u_enable_sync : entity work.synchronizer
+    inst_enable_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -192,7 +192,7 @@ begin
             o_d   => enable_sync
         );
 
-    u_start_sync : entity work.synchronizer
+    inst_start_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -210,7 +210,7 @@ begin
     to_sys      <= drop_tog & crc_tog & ecc_tog & done_tog & seen_rx;
 
     -- Toggles de fim de captura, de erro e de descarte, estado de cabeçalho visto e borda do pedido de captura.
-    p_rx_toggles : process (i_mipi_clk) is
+    proc_rx_toggles : process (i_mipi_clk) is
     begin
 
         if rising_edge(i_mipi_clk) then
@@ -236,9 +236,9 @@ begin
             end if;
         end if;
 
-    end process p_rx_toggles;
+    end process proc_rx_toggles;
 
-    u_sys_sync : entity work.synchronizer
+    inst_sys_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 5
@@ -252,7 +252,7 @@ begin
 
     gen_lane : for lane in 0 to lanes - 1 generate
 
-        u_lane : entity work.mipi_lane_rx
+        inst_lane : entity work.mipi_lane_rx
             port map (
                 i_clk       => i_mipi_clk,
                 i_rst       => rst_rx,
@@ -266,7 +266,7 @@ begin
 
     end generate gen_lane;
 
-    u_packet : entity work.mipi_packet_rx
+    inst_packet : entity work.mipi_packet_rx
         generic map (
             lanes => lanes
         )
@@ -289,7 +289,7 @@ begin
             o_crc_ok      => crc_ok
         );
 
-    u_capture : entity work.mipi_capture
+    inst_capture : entity work.mipi_capture
         generic map (
             lanes         => lanes,
             fb_line_bytes => fb_line_bytes,
@@ -322,7 +322,7 @@ begin
             o_wdata     => mem_wdata
         );
 
-    u_frame : entity work.video_dpram
+    inst_frame : entity work.video_dpram
         generic map (
             lanes      => 4,
             lane_width => 8,
@@ -339,7 +339,7 @@ begin
             o_rdata => mem_rdata
         );
 
-    u_regs : entity work.mipi_regs
+    inst_regs : entity work.mipi_regs
         generic map (
             lanes         => lanes,
             fb_line_bytes => fb_line_bytes,

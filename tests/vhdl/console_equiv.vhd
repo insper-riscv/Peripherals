@@ -77,7 +77,7 @@ architecture rtl of console_equiv is
 
 begin
 
-    u_dut : entity work.console
+    inst_dut : entity work.console
         generic map (
             backend       => backend,
             baud_freq     => baud_freq,
@@ -114,7 +114,7 @@ begin
     begin
         ref_rx <= not i_rx when rx_invert else i_rx;
 
-        u_ref : entity work.uart
+        inst_ref : entity work.uart
             generic map (
                 baud_freq     => baud_freq,
                 baud_limit    => baud_limit,
@@ -142,7 +142,7 @@ begin
     gen_jtag : if backend = "jtag" generate
     begin
 
-        u_ref : entity work.jtag_uart
+        inst_ref : entity work.jtag_uart
             generic map (
                 log2_depth => log2_depth
             )

@@ -158,7 +158,7 @@ begin
     -- O CRC7 fica zerado em repouso e entre o fim do comando e a resposta.
     crc_clear <= '1' when state = S_IDLE or state = S_SEND_END else '0';
 
-    p_crc_input : process (state, i_fall, i_rise, i_cmd, bit_cnt, frame, is_long) is
+    proc_crc_input : process (state, i_fall, i_rise, i_cmd, bit_cnt, frame, is_long) is
     begin
 
         crc_enable <= '0';
@@ -177,9 +177,9 @@ begin
             end if;
         end if;
 
-    end process p_crc_input;
+    end process proc_crc_input;
 
-    u_crc7 : entity work.sd_crc7
+    inst_crc7 : entity work.sd_crc7
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -189,7 +189,7 @@ begin
             o_crc    => crc_value
         );
 
-    p_control : process (i_clk) is
+    proc_control : process (i_clk) is
 
         -- Último bit da resposta em curso.
         variable last_pos  : natural;
@@ -390,6 +390,6 @@ begin
             end if;
         end if;
 
-    end process p_control;
+    end process proc_control;
 
 end architecture rtl;

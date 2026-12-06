@@ -38,7 +38,7 @@ architecture rtl of tmds_ddr_out is
 
 begin
 
-    u_ddio : component altddio_out
+    inst_ddio : component altddio_out
         generic map (
             width                  => width,
             extend_oe_disable      => "OFF",

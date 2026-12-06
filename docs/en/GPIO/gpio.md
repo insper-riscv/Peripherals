@@ -40,7 +40,7 @@ A vector of numbers has one 8-bit field per element, with element $k$ in bits $8
 The four vectors have no declared range (Quartus Lite refuses a generic whose range depends on another generic of the list), and the width of each one is checked at elaboration; whoever instantiates the block writes the vectors with the width the other generics impose, and an `others` aggregate does not work, because the generic does not fix the range. The example below is the partition `[[0,1,2,3],[5,6]]` of a role with 7 pins, all free and active high, with pin 4 off.
 
 ```vhdl
-u_leds : entity work.gpio
+inst_leds : entity work.gpio
     generic map (
         pin_count      => 7,
         group_count    => 2,

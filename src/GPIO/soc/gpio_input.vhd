@@ -81,7 +81,7 @@ architecture rtl of gpio_input is
 
 begin
 
-    u_group : entity work.gpio_group
+    inst_group : entity work.gpio_group
         generic map (
             width      => width,
             dir_modes  => all_inputs,

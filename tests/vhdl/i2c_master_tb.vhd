@@ -66,7 +66,7 @@ begin
     o_scl    <= scl_line;
     o_sda    <= sda_line;
 
-    u_dut : entity work.i2c_master
+    inst_dut : entity work.i2c_master
         generic map (
             clk_freq => clk_freq,
             scl_freq => scl_freq

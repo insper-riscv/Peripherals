@@ -218,7 +218,7 @@ begin
     o_adxl_cs_n <= cs_n;
     o_irq       <= irq_enable and sample_flag;
 
-    u_miso_sync : entity work.synchronizer
+    inst_miso_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -230,7 +230,7 @@ begin
             o_d   => miso_sync
         );
 
-    u_int1_sync : entity work.synchronizer
+    inst_int1_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -242,7 +242,7 @@ begin
             o_d   => int1_sync
         );
 
-    u_master : entity work.spi_master
+    inst_master : entity work.spi_master
         generic map (
             divider_width => 16,
             word_width    => 8
@@ -267,7 +267,7 @@ begin
             i_miso      => miso_sync(0)
         );
 
-    p_sequencer : process (i_clk) is
+    proc_sequencer : process (i_clk) is
 
         -- Valor de DATA_FORMAT da configuração atual.
         variable data_format : std_logic_vector(7 downto 0);
@@ -491,9 +491,9 @@ begin
             end if;
         end if;
 
-    end process p_sequencer;
+    end process proc_sequencer;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, axis_x, axis_y, axis_z, state, sample_flag, valid, configured, enable, irq_enable,
                           range_sel, full_res, use_int1, rate, period, devid, divider
                          ) is
@@ -554,6 +554,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

@@ -128,7 +128,7 @@ begin
         group_sel <= to_integer(unsigned(i_address(i_address'high downto GROUP_WORD_BITS)));
     end generate gen_sel_many;
 
-    u_pads : entity work.gpio_pads
+    inst_pads : entity work.gpio_pads
         generic map (
             pin_count => pin_count
         )
@@ -164,7 +164,7 @@ begin
 
         hit <= '1' when group_sel = g else '0';
 
-        u_group : entity work.gpio_group
+        inst_group : entity work.gpio_group
             generic map (
                 width      => SIZE,
                 dir_modes  => member_dirs(pin_dirs, group_members, FIRST, SIZE),
@@ -202,7 +202,7 @@ begin
     -----------------------------------------------------------------------------
     -- Leitura: a palavra do grupo endereçado; um endereço de grupo inexistente lê zero.
     -----------------------------------------------------------------------------
-    p_read : process (group_rdata) is
+    proc_read : process (group_rdata) is
 
         -- Acumulador do OU das palavras.
         variable acc : word_t;
@@ -219,9 +219,9 @@ begin
 
         o_data_out <= acc;
 
-    end process p_read;
+    end process proc_read;
 
-    p_irq : process (group_irq) is
+    proc_irq : process (group_irq) is
 
         -- Acumulador do OU das interrupções.
         variable acc : std_logic;
@@ -238,7 +238,7 @@ begin
 
         o_irq <= acc;
 
-    end process p_irq;
+    end process proc_irq;
 
     -----------------------------------------------------------------------------
     -- Pinos desligados: só saída é mantida no nível inativo, o resto fica solto

@@ -79,14 +79,14 @@ architecture rtl of max10_adc_shell is
 
 begin
 
-    u_pll : component max10_adc_pll
+    inst_pll : component max10_adc_pll
         port map (
             i_clk_10  => i_adc_clk_10,
             o_adc_clk => adc_clk,
             o_locked  => adc_locked
         );
 
-    u_core : entity work.max10_adc_ip
+    inst_core : entity work.max10_adc_ip
         port map (
             i_clk         => i_clk,
             i_rst         => i_rst,
@@ -102,7 +102,7 @@ begin
             o_rsp_data    => rsp_data
         );
 
-    u_adc : entity work.max10_adc
+    inst_adc : entity work.max10_adc
         generic map (
             clk_freq  => clk_freq,
             scan_freq => scan_freq

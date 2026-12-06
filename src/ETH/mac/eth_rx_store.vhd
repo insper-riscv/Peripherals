@@ -127,7 +127,7 @@ begin
     is_last <= i_word(8);
     o_rd_en <= consume;
 
-    p_store : process (i_clk) is
+    proc_store : process (i_clk) is
         -- Byte da palavra consumida.
         variable byte      : std_logic_vector(7 downto 0);
         -- Endereço próprio deslocado para o octeto de índice byte_count nos bits 7 a 0.
@@ -290,7 +290,7 @@ begin
             end if;
         end if;
 
-    end process p_store;
+    end process proc_store;
 
     o_ram_we      <= ram_we;
     o_ram_addr    <= std_logic_vector(ram_addr);

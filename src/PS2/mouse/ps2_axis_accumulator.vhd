@@ -78,7 +78,7 @@ begin
     o_value     <= std_logic_vector(acc);
 
     -- Atualização do acumulador conforme a prioridade do cabeçalho.
-    p_accumulate : process (i_clk) is
+    proc_accumulate : process (i_clk) is
     begin
         if rising_edge(i_clk) then
             if i_rst = '1' then
@@ -89,6 +89,6 @@ begin
                 acc <= (others => '0');
             end if;
         end if;
-    end process p_accumulate;
+    end process proc_accumulate;
 
 end architecture rtl;

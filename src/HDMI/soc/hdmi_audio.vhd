@@ -100,7 +100,7 @@ begin
         report "hdmi_audio: word_bits must be 16 or 24"
         severity failure;
 
-    u_audio : entity work.audio
+    inst_audio : entity work.audio
         generic map (
             clk_freq      => clk_freq,
             xck_freq      => MCLK_FREQ,

@@ -132,7 +132,7 @@ begin
 
     o_adc_convst <= convst;
 
-    u_sweep : entity work.adc_sweep
+    inst_sweep : entity work.adc_sweep
         generic map (
             channel_latency => channel_latency,
             reset_divider   => RESET_DIVIDER
@@ -152,7 +152,7 @@ begin
             o_divider       => divider
         );
 
-    u_miso_sync : entity work.synchronizer
+    inst_miso_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -164,7 +164,7 @@ begin
             o_d   => miso_sync
         );
 
-    u_master : entity work.spi_master
+    inst_master : entity work.spi_master
         generic map (
             divider_width => 16,
             word_width    => 12
@@ -189,7 +189,7 @@ begin
             i_miso      => miso_sync(0)
         );
 
-    p_frame : process (i_clk) is
+    proc_frame : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -253,6 +253,6 @@ begin
             end if;
         end if;
 
-    end process p_frame;
+    end process proc_frame;
 
 end architecture rtl;

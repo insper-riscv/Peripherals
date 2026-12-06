@@ -113,7 +113,7 @@ begin
                                  and unsigned(i_data_in) = to_unsigned(n, 32) else
                         '0';
 
-        u_gateway : entity work.plic_gateway
+        inst_gateway : entity work.plic_gateway
             port map (
                 i_clk      => i_clk,
                 i_rst      => i_rst,
@@ -125,7 +125,7 @@ begin
 
     end generate gen_sources;
 
-    u_arbiter : entity work.plic_arbiter
+    inst_arbiter : entity work.plic_arbiter
         generic map (
             n_sources     => n_sources,
             priority_bits => priority_bits,
@@ -145,7 +145,7 @@ begin
     -- ---------------------------------------------------------------------------
     -- Escrita de prioridade, habilitação e limiar
     -- ---------------------------------------------------------------------------
-    p_write_regs : process (i_clk) is
+    proc_write_regs : process (i_clk) is
 
         -- Bit menos significativo da prioridade da fonte em exame dentro de priorities.
         variable lsb : natural range 0 to n_sources * priority_bits;
@@ -177,12 +177,12 @@ begin
             end if;
         end if;
 
-    end process p_write_regs;
+    end process proc_write_regs;
 
     -- ---------------------------------------------------------------------------
     -- Leitura combinacional por endereço
     -- ---------------------------------------------------------------------------
-    p_read_mux : process (addr, priorities, pending, enable_reg, threshold, winner_id) is
+    proc_read_mux : process (addr, priorities, pending, enable_reg, threshold, winner_id) is
 
         -- Bit menos significativo da prioridade da fonte em exame dentro de priorities.
         variable lsb : natural range 0 to n_sources * priority_bits;
@@ -215,6 +215,6 @@ begin
 
         end loop;
 
-    end process p_read_mux;
+    end process proc_read_mux;
 
 end architecture rtl;

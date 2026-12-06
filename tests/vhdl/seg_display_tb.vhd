@@ -67,7 +67,7 @@ architecture rtl of seg_display_tb is
 
 begin
 
-    u_dut : entity work.seg_display
+    inst_dut : entity work.seg_display
         generic map (
             digits        => digits,
             active_low    => active_low,

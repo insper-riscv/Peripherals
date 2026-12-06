@@ -92,7 +92,7 @@ begin
     o_right <= word_chan;
     o_word  <= word;
 
-    p_capture : process (i_clk) is
+    proc_capture : process (i_clk) is
 
         -- Palavra formada com o bit recém-amostrado.
         variable raw : std_logic_vector(31 downto 0);
@@ -145,6 +145,6 @@ begin
             end if;
         end if;
 
-    end process p_capture;
+    end process proc_capture;
 
 end architecture rtl;

@@ -43,7 +43,7 @@ architecture rtl of eth_pulse_cdc is
 
 begin
 
-    p_toggle : process (i_src_clk) is
+    proc_toggle : process (i_src_clk) is
     begin
 
         if rising_edge(i_src_clk) then
@@ -54,9 +54,9 @@ begin
             end if;
         end if;
 
-    end process p_toggle;
+    end process proc_toggle;
 
-    u_sync : entity work.synchronizer
+    inst_sync : entity work.synchronizer
         generic map (
             stages     => sync_stages,
             data_width => 1
@@ -68,7 +68,7 @@ begin
             o_d   => toggle_sync
         );
 
-    p_edge : process (i_dst_clk) is
+    proc_edge : process (i_dst_clk) is
     begin
 
         if rising_edge(i_dst_clk) then
@@ -79,7 +79,7 @@ begin
             end if;
         end if;
 
-    end process p_edge;
+    end process proc_edge;
 
     o_pulse <= toggle_sync(0) xor toggle_prev;
 

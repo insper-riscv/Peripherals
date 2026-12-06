@@ -202,7 +202,7 @@ begin
         report "video: três canais devem caber em 32 bits"
         severity failure;
 
-    u_rst_sync : entity work.synchronizer
+    inst_rst_sync : entity work.synchronizer
         port map (
             i_clk => i_pixel_clk,
             i_rst => '0',
@@ -212,7 +212,7 @@ begin
 
     pix_rst <= pix_rst_vec(0);
 
-    u_enable_sync : entity work.synchronizer
+    inst_enable_sync : entity work.synchronizer
         port map (
             i_clk => i_pixel_clk,
             i_rst => pix_rst,
@@ -222,7 +222,7 @@ begin
 
     enable_pix <= enable_pix_vec(0);
 
-    u_frame_sync : entity work.synchronizer
+    inst_frame_sync : entity work.synchronizer
         generic map (
             data_width => 2
         )
@@ -233,7 +233,7 @@ begin
             o_d   => frame_sys
         );
 
-    u_regs : entity work.video_regs
+    inst_regs : entity work.video_regs
         generic map (
             fb_width     => fb_width,
             fb_height    => fb_height,
@@ -262,7 +262,7 @@ begin
             o_pal_addr => pal_waddr
         );
 
-    u_fb_ram : entity work.video_dpram
+    inst_fb_ram : entity work.video_dpram
         generic map (
             lanes      => 4,
             lane_width => 8,
@@ -283,7 +283,7 @@ begin
         pal_we_vec(0) <= pal_we;
         pal_wdata     <= wdata(COLOR_BITS - 1 downto 0);
 
-        u_pal_ram : entity work.video_dpram
+        inst_pal_ram : entity work.video_dpram
             generic map (
                 lanes      => 1,
                 lane_width => COLOR_BITS,
@@ -307,7 +307,7 @@ begin
         pal_rdata  <= (others => '0');
     end generate gen_no_palette;
 
-    u_timing : entity work.video_timing
+    inst_timing : entity work.video_timing
         generic map (
             fb_width        => fb_width,
             fb_height       => fb_height,
@@ -338,7 +338,7 @@ begin
             o_fb_y    => fb_y
         );
 
-    u_scanout : entity work.video_scanout
+    inst_scanout : entity work.video_scanout
         generic map (
             fb_width     => fb_width,
             fb_height    => fb_height,
@@ -365,7 +365,7 @@ begin
             o_vs       => scan_vs
         );
 
-    u_vga : entity work.video_vga
+    inst_vga : entity work.video_vga
         generic map (
             channel_bits    => channel_bits,
             h_sync_positive => h_sync_positive,

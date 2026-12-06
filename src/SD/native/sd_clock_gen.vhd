@@ -56,7 +56,7 @@ begin
     o_rise <= tick and i_run and not sclk;
     o_fall <= tick and sclk;
 
-    p_clock : process (i_clk) is
+    proc_clock : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -73,6 +73,6 @@ begin
             end if;
         end if;
 
-    end process p_clock;
+    end process proc_clock;
 
 end architecture rtl;

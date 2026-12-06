@@ -173,7 +173,7 @@ begin
                  reg_delay_long when is_slow_command(head_word(8), head_word(7 downto 0)) else
                  reg_delay;
 
-    u_regs : entity work.lcd_regs
+    inst_regs : entity work.lcd_regs
         generic map (
             data_width       => data_width,
             fifo_depth       => fifo_depth,
@@ -206,7 +206,7 @@ begin
             o_lcd_blon      => o_lcd_blon
         );
 
-    u_fifo : entity work.uart_fifo
+    inst_fifo : entity work.uart_fifo
         generic map (
             data_width => 9,
             depth      => fifo_depth
@@ -225,7 +225,7 @@ begin
             o_level         => fifo_level
         );
 
-    u_init : entity work.lcd_init
+    inst_init : entity work.lcd_init
         generic map (
             clk_freq_hz  => clk_freq_hz,
             enabled      => auto_init,
@@ -243,7 +243,7 @@ begin
             o_busy      => init_busy
         );
 
-    u_busy_sync : entity work.synchronizer
+    inst_busy_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -255,7 +255,7 @@ begin
             o_d   => busy_flag
         );
 
-    u_phy : entity work.lcd_phy
+    inst_phy : entity work.lcd_phy
         generic map (
             setup_cycles   => ns_to_cycles(setup_ns, clk_freq_hz),
             pulse_cycles   => ns_to_cycles(pulse_ns, clk_freq_hz),

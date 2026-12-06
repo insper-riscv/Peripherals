@@ -147,7 +147,7 @@ begin
     o_irq      <= ctrl_irq or spi_irq or uart_irq;
     o_wm_cs_n  <= spi_cs_n(0);
 
-    u_ctrl : entity work.wifi_regs
+    inst_ctrl : entity work.wifi_regs
         generic map (
             reset_pulse_cycles => clock_hz / 1000 * reset_pulse_ms,
             run_at_reset       => run_at_reset
@@ -166,7 +166,7 @@ begin
             o_wm_gpio0_oe => o_wm_gpio0_oe
         );
 
-    u_spi : entity work.spi
+    inst_spi : entity work.spi
         generic map (
             clock_hz      => clock_hz,
             reset_sclk_hz => spi_reset_sclk_hz,
@@ -191,7 +191,7 @@ begin
             o_cs_n     => spi_cs_n
         );
 
-    u_uart : entity work.uart
+    inst_uart : entity work.uart
         generic map (
             data_width       => XLEN,
             baud_freq        => uart_baud_freq,

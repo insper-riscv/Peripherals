@@ -53,7 +53,7 @@ begin
     low      <= crc32_nibble(crc, i_nibble);
     next_crc <= crc32_nibble(low, i_nibble_hi) when i_wide = '1' else low;
 
-    p_crc : process (i_clk) is
+    proc_crc : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -64,7 +64,7 @@ begin
             end if;
         end if;
 
-    end process p_crc;
+    end process proc_crc;
 
     o_crc        <= crc;
     o_residue_ok <= '1' when crc = CRC_RESIDUE else '0';

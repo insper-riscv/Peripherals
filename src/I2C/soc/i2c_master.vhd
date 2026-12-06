@@ -121,7 +121,7 @@ architecture rtl of i2c_master is
 
 begin
 
-    u_sync : entity work.synchronizer
+    inst_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 2
@@ -145,7 +145,7 @@ begin
                        and (i_data_in(CMD_START_BIT) = '1' or core_active = '1')
               else '0';
 
-    u_core : entity work.i2c_core
+    inst_core : entity work.i2c_core
         port map (
             i_clk        => i_clk,
             i_rst        => i_rst,
@@ -172,7 +172,7 @@ begin
         );
 
     -- Registradores de configuração e bits sticky de estado.
-    p_regs : process (i_clk) is
+    proc_regs : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -231,7 +231,7 @@ begin
             end if;
         end if;
 
-    end process p_regs;
+    end process proc_regs;
 
     status_word(ST_BUSY_BIT)       <= core_busy or core_done;
     status_word(ST_BUS_ACTIVE_BIT) <= core_active;
@@ -242,7 +242,7 @@ begin
     status_word(word_t'high downto ST_REJECTED_BIT + 1) <= (others => '0');
 
     -- Leitura combinacional por endereço.
-    p_read : process (all) is
+    proc_read : process (all) is
     begin
 
         read_word <= (others => '0');
@@ -265,7 +265,7 @@ begin
 
         end case;
 
-    end process p_read;
+    end process proc_read;
 
     o_data_out <= read_word when i_read = '1' else (others => '0');
 

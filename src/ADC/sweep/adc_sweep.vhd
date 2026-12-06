@@ -111,7 +111,7 @@ begin
     o_divider       <= divider;
     o_irq           <= irq_enable and sweep_done;
 
-    p_sweep : process (i_clk) is
+    proc_sweep : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -178,9 +178,9 @@ begin
             end if;
         end if;
 
-    end process p_sweep;
+    end process proc_sweep;
 
-    p_readback : process (i_address, channels, enable, irq_enable, state, sweep_done, valid, divider) is
+    proc_readback : process (i_address, channels, enable, irq_enable, state, sweep_done, valid, divider) is
 
         -- Valor montado para o registrador selecionado.
         variable value : word_t;
@@ -207,6 +207,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

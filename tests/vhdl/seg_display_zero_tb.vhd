@@ -41,7 +41,7 @@ architecture rtl of seg_display_zero_tb is
 
 begin
 
-    u_dut : entity work.seg_display
+    inst_dut : entity work.seg_display
         generic map (
             digits => 0
         )

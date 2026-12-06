@@ -84,7 +84,7 @@ begin
     o_cmd_eop     <= cmd_eop;
     o_cmd_ready   <= cmd_ready;
 
-    u_dut : entity work.max10_adc
+    inst_dut : entity work.max10_adc
         generic map (
             clk_freq  => clk_freq,
             scan_freq => scan_freq
@@ -108,7 +108,7 @@ begin
             i_rsp_data    => rsp_data
         );
 
-    u_model : entity work.max10_adc_core_model
+    inst_model : entity work.max10_adc_core_model
         generic map (
             conversion_cycles => conversion_cycles,
             rsp_late          => rsp_late

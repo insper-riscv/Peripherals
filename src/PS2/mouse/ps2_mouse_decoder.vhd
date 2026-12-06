@@ -139,7 +139,7 @@ begin
     next_dy <= axis_delta(byte0(PKT_Y_SIGN_BIT), byte0(PKT_Y_OVERFLOW_BIT), i_rx_data);
 
     -- Máquina de estados, com prioridade para reset, reinício, erro e tempo limite.
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
         if rising_edge(i_clk) then
             o_packet_valid <= '0';
@@ -231,6 +231,6 @@ begin
                 end case;
             end if;
         end if;
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

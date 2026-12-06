@@ -169,7 +169,7 @@ begin
                    '0';
 
     -- Próximo valor do ponteiro: escrita válida carrega, leitura do dado avança com volta ao início.
-    p_pointer : process (all) is
+    proc_pointer : process (all) is
     begin
 
         rd_next <= rd_ptr;
@@ -184,7 +184,7 @@ begin
             end if;
         end if;
 
-    end process p_pointer;
+    end process proc_pointer;
 
     o_rd_addr   <= std_logic_vector(rd_next);
     o_start_tog <= start_tog;
@@ -194,7 +194,7 @@ begin
     o_irq       <= (frame_irq and frame_ready) or (error_irq and error_flag);
 
     -- Leitura combinacional dos registradores.
-    p_read : process (all) is
+    proc_read : process (all) is
     begin
 
         o_data_out <= (others => '0');
@@ -232,9 +232,9 @@ begin
                 null;
         end case;
 
-    end process p_read;
+    end process proc_read;
 
-    p_write : process (i_clk) is
+    proc_write : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -345,6 +345,6 @@ begin
             end if;
         end if;
 
-    end process p_write;
+    end process proc_write;
 
 end architecture rtl;

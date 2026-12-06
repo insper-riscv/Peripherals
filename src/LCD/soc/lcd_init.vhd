@@ -109,7 +109,7 @@ begin
     o_start    <= '1' when state = ST_SEND and i_phy_ready = '1' else '0';
     o_busy     <= '0' when state = ST_DONE else '1';
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -156,6 +156,6 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

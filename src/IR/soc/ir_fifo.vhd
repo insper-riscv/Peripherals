@@ -86,7 +86,7 @@ begin
     o_pop_data <= memory(rd_ptr) when count > 0 else (others => '0');
 
     -- Ponteiros, contador e memória.
-    p_storage : process (i_clk) is
+    proc_storage : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -112,6 +112,6 @@ begin
             end if;
         end if;
 
-    end process p_storage;
+    end process proc_storage;
 
 end architecture rtl;

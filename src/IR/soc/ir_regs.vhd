@@ -126,7 +126,7 @@ begin
     o_enable <= en_r;
     o_ext_en <= ext_en_r;
 
-    u_fifo : entity work.ir_fifo
+    inst_fifo : entity work.ir_fifo
         generic map (
             data_width => FRAME_WIDTH,
             depth      => fifo_depth
@@ -148,7 +148,7 @@ begin
     o_irq <= (frame_ie_r and not empty) or (err_ie_r and (frame_err_r or overflow_r)) or (raw_ie_r and raw_new_r);
 
     -- Leitura combinacional de cada registrador.
-    p_read : process (i_address, en_r, frame_ie_r, err_ie_r, ext_en_r, raw_ie_r, empty, full, frame_err_r,
+    proc_read : process (i_address, en_r, frame_ie_r, err_ie_r, ext_en_r, raw_ie_r, empty, full, frame_err_r,
                       overflow_r, i_line_active, raw_new_r, level, frame_out, raw_mark_r, raw_space_r) is
         -- Palavra de leitura montada para o endereço atual.
         variable v : word_t;
@@ -183,10 +183,10 @@ begin
 
         o_data_out <= v;
 
-    end process p_read;
+    end process proc_read;
 
     -- Registradores de controle, bits pegajosos e larguras brutas.
-    p_regs : process (i_clk) is
+    proc_regs : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -244,6 +244,6 @@ begin
             end if;
         end if;
 
-    end process p_regs;
+    end process proc_regs;
 
 end architecture rtl;

@@ -49,7 +49,7 @@ architecture rtl of gpio_pads is
 
 begin
 
-    u_pads : component io_pad_bidir
+    inst_pads : component io_pad_bidir
         generic map (
             width => pin_count
         )

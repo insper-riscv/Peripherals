@@ -124,7 +124,7 @@ begin
     tx_ce   <= '1' when phase >= period - 1 else '0';
     o_tx_ce <= tx_ce;
 
-    p_phase : process (i_tx_clk) is
+    proc_phase : process (i_tx_clk) is
     begin
 
         if rising_edge(i_tx_clk) then
@@ -135,14 +135,14 @@ begin
             end if;
         end if;
 
-    end process p_phase;
+    end process proc_phase;
 
     -- A 1000 Mbit/s o nibble alto sai na borda de descida; abaixo disso repete-se o nibble baixo.
     tx_rise <= i_gmii_tx_en & i_gmii_txd(3 downto 0);
     tx_fall <= (i_gmii_tx_en xor i_gmii_tx_er) & i_gmii_txd(7 downto 4) when gigabit = '1' else
                (i_gmii_tx_en xor i_gmii_tx_er) & i_gmii_txd(3 downto 0);
 
-    u_tx_ddr : entity work.eth_ddr_out
+    inst_tx_ddr : entity work.eth_ddr_out
         generic map (
             width => 5
         )
@@ -157,14 +157,14 @@ begin
 
         -- Com TXC deslocado, os níveis passam por um registrador do clock deslocado, que os recebe 90 graus
         -- depois de lançados por i_tx_clk e os entrega ao registrador DDR um ciclo de TXC depois.
-        p_txc_pair : process (i_tx_clk_dly) is
+        proc_txc_pair : process (i_tx_clk_dly) is
         begin
 
             if rising_edge(i_tx_clk_dly) then
                 txc_pair <= txc_high_h & txc_high_l;
             end if;
 
-        end process p_txc_pair;
+        end process proc_txc_pair;
 
     else generate
 
@@ -172,7 +172,7 @@ begin
 
     end generate g_txc_shifted;
 
-    u_txc_ddr : entity work.eth_ddr_out
+    inst_txc_ddr : entity work.eth_ddr_out
         generic map (
             width => 1
         )
@@ -189,7 +189,7 @@ begin
 
     rx_pins <= i_rgmii_rx_ctl & i_rgmii_rxd;
 
-    u_rx_ddr : entity work.eth_ddr_in
+    inst_rx_ddr : entity work.eth_ddr_in
         generic map (
             width => 5
         )

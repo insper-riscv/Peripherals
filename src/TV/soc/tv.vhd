@@ -159,7 +159,7 @@ architecture rtl of tv is
 
 begin
 
-    u_rst_sync : entity work.synchronizer
+    inst_rst_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -171,7 +171,7 @@ begin
             o_d   => rst27
         );
 
-    u_start_sync : entity work.synchronizer
+    inst_start_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -184,7 +184,7 @@ begin
         );
 
     -- Toggles de fim de captura e de erro, e borda do pedido de captura.
-    p_td_toggles : process (i_td_clk27) is
+    proc_td_toggles : process (i_td_clk27) is
     begin
 
         if rising_edge(i_td_clk27) then
@@ -193,12 +193,12 @@ begin
             err_tog    <= err_tog xor rx_error;
         end if;
 
-    end process p_td_toggles;
+    end process proc_td_toggles;
 
     start_pulse <= start_sync(0) xor start_prev;
     to_sys      <= err_tog & done_tog & present27;
 
-    u_sys_sync : entity work.synchronizer
+    inst_sys_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 3
@@ -210,7 +210,7 @@ begin
             o_d   => from_td
         );
 
-    u_rx : entity work.tv_bt656_rx
+    inst_rx : entity work.tv_bt656_rx
         generic map (
             check_protection => check_protection,
             present_cycles   => present_cycles
@@ -231,7 +231,7 @@ begin
             o_cr          => rx_cr
         );
 
-    u_capture : entity work.tv_capture
+    inst_capture : entity work.tv_capture
         generic map (
             fb_width   => fb_width,
             fb_height  => fb_height,
@@ -266,7 +266,7 @@ begin
             o_cr          => cap_cr
         );
 
-    u_color : entity work.tv_color
+    inst_color : entity work.tv_color
         generic map (
             idx_bits => IDX_BITS
         )
@@ -283,7 +283,7 @@ begin
             o_wdata  => mem_wdata
         );
 
-    u_frame : entity work.video_dpram
+    inst_frame : entity work.video_dpram
         generic map (
             lanes      => 4,
             lane_width => 8,
@@ -300,7 +300,7 @@ begin
             o_rdata => mem_rdata
         );
 
-    u_regs : entity work.tv_regs
+    inst_regs : entity work.tv_regs
         generic map (
             fb_width   => fb_width,
             fb_height  => fb_height,

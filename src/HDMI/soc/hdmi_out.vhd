@@ -68,7 +68,7 @@ begin
 
     lit_vec <= (others => i_lit);
 
-    p_output : process (i_clk) is
+    proc_output : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -85,6 +85,6 @@ begin
             end if;
         end if;
 
-    end process p_output;
+    end process proc_output;
 
 end architecture rtl;

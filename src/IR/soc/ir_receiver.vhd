@@ -95,7 +95,7 @@ begin
     pin_vec <= (0 => i_irda_rxd);
     rx_rst  <= i_rst or not enable;
 
-    u_sync : entity work.synchronizer
+    inst_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -107,7 +107,7 @@ begin
             o_d   => line_sync
         );
 
-    u_meter : entity work.ir_pulse_meter
+    inst_meter : entity work.ir_pulse_meter
         generic map (
             glitch_cycles  => us_to_cycles(clk_freq_hz, glitch_us),
             timeout_cycles => us_to_cycles(clk_freq_hz, timeout_us),
@@ -124,7 +124,7 @@ begin
             o_active     => line_active
         );
 
-    u_decoder : entity work.ir_nec_decoder
+    inst_decoder : entity work.ir_nec_decoder
         generic map (
             clk_freq_hz       => clk_freq_hz,
             tolerance_percent => tolerance_percent
@@ -145,7 +145,7 @@ begin
             o_error       => frame_error
         );
 
-    u_regs : entity work.ir_regs
+    inst_regs : entity work.ir_regs
         generic map (
             fifo_depth => fifo_depth,
             raw_enable => raw_enable

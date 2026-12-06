@@ -111,7 +111,7 @@ begin
     gen_jtag : if backend = "jtag" generate
     begin
 
-        u_jtag_uart : entity work.jtag_uart
+        inst_jtag_uart : entity work.jtag_uart
             generic map (
                 log2_depth => log2_depth
             )
@@ -146,7 +146,7 @@ begin
         signal uart_rx : std_logic;
     begin
 
-        u_uart : entity work.uart
+        inst_uart : entity work.uart
             generic map (
                 baud_freq     => baud_freq,
                 baud_limit    => baud_limit,

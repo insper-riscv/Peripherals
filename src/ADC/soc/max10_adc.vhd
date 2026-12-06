@@ -150,7 +150,7 @@ begin
     start_wanted <= ctrl_enable and (manual_start or (ctrl_continuous and due));
     seq_start    <= start_wanted and not seq_busy;
 
-    u_sequencer : entity work.max10_adc_sequencer
+    inst_sequencer : entity work.max10_adc_sequencer
         port map (
             i_clk            => i_clk,
             i_rst            => i_rst,
@@ -172,7 +172,7 @@ begin
         );
 
     -- Registradores de configuração, contador do período e bits sticky de estado.
-    p_regs : process (i_clk) is
+    proc_regs : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -227,10 +227,10 @@ begin
             end if;
         end if;
 
-    end process p_regs;
+    end process proc_regs;
 
     -- Canal que uma leitura do ciclo seleciona.
-    p_read_channel : process (i_address) is
+    proc_read_channel : process (i_address) is
         -- Endereço como inteiro.
         variable v_address : natural;
     begin
@@ -242,10 +242,10 @@ begin
             read_channel <= ADC_CHANNELS;
         end if;
 
-    end process p_read_channel;
+    end process proc_read_channel;
 
     -- Resultados dos canais e seus flags de conversão.
-    p_samples : process (i_clk) is
+    proc_samples : process (i_clk) is
         -- Canal da amostra que chegou.
         variable v_channel : natural;
     begin
@@ -279,7 +279,7 @@ begin
             end if;
         end if;
 
-    end process p_samples;
+    end process proc_samples;
 
     o_irq <= st_done and ctrl_irq_en;
 
@@ -289,7 +289,7 @@ begin
     status_word(word_t'high downto ST_LATE_BIT + 1) <= (others => '0');
 
     -- Leitura combinacional por endereço.
-    p_read : process (all) is
+    proc_read : process (all) is
     begin
 
         read_word <= (others => '0');
@@ -316,7 +316,7 @@ begin
             end case;
         end if;
 
-    end process p_read;
+    end process proc_read;
 
     o_data_out <= read_word when i_read = '1' else (others => '0');
 

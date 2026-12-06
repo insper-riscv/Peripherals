@@ -82,7 +82,7 @@ begin
 
     reset_n <= not i_rst;
 
-    u_core : component max10_adc_core
+    inst_core : component max10_adc_core
         port map (
             adc_pll_clock_clk      => i_adc_clk,
             adc_pll_locked_export  => i_adc_locked,

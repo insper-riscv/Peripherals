@@ -78,7 +78,7 @@ architecture rtl of seg_display_shell is
 
 begin
 
-    u_vjtag : entity work.virtual_jtag
+    inst_vjtag : entity work.virtual_jtag
         generic map (
             instance_index      => 2,
             auto_instance_index => "NO",
@@ -95,7 +95,7 @@ begin
             o_state_uir => st_uir
         );
 
-    u_display : entity work.seg_display
+    inst_display : entity work.seg_display
         generic map (
             digits        => digits,
             active_low    => active_low,

@@ -109,7 +109,7 @@ begin
         signal phase : natural range 0 to tick_cycles - 1;
     begin
 
-        p_phase : process (i_rst, i_clk) is
+        proc_phase : process (i_rst, i_clk) is
         begin
 
             if i_rst = '1' then
@@ -122,12 +122,12 @@ begin
                 end if;
             end if;
 
-        end process p_phase;
+        end process proc_phase;
 
         tick <= '1' when phase = tick_cycles - 1 else '0';
     end generate gen_tick_divided;
 
-    u_mtime : entity work.counter64
+    inst_mtime : entity work.counter64
         generic map (
             width => 64
         )
@@ -143,7 +143,7 @@ begin
             o_wrap  => open
         );
 
-    u_msip : entity work.generic_register
+    inst_msip : entity work.generic_register
         generic map (
             data_width => 1
         )
@@ -156,7 +156,7 @@ begin
         );
 
     -- O mtimecmp reinicia com todos os bits em '1', o que mantém o MTIP baixo.
-    u_cmp_lo : entity work.clearable_register
+    inst_cmp_lo : entity work.clearable_register
         generic map (
             data_width  => 32,
             clear_value => '1'
@@ -169,7 +169,7 @@ begin
             o_d      => cmp_lo
         );
 
-    u_cmp_hi : entity work.clearable_register
+    inst_cmp_hi : entity work.clearable_register
         generic map (
             data_width  => 32,
             clear_value => '1'
@@ -186,7 +186,7 @@ begin
     o_mtime  <= mtime;
     mtimecmp <= cmp_hi & cmp_lo;
 
-    u_ge : entity work.alu_ge_unsigned
+    inst_ge : entity work.alu_ge_unsigned
         generic map (
             data_width => 64
         )
@@ -196,7 +196,7 @@ begin
             o_ge       => timer_ge
         );
 
-    u_mtip : entity work.flip_flop
+    inst_mtip : entity work.flip_flop
         port map (
             i_d      => timer_ge,
             o_d      => timer_irq,

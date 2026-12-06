@@ -129,7 +129,7 @@ begin
 
     o_irq <= ((not rx_fifo_empty) and rx_irq_enable) or ((rx_overflow or rx_error) and err_irq_enable);
 
-    u_host : entity work.ps2_host
+    inst_host : entity work.ps2_host
         generic map (
             filter_cycles  => filter_cycles,
             inhibit_cycles => inhibit_cycles,
@@ -148,7 +148,7 @@ begin
             o_tx_ready => phy_tx_ready
         );
 
-    u_rx_fifo : entity work.uart_fifo
+    inst_rx_fifo : entity work.uart_fifo
         generic map (
             data_width => 8,
             depth      => rx_fifo_depth
@@ -167,7 +167,7 @@ begin
             o_level         => rx_fifo_level
         );
 
-    p_registers : process (i_rst, i_clk) is
+    proc_registers : process (i_rst, i_clk) is
     begin
 
         if i_rst = '1' then
@@ -208,9 +208,9 @@ begin
             end if;
         end if;
 
-    end process p_registers;
+    end process proc_registers;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, rx_fifo_data, rx_fifo_empty, rx_fifo_full, rx_fifo_level, phy_tx_ready,
                           rx_overflow, rx_error, tx_dropped, rx_irq_enable, err_irq_enable
                          ) is
@@ -251,6 +251,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

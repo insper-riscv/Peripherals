@@ -41,7 +41,7 @@ begin
 
     o_crc <= crc;
 
-    p_crc : process (i_clk) is
+    proc_crc : process (i_clk) is
 
         -- Bit que realimenta o registrador.
         variable feedback : std_logic;
@@ -62,6 +62,6 @@ begin
             end if;
         end if;
 
-    end process p_crc;
+    end process proc_crc;
 
 end architecture rtl;

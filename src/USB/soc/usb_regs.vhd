@@ -126,7 +126,7 @@ begin
     o_dack       <= dack;
     o_irq        <= '1' when (int_level and irq_mask) /= "00" else '0';
 
-    process (i_clk) is
+    proc_regs : process (i_clk) is
     begin
         if rising_edge(i_clk) then
             if i_rst = '1' then
@@ -162,9 +162,9 @@ begin
                 end if;
             end if;
         end if;
-    end process;
+    end process proc_regs;
 
-    process (all) is
+    proc_read : process (all) is
     begin
         o_data_out <= (others => '0');
         if i_read = '1' then
@@ -189,6 +189,6 @@ begin
                     null;
             end case;
         end if;
-    end process;
+    end process proc_read;
 
 end architecture rtl;

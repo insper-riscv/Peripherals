@@ -39,7 +39,7 @@ architecture rtl of gpio_input_low_tb is
 
 begin
 
-    u_dut : entity work.gpio_input
+    inst_dut : entity work.gpio_input
         generic map (
             width      => 32,
             active_low => x"00000005"

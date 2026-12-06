@@ -95,7 +95,7 @@ begin
     o_clk1 <= to_x01(clk1);
     o_dat1 <= to_x01(dat1);
 
-    u_channel0 : entity work.ps2_host
+    inst_channel0 : entity work.ps2_host
         generic map (
             filter_cycles  => filter_cycles,
             inhibit_cycles => inhibit_cycles,
@@ -114,7 +114,7 @@ begin
             o_tx_ready => o_tx_ready0
         );
 
-    u_channel1 : entity work.ps2_host
+    inst_channel1 : entity work.ps2_host
         generic map (
             filter_cycles  => filter_cycles,
             inhibit_cycles => inhibit_cycles,

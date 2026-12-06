@@ -65,7 +65,7 @@ begin
     o_ms_clk <= to_x01(clk);
     o_ms_dat <= to_x01(dat);
 
-    u_dut : entity work.ps2_mouse_top
+    inst_dut : entity work.ps2_mouse_top
         generic map (
             data_width            => data_width,
             filter_cycles         => 4,

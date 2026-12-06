@@ -94,7 +94,7 @@ begin
         c0 <= i_hsync when lane = 0 else '0';
         c1 <= i_vsync when lane = 0 else '0';
 
-        u_encoder : entity work.tmds_encoder
+        inst_encoder : entity work.tmds_encoder
             port map (
                 i_clk => i_clk_pixel,
                 i_rst => i_rst,
@@ -112,7 +112,7 @@ begin
     gen_serializers : for lane in 0 to DATA_LANES generate
     begin
 
-        u_serializer : entity work.tmds_serializer
+        inst_serializer : entity work.tmds_serializer
             port map (
                 i_clk_pixel => i_clk_pixel,
                 i_clk_x5    => i_clk_x5,
@@ -126,7 +126,7 @@ begin
     drive_h <= lane_h xor lane_invert;
     drive_l <= lane_l xor lane_invert;
 
-    u_ddr : entity work.tmds_ddr_out
+    inst_ddr : entity work.tmds_ddr_out
         generic map (
             width         => DATA_LANES + 1,
             device_family => device_family

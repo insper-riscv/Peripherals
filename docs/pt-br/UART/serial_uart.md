@@ -138,7 +138,7 @@ Nos cabeçalhos Arduino das quatro últimas placas o manual rotula `Arduino_IO0`
 O topo declara os quatro sinais como portas e os liga à UART por associação por nome, sem lógica própria.
 
 ```vhdl
-u_uart : entity work.uart
+inst_uart : entity work.uart
     generic map (
         has_flow_control => true
     )
