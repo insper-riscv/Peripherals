@@ -1,1 +1,1 @@
-"""Package GPIO of the peripheral tests."""
+"""Pacote GPIO dos testes de periféricos."""

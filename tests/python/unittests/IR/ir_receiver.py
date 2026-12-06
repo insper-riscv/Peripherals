@@ -1,4 +1,7 @@
-"""Infrared receiver: NEC frames, repeats, noise, raw widths, IRQ."""
+"""Testa o receptor infravermelho.
+
+Cobre quadros NEC, repeats, ruído, larguras brutas e IRQ.
+"""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -33,16 +36,16 @@ WIDTH_TOL = 3
 
 
 def eq(actual: int, expected: int, message: str = "") -> None:
-    """Fail the running test if two values differ.
+    """Falha o teste em andamento se dois valores diferem.
 
     Parameters
     ----------
     actual : int
-        The value observed.
+        O valor observado.
     expected : int
-        The value that was due.
+        O valor esperado.
     message : str
-        Text of the failure.
+        Texto da falha.
     """
     try:
         check_equal(actual, expected)
@@ -51,14 +54,14 @@ def eq(actual: int, expected: int, message: str = "") -> None:
 
 
 async def start(dut: IrDut, ctrl: int = CTRL_DEFAULT) -> None:
-    """Reset the design, idle the pin and enable the receiver.
+    """Reinicia o projeto, deixa o pino ocioso e habilita o receptor.
 
     Parameters
     ----------
     dut : IrDut
-        The design under test.
+        O projeto sob teste.
     ctrl : int
-        Value written to the control register.
+        Valor escrito no registrador de controle.
     """
     dut.i_irda_rxd.value = 1
     await bus.reset(dut, period_ns=PERIOD_NS)
@@ -67,51 +70,51 @@ async def start(dut: IrDut, ctrl: int = CTRL_DEFAULT) -> None:
 
 
 def word(address: int, command: int, flags: int = 0) -> int:
-    """Pack a frame as the data register shows it.
+    """Empacota um quadro como o registrador de dados o mostra.
 
     Parameters
     ----------
     address : int
-        Address of 16 bits.
+        Endereço de 16 bits.
     command : int
-        Command of 8 bits.
+        Comando de 8 bits.
     flags : int
-        Repeat and extended bits.
+        Bits de repeat e extended.
 
     Returns
     -------
     int
-        The data register value.
+        O valor do registrador de dados.
     """
     return address | (command << 16) | flags
 
 
 async def send(dut: IrDut, levels: list[nec.Level]) -> None:
-    """Play levels, wait the gap and let the logic settle.
+    """Toca os níveis, espera o intervalo e deixa a lógica assentar.
 
     Parameters
     ----------
     dut : IrDut
-        The design under test.
+        O projeto sob teste.
     levels : list[nec.Level]
-        Levels to play.
+        Níveis a tocar.
     """
     await nec.play(dut, levels, GAP_US)
     await bus.cycles(dut, SETTLE)
 
 
 async def level(dut: IrDut) -> int:
-    """Return the FIFO level from the status register.
+    """Devolve o nível da FIFO a partir do registrador de status.
 
     Parameters
     ----------
     dut : IrDut
-        The design under test.
+        O projeto sob teste.
 
     Returns
     -------
     int
-        Number of frames stored.
+        Número de quadros guardados.
     """
     status = await bus.read(dut, STATUS)
     return (status >> STAT_LEVEL_SHIFT) & 0xFF
@@ -119,7 +122,7 @@ async def level(dut: IrDut) -> int:
 
 @cocotb.test()
 async def test_reset_state(dut: IrDut) -> None:
-    """After reset the receiver is off, empty and quiet."""
+    """Verifica o receptor desligado, vazio e quieto após o reset."""
     await start(dut, 0)
     eq(await bus.read(dut, CTRL), 0, "ctrl")
     eq(int(dut.o_irq.value), 0, "irq")
@@ -129,7 +132,7 @@ async def test_reset_state(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_standard_frame(dut: IrDut) -> None:
-    """A frame with complemented address and command is decoded."""
+    """Verifica a decodificação do quadro com complemento."""
     await start(dut)
     await send(dut, nec.frame_levels(nec.frame_bytes(0x04, 0xA5, False)))
     status = await bus.read(dut, STATUS)
@@ -143,7 +146,7 @@ async def test_standard_frame(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_extended_frame(dut: IrDut) -> None:
-    """A 16-bit address frame is decoded as extended."""
+    """Verifica que o endereço de 16 bits sai como estendido."""
     await start(dut)
     await send(dut, nec.frame_levels(nec.frame_bytes(0x1234, 0x0F, True)))
     eq(await bus.read(dut, DATA), word(0x1234, 0x0F, FRAME_EXT), "frame")
@@ -151,7 +154,7 @@ async def test_extended_frame(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_extended_disabled(dut: IrDut) -> None:
-    """With the extended mode off the frame is an error."""
+    """Verifica que, sem o modo estendido, o quadro é um erro."""
     await start(dut, CTRL_EN | CTRL_FRAME_IE)
     await send(dut, nec.frame_levels(nec.frame_bytes(0x1234, 0x0F, True)))
     eq(await level(dut), 0, "no frame")
@@ -161,7 +164,7 @@ async def test_extended_disabled(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_repeat(dut: IrDut) -> None:
-    """Repeat codes repeat the address and command of the frame."""
+    """Verifica que os repeats repetem endereço e comando do quadro."""
     await start(dut)
     levels = nec.frame_levels(nec.frame_bytes(0x40, 0x12, False))
     await nec.play(dut, levels, 40000.0)
@@ -180,7 +183,7 @@ async def test_repeat(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_repeat_without_frame(dut: IrDut) -> None:
-    """A repeat code with no earlier frame is an error."""
+    """Verifica que um repeat sem quadro anterior é um erro."""
     await start(dut)
     await send(dut, nec.repeat_levels())
     eq(await level(dut), 0, "level")
@@ -190,7 +193,7 @@ async def test_repeat_without_frame(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_bad_complement(dut: IrDut) -> None:
-    """A command whose complement is wrong is dropped and flagged."""
+    """Verifica que um comando de complemento errado é descartado."""
     await start(dut)
     data = nec.frame_bytes(0x04, 0xA5, False)
     data[3] ^= 0x01
@@ -207,7 +210,7 @@ async def test_bad_complement(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_truncated_frame_recovers(dut: IrDut) -> None:
-    """A truncated frame times out, is flagged, and the next works."""
+    """Verifica que um quadro truncado expira e o próximo funciona."""
     await start(dut)
     levels = nec.frame_levels(nec.frame_bytes(0x04, 0xA5, False))
     await send(dut, levels[:30])
@@ -220,7 +223,7 @@ async def test_truncated_frame_recovers(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_wrong_widths(dut: IrDut) -> None:
-    """A bit space outside both ranges makes the frame malformed."""
+    """Verifica que um espaço fora das duas faixas malforma o quadro."""
     await start(dut)
     levels = nec.frame_levels(nec.frame_bytes(0x04, 0xA5, False))
     levels[7] = (False, 1100.0)
@@ -232,13 +235,13 @@ async def test_wrong_widths(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_jitter_and_glitches(dut: IrDut) -> None:
-    """Widths within the tolerance and short glitches still decode."""
+    """Verifica a decodificação com jitter na tolerância e glitches."""
     await start(dut)
     rng = seeded(0x1CE)
     for index in range(4):
         data = nec.frame_bytes(index * 17 + 1, 0xFF - index * 31, False)
         levels = nec.frame_levels(data, rng, 0.12)
-        # Glitches of 8 us, below the filter, in a mark and a space.
+        # Glitches de 8 us, abaixo do filtro, num mark e num espaço.
         mark = levels[6]
         space = levels[7]
         noisy = levels[:6]
@@ -255,7 +258,7 @@ async def test_jitter_and_glitches(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_noise_outside_frame(dut: IrDut) -> None:
-    """Pulses that are not a leader are ignored without an error."""
+    """Verifica que pulsos que não são líder são ignorados sem erro."""
     await start(dut)
     for width in (300.0, 1500.0, 3000.0, 20000.0):
         await send(dut, [(True, width)])
@@ -268,7 +271,7 @@ async def test_noise_outside_frame(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_disabled_ignores_frames(dut: IrDut) -> None:
-    """With the enable bit off nothing is decoded."""
+    """Verifica que, com o bit enable desligado, nada é decodificado."""
     await start(dut, 0)
     await send(dut, nec.frame_levels(nec.frame_bytes(0x04, 0xA5, False)))
     eq(await level(dut), 0, "level")
@@ -280,7 +283,7 @@ async def test_disabled_ignores_frames(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_flush_and_irq_mask(dut: IrDut) -> None:
-    """Flush empties the FIFO; the frame interrupt follows its mask."""
+    """Verifica o flush da FIFO e a máscara da interrupção."""
     await start(dut, CTRL_EN)
     await send(dut, nec.frame_levels(nec.frame_bytes(0x04, 0xA5, False)))
     eq(await level(dut), 1, "level")
@@ -297,7 +300,7 @@ async def test_flush_and_irq_mask(dut: IrDut) -> None:
 
 @cocotb.test()
 async def test_raw_widths(dut: IrDut) -> None:
-    """The raw registers hold the last mark and space, in cycles."""
+    """Verifica que os registradores brutos guardam mark e espaço."""
     await start(dut)
     await bus.write(dut, STATUS, STAT_RAW_NEW)
     await nec.play(dut, [(True, 1000.0), (False, 2500.0), (True, 700.0)])

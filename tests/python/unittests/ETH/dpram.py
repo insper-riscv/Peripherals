@@ -1,4 +1,4 @@
-"""Dual-clock memory: write at one clock, read at another."""
+"""Memória de dois relógios: escreve em um e lê em outro."""
 
 import cocotb
 from cocotb.triggers import RisingEdge
@@ -15,12 +15,12 @@ SETTLE_EDGES = 3
 
 
 async def start(dut: Dut) -> None:
-    """Start both clocks and idle the ports.
+    """Inicia os dois relógios e deixa as portas ociosas.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     """
     start_clocks((dut.i_wclk, WRITE_NS), (dut.i_rclk, READ_NS))
     dut.i_we.value = 0
@@ -31,19 +31,19 @@ async def start(dut: Dut) -> None:
 
 
 async def read_at(dut: Dut, address: int) -> int:
-    """Read one address, with the latency of one read clock.
+    """Lê um endereço, com a latência de um relógio de leitura.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     address : int
-        Address to read.
+        Endereço a ler.
 
     Returns
     -------
     int
-        The word the memory returns.
+        A palavra que a memória devolve.
     """
     dut.i_raddr.value = address
     for _ in range(SETTLE_EDGES):
@@ -53,7 +53,7 @@ async def read_at(dut: Dut, address: int) -> int:
 
 @cocotb.test()
 async def test_write_then_read(dut: Dut) -> None:
-    """Every written word reads back, and an overwrite replaces it."""
+    """Toda palavra escrita volta na leitura; a sobrescrita a troca."""
     await start(dut)
     rng = seeded(1)
     words = [rng.getrandbits(32) for _ in range(WORDS)]
@@ -76,7 +76,7 @@ async def test_write_then_read(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_write_enable(dut: Dut) -> None:
-    """Without the write enable the memory keeps its content."""
+    """Sem o habilitador de escrita a memória mantém o conteúdo."""
     await start(dut)
     dut.i_waddr.value = 100
     dut.i_wdata.value = 0x1234

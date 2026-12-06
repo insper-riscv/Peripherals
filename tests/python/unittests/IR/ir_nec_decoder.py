@@ -1,4 +1,4 @@
-"""NEC decoder of the infrared receiver, driven by pulse measures."""
+"""Testa o decodificador NEC, conduzido por medidas de pulso."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -13,34 +13,33 @@ TWO_ERRORS = 2
 
 
 class Seen:
-    """Frames and errors the decoder reported.
+    """Guarda os quadros e os erros que o decodificador reportou.
 
     Attributes
     ----------
     frames : list[tuple[int, int, int, int]]
-        Each frame as (address, command, repeat, extended).
+        Cada quadro como (endereço, comando, repeat, extended).
     errors : int
-        Number of error pulses.
+        Número de pulsos de erro.
     """
 
     def __init__(self) -> None:
-        """Start with nothing seen."""
         self.frames: list[tuple[int, int, int, int]] = []
         self.errors = 0
 
 
 async def start(dut: Dut) -> Seen:
-    """Reset the decoder and start the monitor.
+    """Reinicia o decodificador e inicia o monitor.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
 
     Returns
     -------
     Seen
-        What the monitor collects.
+        O que o monitor coleta.
     """
     seen = Seen()
     dut.i_event.value = 0
@@ -70,15 +69,15 @@ async def start(dut: Dut) -> Seen:
 
 
 async def feed(dut: Dut, levels: list[nec.Level]) -> None:
-    """Send each level as one measure event, then let the logic settle.
+    """Envia cada nível como evento de medida e deixa a lógica assentar.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
     levels : list[nec.Level]
-        Levels as (mark, width in cycles); the first is a space event
-        of the idle line, as the meter reports after a reset.
+        Níveis como (mark, largura em ciclos); o primeiro é um evento
+        de espaço da linha ociosa, como o medidor reporta após o reset.
     """
     for mark, width in levels:
         dut.i_event.value = 1
@@ -95,7 +94,7 @@ async def feed(dut: Dut, levels: list[nec.Level]) -> None:
 
 @cocotb.test()
 async def test_frames(dut: Dut) -> None:
-    """Standard, extended and repeat frames are decoded."""
+    """Verifica a decodificação dos quadros padrão e repeat."""
     seen = await start(dut)
     await feed(dut, [(False, 50000)])
     await feed(dut, nec.frame_levels(nec.frame_bytes(0x20, 0x3C, False)))
@@ -117,11 +116,11 @@ async def test_frames(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_tolerance_edges(dut: Dut) -> None:
-    """A bit space at the edge of the tolerance passes, beyond fails."""
+    """Verifica o espaço no limite da tolerância e além dela."""
     seen = await start(dut)
     data = nec.frame_bytes(0x20, 0x3C, False)
     levels = nec.frame_levels(data)
-    # The first bit space is a zero of one unit; the limit is 25 %.
+    # O primeiro espaço de bit é um zero de uma unidade; limite de 25 %.
     levels[3] = (False, UNIT * 1.24)
     await feed(dut, levels)
     check(len(seen.frames) == 1 and seen.errors == 0, "inside")
@@ -132,7 +131,7 @@ async def test_tolerance_edges(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_timeout_and_recovery(dut: Dut) -> None:
-    """A timeout inside a frame is an error and the decoder recovers."""
+    """Verifica o timeout em quadro como erro e a recuperação."""
     seen = await start(dut)
     levels = nec.frame_levels(nec.frame_bytes(0x20, 0x3C, False))
     await feed(dut, levels[:20])
@@ -148,7 +147,7 @@ async def test_timeout_and_recovery(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_extended_off_and_bad_command(dut: Dut) -> None:
-    """The extended address needs the enable; a bad complement fails."""
+    """Verifica o enable do endereço estendido e o complemento."""
     seen = await start(dut)
     dut.i_ext_en.value = 0
     await feed(dut, nec.frame_levels(nec.frame_bytes(0x1234, 0x01, True)))

@@ -1,4 +1,4 @@
-"""CLINT with tick_cycles = 4: mtime adds one every four cycles."""
+"""CLINT com tick_cycles = 4: o mtime soma um a cada quatro ciclos."""
 
 import itertools
 
@@ -16,7 +16,7 @@ MIN_CHANGES = 4
 
 @cocotb.test()
 async def test_mtime_adds_one_every_tick_cycles(dut: ClintDut) -> None:
-    """The low half changes by one exactly every four cycles."""
+    """A metade baixa muda de um em um, a cada quatro ciclos."""
     await bus.reset(dut)
     values = [await bus.read(dut, MTIME_LO) for _ in range(READS)]
     changes = [k for k in range(1, READS) if values[k] != values[k - 1]]

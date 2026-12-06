@@ -1,1 +1,1 @@
-"""Package ETH of the peripheral tests."""
+"""Pacote ETH dos testes dos periféricos."""

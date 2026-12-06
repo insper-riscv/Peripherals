@@ -1,1 +1,1 @@
-"""Package unittests of the ADXL345 accelerometer controller."""
+"""Pacote de testes unitários do controlador do acelerômetro ADXL345."""

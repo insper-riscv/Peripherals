@@ -1,4 +1,4 @@
-"""TIMER (32 bits): modes, prescaler, PWM, overflow status and IRQ."""
+"""TIMER (32 bits): modos, prescaler, PWM, estado de estouro e IRQ."""
 
 import cocotb
 
@@ -28,26 +28,26 @@ DUTY_SMALL = 2
 
 
 async def counts(dut: TimerDut, n: int) -> list[int]:
-    """Read the counter on n consecutive cycles.
+    """Lê o contador em n ciclos consecutivos.
 
     Parameters
     ----------
     dut : TimerDut
-        The design under test.
+        Projeto sob teste.
     n : int
-        Number of reads.
+        Quantidade de leituras.
 
     Returns
     -------
     list[int]
-        The values read.
+        Valores lidos.
     """
     return [await bus.read(dut, TIMER_LOAD) for _ in range(n)]
 
 
 @cocotb.test()
 async def test_reset_state(dut: TimerDut) -> None:
-    """The registers have their reset values."""
+    """Confira os valores de reset dos registradores."""
     await bus.reset(dut)
     check(await bus.read(dut, CONFIG) == 0)
     check(await bus.read(dut, TIMER_LOAD) == 0)
@@ -60,7 +60,7 @@ async def test_reset_state(dut: TimerDut) -> None:
 
 @cocotb.test()
 async def test_registers_read_back_what_was_written(dut: TimerDut) -> None:
-    """The registers answer with what was written."""
+    """Confira que os registradores devolvem o que foi escrito."""
     await bus.reset(dut)
     await bus.write(dut, TOP, TOP_VALUE)
     await bus.write(dut, DUTY, DUTY_VALUE)
@@ -74,7 +74,7 @@ async def test_registers_read_back_what_was_written(dut: TimerDut) -> None:
 
 @cocotb.test()
 async def test_stopped_timer_does_not_count(dut: TimerDut) -> None:
-    """A timer that was never started stays at zero."""
+    """Confira que o timer nunca iniciado fica em zero."""
     await bus.reset(dut)
     await bus.write(dut, TOP, 5)
     check(await counts(dut, 6) == [0] * 6)
@@ -82,7 +82,7 @@ async def test_stopped_timer_does_not_count(dut: TimerDut) -> None:
 
 @cocotb.test()
 async def test_counts_up_to_top_and_wraps(dut: TimerDut) -> None:
-    """Mode 0 counts 0..top, then back to 0 (top + 1 cycles)."""
+    """Confira que o modo 0 conta de 0 a top e volta a 0."""
     await bus.reset(dut)
     await bus.write(dut, TOP, 5)
     await bus.write(dut, CONFIG, START)
@@ -92,7 +92,7 @@ async def test_counts_up_to_top_and_wraps(dut: TimerDut) -> None:
 
 @cocotb.test()
 async def test_saturates_at_top_in_mode_one(dut: TimerDut) -> None:
-    """Mode 1 holds the counter at top."""
+    """Confira que o modo 1 segura o contador no topo."""
     await bus.reset(dut)
     await bus.write(dut, TOP, 5)
     await bus.write(dut, CONFIG, START | MODE_SATURATE)
@@ -101,7 +101,7 @@ async def test_saturates_at_top_in_mode_one(dut: TimerDut) -> None:
 
 @cocotb.test()
 async def test_reset_and_load_write_the_counter(dut: TimerDut) -> None:
-    """Load and reset write the counter, and stopping holds it."""
+    """Confira que carga e reset escrevem o contador."""
     await bus.reset(dut)
     await bus.write(dut, TOP, 100)
     await bus.write(dut, TIMER_LOAD, LOAD_VALUE)
@@ -122,7 +122,7 @@ async def test_reset_and_load_write_the_counter(dut: TimerDut) -> None:
 
 @cocotb.test()
 async def test_prescaler_divides_the_count_rate(dut: TimerDut) -> None:
-    """A prescaler of 3 advances the counter once every 4 cycles."""
+    """Confira que o prescaler 3 avança o contador a cada 4 ciclos."""
     await bus.reset(dut)
     await bus.write(dut, PRESCALER, 3)
     await bus.write(dut, CONFIG, START)
@@ -134,7 +134,7 @@ async def test_prescaler_divides_the_count_rate(dut: TimerDut) -> None:
 async def test_pwm_is_high_while_the_counter_is_below_duty(
     dut: TimerDut,
 ) -> None:
-    """The PWM output is high while the counter is below the duty."""
+    """Confira que o PWM fica alto com o contador abaixo do duty."""
     await bus.reset(dut)
     await bus.write(dut, TOP, 5)
     await bus.write(dut, DUTY, DUTY_SMALL)
@@ -151,7 +151,7 @@ async def test_pwm_is_high_while_the_counter_is_below_duty(
 
 @cocotb.test()
 async def test_pwm_pin_is_released_when_disabled(dut: TimerDut) -> None:
-    """The PWM pin is high impedance when the PWM is disabled."""
+    """Confira que o pino PWM fica em alta impedância desabilitado."""
     await bus.reset(dut)
     await bus.write(dut, DUTY, DUTY_SMALL)
     check(await bus.read(dut, PWM) == 1, "counter below duty, PWM off")
@@ -165,7 +165,7 @@ async def test_pwm_pin_is_released_when_disabled(dut: TimerDut) -> None:
 async def test_overflow_is_a_sticky_status_cleared_by_reading_it(
     dut: TimerDut,
 ) -> None:
-    """The overflow status stays set until a read clears it."""
+    """Confira que o estado de estouro persiste até ser lido."""
     await bus.reset(dut)
     await bus.write(dut, TOP, 3)
     await bus.write(dut, CONFIG, START | MODE_SATURATE)
@@ -180,7 +180,7 @@ async def test_overflow_is_a_sticky_status_cleared_by_reading_it(
 async def test_interrupt_needs_the_mask_and_is_cleared_by_reading(
     dut: TimerDut,
 ) -> None:
-    """The interrupt needs its enable and a status read clears it."""
+    """Confira que a interrupção exige o enable e a leitura a limpa."""
     await bus.reset(dut)
     await bus.write(dut, TOP, 3)
     await bus.write(dut, CONFIG, START | MODE_SATURATE)

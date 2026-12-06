@@ -1,4 +1,7 @@
-"""PLIC: priority, threshold, enable, claim, complete, gateway."""
+"""Testa o PLIC.
+
+Cobre prioridade, limiar, enable, claim, complete e gateway.
+"""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -30,48 +33,48 @@ READ_BELOW = 0.6
 
 
 def eq(actual: int, expected: int, message: str = "") -> None:
-    """Fail the running test if two values differ.
+    """Falha o teste em andamento se dois valores diferem.
 
     Parameters
     ----------
     actual : int
-        The value observed.
+        O valor observado.
     expected : int
-        The value that was due.
+        O valor esperado.
     message : str
-        Text of the failure.
+        Texto da falha.
     """
     check(actual == expected, f"{message}: {actual:#x} != {expected:#x}")
 
 
 def sources_of(dut: PlicDut) -> int:
-    """Return the number of sources from the width of the port.
+    """Devolve o número de fontes a partir da largura da porta.
 
     Parameters
     ----------
     dut : PlicDut
-        The design under test.
+        O projeto sob teste.
 
     Returns
     -------
     int
-        The number of sources.
+        O número de fontes.
     """
     return len(dut.i_sources)
 
 
 async def prio_bits_of(dut: PlicDut) -> int:
-    """Return the priority width, from the threshold register.
+    """Devolve a largura da prioridade, pelo registrador de limiar.
 
     Parameters
     ----------
     dut : PlicDut
-        The design under test.
+        O projeto sob teste.
 
     Returns
     -------
     int
-        The number of priority bits.
+        O número de bits de prioridade.
     """
     await bus.write(dut, THRESHOLD, MASK32)
     value = await bus.read(dut, THRESHOLD)
@@ -80,17 +83,17 @@ async def prio_bits_of(dut: PlicDut) -> int:
 
 
 async def start(dut: PlicDut) -> tuple[int, int]:
-    """Reset the PLIC with the lines low and find its generics.
+    """Reinicia o PLIC com as linhas em zero e descobre seus generics.
 
     Parameters
     ----------
     dut : PlicDut
-        The design under test.
+        O projeto sob teste.
 
     Returns
     -------
     tuple[int, int]
-        The number of sources and of priority bits.
+        O número de fontes e de bits de prioridade.
     """
     dut.i_sources.value = 0
     await bus.reset(dut)
@@ -101,18 +104,18 @@ async def start(dut: PlicDut) -> tuple[int, int]:
 async def program(
     dut: PlicDut, source: int, level: int, enabled: bool = True
 ) -> None:
-    """Set the priority and the enable bit of a source.
+    """Define a prioridade e o bit enable de uma fonte.
 
     Parameters
     ----------
     dut : PlicDut
-        The design under test.
+        O projeto sob teste.
     source : int
-        Source id.
+        Identificador da fonte.
     level : int
-        Priority.
+        Prioridade.
     enabled : bool
-        Whether the source is enabled.
+        Se a fonte está habilitada.
     """
     await bus.write(dut, priority(source), level)
     word = await bus.read(dut, enable_word(source))
@@ -122,16 +125,16 @@ async def program(
 
 
 async def line(dut: PlicDut, source: int, value: int) -> None:
-    """Drive one source line and let the gateway see it for a cycle.
+    """Conduz uma linha de fonte e deixa o gateway vê-la por um ciclo.
 
     Parameters
     ----------
     dut : PlicDut
-        The design under test.
+        O projeto sob teste.
     source : int
-        Source id.
+        Identificador da fonte.
     value : int
-        Level of the line.
+        Nível da linha.
     """
     current = int(dut.i_sources.value)
     mask = 1 << (source - 1)
@@ -141,7 +144,7 @@ async def line(dut: PlicDut, source: int, value: int) -> None:
 
 @cocotb.test()
 async def test_reset_state(dut: PlicDut) -> None:
-    """After reset nothing is pending, enabled or interrupting."""
+    """Verifica que após o reset nada está pending ou interrompe."""
     count, _ = await start(dut)
     eq(int(dut.o_meip.value), 0, "meip")
     eq(await bus.read(dut, CLAIM), 0, "claim")
@@ -154,7 +157,7 @@ async def test_reset_state(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_registers(dut: PlicDut) -> None:
-    """Priority and threshold keep priority_bits; gaps read zero."""
+    """Verifica priority_bits em prioridade e limiar e zero nos vãos."""
     count, bits = await start(dut)
     top = (1 << bits) - 1
     for source in (1, count, (count + 1) // 2):
@@ -166,12 +169,12 @@ async def test_registers(dut: PlicDut) -> None:
     await bus.write(dut, THRESHOLD, MASK32)
     eq(await bus.read(dut, THRESHOLD), top, "threshold")
     await bus.write(dut, THRESHOLD, 0)
-    # The enable word keeps only existing sources; bit 0 is source 0.
+    # A palavra enable guarda só fontes existentes; o bit 0 é a fonte 0.
     await bus.write(dut, enable_word(0), MASK32)
     expected = sum(1 << s for s in range(1, count + 1) if s < WORD_SOURCES)
     eq(await bus.read(dut, enable_word(0)), expected, "enable word 0")
     await bus.write(dut, enable_word(0), 0)
-    # Addresses outside the map read zero and ignore writes.
+    # Endereços fora do mapa leem zero e ignoram escritas.
     for address in (
         priority(count + 1),
         pending_word(count) + 0x40,
@@ -187,7 +190,7 @@ async def test_registers(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_claim_complete_flow(dut: PlicDut) -> None:
-    """One source: pending, MEIP, claim clears it, complete unmasks."""
+    """Verifica o fluxo de uma fonte: pending, MEIP, claim, complete."""
     count, _ = await start(dut)
     source = count
     await program(dut, source, 1)
@@ -201,7 +204,7 @@ async def test_claim_complete_flow(dut: PlicDut) -> None:
     eq(await bus.read(dut, CLAIM), source, "claim")
     eq(int(dut.o_meip.value), 0, "meip after claim")
     eq(await bus.read(dut, pending_word(source)), 0, "pending after claim")
-    # The line is still high: masked until the complete.
+    # A linha segue alta: fica mascarada até o complete.
     await bus.cycles(dut, 4)
     eq(int(dut.o_meip.value), 0, "masked while in flight")
     eq(await bus.read(dut, CLAIM), 0, "claim while masked")
@@ -221,7 +224,7 @@ async def test_claim_complete_flow(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_pending_survives_line_drop(dut: PlicDut) -> None:
-    """A request stays pending after the line falls until the claim."""
+    """Verifica o pedido pending após a queda da linha até o claim."""
     count, _ = await start(dut)
     await program(dut, 1, 1)
     await line(dut, 1, 1)
@@ -234,7 +237,7 @@ async def test_pending_survives_line_drop(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_priority_zero_never_interrupts(dut: PlicDut) -> None:
-    """Priority 0 is pending but never raises MEIP or wins a claim."""
+    """Verifica que prioridade 0 não levanta MEIP nem vence o claim."""
     count, _ = await start(dut)
     await program(dut, count, 0)
     await line(dut, count, 1)
@@ -248,7 +251,7 @@ async def test_priority_zero_never_interrupts(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_threshold(dut: PlicDut) -> None:
-    """Only a priority strictly above the threshold interrupts."""
+    """Verifica que só prioridade acima do limiar interrompe."""
     count, bits = await start(dut)
     top = (1 << bits) - 1
     await program(dut, 1, top)
@@ -266,7 +269,7 @@ async def test_threshold(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_enable(dut: PlicDut) -> None:
-    """A disabled source is pending but does not interrupt."""
+    """Verifica que fonte desabilitada fica pending sem interromper."""
     count, _ = await start(dut)
     await program(dut, count, 1, enabled=False)
     await line(dut, count, 1)
@@ -281,7 +284,7 @@ async def test_enable(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_priority_and_tie(dut: PlicDut) -> None:
-    """The highest priority wins; a tie goes to the lowest id."""
+    """Verifica que a maior prioridade vence e o empate, o menor id."""
     count, bits = await start(dut)
     if count < MIN_SOURCES_TIE or bits < MIN_BITS_TIE:
         return
@@ -298,7 +301,7 @@ async def test_priority_and_tie(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_masked_source_and_complete_rules(dut: PlicDut) -> None:
-    """A complete of a wrong or disabled id does not unmask."""
+    """Verifica que complete de id errado ou desabilitado não age."""
     count, _ = await start(dut)
     source = min(2, count)
     await program(dut, source, 1)
@@ -309,7 +312,7 @@ async def test_masked_source_and_complete_rules(dut: PlicDut) -> None:
         await bus.write(dut, CLAIM, wrong)
         await bus.cycles(dut, 2)
         eq(int(dut.o_meip.value), 0, f"complete {wrong:#x} does not unmask")
-    # Complete of a disabled source is ignored: it stays masked.
+    # O complete de uma fonte desabilitada é ignorado: segue mascarada.
     await program(dut, source, 1, enabled=False)
     await bus.write(dut, CLAIM, source)
     await program(dut, source, 1, enabled=True)
@@ -322,7 +325,7 @@ async def test_masked_source_and_complete_rules(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_independent_gateways(dut: PlicDut) -> None:
-    """Completing one source does not unmask another in flight."""
+    """Verifica que completar uma fonte não desmascara outra."""
     count, bits = await start(dut)
     if count < MIN_SOURCES_PAIR or bits < MIN_BITS_PAIR:
         return
@@ -340,7 +343,7 @@ async def test_independent_gateways(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_claim_read_without_candidate_is_inert(dut: PlicDut) -> None:
-    """A claim read with no candidate returns 0 and changes nothing."""
+    """Verifica que um claim sem candidato devolve 0 e não muda nada."""
     count, _ = await start(dut)
     await program(dut, 1, 1, enabled=False)
     await line(dut, 1, 1)
@@ -352,7 +355,7 @@ async def test_claim_read_without_candidate_is_inert(dut: PlicDut) -> None:
 
 @cocotb.test()
 async def test_every_source(dut: PlicDut) -> None:
-    """Each source, the highest ids included, is claimed by its id."""
+    """Verifica que cada fonte, até o maior id, é reclamada por id."""
     count, _ = await start(dut)
     step = max(1, count // 40)
     for source in sorted({1, count} | set(range(1, count + 1, step))):
@@ -366,18 +369,17 @@ async def test_every_source(dut: PlicDut) -> None:
 
 
 class Model:
-    """Reference model of the PLIC, one step per clock edge."""
+    """Modelo de referência do PLIC, um passo por borda de clock.
+
+    Parameters
+    ----------
+    count : int
+        Número de fontes.
+    bits : int
+        Largura da prioridade em bits.
+    """
 
     def __init__(self, count: int, bits: int) -> None:
-        """Create the model with every source idle.
-
-        Parameters
-        ----------
-        count : int
-            Number of sources.
-        bits : int
-            Priority width in bits.
-        """
         self.count = count
         self.bits = bits
         self.prio = [0] * (count + 1)
@@ -387,7 +389,7 @@ class Model:
         self.fly = [False] * (count + 1)
 
     def winner(self) -> int:
-        """Return the claimable source or 0."""
+        """Devolve a fonte reclamável ou 0."""
         best, best_id = self.thr, 0
         for n in range(1, self.count + 1):
             if self.pend[n] and self.enable[n] and self.prio[n] > best:
@@ -395,7 +397,7 @@ class Model:
         return best_id
 
     def read(self, address: int) -> int:
-        """Return the data a read of the address shows now."""
+        """Devolve o dado que a leitura do endereço mostra agora."""
         mask = (1 << self.bits) - 1
         if address == THRESHOLD:
             return self.thr
@@ -419,12 +421,12 @@ class Model:
         return 0
 
     def _complete_target(self, write: bool, address: int, data: int) -> int:
-        """Return the source a write to CLAIM completes, or 0."""
+        """Devolve a fonte que uma escrita em CLAIM completa, ou 0."""
         valid = 1 <= data <= self.count and self.enable[data]
         return data if (write and address == CLAIM and valid) else 0
 
     def _write_registers(self, address: int, data: int) -> None:
-        """Apply a write to the threshold, priority and enable words."""
+        """Aplica uma escrita em limiar, prioridade e enable."""
         mask = (1 << self.bits) - 1
         if address == THRESHOLD:
             self.thr = data & mask
@@ -435,7 +437,7 @@ class Model:
                 self.enable[n] = bool((data >> (n % 32)) & 1)
 
     def _update_gateways(self, lines: int, claimed: int, done: int) -> None:
-        """Advance the pending and in-flight flags of every gateway."""
+        """Avança os flags pending e em andamento de cada gateway."""
         for n in range(1, self.count + 1):
             old_fly = self.fly[n]
             if claimed == n:
@@ -449,7 +451,7 @@ class Model:
     def step(
         self, lines: int, write: bool, read: bool, address: int, data: int
     ) -> None:
-        """Advance the model by one clock edge."""
+        """Avança o modelo por uma borda de clock."""
         claimed = self.winner() if (read and address == CLAIM) else 0
         done = self._complete_target(write, address, data)
         if write:
@@ -459,7 +461,7 @@ class Model:
 
 @cocotb.test()
 async def test_random_against_model(dut: PlicDut) -> None:
-    """Random traffic: reads, MEIP and pending follow the model."""
+    """Verifica que leituras e MEIP aleatórios seguem o modelo."""
     count, bits = await start(dut)
     rng = seeded(SEED + count)
     model = Model(count, bits)

@@ -1,4 +1,4 @@
-"""Line state machine of the I2C master with the lines wired by hand."""
+"""Máquina de estados das linhas do mestre I2C, com ligação manual."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -28,26 +28,28 @@ IDLE_INPUTS = {
 
 
 class Lines:
-    """The wired-AND bus seen by the core, with two external drivers.
+    """Barramento visto pelo núcleo, com dois drivers externos.
+
+    Segue as saídas do núcleo desde a construção, ligando as linhas de
+    entrada a cada ciclo.
+
+    Parameters
+    ----------
+    dut : I2cCoreDut
+        Projeto sob teste.
 
     Attributes
     ----------
     sda_low : bool
-        An external device holds SDA low.
+        Um dispositivo externo mantém SDA em nível baixo.
     scl_low : bool
-        An external device holds SCL low (clock stretching).
+        Um dispositivo externo mantém SCL em nível baixo
+        (alongamento do clock).
     pulses : dict[str, int]
-        Cycles in which each one-cycle output was seen high.
+        Ciclos em que cada saída de um ciclo foi vista em nível alto.
     """
 
     def __init__(self, dut: I2cCoreDut) -> None:
-        """Start following the outputs of the core.
-
-        Parameters
-        ----------
-        dut : I2cCoreDut
-            The design under test.
-        """
         self.dut = dut
         self.sda_low = False
         self.scl_low = False
@@ -55,7 +57,7 @@ class Lines:
         cocotb.start_soon(self._run())
 
     async def _run(self) -> None:
-        """Drive the input lines from the outputs once per cycle."""
+        """Dirige as linhas de entrada a cada ciclo."""
         while True:
             await RisingEdge(self.dut.i_clk)
             await Timer(1, unit="ns")
@@ -70,17 +72,17 @@ class Lines:
 
 
 async def setup(dut: I2cCoreDut) -> Lines:
-    """Reset the core, enable it and wire the lines.
+    """Reinicia o núcleo, o habilita e liga as linhas.
 
     Parameters
     ----------
     dut : I2cCoreDut
-        The design under test.
+        Projeto sob teste.
 
     Returns
     -------
     Lines
-        The model of the bus.
+        Modelo do barramento.
     """
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     for name, value in IDLE_INPUTS.items():
@@ -90,21 +92,21 @@ async def setup(dut: I2cCoreDut) -> Lines:
 
 
 async def run(dut: I2cCoreDut, flags: int, tx: int = 0) -> None:
-    """Load a command and wait for the busy output to fall.
+    """Carrega um comando e espera a saída de ocupado cair.
 
     Parameters
     ----------
     dut : I2cCoreDut
-        The design under test.
+        Projeto sob teste.
     flags : int
-        START, STOP, READ and WRITE bits of the command.
+        Bits START, STOP, READ e WRITE do comando.
     tx : int
-        Byte to send.
+        Byte a enviar.
 
     Raises
     ------
     TimeoutError
-        If the core stays busy.
+        Se o núcleo continuar ocupado.
     """
     dut.i_cmd_start.value = flags & START
     dut.i_cmd_stop.value = (flags & STOP) >> 1
@@ -125,7 +127,7 @@ async def run(dut: I2cCoreDut, flags: int, tx: int = 0) -> None:
 
 @cocotb.test()
 async def test_idle_lines_are_released(dut: I2cCoreDut) -> None:
-    """After reset the core is idle and pulls no line."""
+    """Confira que após o reset o núcleo fica ocioso."""
     await setup(dut)
     check(int(dut.o_busy.value) == 0 and int(dut.o_bus_active.value) == 0)
     check(int(dut.o_scl_low.value) == 0 and int(dut.o_sda_low.value) == 0)
@@ -133,7 +135,7 @@ async def test_idle_lines_are_released(dut: I2cCoreDut) -> None:
 
 @cocotb.test()
 async def test_start_then_stop(dut: I2cCoreDut) -> None:
-    """A start holds SCL low afterwards and a stop frees both lines."""
+    """Confira que o início segura SCL e a parada solta as linhas."""
     lines = await setup(dut)
     await run(dut, START)
     check(int(dut.o_bus_active.value) == 1)
@@ -147,7 +149,7 @@ async def test_start_then_stop(dut: I2cCoreDut) -> None:
 
 @cocotb.test()
 async def test_ack_and_nack_of_a_sent_byte(dut: I2cCoreDut) -> None:
-    """A slave holding SDA low in the ACK bit acknowledges the byte."""
+    """Confira que SDA baixo no bit de ACK reconhece o byte."""
     lines = await setup(dut)
     await run(dut, START | WRITE, 0x00)
     check(lines.pulses["nack"] == 1, "nobody answers: NACK")
@@ -160,7 +162,7 @@ async def test_ack_and_nack_of_a_sent_byte(dut: I2cCoreDut) -> None:
 
 @cocotb.test()
 async def test_losing_arbitration_releases_the_lines(dut: I2cCoreDut) -> None:
-    """Sending a 1 while another device holds SDA low loses the bus."""
+    """Confira que enviar 1 com SDA preso em baixo perde o bus."""
     lines = await setup(dut)
     await run(dut, START)
     lines.sda_low = True
@@ -173,7 +175,7 @@ async def test_losing_arbitration_releases_the_lines(dut: I2cCoreDut) -> None:
 
 @cocotb.test()
 async def test_clock_stretching_pauses_the_command(dut: I2cCoreDut) -> None:
-    """The core waits while a slave holds SCL low, then goes on."""
+    """Confira que o núcleo espera enquanto o escravo segura SCL."""
     lines = await setup(dut)
     await run(dut, START)
     lines.scl_low = True
@@ -195,7 +197,7 @@ async def test_clock_stretching_pauses_the_command(dut: I2cCoreDut) -> None:
 
 @cocotb.test()
 async def test_abort_and_disable_release_everything(dut: I2cCoreDut) -> None:
-    """The abort input and the enable input free the lines at once."""
+    """Confira que aborto e desabilitação soltam as linhas."""
     await setup(dut)
     await run(dut, START)
     dut.i_abort.value = 1

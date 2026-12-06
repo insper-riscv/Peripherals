@@ -1,8 +1,8 @@
-"""The display register with three digits and active-high segments.
+"""O registrador do display com três dígitos e segmentos ativos em alto.
 
-seg_display with digits 3 and active_low false: a register of 12 bits,
-a scan of 13 bits, and segments that are the complement of the board
-patterns.
+seg_display com digits 3 e active_low falso: um registrador de 12 bits,
+uma varredura de 13 bits e segmentos que são o complemento dos padrões
+da placa.
 """
 
 import cocotb
@@ -24,7 +24,7 @@ SEGMENT_MASK = (1 << (7 * DIGITS)) - 1
 
 
 def expected_hex(value: int) -> int:
-    """Return the active-high segment pattern expected for a value."""
+    """Retorna o padrão de segmentos ativo em alto de um valor."""
     out = 0
     for n in range(DIGITS):
         out |= PATTERNS[(value >> (4 * n)) & 0xF] << (7 * n)
@@ -32,7 +32,7 @@ def expected_hex(value: int) -> int:
 
 
 async def scan(dut: Dut, value: int | None = None) -> int:
-    """One scan of the register: writes `value` if given, reads."""
+    """Varre o registrador: escreve `value` se informado e lê."""
     word = 0 if value is None else (1 << VALUE_BITS) | value
     out = await jtag.scan(dut, word, VALUE_BITS + 1)
     return out & ((1 << VALUE_BITS) - 1)
@@ -40,7 +40,7 @@ async def scan(dut: Dut, value: int | None = None) -> int:
 
 @cocotb.test()
 async def test_segments_are_active_high_and_per_position(dut: Dut):
-    """Each digit lights its own segments at the high level."""
+    """Cada dígito acende os próprios segmentos em nível alto."""
     await start(dut)
     await core_write(dut, 0xA5C)
     check_equal(int(dut.o_hex.value), expected_hex(0xA5C))
@@ -49,7 +49,7 @@ async def test_segments_are_active_high_and_per_position(dut: Dut):
 
 @cocotb.test()
 async def test_register_keeps_only_the_digits_it_has(dut: Dut):
-    """Twelve bits are kept and read back."""
+    """Doze bits são guardados e lidos de volta."""
     await start(dut)
     await core_write(dut, 0xFFFFF123)
     check_equal(await core_read(dut), 0x123)
@@ -57,7 +57,7 @@ async def test_register_keeps_only_the_digits_it_has(dut: Dut):
 
 @cocotb.test()
 async def test_host_scan_has_one_bit_per_digit_plus_the_write_bit(dut: Dut):
-    """The host writes and reads a 13-bit scan."""
+    """O host escreve e lê uma varredura de 13 bits."""
     await start(dut)
     check_equal(await scan(dut, 0x4B2), 0)
     for _ in range(6):

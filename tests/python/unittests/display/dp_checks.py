@@ -1,8 +1,8 @@
-"""Shared checks of the decimal point of seg_display (has_dp true).
+"""Checagens compartilhadas do ponto decimal do seg_display (has_dp).
 
-The bit of the point of digit k of a group is bit k of word 1 of the
-group. o_hex has 8 bits per digit and the point is bit 7 of each digit;
-a digit in no group never lights its point.
+O bit do ponto do dígito k de um grupo é o bit k da palavra 1 do grupo.
+O o_hex tem 8 bits por dígito e o ponto é o bit 7 de cada dígito; um
+dígito sem grupo nunca acende seu ponto.
 """
 
 from dataclasses import dataclass
@@ -26,16 +26,16 @@ DIGIT_BITS = 8
 
 @dataclass(frozen=True)
 class DpLayout:
-    """Layout and polarity of one display with decimal points.
+    """Layout e polaridade de um display com pontos decimais.
 
     Attributes
     ----------
     digits : int
-        Digits of the display.
+        Dígitos do display.
     groups : tuple[tuple[int, ...], ...]
-        Digit indices of each group, in the written order.
+        Índices dos dígitos de cada grupo, na ordem escrita.
     active_low : bool
-        Segments are lit at the low level.
+        Segmentos acendem em nível baixo.
     """
 
     digits: int
@@ -43,18 +43,19 @@ class DpLayout:
     active_low: bool
 
     def listed(self) -> set[int]:
-        """Return the digits that are in some group."""
+        """Retorna os dígitos que estão em algum grupo."""
         return {d for group in self.groups for d in group}
 
 
 def expected_hex(layout: DpLayout, value: int, dots: int) -> int:
-    """Return o_hex for a stored value and a mask of lit points."""
+    """Retorna o_hex para um valor guardado e os pontos acesos."""
     out = 0
     for n in range(layout.digits):
         if n in layout.listed():
             seg = PATTERNS[(value >> (4 * n)) & 0xF]
             dot = (dots >> n) & 1
-            # PATTERNS are low-level lit; the point is lit when dot is 1
+            # Os PATTERNS acendem em nível baixo; o ponto acende com
+            # dot igual a 1.
             pins = seg | ((0 if dot else 1) << 7)
         else:
             pins = 0xFF
@@ -65,7 +66,7 @@ def expected_hex(layout: DpLayout, value: int, dots: int) -> int:
 
 
 async def check_dp_groups(dut: Dut, layout: DpLayout) -> None:
-    """Each group writes, reads and shows only its own points."""
+    """Cada grupo escreve, lê e mostra só os próprios pontos."""
     await start(dut)
     dots = 0
     value = 0
@@ -101,7 +102,7 @@ async def check_dp_groups(dut: Dut, layout: DpLayout) -> None:
 
 
 async def check_dp_lit_and_off(dut: Dut, layout: DpLayout) -> None:
-    """Light and clear a point, leaving the digit value alone."""
+    """Acende e apaga um ponto, sem mexer no valor do dígito."""
     await start(dut)
     first = layout.groups[0]
     await core_write(dut, 0x7, 0)
@@ -120,7 +121,7 @@ async def check_dp_lit_and_off(dut: Dut, layout: DpLayout) -> None:
 
 
 def check_blank_points(dut: Dut, layout: DpLayout, dots: int) -> None:
-    """Check that only digits of a group have a point bit."""
+    """Confere que só os dígitos de um grupo têm bit de ponto."""
     for digit in range(layout.digits):
         want = 1 if digit in layout.listed() else 0
         check_equal((dots >> digit) & 1, want, f"point of digit {digit}")
@@ -134,7 +135,7 @@ def check_blank_points(dut: Dut, layout: DpLayout, dots: int) -> None:
 
 
 async def check_missing_groups(dut: Dut, layout: DpLayout) -> None:
-    """Check that missing groups and other words are silent."""
+    """Confere que grupos ausentes e outras palavras ficam mudos."""
     dots = int(dut.o_dp.value)
     for g in range(len(layout.groups), 16):
         await core_write(dut, 0xFFFF_FFFF, g * GROUP_WORDS + DP_WORD)
@@ -149,7 +150,7 @@ async def check_missing_groups(dut: Dut, layout: DpLayout) -> None:
 
 
 async def check_host_and_reset(dut: Dut, layout: DpLayout) -> None:
-    """Check the host leaves points alone and reset clears them."""
+    """Confere que o host não mexe nos pontos e que o reset os apaga."""
     dots = int(dut.o_dp.value)
     bits = 4 * layout.digits
     await jtag.scan(dut, (1 << bits) | ((1 << bits) - 1), bits + 1)
@@ -164,7 +165,7 @@ async def check_host_and_reset(dut: Dut, layout: DpLayout) -> None:
 
 
 async def check_dp_silent(dut: Dut, layout: DpLayout) -> None:
-    """Check blank digits, missing groups, host and reset."""
+    """Confere dígitos apagados, grupos ausentes, host e reset."""
     await start(dut)
     for g in range(len(layout.groups)):
         await core_write(dut, 0xFFFF_FFFF, g * GROUP_WORDS + DP_WORD)
@@ -174,33 +175,33 @@ async def check_dp_silent(dut: Dut, layout: DpLayout) -> None:
 
 
 def tests(layout: DpLayout) -> dict[str, object]:
-    """Build the cocotb tests of a layout, for a thin test module.
+    """Monta os testes cocotb de um layout, para um módulo enxuto.
 
     Parameters
     ----------
     layout : DpLayout
-        The layout and polarity the tests check.
+        O layout e a polaridade que os testes conferem.
 
     Returns
     -------
     dict[str, object]
-        The tests by name, for the namespace of the test module.
+        Os testes por nome, para o namespace do módulo de teste.
     """
 
     @cocotb.test()
     async def test_dp_groups(dut: Dut) -> None:
-        """Each group writes, reads and shows only its own points."""
+        """Cada grupo escreve, lê e mostra só os próprios pontos."""
         check_equal(len(dut.o_hex), DIGIT_BITS * layout.digits, "o_hex width")
         await check_dp_groups(dut, layout)
 
     @cocotb.test()
     async def test_dp_lit_and_off(dut: Dut) -> None:
-        """Light and clear a point, leaving the digit value alone."""
+        """Acende e apaga um ponto, sem mexer no valor do dígito."""
         await check_dp_lit_and_off(dut, layout)
 
     @cocotb.test()
     async def test_dp_silent(dut: Dut) -> None:
-        """Check blank digits, missing groups and reset."""
+        """Confere dígitos apagados, grupos ausentes e reset."""
         await check_dp_silent(dut, layout)
 
     return {

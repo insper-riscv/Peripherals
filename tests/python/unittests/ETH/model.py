@@ -1,4 +1,4 @@
-"""Frames and PHY models of the Ethernet MAC tests."""
+"""Modelos de quadros e de PHY dos testes do MAC Ethernet."""
 
 import zlib
 
@@ -20,33 +20,33 @@ TX_PINS = ("i_mii_tx_clk", "o_mii_tx_en", "o_mii_txd")
 
 
 def fcs(frame: bytes) -> bytes:
-    """Compute the FCS of a frame with the CRC-32 of the host library.
+    """Calcula o FCS de um quadro com o CRC-32 da biblioteca do host.
 
     Parameters
     ----------
     frame : bytes
-        Frame from the destination address to the last payload byte.
+        Quadro do endereço de destino ao último byte de carga útil.
 
     Returns
     -------
     bytes
-        The four FCS bytes in transmission order.
+        Os quatro bytes do FCS na ordem de transmissão.
     """
     return zlib.crc32(frame).to_bytes(FCS_LEN, "little")
 
 
 def to_nibbles(data: bytes) -> list[int]:
-    """Split bytes into nibbles, the low nibble of each byte first.
+    """Divide bytes em nibbles, com o nibble baixo de cada byte antes.
 
     Parameters
     ----------
     data : bytes
-        Bytes to split.
+        Bytes a dividir.
 
     Returns
     -------
     list[int]
-        The nibbles in MII order.
+        Os nibbles na ordem MII.
     """
     result: list[int] = []
     for byte in data:
@@ -55,17 +55,17 @@ def to_nibbles(data: bytes) -> list[int]:
 
 
 def from_nibbles(nibbles: list[int]) -> bytes:
-    """Join nibbles into bytes, the low nibble of each byte first.
+    """Junta nibbles em bytes, com o nibble baixo de cada byte primeiro.
 
     Parameters
     ----------
     nibbles : list[int]
-        The nibbles in MII order, an even count.
+        Os nibbles na ordem MII, em quantidade par.
 
     Returns
     -------
     bytes
-        The joined bytes.
+        Os bytes juntados.
     """
     return bytes(
         nibbles[i] | (nibbles[i + 1] << 4)
@@ -74,19 +74,19 @@ def from_nibbles(nibbles: list[int]) -> bytes:
 
 
 def wire_nibbles(frame: bytes, *, bad_fcs: bool = False) -> list[int]:
-    """Build the nibbles a PHY delivers for a frame.
+    """Monta os nibbles que um PHY entrega para um quadro.
 
     Parameters
     ----------
     frame : bytes
-        Frame without FCS.
+        Quadro sem FCS.
     bad_fcs : bool
-        Corrupt one bit of the FCS.
+        Corrompe um bit do FCS.
 
     Returns
     -------
     list[int]
-        Preamble, SFD, frame and FCS as MII nibbles.
+        Preâmbulo, SFD, quadro e FCS como nibbles MII.
     """
     check = bytearray(fcs(frame))
     if bad_fcs:
@@ -102,20 +102,20 @@ async def drive_rx(
     gap: int = GAP_NIBBLES,
     pins: tuple[str, str, str, str] = RX_PINS,
 ) -> None:
-    """Drive nibbles into the receiver the way a PHY does.
+    """Conduz nibbles ao receptor como um PHY faz.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     nibbles : list[int]
-        Nibbles to present, one per RX_CLK.
+        Nibbles a apresentar, um por RX_CLK.
     error_at : int | None
-        Index of the nibble that carries RX_ER, if any.
+        Índice do nibble que leva RX_ER, se houver.
     gap : int
-        Idle RX_CLK cycles after the frame.
+        Ciclos ociosos de RX_CLK após o quadro.
     pins : tuple[str, str, str, str]
-        Names of the clock, data, valid and error ports.
+        Nomes das portas de relógio, dados, válido e erro.
     """
     clock, data, valid, error = (getattr(dut, name) for name in pins)
     for index, nibble in enumerate(nibbles):
@@ -131,28 +131,28 @@ async def drive_rx(
 
 
 class TxMonitor:
-    """Capture the frames the transmitter puts on the MII.
+    """Captura os quadros que o transmissor põe na MII.
+
+    Inicia a captura no TX_CLK do projeto.
+
+    Parameters
+    ----------
+    dut : Dut
+        Dispositivo sob teste.
+    pins : tuple[str, str, str]
+        Nomes das portas de relógio, habilitação e dados.
 
     Attributes
     ----------
     frames : list[list[int]]
-        Nibbles of each frame, taken while TX_EN is high.
+        Nibbles de cada quadro, colhidos com TX_EN alto.
     starts : list[int]
-        TX_CLK cycle where each frame began.
+        Ciclo de TX_CLK em que cada quadro começou.
     ends : list[int]
-        TX_CLK cycle after the last nibble of each frame.
+        Ciclo de TX_CLK após o último nibble de cada quadro.
     """
 
     def __init__(self, dut: Dut, pins: tuple[str, str, str] = TX_PINS) -> None:
-        """Start the capture on the TX_CLK of the design.
-
-        Parameters
-        ----------
-        dut : Dut
-            The design under test.
-        pins : tuple[str, str, str]
-            Names of the clock, enable and data ports.
-        """
         self._clock, self._enable, self._data = (
             getattr(dut, name) for name in pins
         )
@@ -162,7 +162,7 @@ class TxMonitor:
         cocotb.start_soon(self._run())
 
     async def _run(self) -> None:
-        """Sample TXD and TX_EN at every rising edge of TX_CLK."""
+        """Amostra TXD e TX_EN em toda borda de subida de TX_CLK."""
         current: list[int] = []
         cycle = 0
         while True:
@@ -178,22 +178,22 @@ class TxMonitor:
                 current = []
 
     def decode(self, index: int) -> bytes:
-        """Return the bytes of a captured frame after preamble and SFD.
+        """Devolve os bytes de um quadro capturado após preâmbulo e SFD.
 
         Parameters
         ----------
         index : int
-            Position of the frame in the capture.
+            Posição do quadro na captura.
 
         Returns
         -------
         bytes
-            The frame with its FCS.
+            O quadro com seu FCS.
 
         Raises
         ------
         AssertionError
-            If the preamble or the SFD is wrong.
+            Se o preâmbulo ou o SFD estiver errado.
         """
         nibbles = self.frames[index]
         head = nibbles[: PREAMBLE_NIBBLES + 1]

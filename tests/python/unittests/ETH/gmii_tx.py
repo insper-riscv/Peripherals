@@ -1,4 +1,4 @@
-"""Transmitter at 1000 Mbit/s and with clock enables."""
+"""Transmissor a 1000 Mbit/s e com habilitações de relógio."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -26,28 +26,28 @@ TIMEOUT_CYCLES = 200000
 
 
 class Bench:
-    """Clock, enables, buffer model and capture of the transmitter.
+    """Relógio, habilitações, modelo do buffer e captura do transmissor.
+
+    Inicia o relógio e os modelos.
+
+    Parameters
+    ----------
+    dut : Dut
+        Dispositivo sob teste.
+    wide : bool
+        Um byte por habilitação se verdadeiro, um nibble se falso.
+    every : int
+        Ciclos de relógio entre habilitações; 1 mantém alto.
 
     Attributes
     ----------
     units : list[int]
-        Value of o_txd at each enable where o_tx_en is high.
+        Valor de o_txd em cada habilitação com o_tx_en alto.
     idle : list[int]
-        Enables with o_tx_en low until o_done.
+        Habilitações com o_tx_en baixo até o_done.
     """
 
     def __init__(self, dut: Dut, *, wide: bool, every: int) -> None:
-        """Start the clock and the models.
-
-        Parameters
-        ----------
-        dut : Dut
-            The design under test.
-        wide : bool
-            One byte per enable when true, one nibble when false.
-        every : int
-            Clock cycles between enables; 1 keeps the enable high.
-        """
         self.dut = dut
         self.wide = wide
         self.every = every
@@ -63,7 +63,7 @@ class Bench:
         dut.i_length.value = 0
 
     async def _enables(self) -> None:
-        """Pulse i_ce once in every few clock cycles."""
+        """Pulsa i_ce uma vez a cada alguns ciclos de relógio."""
         dut = self.dut
         while True:
             dut.i_ce.value = 1
@@ -74,7 +74,7 @@ class Bench:
                     await RisingEdge(dut.i_clk)
 
     async def _buffer(self) -> None:
-        """Answer each address one clock later, as a RAM does."""
+        """Responde a cada endereço um relógio depois, como uma RAM."""
         dut = self.dut
         while True:
             await RisingEdge(dut.i_clk)
@@ -84,7 +84,7 @@ class Bench:
             )
 
     async def _capture(self) -> None:
-        """Record the output at each enable."""
+        """Registra a saída em cada habilitação."""
         dut = self.dut
         after = False
         run = 0
@@ -105,20 +105,20 @@ class Bench:
     async def transmit(
         self, frame: bytes, offset: int = 0
     ) -> tuple[list[int], int]:
-        """Send one frame and return its units and the gap in enables.
+        """Envia um quadro e devolve suas unidades e o intervalo.
 
         Parameters
         ----------
         frame : bytes
-            Frame without FCS.
+            Quadro sem FCS.
         offset : int
-            Clock cycles between the reset and the i_start pulse.
+            Ciclos de relógio entre o reset e o pulso de i_start.
 
         Returns
         -------
         tuple[list[int], int]
-            The units sent from the preamble, and the enables
-            between the last unit and the end pulse.
+            As unidades enviadas a partir do preâmbulo e as habilitações
+            entre a última unidade e o pulso de fim.
         """
         dut = self.dut
         self.words[:] = pack_words(frame)
@@ -141,19 +141,19 @@ class Bench:
 
 
 def decode(units: list[int], *, wide: bool) -> bytes:
-    """Return the bytes of a frame after the preamble and the SFD.
+    """Devolve os bytes de um quadro após o preâmbulo e o SFD.
 
     Parameters
     ----------
     units : list[int]
-        Bytes or nibbles of the frame, from the first preamble unit.
+        Bytes ou nibbles do quadro, da primeira unidade do preâmbulo.
     wide : bool
-        The units are bytes when true, nibbles when false.
+        As unidades são bytes se verdadeiro, nibbles se falso.
 
     Returns
     -------
     bytes
-        The frame with its FCS.
+        O quadro com seu FCS.
     """
     data = bytes(units) if wide else from_nibbles(units)
     start = PREAMBLE_BYTES + 1
@@ -165,7 +165,7 @@ def decode(units: list[int], *, wide: bool) -> bytes:
 
 @cocotb.test()
 async def test_gigabit_frame(dut: Dut) -> None:
-    """A byte per cycle: preamble, content, FCS and gap."""
+    """Um byte por ciclo: preâmbulo, conteúdo, FCS e intervalo."""
     bench = Bench(dut, wide=True, every=1)
     for length in (61, 64, 100, 1514):
         frame = seeded(length).randbytes(length)
@@ -177,7 +177,7 @@ async def test_gigabit_frame(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_gigabit_padding(dut: Dut) -> None:
-    """A frame of one byte is filled with zeros up to 60 bytes."""
+    """Um quadro de um byte é preenchido com zeros até 60 bytes."""
     bench = Bench(dut, wide=True, every=1)
     frame = bytes((0xA5,))
     units, _ = await bench.transmit(frame)
@@ -186,14 +186,14 @@ async def test_gigabit_padding(dut: Dut) -> None:
 
 
 async def clock_enable_case(dut: Dut, every: int) -> None:
-    """Send frames with one enable in every few cycles.
+    """Envia quadros com uma habilitação a cada alguns ciclos.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     every : int
-        Clock cycles between enables.
+        Ciclos de relógio entre habilitações.
     """
     bench = Bench(dut, wide=False, every=every)
     for offset in (7, 8):
@@ -205,11 +205,11 @@ async def clock_enable_case(dut: Dut, every: int) -> None:
 
 @cocotb.test()
 async def test_enable_every_five(dut: Dut) -> None:
-    """With an enable every five cycles the frame is intact."""
+    """Com uma habilitação a cada cinco ciclos o quadro fica intacto."""
     await clock_enable_case(dut, 5)
 
 
 @cocotb.test()
 async def test_enable_every_fifty(dut: Dut) -> None:
-    """With an enable every fifty cycles the frame is intact."""
+    """Com um enable a cada cinquenta ciclos o quadro é intacto."""
     await clock_enable_case(dut, 50)

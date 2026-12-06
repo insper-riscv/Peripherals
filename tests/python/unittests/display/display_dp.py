@@ -1,6 +1,6 @@
-"""The display with decimal points: 8 digits, groups, active low.
+"""O display com pontos decimais: 8 dígitos, grupos, ativo em baixo.
 
-Partition 0,1,2,3/5,6; digits 4 and 7 are in no group.
+Partição 0,1,2,3/5,6; os dígitos 4 e 7 não estão em nenhum grupo.
 """
 
 from tests.python.unittests.display import dp_checks as d

@@ -1,1 +1,1 @@
-"""Package UART of the peripheral tests."""
+"""Pacote UART dos testes de periféricos."""

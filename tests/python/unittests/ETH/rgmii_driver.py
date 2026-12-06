@@ -1,10 +1,10 @@
-"""Clocks, reset and speed helpers of the RGMII Ethernet tests."""
+"""Auxiliares de relógio, reset e velocidade dos testes RGMII."""
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import Timer
 
-from tests.python.unittests.dut import Dut
+from tests.python.unittests.dut import Dut, Signal
 from tests.python.unittests.ETH import driver
 from tests.python.unittests.ETH import registers as reg
 from tests.python.unittests.ETH.rgmii_phy import (
@@ -36,42 +36,42 @@ IDLE_INPUTS = {
 
 
 async def _delayed_clock(
-    signal: object, period_ns: int, delay_ns: int
+    signal: Signal, period_ns: int, delay_ns: int
 ) -> None:
-    """Run a clock that starts a delay after the others.
+    """Roda um relógio que começa um atraso depois dos outros.
 
     Parameters
     ----------
-    signal : object
-        The clock signal.
+    signal : Signal
+        O sinal do relógio.
     period_ns : int
-        Period in nanoseconds.
+        Período em nanossegundos.
     delay_ns : int
-        Delay of the first edge in nanoseconds.
+        Atraso da primeira borda em nanossegundos.
     """
     await Timer(delay_ns, unit="ns")
-    await Clock(signal, period_ns, unit="ns").start()  # type: ignore[arg-type]
+    await Clock(signal, period_ns, unit="ns").start()
 
 
 async def start(
     dut: Dut, speed: int = 1000, *, mac_delays_txc: bool = True
 ) -> RgmiiPhy:
-    """Start the clocks and the PHY model and reset the design.
+    """Inicia os relógios e o modelo de PHY e reinicia o projeto.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     speed : int
-        Link speed of the PHY model in Mbit/s.
+        Velocidade do enlace do modelo de PHY em Mbit/s.
     mac_delays_txc : bool
-        TXC clock shifted by 90 degrees, which centres it on the data;
-        otherwise TXC is edge-aligned and the PHY delays it.
+        Relógio TXC deslocado de 90 graus, que o centra nos dados;
+        senão TXC fica alinhado à borda e o PHY o atrasa.
 
     Returns
     -------
     RgmiiPhy
-        The PHY model.
+        O modelo de PHY.
     """
     cocotb.start_soon(Clock(dut.i_clk, SYSTEM_NS, unit="ns").start())
     cocotb.start_soon(Clock(dut.i_tx_clk, TX_CLOCK_NS, unit="ns").start())
@@ -96,31 +96,31 @@ async def start(
 
 
 async def force_speed(dut: Dut, speed: int) -> None:
-    """Force the speed of the MAC and let it reach the PHY clocks.
+    """Força a velocidade do MAC e a deixa alcançar os relógios do PHY.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     speed : int
-        Speed in Mbit/s.
+        Velocidade em Mbit/s.
     """
     await bus.write(dut, reg.SPEED, MODE_OF_SPEED[speed])
     await Timer(SETTLE_NS, unit="ns")
 
 
 async def active_speed_code(dut: Dut) -> int:
-    """Read the speed code the MAC uses.
+    """Lê o código de velocidade que o MAC usa.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
 
     Returns
     -------
     int
-        0 for 10, 1 for 100 and 2 for 1000 Mbit/s.
+        0 para 10, 1 para 100 e 2 para 1000 Mbit/s.
     """
     word = await bus.read(dut, reg.SPEED)
     return (word >> reg.SPEED_ACTIVE_SHIFT) & reg.SPEED_ACTIVE_MASK

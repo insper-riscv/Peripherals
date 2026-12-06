@@ -1,8 +1,8 @@
-"""Typed views of the designs under test.
+"""Visões tipadas dos projetos sob teste.
 
-The handle that cocotb passes to a test resolves its signals by name at
-run time, so a type checker only sees an untyped object. These
-protocols declare the signals each testbench exposes.
+O handle que o cocotb passa a um teste resolve seus sinais pelo nome em
+tempo de execução, então um verificador de tipos só enxerga um objeto
+sem tipo. Estes protocolos declaram os sinais que cada testbench expõe.
 """
 
 from typing import Protocol
@@ -11,19 +11,19 @@ from cocotb.handle import LogicArrayObject, LogicObject
 
 
 class ClockedDut(Protocol):
-    """A design with a clock."""
+    """Um projeto com clock."""
 
     i_clk: LogicObject
 
 
 class ResettableDut(ClockedDut, Protocol):
-    """A clocked design with a synchronous reset."""
+    """Um projeto com clock e reset síncrono."""
 
     i_rst: LogicObject
 
 
 class BusDut(ResettableDut, Protocol):
-    """Signals of any peripheral on the memory-mapped bus."""
+    """Sinais de qualquer periférico no barramento de memória."""
 
     i_write: LogicObject
     i_read: LogicObject
@@ -33,13 +33,13 @@ class BusDut(ResettableDut, Protocol):
 
 
 class IrqDut(BusDut, Protocol):
-    """A bus peripheral with an interrupt output."""
+    """Um periférico de barramento com saída de interrupção."""
 
     o_irq: LogicObject
 
 
 class ClintDut(BusDut, Protocol):
-    """Signals of the CLINT."""
+    """Sinais do CLINT."""
 
     o_irq_timer: LogicObject
     o_irq_software: LogicObject
@@ -47,14 +47,14 @@ class ClintDut(BusDut, Protocol):
 
 
 class PlicDut(BusDut, Protocol):
-    """Signals of the PLIC."""
+    """Sinais do PLIC."""
 
     i_sources: LogicArrayObject
     o_meip: LogicObject
 
 
 class PlicGatewayDut(ResettableDut, Protocol):
-    """Signals of the gateway of one PLIC source."""
+    """Sinais do gateway de uma fonte do PLIC."""
 
     i_source: LogicObject
     i_claim: LogicObject
@@ -63,7 +63,7 @@ class PlicGatewayDut(ResettableDut, Protocol):
 
 
 class PlicArbiterDut(Protocol):
-    """Signals of the PLIC arbiter."""
+    """Sinais do árbitro do PLIC."""
 
     i_pending: LogicArrayObject
     i_enable: LogicArrayObject
@@ -74,7 +74,7 @@ class PlicArbiterDut(Protocol):
 
 
 class GpioGroupDut(IrqDut, Protocol):
-    """Signals of one GPIO group, which does not touch the pads."""
+    """Sinais de um grupo de GPIO, que não toca nos pads."""
 
     i_pins: LogicArrayObject
     o_pins_drv: LogicArrayObject
@@ -82,7 +82,7 @@ class GpioGroupDut(IrqDut, Protocol):
 
 
 class GpioDut(IrqDut, Protocol):
-    """Signals of the GPIO testbench."""
+    """Sinais do testbench do GPIO."""
 
     i_pin_drive: LogicArrayObject
     i_pin_drive_en: LogicArrayObject
@@ -90,14 +90,14 @@ class GpioDut(IrqDut, Protocol):
 
 
 class TimerDut(IrqDut, Protocol):
-    """Signals of the TIMER."""
+    """Sinais do TIMER."""
 
     o_pwm: LogicObject
     counter: LogicArrayObject
 
 
 class UartDut(IrqDut, Protocol):
-    """Signals of the UART."""
+    """Sinais da UART."""
 
     i_uart_rx: LogicObject
     o_uart_tx: LogicObject
@@ -105,7 +105,7 @@ class UartDut(IrqDut, Protocol):
 
 
 class UartFifoDut(Protocol):
-    """Signals of the synchronous FIFO used by the serial UART."""
+    """Sinais da FIFO síncrona usada pela UART serial."""
 
     i_clk: LogicObject
     i_rst: LogicObject
@@ -121,7 +121,7 @@ class UartFifoDut(Protocol):
 
 
 class DecoderDut(Protocol):
-    """Inputs shared by the operation decoders."""
+    """Entradas compartilhadas pelos decodificadores de operação."""
 
     i_address: LogicArrayObject
     i_write: LogicObject
@@ -131,33 +131,33 @@ class DecoderDut(Protocol):
 
 
 class GpioDecoderDut(DecoderDut, Protocol):
-    """Signals of the GPIO operation decoder."""
+    """Sinais do decodificador de operações do GPIO."""
 
     o_wr_op: LogicArrayObject
     o_rd_level: LogicObject
 
 
 class TimerDecoderDut(DecoderDut, Protocol):
-    """Signals of the TIMER operation decoder."""
+    """Sinais do decodificador de operações do TIMER."""
 
     o_cnt_sel: LogicObject
 
 
 class ComparatorDut(Protocol):
-    """Operands of the unsigned comparators."""
+    """Operandos dos comparadores sem sinal."""
 
     i_source_1: LogicArrayObject
     o_ge: LogicObject
 
 
 class AluGeDut(ComparatorDut, Protocol):
-    """Signals of the ALU greater-or-equal comparator."""
+    """Sinais do comparador maior-ou-igual da ALU."""
 
     i_source_2: LogicArrayObject
 
 
 class CounterOverflowDut(Protocol):
-    """Signals of the counter overflow unit."""
+    """Sinais da unidade de overflow do contador."""
 
     i_counter_value: LogicArrayObject
     i_top_value: LogicArrayObject
@@ -165,14 +165,14 @@ class CounterOverflowDut(Protocol):
 
 
 class PrescalerDut(ResettableDut, Protocol):
-    """Signals of the clock prescaler."""
+    """Sinais do prescaler de clock."""
 
     i_prescaler_in: LogicArrayObject
     o_tick: LogicObject
 
 
 class GpioCellDut(ResettableDut, Protocol):
-    """Signals of the GPIO cell testbench."""
+    """Sinais do testbench da célula de GPIO."""
 
     i_data_in: LogicObject
     o_data_out: LogicArrayObject
@@ -184,14 +184,14 @@ class GpioCellDut(ResettableDut, Protocol):
 
 
 class Seg7Dut(Protocol):
-    """Signals of the hexadecimal digit decoder."""
+    """Sinais do decodificador de dígito hexadecimal."""
 
     i_digit: LogicArrayObject
     o_seg: LogicArrayObject
 
 
 class JtagDut(Protocol):
-    """Scan signals of a design behind a Virtual JTAG instance."""
+    """Sinais de varredura de um projeto atrás de um Virtual JTAG."""
 
     i_tck: LogicObject
     i_ir_in: LogicArrayObject
@@ -202,14 +202,14 @@ class JtagDut(Protocol):
 
 
 class JtagScanDut(JtagDut, Protocol):
-    """Serial data pins of a Virtual JTAG scan."""
+    """Pinos de dados seriais de uma varredura Virtual JTAG."""
 
     i_tdi: LogicObject
     o_tdo: LogicObject
 
 
 class JtagUartDut(JtagDut, ResettableDut, Protocol):
-    """Signals of the UART over JTAG."""
+    """Sinais da UART sobre JTAG."""
 
     i_addr: LogicArrayObject
     i_wdata: LogicArrayObject
@@ -222,7 +222,7 @@ class JtagUartDut(JtagDut, ResettableDut, Protocol):
 
 
 class ConsolePinsDut(ResettableDut, Protocol):
-    """Signals of the console with the pins backend."""
+    """Sinais do console com o backend de pinos."""
 
     i_rx: LogicObject
     o_tx: LogicObject
@@ -235,7 +235,7 @@ class ConsolePinsDut(ResettableDut, Protocol):
 
 
 class FlashControllerDut(BusDut, Protocol):
-    """Signals of the FLASH controller."""
+    """Sinais do controlador de FLASH."""
 
     o_irq: LogicObject
     o_cmd_valid: LogicObject
@@ -249,7 +249,7 @@ class FlashControllerDut(BusDut, Protocol):
 
 
 class Ps2HostTbDut(ClockedDut, Protocol):
-    """Signals comuns do testbench de dois canais ps2_host."""
+    """Sinais comuns do testbench de dois canais ps2_host."""
 
     i_rst_n: LogicObject
 
@@ -327,7 +327,7 @@ class Ps2CableTbDut(ResettableDut, Protocol):
 
 
 class SdSpiDut(IrqDut, Protocol):
-    """Signals of the SD card controller in SPI mode."""
+    """Sinais do controlador de cartão SD em modo SPI."""
 
     o_sd_sclk: LogicObject
     o_sd_mosi: LogicObject
@@ -336,7 +336,7 @@ class SdSpiDut(IrqDut, Protocol):
 
 
 class SdSpiPhyDut(ResettableDut, Protocol):
-    """Signals of the one-byte SPI master of the SD controller."""
+    """Sinais do mestre SPI de um byte do controlador SD."""
 
     i_divider: LogicArrayObject
     i_start: LogicObject
@@ -350,13 +350,13 @@ class SdSpiPhyDut(ResettableDut, Protocol):
 
 
 class IrDut(IrqDut, Protocol):
-    """Signals of the infrared receiver."""
+    """Sinais do receptor infravermelho."""
 
     i_irda_rxd: LogicObject
 
 
 class LcdDut(IrqDut, Protocol):
-    """Signals of the LCD controller."""
+    """Sinais do controlador de LCD."""
 
     i_lcd_data: LogicArrayObject
     o_lcd_data: LogicArrayObject
@@ -369,7 +369,7 @@ class LcdDut(IrqDut, Protocol):
 
 
 class LcdRegsDut(BusDut, Protocol):
-    """Signals of the LCD registers."""
+    """Sinais dos registradores do LCD."""
 
     o_irq: LogicObject
     o_push: LogicObject
@@ -390,7 +390,7 @@ class LcdRegsDut(BusDut, Protocol):
 
 
 class LcdPhyDut(ResettableDut, Protocol):
-    """Signals of the LCD physical layer."""
+    """Sinais da camada física do LCD."""
 
     i_start: LogicObject
     i_rs: LogicObject
@@ -408,7 +408,7 @@ class LcdPhyDut(ResettableDut, Protocol):
 
 
 class LcdInitDut(ResettableDut, Protocol):
-    """Signals of the LCD initialization sequence."""
+    """Sinais da sequência de inicialização do LCD."""
 
     i_phy_ready: LogicObject
     o_start: LogicObject
@@ -418,7 +418,7 @@ class LcdInitDut(ResettableDut, Protocol):
 
 
 class I2cDut(IrqDut, Protocol):
-    """Signals of the I2C master testbench."""
+    """Sinais do testbench do mestre I2C."""
 
     i_slave_scl_low: LogicObject
     i_slave_sda_low: LogicObject
@@ -427,7 +427,7 @@ class I2cDut(IrqDut, Protocol):
 
 
 class I2cCoreDut(ResettableDut, Protocol):
-    """Signals of the line state machine of the I2C master."""
+    """Sinais da máquina de estados de linha do mestre I2C."""
 
     i_enable: LogicObject
     i_abort: LogicObject
@@ -524,7 +524,7 @@ class AudioRxDut(ResettableDut, Protocol):
 
 
 class TvDut(IrqDut, Protocol):
-    """Signals of the TV capture peripheral."""
+    """Sinais do periférico de captura de TV."""
 
     i_td_clk27: LogicObject
     i_td_data: LogicArrayObject
@@ -532,7 +532,7 @@ class TvDut(IrqDut, Protocol):
 
 
 class TvRxDut(ResettableDut, Protocol):
-    """Signals of the BT.656 receiver of the TV capture."""
+    """Sinais do receptor BT.656 da captura de TV."""
 
     i_data: LogicArrayObject
     o_line_start: LogicObject
@@ -548,7 +548,7 @@ class TvRxDut(ResettableDut, Protocol):
 
 
 class TvColorDut(ClockedDut, Protocol):
-    """Signals of the color conversion of the TV capture."""
+    """Sinais da conversão de cor da captura de TV."""
 
     i_we: LogicObject
     i_index: LogicArrayObject
@@ -562,7 +562,7 @@ class TvColorDut(ClockedDut, Protocol):
 
 
 class TvRegsDut(IrqDut, Protocol):
-    """Signals of the register block of the TV capture."""
+    """Sinais do bloco de registradores da captura de TV."""
 
     i_present: LogicObject
     i_done_tog: LogicObject
@@ -579,7 +579,7 @@ class TvRegsDut(IrqDut, Protocol):
 
 
 class TvCaptureDut(ResettableDut, Protocol):
-    """Signals of the capture control of the TV capture."""
+    """Sinais do controle de captura da captura de TV."""
 
     i_start: LogicObject
     i_x_div: LogicArrayObject
@@ -605,7 +605,7 @@ class TvCaptureDut(ResettableDut, Protocol):
 
 
 class Max10AdcDut(IrqDut, Protocol):
-    """Signals of the testbench of the MAX 10 ADC peripheral."""
+    """Sinais do testbench do periférico ADC MAX 10."""
 
     i_analog: LogicArrayObject
     o_cmd_valid: LogicObject
@@ -616,7 +616,7 @@ class Max10AdcDut(IrqDut, Protocol):
 
 
 class Max10AdcSequencerDut(ResettableDut, Protocol):
-    """Signals of the sequencer of the MAX 10 ADC peripheral."""
+    """Sinais do sequenciador do periférico ADC MAX 10."""
 
     i_start: LogicObject
     i_mask: LogicArrayObject
@@ -636,14 +636,14 @@ class Max10AdcSequencerDut(ResettableDut, Protocol):
 
 
 class UartFlowDut(UartDut, Protocol):
-    """Signals of the UART with the RTS and CTS lines."""
+    """Sinais da UART com as linhas RTS e CTS."""
 
     i_uart_cts: LogicObject
     o_uart_rts: LogicObject
 
 
 class SdNativeDut(IrqDut, Protocol):
-    """Signals of the SD card controller in native mode."""
+    """Sinais do controlador de cartão SD em modo nativo."""
 
     o_sd_clk: LogicObject
     o_sd_cmd: LogicObject
@@ -655,7 +655,7 @@ class SdNativeDut(IrqDut, Protocol):
 
 
 class SdCrcDut(ResettableDut, Protocol):
-    """Signals of a serial CRC register of the SD controller."""
+    """Sinais de um registrador CRC serial do controlador SD."""
 
     i_clear: LogicObject
     i_enable: LogicObject
@@ -664,7 +664,7 @@ class SdCrcDut(ResettableDut, Protocol):
 
 
 class SdClockGenDut(ResettableDut, Protocol):
-    """Signals of the SD card clock generator."""
+    """Sinais do gerador de clock do cartão SD."""
 
     i_divider: LogicArrayObject
     i_run: LogicObject
@@ -674,14 +674,14 @@ class SdClockGenDut(ResettableDut, Protocol):
 
 
 class SdStrobeDut(ResettableDut, Protocol):
-    """Signals of an SD controller block driven by the edge pulses."""
+    """Sinais de um bloco do SD guiado por pulsos de borda."""
 
     i_rise: LogicObject
     i_fall: LogicObject
 
 
 class SdCmdDut(SdStrobeDut, Protocol):
-    """Signals of the command controller of the SD card."""
+    """Sinais do controlador de comando do cartão SD."""
 
     i_abort: LogicObject
     i_start: LogicObject
@@ -705,7 +705,7 @@ class SdCmdDut(SdStrobeDut, Protocol):
 
 
 class SdDataDut(SdStrobeDut, Protocol):
-    """Signals of the data controller of the SD card."""
+    """Sinais do controlador de dados do cartão SD."""
 
     i_abort: LogicObject
     i_start: LogicObject
@@ -730,7 +730,7 @@ class SdDataDut(SdStrobeDut, Protocol):
 
 
 class SdBufferDut(ClockedDut, Protocol):
-    """Signals of the block buffer of the SD card."""
+    """Sinais do buffer de blocos do cartão SD."""
 
     i_write_enable: LogicObject
     i_write_address: LogicArrayObject
@@ -740,7 +740,7 @@ class SdBufferDut(ClockedDut, Protocol):
 
 
 class SpiMasterDut(ResettableDut, Protocol):
-    """Signals of the generic SPI master engine."""
+    """Sinais do motor mestre SPI genérico."""
 
     i_cpol: LogicObject
     i_cpha: LogicObject
@@ -760,7 +760,7 @@ class SpiMasterDut(ResettableDut, Protocol):
 
 
 class SpiDut(IrqDut, Protocol):
-    """Signals of the memory-mapped SPI master."""
+    """Sinais do mestre SPI mapeado em memória."""
 
     o_sclk: LogicObject
     o_mosi: LogicObject
@@ -770,7 +770,7 @@ class SpiDut(IrqDut, Protocol):
 
 
 class AdcSweepDut(IrqDut, Protocol):
-    """Signals of the shared sweep machine of the eight-channel ADCs."""
+    """Sinais da varredura compartilhada dos ADCs de oito canais."""
 
     channel_latency: LogicObject
     o_frame_start: LogicObject
@@ -781,7 +781,7 @@ class AdcSweepDut(IrqDut, Protocol):
 
 
 class Adc128Dut(IrqDut, Protocol):
-    """Signals of the ADC128S022 controller."""
+    """Sinais do controlador ADC128S022."""
 
     o_adc_cs_n: LogicObject
     o_adc_sclk: LogicObject
@@ -790,7 +790,7 @@ class Adc128Dut(IrqDut, Protocol):
 
 
 class Ltc2308Dut(IrqDut, Protocol):
-    """Signals of the LTC2308 controller."""
+    """Sinais do controlador LTC2308."""
 
     o_adc_convst: LogicObject
     o_adc_sck: LogicObject
@@ -799,7 +799,7 @@ class Ltc2308Dut(IrqDut, Protocol):
 
 
 class Adxl345Dut(IrqDut, Protocol):
-    """Signals of the ADXL345 controller."""
+    """Sinais do controlador ADXL345."""
 
     three_wire: LogicObject
     o_adxl_cs_n: LogicObject
@@ -811,7 +811,7 @@ class Adxl345Dut(IrqDut, Protocol):
 
 
 class Adxl345I2cDut(I2cDut, Protocol):
-    """Signals of the ADXL345 controller on I2C, with its testbench."""
+    """Sinais do controlador ADXL345 em I2C, com seu testbench."""
 
     o_adxl_cs_n: LogicObject
     o_adxl_sdo: LogicObject
@@ -821,13 +821,13 @@ class Adxl345I2cDut(I2cDut, Protocol):
 
 
 class GpioInputDut(IrqDut, Protocol):
-    """Signals of the input-only GPIO."""
+    """Sinais do GPIO somente de entrada."""
 
     i_pins: LogicArrayObject
 
 
 class TmdsEncoderDut(ResettableDut, Protocol):
-    """Signals of the TMDS encoder of one channel."""
+    """Sinais do codificador TMDS de um canal."""
 
     i_de: LogicObject
     i_c0: LogicObject
@@ -837,7 +837,7 @@ class TmdsEncoderDut(ResettableDut, Protocol):
 
 
 class TmdsTxDut(Protocol):
-    """Signals of the TMDS transmitter."""
+    """Sinais do transmissor TMDS."""
 
     i_clk_pixel: LogicObject
     i_clk_x5: LogicObject
@@ -851,7 +851,7 @@ class TmdsTxDut(Protocol):
 
 
 class TmdsSerializerDut(Protocol):
-    """Signals of the TMDS serializer of one channel."""
+    """Sinais do serializador TMDS de um canal."""
 
     i_clk_pixel: LogicObject
     i_clk_x5: LogicObject
@@ -861,7 +861,7 @@ class TmdsSerializerDut(Protocol):
 
 
 class MipiLaneDut(ResettableDut, Protocol):
-    """Signals of one lane receiver of the MIPI camera."""
+    """Sinais do receptor de uma lane da câmera MIPI."""
 
     i_arm: LogicObject
     i_bit_early: LogicObject
@@ -872,7 +872,7 @@ class MipiLaneDut(ResettableDut, Protocol):
 
 
 class MipiPacketDut(ResettableDut, Protocol):
-    """Signals of the CSI-2 packet layer of the MIPI camera."""
+    """Sinais da camada de pacotes CSI-2 da câmera MIPI."""
 
     i_lane_locked: LogicArrayObject
     i_lane_valid: LogicArrayObject
@@ -891,7 +891,7 @@ class MipiPacketDut(ResettableDut, Protocol):
 
 
 class MipiCaptureDut(ResettableDut, Protocol):
-    """Signals of the frame capture control of the MIPI camera."""
+    """Sinais do controle de captura de quadros da câmera MIPI."""
 
     i_start: LogicObject
     i_dt: LogicArrayObject
@@ -918,7 +918,7 @@ class MipiCaptureDut(ResettableDut, Protocol):
 
 
 class MipiRegsDut(IrqDut, Protocol):
-    """Signals of the register block of the MIPI camera."""
+    """Sinais do bloco de registradores da câmera MIPI."""
 
     i_seen: LogicObject
     i_done_tog: LogicObject
@@ -937,7 +937,7 @@ class MipiRegsDut(IrqDut, Protocol):
 
 
 class MipiDut(IrqDut, Protocol):
-    """Signals of the MIPI camera receiver peripheral."""
+    """Sinais do periférico receptor da câmera MIPI."""
 
     i_mipi_clk: LogicObject
     i_mipi_early: LogicArrayObject
@@ -945,7 +945,7 @@ class MipiDut(IrqDut, Protocol):
 
 
 class WifiRegsDut(BusDut, Protocol):
-    """Signals of the control block of the Wi-Fi module bridge."""
+    """Sinais do bloco de controle da ponte do módulo Wi-Fi."""
 
     o_irq: LogicObject
     i_wm_ack: LogicObject
@@ -955,7 +955,7 @@ class WifiRegsDut(BusDut, Protocol):
 
 
 class WifiDut(WifiRegsDut, Protocol):
-    """Signals of the Wi-Fi module bridge peripheral."""
+    """Sinais do periférico de ponte do módulo Wi-Fi."""
 
     o_wm_sck: LogicObject
     o_wm_copi: LogicObject
@@ -968,7 +968,7 @@ class WifiDut(WifiRegsDut, Protocol):
 
 
 class GpioPadsDut(Protocol):
-    """Signals of the pins of the GPIO."""
+    """Sinais dos pinos do GPIO."""
 
     io_pins: LogicArrayObject
     i_data: LogicArrayObject

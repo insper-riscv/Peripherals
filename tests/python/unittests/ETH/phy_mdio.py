@@ -1,4 +1,4 @@
-"""Behavioural MDIO side of a PHY, for the tests of the MDIO master."""
+"""Lado MDIO comportamental de um PHY, para os testes do mestre MDIO."""
 
 import cocotb
 from cocotb.triggers import RisingEdge
@@ -13,28 +13,29 @@ DATA_BITS = 16
 
 
 class MdioPhy:
-    """A PHY that answers Clause 22 frames at a given address.
+    """PHY que responde a quadros Clause 22 em um dado endereço.
+
+    Inicia o modelo nos pinos MDC e MDIO do projeto.
+
+    Parameters
+    ----------
+    dut : Dut
+        Dispositivo sob teste.
+    address : int
+        Endereço de PHY ao qual o modelo responde.
+    regs : dict[int, int]
+        Banco de registradores inicial.
 
     Attributes
     ----------
     regs : dict[int, int]
-        Register file of the PHY.
+        Banco de registradores do PHY.
     frames : list[tuple[int, int, int]]
-        Each frame seen as (opcode, phy address, register address).
+        Cada quadro visto como (opcode, endereço do PHY, endereço do
+        registrador).
     """
 
     def __init__(self, dut: Dut, address: int, regs: dict[int, int]) -> None:
-        """Start the model on the MDC and MDIO pins of the design.
-
-        Parameters
-        ----------
-        dut : Dut
-            The design under test.
-        address : int
-            PHY address the model answers to.
-        regs : dict[int, int]
-            Initial register file.
-        """
         self.regs = regs
         self.frames: list[tuple[int, int, int]] = []
         self._dut = dut
@@ -45,7 +46,7 @@ class MdioPhy:
         cocotb.start_soon(self._protocol())
 
     async def _line(self) -> None:
-        """Resolve MDIO: the master when it drives, else the PHY."""
+        """Resolve o MDIO: o mestre quando ele conduz, senão o PHY."""
         while True:
             await RisingEdge(self._dut.i_clk)
             if int(self._dut.o_mdio_oe.value):
@@ -54,12 +55,12 @@ class MdioPhy:
                 self._dut.i_mdio.value = self._phy_out
 
     async def _sample(self) -> int:
-        """Return the master bit at the next rising edge of MDC.
+        """Devolve o bit do mestre na próxima borda de subida de MDC.
 
         Returns
         -------
         int
-            The line level the master drives, 1 if it is released.
+            O nível da linha que o mestre conduz, 1 se estiver solto.
         """
         await RisingEdge(self._dut.o_mdc)
         if int(self._dut.o_mdio_oe.value):
@@ -67,12 +68,12 @@ class MdioPhy:
         return 1
 
     async def _header(self) -> tuple[int, int, int]:
-        """Wait for a start of frame and read opcode and addresses.
+        """Espera o início de um quadro e lê o opcode e os endereços.
 
         Returns
         -------
         tuple[int, int, int]
-            Opcode, PHY address and register address.
+            Opcode, endereço do PHY e endereço do registrador.
         """
         ones = 0
         while True:
@@ -89,9 +90,9 @@ class MdioPhy:
         return fields >> 10, (fields >> 5) & 0x1F, fields & 0x1F
 
     async def _read_reply(self, reg: int) -> None:
-        """Drive the turnaround and the data of a read."""
+        """Conduz o turnaround e os dados de uma leitura."""
         value = self.regs.get(reg, 0)
-        # The PHY drives after a rising edge; the master samples later.
+        # O PHY conduz após uma borda de subida; o mestre amostra após.
         await RisingEdge(self._dut.o_mdc)
         self._phy_out = 0
         for index in range(DATA_BITS):
@@ -101,14 +102,14 @@ class MdioPhy:
         self._phy_out = 1
 
     async def _write_frame(self, phy: int, reg: int) -> None:
-        """Take the turnaround and the data of a write.
+        """Recebe o turnaround e os dados de uma escrita.
 
         Parameters
         ----------
         phy : int
-            PHY address of the frame.
+            Endereço do PHY do quadro.
         reg : int
-            Register address of the frame.
+            Endereço do registrador do quadro.
         """
         await self._sample()
         await self._sample()
@@ -119,7 +120,7 @@ class MdioPhy:
             self.regs[reg] = value
 
     async def _protocol(self) -> None:
-        """Serve frames forever."""
+        """Atende quadros para sempre."""
         while True:
             opcode, phy, reg = await self._header()
             self.frames.append((opcode, phy, reg))

@@ -1,6 +1,7 @@
 """Áudio I2S no modo mestre: taxas dos clocks gerados."""
 
 import cocotb
+from cocotb.handle import LogicObject
 from cocotb.triggers import RisingEdge
 
 from tests.python.unittests.audio.common import (
@@ -36,9 +37,9 @@ async def count_edges(dut: AudioDut, cycles: int) -> tuple[int, int, int]:
     """
     counts = [0, 0, 0]
 
-    async def watch(index: int, signal: object) -> None:
+    async def watch(index: int, signal: LogicObject) -> None:
         while True:
-            await RisingEdge(signal)  # type: ignore[arg-type]
+            await RisingEdge(signal)
             counts[index] += 1
 
     tasks = [

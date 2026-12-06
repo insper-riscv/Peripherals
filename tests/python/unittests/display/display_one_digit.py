@@ -1,6 +1,6 @@
-"""The display with one digit in a group (partition 1).
+"""O display com um dígito em um grupo (partição 1).
 
-The other five digits are in no group and stay blank.
+Os outros cinco dígitos não estão em nenhum grupo e ficam apagados.
 """
 
 from tests.python.unittests.display import partition as p

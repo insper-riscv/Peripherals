@@ -1,6 +1,6 @@
-"""GPIO with the pins listed in reverse order (gpio_tb).
+"""GPIO com os pinos listados em ordem inversa (gpio_tb).
 
-Partition 5,4,3,2,1,0: one group whose bit k is the pin 5 - k.
+Partição 5,4,3,2,1,0: um grupo cujo bit k é o pino 5 - k.
 """
 
 from tests.python.unittests.GPIO import partition as p

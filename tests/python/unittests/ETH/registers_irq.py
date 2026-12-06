@@ -1,4 +1,4 @@
-"""Registers, interrupts, reset and PHY pins of the Ethernet MAC."""
+"""Registradores, interrupções, reset e pinos de PHY do MAC Ethernet."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -15,7 +15,7 @@ MAC_WORD_HIGH = 0x4567
 
 @cocotb.test()
 async def test_reset_values(dut: Dut) -> None:
-    """After reset the MAC is disabled and every counter is zero."""
+    """Após o reset o MAC fica desabilitado e todo contador é zero."""
     await driver.start(dut)
     check_equal(await bus.read(dut, reg.CTRL), reg.CTRL_BROADCAST)
     check_equal(await bus.read(dut, reg.STATUS), 0)
@@ -30,7 +30,7 @@ async def test_reset_values(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_read_back(dut: Dut) -> None:
-    """The writable registers read back what was written."""
+    """Os registradores graváveis devolvem o que foi escrito."""
     await driver.start(dut)
     await bus.write(dut, reg.MAC_LO, MAC_WORD_LOW)
     await bus.write(dut, reg.MAC_HI, MAC_WORD_HIGH)
@@ -45,7 +45,7 @@ async def test_read_back(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_tx_irq_and_counter_clear(dut: Dut) -> None:
-    """The transmit interrupt follows its enable bit."""
+    """A interrupção de transmissão segue seu bit de habilitação."""
     await driver.start(dut)
     await driver.configure(dut)
     await bus.write(dut, reg.IRQ_ENABLE, reg.IRQ_TX_DONE)
@@ -61,7 +61,7 @@ async def test_tx_irq_and_counter_clear(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_phy_interrupt_and_reset(dut: Dut) -> None:
-    """INT_N low raises the PHY interrupt; the bit drives RESET_N."""
+    """INT_N baixo levanta a IRQ do PHY; o bit conduz RESET_N."""
     await driver.start(dut)
     check_equal(int(dut.o_phy_rst_n.value), 1)
     await bus.write(dut, reg.IRQ_ENABLE, reg.IRQ_PHY)
@@ -82,7 +82,7 @@ async def test_phy_interrupt_and_reset(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_soft_reset(dut: Dut) -> None:
-    """The soft reset returns every register to its reset value."""
+    """O reset por software devolve cada registrador ao reset."""
     await driver.start(dut)
     await driver.configure(dut, reg.CTRL_ENABLE | reg.CTRL_PROMISCUOUS)
     await bus.write(dut, reg.CTRL, reg.CTRL_SOFT_RESET)

@@ -1,1 +1,1 @@
-"""Package I2C of the peripheral tests."""
+"""Pacote I2C dos testes de periféricos."""

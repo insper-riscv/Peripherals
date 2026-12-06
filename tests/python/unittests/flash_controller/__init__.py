@@ -1,1 +1,1 @@
-"""Cocotb tests of the FLASH controller."""
+"""Testes cocotb do controlador de FLASH."""

@@ -1,1 +1,1 @@
-"""Package CLINT of the peripheral tests."""
+"""Pacote CLINT dos testes de periféricos."""

@@ -1,4 +1,4 @@
-"""Gray-code asynchronous FIFO: order, capacity and flags."""
+"""FIFO assíncrona com código Gray: ordem, capacidade e flags."""
 
 import cocotb
 from cocotb.triggers import RisingEdge
@@ -17,16 +17,16 @@ IDLE_LIMIT = 20000
 
 
 async def start(dut: Dut, write_ns: int, read_ns: int) -> None:
-    """Start both clocks and reset both sides.
+    """Inicia os dois relógios e reinicia os dois lados.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     write_ns : int
-        Period of the write clock.
+        Período do relógio de escrita.
     read_ns : int
-        Period of the read clock.
+        Período do relógio de leitura.
     """
     start_clocks((dut.i_wclk, write_ns), (dut.i_rclk, read_ns))
     dut.i_wr_en.value = 0
@@ -38,18 +38,18 @@ async def start(dut: Dut, write_ns: int, read_ns: int) -> None:
 
 
 async def writer(dut: Dut, words: list[int], pace: int, seed: int) -> None:
-    """Push the words in order, with random pauses.
+    """Empurra as palavras em ordem, com pausas aleatórias.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     words : list[int]
-        Words to write.
+        Palavras a escrever.
     pace : int
-        One in this many cycles tries to write.
+        Uma em cada tantos ciclos tenta escrever.
     seed : int
-        Seed of the pauses.
+        Semente das pausas.
     """
     rng = seeded(seed)
     index = 0
@@ -64,23 +64,23 @@ async def writer(dut: Dut, words: list[int], pace: int, seed: int) -> None:
 
 
 async def reader(dut: Dut, count: int, pace: int, seed: int) -> list[int]:
-    """Pop words with random pauses.
+    """Retira palavras com pausas aleatórias.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     count : int
-        Number of words to collect.
+        Quantidade de palavras a coletar.
     pace : int
-        One in this many cycles tries to read.
+        Uma em cada tantos ciclos tenta ler.
     seed : int
-        Seed of the pauses.
+        Semente das pausas.
 
     Returns
     -------
     list[int]
-        The words in the order they came out.
+        As palavras na ordem em que saíram.
     """
     rng = seeded(seed)
     got: list[int] = []
@@ -97,16 +97,16 @@ async def reader(dut: Dut, count: int, pace: int, seed: int) -> list[int]:
 
 
 async def transfer(dut: Dut, wpace: int, rpace: int) -> None:
-    """Move a random sequence through the FIFO and compare it.
+    """Passa uma sequência aleatória pela FIFO e a compara.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     wpace : int
-        Write pacing.
+        Ritmo da escrita.
     rpace : int
-        Read pacing.
+        Ritmo da leitura.
     """
     rng = seeded(3)
     words = [rng.randrange(256) for _ in range(WORDS)]
@@ -118,21 +118,21 @@ async def transfer(dut: Dut, wpace: int, rpace: int) -> None:
 
 @cocotb.test()
 async def test_fast_writer(dut: Dut) -> None:
-    """A faster writer loses and reorders nothing."""
+    """Um escritor mais rápido não perde nem reordena nada."""
     await start(dut, WRITE_NS, READ_NS)
     await transfer(dut, 1, 3)
 
 
 @cocotb.test()
 async def test_fast_reader(dut: Dut) -> None:
-    """A faster reader loses and reorders nothing."""
+    """Um leitor mais rápido não perde nem reordena nada."""
     await start(dut, READ_NS, WRITE_NS)
     await transfer(dut, 3, 1)
 
 
 @cocotb.test()
 async def test_capacity(dut: Dut) -> None:
-    """It accepts exactly the depth, then reports full."""
+    """Aceita exatamente a profundidade e depois indica cheia."""
     await start(dut, WRITE_NS, READ_NS)
     check_equal(int(dut.o_empty.value), 1)
     accepted = 0

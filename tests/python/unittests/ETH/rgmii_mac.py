@@ -1,4 +1,4 @@
-"""MAC with RGMII at 10, 100 and 1000 Mbit/s."""
+"""MAC com RGMII a 10, 100 e 1000 Mbit/s."""
 
 import struct
 
@@ -45,33 +45,33 @@ TYPE_START = 2 * ADDRESS_BYTES
 
 
 def padded(frame: bytes) -> bytes:
-    """Pad a frame with zeros up to the minimum size, as the MAC does.
+    """Completa um quadro com zeros até o tamanho mínimo, como o MAC.
 
     Parameters
     ----------
     frame : bytes
-        Frame without FCS.
+        Quadro sem FCS.
 
     Returns
     -------
     bytes
-        The frame of at least 60 bytes.
+        O quadro de ao menos 60 bytes.
     """
     return frame + bytes(max(0, MIN_PAYLOAD - len(frame)))
 
 
 def internet_checksum(data: bytes) -> int:
-    """Compute the checksum of RFC 1071.
+    """Calcula a soma de verificação da RFC 1071.
 
     Parameters
     ----------
     data : bytes
-        Bytes to sum; an odd count gets a zero appended.
+        Bytes a somar; quantidade ímpar recebe um zero no fim.
 
     Returns
     -------
     int
-        The one's complement of the sum of the 16-bit words.
+        O complemento de um da soma das palavras de 16 bits.
     """
     if len(data) % 2:
         data += b"\x00"
@@ -82,16 +82,16 @@ def internet_checksum(data: bytes) -> int:
 
 
 async def transmit_all(dut: Dut, phy: RgmiiPhy, speed: int) -> None:
-    """Send frames of several lengths and compare them on the pins.
+    """Envia quadros de vários tamanhos e os compara nos pinos.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     phy : RgmiiPhy
-        The PHY model.
+        O modelo de PHY.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     """
     for index, length in enumerate(LENGTHS[speed]):
         frame = seeded(length + speed).randbytes(length)
@@ -100,7 +100,7 @@ async def transmit_all(dut: Dut, phy: RgmiiPhy, speed: int) -> None:
         check_equal(len(phy.tx.frames), index + 1)
         want = padded(frame)
         check_equal(phy.decode(index), want + fcs(want))
-    minimum = GAP_BYTES if speed == 1000 else GAP_NIBBLES  # noqa: PLR2004
+    minimum = GAP_BYTES if speed == 1000 else GAP_NIBBLES
     check_true(
         all(gap >= minimum for gap in phy.tx.gaps), f"gaps {phy.tx.gaps}"
     )
@@ -108,16 +108,16 @@ async def transmit_all(dut: Dut, phy: RgmiiPhy, speed: int) -> None:
 
 
 async def receive_all(dut: Dut, phy: RgmiiPhy, speed: int) -> None:
-    """Send frames from the PHY and read them back.
+    """Envia quadros do PHY e os lê de volta.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     phy : RgmiiPhy
-        The PHY model.
+        O modelo de PHY.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     """
     for index, length in enumerate(LENGTHS[speed]):
         frame = make_frame(driver.MAC_ADDRESS, length, index + speed)
@@ -131,7 +131,7 @@ async def receive_all(dut: Dut, phy: RgmiiPhy, speed: int) -> None:
 
 @cocotb.test()
 async def test_reset_values(dut: Dut) -> None:
-    """After reset SPEED is automatic and reports 1000 Mbit/s."""
+    """Após o reset SPEED é automático e informa 1000 Mbit/s."""
     await rgmii_driver.start(dut)
     word = await bus.read(dut, reg.SPEED)
     check_equal(word & reg.SPEED_MODE_MASK, reg.SPEED_MODE_AUTO)
@@ -143,16 +143,16 @@ async def test_reset_values(dut: Dut) -> None:
 
 
 async def speed_case(dut: Dut, speed: int, *, mac_delays_txc: bool) -> None:
-    """Transmit and receive at one forced speed.
+    """Executa transmissão e recepção em uma velocidade forçada.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     mac_delays_txc : bool
-        The MAC shifts the TXC clock by 90 degrees.
+        O MAC desloca o relógio TXC de 90 graus.
     """
     phy = await rgmii_driver.start(dut, speed, mac_delays_txc=mac_delays_txc)
     await driver.configure(dut)
@@ -163,37 +163,37 @@ async def speed_case(dut: Dut, speed: int, *, mac_delays_txc: bool) -> None:
 
 @cocotb.test()
 async def test_speed_1000(dut: Dut) -> None:
-    """Frames in both directions at 1000 Mbit/s."""
+    """Quadros nos dois sentidos a 1000 Mbit/s."""
     await speed_case(dut, 1000, mac_delays_txc=True)
 
 
 @cocotb.test()
 async def test_speed_100(dut: Dut) -> None:
-    """Frames in both directions at 100 Mbit/s."""
+    """Quadros nos dois sentidos a 100 Mbit/s."""
     await speed_case(dut, 100, mac_delays_txc=True)
 
 
 @cocotb.test()
 async def test_speed_10(dut: Dut) -> None:
-    """Frames in both directions at 10 Mbit/s."""
+    """Quadros nos dois sentidos a 10 Mbit/s."""
     await speed_case(dut, 10, mac_delays_txc=True)
 
 
 async def errors_case(dut: Dut, speed: int) -> None:
-    """Receive a frame with a bad FCS and a frame with RX_ER.
+    """Recebe um quadro com FCS ruim e um quadro com RX_ER.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     """
     phy = await rgmii_driver.start(dut, speed)
     await driver.configure(dut)
     await rgmii_driver.force_speed(dut, speed)
     frame = make_frame(driver.MAC_ADDRESS, 90, speed)
-    phy.fall_noise = speed != 1000  # noqa: PLR2004
+    phy.fall_noise = speed != 1000
     phy.send(wire_bytes(frame, bad_fcs=True))
     phy.send(wire_bytes(frame), error_at=40)
     await phy.drain()
@@ -205,32 +205,32 @@ async def errors_case(dut: Dut, speed: int) -> None:
 
 @cocotb.test()
 async def test_errors_1000(dut: Dut) -> None:
-    """A bad FCS and RX_ER are counted at 1000 Mbit/s."""
+    """Um FCS ruim e RX_ER são contados a 1000 Mbit/s."""
     await errors_case(dut, 1000)
 
 
 @cocotb.test()
 async def test_errors_100(dut: Dut) -> None:
-    """A bad FCS and RX_ER are counted at 100 Mbit/s."""
+    """Um FCS ruim e RX_ER são contados a 100 Mbit/s."""
     await errors_case(dut, 100)
 
 
 def phy_status(speed_code: int, *, link: bool, resolved: bool = True) -> int:
-    """Build the value of the PHY status register.
+    """Monta o valor do registrador de status do PHY.
 
     Parameters
     ----------
     speed_code : int
-        0 for 10, 1 for 100 and 2 for 1000 Mbit/s.
+        0 para 10, 1 para 100 e 2 para 1000 Mbit/s.
     link : bool
-        The link is up.
+        O enlace está ativo.
     resolved : bool
-        Speed and duplex are resolved.
+        Velocidade e duplex estão resolvidos.
 
     Returns
     -------
     int
-        The register value, with full duplex set.
+        O valor do registrador, com full duplex ligado.
     """
     value = (speed_code << reg.PHY_STATUS_SPEED_SHIFT) | reg.PHY_STATUS_DUPLEX
     if link:
@@ -242,7 +242,7 @@ def phy_status(speed_code: int, *, link: bool, resolved: bool = True) -> int:
 
 @cocotb.test()
 async def test_automatic_speed(dut: Dut) -> None:
-    """The speed follows the PHY status register read by MDIO."""
+    """A velocidade segue o status do PHY lido por MDIO."""
     await rgmii_driver.start(dut)
     regs = {reg.PHY_STATUS_REG: phy_status(1, link=True), 2: 0x0141}
     mdio = MdioPhy(dut, PHY_ADDRESS, regs)
@@ -276,7 +276,7 @@ async def test_automatic_speed(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_mdio_next_to_the_poll(dut: Dut) -> None:
-    """A read of the program is correct among the reads of the speed."""
+    """A leitura do programa é correta entre as de velocidade."""
     await rgmii_driver.start(dut)
     regs = {reg.PHY_STATUS_REG: phy_status(2, link=True), 2: 0x0141, 3: 0x0C2D}
     MdioPhy(dut, PHY_ADDRESS, regs)
@@ -290,28 +290,28 @@ async def test_mdio_next_to_the_poll(dut: Dut) -> None:
 
 
 async def read_phy(dut: Dut, register: int) -> int:
-    """Read a PHY register through MDIO with retries.
+    """Lê um registrador do PHY por MDIO com novas tentativas.
 
-    A command written while the speed poll holds the master is ignored,
-    like one written while the master is busy, so the program checks the
-    done interrupt and repeats the command.
+    Um comando escrito enquanto a consulta de velocidade ocupa o mestre
+    é ignorado, como um escrito com o mestre ocupado; assim o programa
+    confere a interrupção de fim e repete o comando.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     register : int
-        Register of the PHY.
+        Registrador do PHY.
 
     Returns
     -------
     int
-        The value read.
+        O valor lido.
 
     Raises
     ------
     TimeoutError
-        If the read never completes.
+        Se a leitura nunca terminar.
     """
     for _ in range(READ_ATTEMPTS):
         await driver.wait_status(dut, reg.STATUS_MDIO_BUSY, 0)
@@ -326,12 +326,12 @@ async def read_phy(dut: Dut, register: int) -> int:
 
 
 def echo_request() -> bytes:
-    """Build an ICMP echo request for the board.
+    """Monta um pedido de eco ICMP para a placa.
 
     Returns
     -------
     bytes
-        The Ethernet frame, without FCS.
+        O quadro Ethernet, sem FCS.
     """
     icmp = struct.pack(">BBHHH", ICMP_ECHO_REQUEST, 0, 0, 0x1234, 1)
     icmp += bytes(range(32))
@@ -356,17 +356,17 @@ def echo_request() -> bytes:
 
 
 def echo_reply(request: bytes) -> bytes:
-    """Answer an echo request the way a stack does.
+    """Responde a um pedido de eco como uma pilha de rede faz.
 
     Parameters
     ----------
     request : bytes
-        The request frame, without FCS.
+        O quadro do pedido, sem FCS.
 
     Returns
     -------
     bytes
-        The reply frame, without FCS.
+        O quadro da resposta, sem FCS.
     """
     dst, src, kind = (
         request[:ADDRESS_BYTES],
@@ -387,7 +387,7 @@ def echo_reply(request: bytes) -> bytes:
 
 @cocotb.test()
 async def test_ping(dut: Dut) -> None:
-    """A program answers an echo request at 1000 Mbit/s."""
+    """Um programa responde a um pedido de eco a 1000 Mbit/s."""
     phy = await rgmii_driver.start(dut, 1000)
     await driver.configure(dut)
     await rgmii_driver.force_speed(dut, 1000)

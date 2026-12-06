@@ -1,4 +1,4 @@
-"""FLASH controller: registers, command pulse, status, page buffer."""
+"""Controlador de FLASH: registradores, comando, status e buffer."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -37,12 +37,12 @@ KEPT_WORD = 0x77
 
 
 async def start(dut: FlashControllerDut) -> None:
-    """Reset the controller and idle the chip side.
+    """Reseta o controlador e deixa o lado do chip ocioso.
 
     Parameters
     ----------
     dut : FlashControllerDut
-        The design under test.
+        O projeto sob teste.
     """
     dut.i_busy.value = 0
     dut.i_wel.value = 0
@@ -52,22 +52,22 @@ async def start(dut: FlashControllerDut) -> None:
 
 
 async def chip_read(dut: FlashControllerDut, index: int) -> int:
-    """Read one word of the page buffer the way the chip does.
+    """Lê uma palavra do buffer de página como o chip faz.
 
-    The index is registered by the chip, and the word comes one clock
-    later.
+    O índice é registrado pelo chip, e a palavra vem um clock
+    depois.
 
     Parameters
     ----------
     dut : FlashControllerDut
-        The design under test.
+        O projeto sob teste.
     index : int
-        Word index in the page buffer.
+        Índice da palavra no buffer de página.
 
     Returns
     -------
     int
-        The word read.
+        A palavra lida.
     """
     dut.i_buf_idx.value = index
     await RisingEdge(dut.i_clk)
@@ -77,7 +77,7 @@ async def chip_read(dut: FlashControllerDut, index: int) -> int:
 
 @cocotb.test()
 async def test_reset_state(dut: FlashControllerDut) -> None:
-    """Registers read zero and the buffer holds ones after the reset."""
+    """Os registradores leem zero e o buffer guarda uns após o reset."""
     await start(dut)
     for register in (CMD, ADDR, STATUS, BUF_PTR, BUF_DATA, *RESERVED):
         check(await bus.read(dut, register) == 0, f"register {register}")
@@ -88,7 +88,7 @@ async def test_reset_state(dut: FlashControllerDut) -> None:
 
 @cocotb.test()
 async def test_address_register(dut: FlashControllerDut) -> None:
-    """ADDR keeps the whole word and only a write to ADDR changes it."""
+    """O ADDR guarda a palavra inteira e só uma escrita nele a muda."""
     await start(dut)
     await bus.write(dut, ADDR, ADDRESS)
     check(await bus.read(dut, ADDR) == ADDRESS)
@@ -105,7 +105,7 @@ async def test_address_register(dut: FlashControllerDut) -> None:
 
 @cocotb.test()
 async def test_command_pulse(dut: FlashControllerDut) -> None:
-    """A write to CMD pulses the command with the op and the address."""
+    """Escrever em CMD pulsa o comando com a operação e o endereço."""
     await start(dut)
     await bus.write(dut, ADDR, ADDRESS)
     seen: list[tuple[int, int]] = []
@@ -121,7 +121,7 @@ async def test_command_pulse(dut: FlashControllerDut) -> None:
     cocotb.start_soon(watch())
     for op in (WREN, ERASE, PROGRAM):
         await bus.write(dut, CMD, op)
-    # only the low three bits are the code
+    # Só os três bits baixos são o código.
     await bus.write(dut, CMD, 0xFFFFFFFA)
     await bus.write(dut, ADDR, ADDRESS_LOW)
     await bus.write(dut, BUF_DATA, ERASE)
@@ -145,7 +145,7 @@ async def test_command_pulse(dut: FlashControllerDut) -> None:
 async def test_the_pulse_lasts_the_write_cycle(
     dut: FlashControllerDut,
 ) -> None:
-    """The pulse is high in the cycle of the write and nowhere else."""
+    """O pulso fica alto no ciclo da escrita e em nenhum outro."""
     await start(dut)
     dut.i_address.value = CMD
     dut.i_data_in.value = WREN
@@ -162,7 +162,7 @@ async def test_the_pulse_lasts_the_write_cycle(
 
 @cocotb.test()
 async def test_status_follows_the_chip(dut: FlashControllerDut) -> None:
-    """STATUS shows busy, latch and refusal, and only on a read."""
+    """O STATUS mostra ocupado, trava e recusa, e só em uma leitura."""
     await start(dut)
     for busy in (0, 1):
         for wel in (0, 1):
@@ -180,7 +180,7 @@ async def test_status_follows_the_chip(dut: FlashControllerDut) -> None:
 
 @cocotb.test()
 async def test_buffer_fills_with_the_pointer(dut: FlashControllerDut) -> None:
-    """BUF_DATA writes at BUF_PTR and advances it by one."""
+    """O BUF_DATA escreve em BUF_PTR e o avança de um."""
     await start(dut)
     for index in range(PAGE_WORDS):
         check(await bus.read(dut, BUF_PTR) == index, f"pointer {index}")
@@ -193,7 +193,7 @@ async def test_buffer_fills_with_the_pointer(dut: FlashControllerDut) -> None:
 
 @cocotb.test()
 async def test_the_pointer_can_be_set(dut: FlashControllerDut) -> None:
-    """Writing BUF_PTR moves the next BUF_DATA write."""
+    """Escrever em BUF_PTR move a próxima escrita de BUF_DATA."""
     await start(dut)
     untouched = await chip_read(dut, 4)
     await bus.write(dut, BUF_PTR, FAR_INDEX)
@@ -208,7 +208,7 @@ async def test_the_pointer_can_be_set(dut: FlashControllerDut) -> None:
 
 @cocotb.test()
 async def test_the_chip_reads_one_clock_late(dut: FlashControllerDut) -> None:
-    """The buffer read is registered, like the storage of the chip."""
+    """A leitura do buffer é registrada, como a memória do chip."""
     await start(dut)
     await bus.write(dut, BUF_PTR, LATE_INDEX)
     await bus.write(dut, BUF_DATA, LATE_WORD)
@@ -222,7 +222,7 @@ async def test_the_chip_reads_one_clock_late(dut: FlashControllerDut) -> None:
 
 @cocotb.test()
 async def test_reset_clears_the_registers(dut: FlashControllerDut) -> None:
-    """Reset zeroes ADDR and BUF_PTR and keeps the buffer."""
+    """O reset zera ADDR e BUF_PTR e mantém o buffer."""
     await start(dut)
     await bus.write(dut, ADDR, ADDRESS)
     await bus.write(dut, BUF_PTR, KEPT_INDEX)
@@ -237,14 +237,14 @@ async def test_reset_clears_the_registers(dut: FlashControllerDut) -> None:
 
 
 async def pulse_busy(dut: FlashControllerDut, cycles: int) -> None:
-    """Hold the chip busy for a few cycles, as a command would.
+    """Mantém o chip ocupado por alguns ciclos, como um comando faria.
 
     Parameters
     ----------
     dut : FlashControllerDut
-        The design under test.
+        O projeto sob teste.
     cycles : int
-        How many cycles busy stays high.
+        Quantos ciclos o busy fica alto.
     """
     dut.i_busy.value = 1
     await bus.cycles(dut, cycles)
@@ -256,7 +256,7 @@ async def pulse_busy(dut: FlashControllerDut, cycles: int) -> None:
 async def test_irq_registers_reset_and_read_back(
     dut: FlashControllerDut,
 ) -> None:
-    """The enable holds two bits, the status starts clear."""
+    """O enable guarda dois bits e o status começa limpo."""
     await start(dut)
     check(await bus.read(dut, IRQ_ENABLE) == 0)
     check(await bus.read(dut, IRQ_STATUS) == 0)
@@ -271,7 +271,7 @@ async def test_irq_registers_reset_and_read_back(
 async def test_done_interrupt_on_busy_falling_and_w1c(
     dut: FlashControllerDut,
 ) -> None:
-    """The end of a command raises DONE; writing 1 clears it."""
+    """O fim de um comando levanta DONE; escrever 1 o limpa."""
     await start(dut)
     await bus.write(dut, IRQ_ENABLE, IRQ_DONE)
     dut.i_busy.value = 1
@@ -294,7 +294,7 @@ async def test_done_interrupt_on_busy_falling_and_w1c(
 async def test_refused_interrupt_on_rising_edge(
     dut: FlashControllerDut,
 ) -> None:
-    """A refusal raises REFUSED once; the enable reaches o_irq."""
+    """Uma recusa levanta REFUSED uma vez; o enable chega a o_irq."""
     await start(dut)
     dut.i_refused.value = 1
     await bus.cycles(dut, 3)
@@ -316,7 +316,7 @@ async def test_refused_interrupt_on_rising_edge(
 async def test_irq_mask_and_independent_causes(
     dut: FlashControllerDut,
 ) -> None:
-    """Each enable only lets its own cause through."""
+    """Cada enable só deixa passar a própria causa."""
     await start(dut)
     await bus.write(dut, IRQ_ENABLE, IRQ_REFUSED)
     await pulse_busy(dut, 3)

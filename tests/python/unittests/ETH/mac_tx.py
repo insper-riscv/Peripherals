@@ -1,4 +1,4 @@
-"""Transmitter alone: a buffer model feeds the sequencer."""
+"""Transmissor isolado: um modelo de buffer alimenta o sequenciador."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -24,14 +24,14 @@ ENTITY_TX_PINS = ("i_clk", "o_tx_en", "o_txd")
 
 
 async def buffer_model(dut: Dut, words: list[int]) -> None:
-    """Answer each address with the word one clock later, as a RAM does.
+    """Responde a cada endereço com a palavra um relógio depois.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     words : list[int]
-        Content of the buffer.
+        Conteúdo do buffer.
     """
     while True:
         await RisingEdge(dut.i_clk)
@@ -41,14 +41,14 @@ async def buffer_model(dut: Dut, words: list[int]) -> None:
 
 
 async def ticks(dut: Dut, count: list[int]) -> None:
-    """Count the clock edges since the capture began.
+    """Conta as bordas do relógio desde o início da captura.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     count : list[int]
-        One-element list that holds the edge count.
+        Lista de um elemento que guarda a contagem de bordas.
     """
     while True:
         await RisingEdge(dut.i_clk)
@@ -56,19 +56,19 @@ async def ticks(dut: Dut, count: list[int]) -> None:
 
 
 async def transmit(dut: Dut, frame: bytes) -> tuple[TxMonitor, int]:
-    """Run one transmission to the end of the gap.
+    """Executa uma transmissão até o fim do intervalo.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     frame : bytes
-        Frame without FCS.
+        Quadro sem FCS.
 
     Returns
     -------
     tuple[TxMonitor, int]
-        The capture, and the edge count at which done was seen.
+        A captura e a contagem de bordas em que done foi visto.
     """
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     cocotb.start_soon(buffer_model(dut, pack_words(frame)))
@@ -85,7 +85,7 @@ async def transmit(dut: Dut, frame: bytes) -> tuple[TxMonitor, int]:
 
 @cocotb.test()
 async def test_frame(dut: Dut) -> None:
-    """The frame leaves with preamble, SFD, content and FCS."""
+    """O quadro sai com preâmbulo, SFD, conteúdo e FCS."""
     frame = seeded(1).randbytes(61)
     monitor, _ = await transmit(dut, frame)
     check_equal(monitor.decode(0), frame + fcs(frame))
@@ -93,7 +93,7 @@ async def test_frame(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_padding(dut: Dut) -> None:
-    """A frame of one byte is filled with zeros up to 60 bytes."""
+    """Um quadro de um byte é preenchido com zeros até 60 bytes."""
     frame = bytes((0xA5,))
     monitor, _ = await transmit(dut, frame)
     padded = frame + bytes(MIN_PAYLOAD - 1)
@@ -102,7 +102,7 @@ async def test_padding(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_gap(dut: Dut) -> None:
-    """The gap of 24 nibbles starts counting at the first idle edge."""
+    """O intervalo de 24 nibbles conta da primeira borda ociosa."""
     frame = seeded(2).randbytes(100)
     monitor, done_edge = await transmit(dut, frame)
     gap = done_edge - monitor.ends[0]

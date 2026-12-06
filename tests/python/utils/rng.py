@@ -1,19 +1,20 @@
-"""Seeded generator for the randomised tests."""
+"""Gerador com semente para os testes aleatorizados."""
 
 import random
 
 
 def seeded(seed: int) -> random.Random:
-    """Return a reproducible generator for stimulus, not for secrets.
+    """Retorna um gerador reproduzível para estímulo, não para segredos.
 
     Parameters
     ----------
     seed : int
-        Seed that makes the stimulus identical on every run.
+        Semente que torna o estímulo idêntico a cada execução.
 
     Returns
     -------
     random.Random
-        The generator.
+        O gerador.
     """
-    return random.Random(seed)  # noqa: S311 - deterministic test stimulus
+    # Estímulo determinístico de teste, sem uso criptográfico.
+    return random.Random(seed)

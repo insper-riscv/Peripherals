@@ -1,4 +1,4 @@
-"""MDIO master: Clause 22 reads and writes against a PHY model."""
+"""Mestre MDIO: leituras e escritas Clause 22 contra um PHY simulado."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -24,32 +24,32 @@ ID_VALUE = 0x0141
 
 
 def command(phy: int, register: int, *, write: bool) -> int:
-    """Build the value of MDIO_CMD.
+    """Monta o valor de MDIO_CMD.
 
     Parameters
     ----------
     phy : int
-        PHY address.
+        Endereço do PHY.
     register : int
-        Register address in the PHY.
+        Endereço do registrador no PHY.
     write : bool
-        True for a write, false for a read.
+        Verdadeiro para escrita, falso para leitura.
 
     Returns
     -------
     int
-        The register value.
+        O valor do registrador.
     """
     return register | (phy << 5) | (WRITE_BIT if write else 0)
 
 
 async def wait_idle(dut: Dut) -> None:
-    """Wait for the master to finish the transaction.
+    """Espera o mestre terminar a transação.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     """
     await bus.cycles(dut, 4)
     await driver.wait_status(dut, reg.STATUS_MDIO_BUSY, 0)
@@ -57,7 +57,7 @@ async def wait_idle(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_write(dut: Dut) -> None:
-    """A write reaches the PHY register and raises the done flag."""
+    """Uma escrita chega ao registrador do PHY e levanta o fim."""
     await driver.start(dut)
     phy = MdioPhy(dut, PHY_ADDRESS, {})
     await bus.write(dut, reg.MDIO_DATA, 0xA5C3)
@@ -72,7 +72,7 @@ async def test_write(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_read(dut: Dut) -> None:
-    """A read leaves the register of the PHY in MDIO_DATA."""
+    """Uma leitura deixa o registrador do PHY em MDIO_DATA."""
     await driver.start(dut)
     phy = MdioPhy(dut, PHY_ADDRESS, {ID_REGISTER: ID_VALUE})
     await bus.write(
@@ -86,7 +86,7 @@ async def test_read(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_read_every_value(dut: Dut) -> None:
-    """Reads return the exact 16 bits, extreme patterns included."""
+    """Leituras devolvem os 16 bits exatos, com padrões extremos."""
     await driver.start(dut)
     values = {1: 0x0000, 2: 0xFFFF, 3: 0x8001, 4: 0x7FFE, 5: 0x5555}
     MdioPhy(dut, PHY_ADDRESS, dict(values))
@@ -100,7 +100,7 @@ async def test_read_every_value(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_no_phy(dut: Dut) -> None:
-    """With no PHY at the address, the read ends with no-ack."""
+    """Sem PHY no endereço, a leitura termina com no-ack."""
     await driver.start(dut)
     MdioPhy(dut, PHY_ADDRESS + 1, {ID_REGISTER: ID_VALUE})
     await bus.write(
@@ -115,7 +115,7 @@ async def test_no_phy(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_mdc_period(dut: Dut) -> None:
-    """MDC runs at 2.5 MHz in a transaction and is low after."""
+    """MDC roda a 2,5 MHz numa transação e fica baixo depois."""
     await driver.start(dut)
     MdioPhy(dut, PHY_ADDRESS, {ID_REGISTER: ID_VALUE})
     await bus.write(

@@ -241,7 +241,7 @@ async def run(
     seed : int
         Semente do sorteio das coordenadas e dos sinais de controle.
     """
-    rng = random.Random(seed)  # noqa: S311
+    rng = random.Random(seed)
     palette = await setup(dut, pixels, bits, rng)
     history: list[tuple[int, tuple[int, int, int, int]]] = []
     for cycle in range(CYCLES):

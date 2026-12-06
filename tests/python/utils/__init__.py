@@ -1,1 +1,1 @@
-"""Package utils of the peripheral tests."""
+"""Pacote utils dos testes de periféricos."""

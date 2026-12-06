@@ -1,4 +1,4 @@
-"""RGMII side of a PHY."""
+"""Lado RGMII de um PHY."""
 
 from collections import deque
 from dataclasses import dataclass, field
@@ -29,18 +29,18 @@ TX_PINS = ("o_rgmii_txc", "o_rgmii_txd", "o_rgmii_tx_ctl")
 
 @dataclass(frozen=True)
 class RxCycle:
-    """One RXC cycle of the RGMII receive bus.
+    """Um ciclo de RXC do barramento de recepção RGMII.
 
     Attributes
     ----------
     rise : int
-        Data nibble on the rising edge of RXC.
+        Nibble de dados na borda de subida de RXC.
     fall : int
-        Data nibble on the falling edge of RXC.
+        Nibble de dados na borda de descida de RXC.
     valid : int
-        RX_DV of the cycle.
+        RX_DV do ciclo.
     error : int
-        RX_ER of the cycle.
+        RX_ER do ciclo.
     """
 
     rise: int
@@ -53,19 +53,19 @@ IDLE_CYCLE = RxCycle(0, 0, 0, 0)
 
 
 def wire_bytes(frame: bytes, *, bad_fcs: bool = False) -> bytes:
-    """Build the bytes a GMII PHY delivers for a frame.
+    """Monta os bytes que um PHY GMII entrega para um quadro.
 
     Parameters
     ----------
     frame : bytes
-        Frame without FCS.
+        Quadro sem FCS.
     bad_fcs : bool
-        Corrupt one bit of the FCS.
+        Corrompe um bit do FCS.
 
     Returns
     -------
     bytes
-        Preamble, SFD, frame and FCS.
+        Preâmbulo, SFD, quadro e FCS.
     """
     check = bytearray(fcs(frame))
     if bad_fcs:
@@ -76,18 +76,18 @@ def wire_bytes(frame: bytes, *, bad_fcs: bool = False) -> bytes:
 
 @dataclass
 class TxCapture:
-    """What the transmit pins showed.
+    """O que os pinos de transmissão mostraram.
 
     Attributes
     ----------
     frames : list[bytes]
-        Frames with the FCS, from the preamble.
+        Quadros com o FCS, a partir do preâmbulo.
     gaps : list[int]
-        TXC cycles that TX_CTL stayed low after each frame.
+        Ciclos de TXC em que TX_CTL ficou baixo após cada quadro.
     rise_times : list[int]
-        Time in nanoseconds of each rising edge of TXC.
+        Tempo em nanossegundos de cada borda de subida de TXC.
     fall_times : list[int]
-        Time in nanoseconds of each falling edge of TXC.
+        Tempo em nanossegundos de cada borda de descida de TXC.
     """
 
     frames: list[bytes] = field(default_factory=list[bytes])
@@ -97,40 +97,39 @@ class TxCapture:
 
 
 class RgmiiPhy:
-    """The RGMII pins of a PHY at one speed.
+    """Pinos RGMII de um PHY em uma velocidade.
 
-    The receive side generates RXC at the link speed and drives RXD
-    and RX_CTL a fixed delay before each edge, as a PHY that delays the
-    clock does. The transmit side samples TXD and TX_CTL on both
-    edges of TXC and decodes frames.
+    O lado de recepção gera RXC na velocidade do enlace e conduz RXD e
+    RX_CTL um atraso fixo antes de cada borda, como um PHY que atrasa o
+    relógio. O lado de transmissão amostra TXD e TX_CTL nas duas bordas
+    de TXC e decodifica os quadros. O construtor inicia o relógio de
+    recepção e a captura de transmissão.
+
+    Parameters
+    ----------
+    dut : Dut
+        Dispositivo sob teste.
+    speed : int
+        Velocidade do enlace em Mbit/s: 10, 100 ou 1000.
+    tx_sample_delay_ns : int
+        Atraso após cada borda de TXC em que TXD é amostrado, que é o
+        atraso de relógio de um PHY que o insere.
 
     Attributes
     ----------
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     period_ns : int
-        Period of RXC and TXC in nanoseconds.
+        Período de RXC e TXC em nanossegundos.
     tx : TxCapture
-        What the transmit pins showed.
+        O que os pinos de transmissão mostraram.
     fall_noise : bool
-        Drive the other edge of a 10 or 100 Mbit/s cycle with noise.
+        Conduz ruído na outra borda de um ciclo de 10 ou 100 Mbit/s.
     """
 
     def __init__(
         self, dut: Dut, speed: int, tx_sample_delay_ns: int = CLOCK_DELAY_NS
     ) -> None:
-        """Start the receive clock and the transmit capture.
-
-        Parameters
-        ----------
-        dut : Dut
-            The design under test.
-        speed : int
-            Link speed in Mbit/s: 10, 100 or 1000.
-        tx_sample_delay_ns : int
-            Delay after each TXC edge at which TXD is sampled, which is
-            the clock delay of a PHY that inserts it.
-        """
         self.speed = speed
         self.period_ns = SPEED_PERIOD_NS[speed]
         self.tx = TxCapture()
@@ -143,28 +142,28 @@ class RgmiiPhy:
 
     @property
     def wide(self) -> bool:
-        """Tell whether a byte travels per cycle (1000 Mbit/s)."""
-        return self.speed == 1000  # noqa: PLR2004 - the gigabit speed
+        """Informa se um byte trafega por ciclo (1000 Mbit/s)."""
+        return self.speed == 1000
 
     @property
     def idle(self) -> bool:
-        """Tell whether the receive queue is empty."""
+        """Informa se a fila de recepção está vazia."""
         return not self._queue
 
     def _cycles_of(self, data: bytes, error_at: int | None) -> list[RxCycle]:
-        """Turn bytes into the RXC cycles that carry them.
+        """Transforma bytes nos ciclos de RXC que os carregam.
 
         Parameters
         ----------
         data : bytes
-            Bytes of the wire, from the preamble to the FCS.
+            Bytes do fio, do preâmbulo ao FCS.
         error_at : int | None
-            Index of the cycle that carries RX_ER, if any.
+            Índice do ciclo que leva RX_ER, se houver.
 
         Returns
         -------
         list[RxCycle]
-            One cycle per byte at 1000 Mbit/s, one per nibble below.
+            Um ciclo por byte a 1000 Mbit/s, um por nibble abaixo disso.
         """
         if self.wide:
             units = [
@@ -186,33 +185,33 @@ class RgmiiPhy:
         error_at: int | None = None,
         gap: int | None = None,
     ) -> None:
-        """Queue bytes for the receiver, followed by an idle gap.
+        """Enfileira bytes para o receptor, seguidos de um intervalo.
 
         Parameters
         ----------
         data : bytes
-            Bytes of the wire, from the preamble to the FCS.
+            Bytes do fio, do preâmbulo ao FCS.
         error_at : int | None
-            Index of the cycle that carries RX_ER, if any.
+            Índice do ciclo que leva RX_ER, se houver.
         gap : int | None
-            Idle RXC cycles after the data, by default the gap.
+            Ciclos ociosos de RXC após os dados, por padrão o intervalo.
         """
         self._queue.extend(self._cycles_of(data, error_at))
         idle = gap if gap is not None else self._gap_cycles()
         self._queue.extend([IDLE_CYCLE] * idle)
 
     def _gap_cycles(self) -> int:
-        """Return the interframe gap in RXC cycles."""
+        """Devolve o intervalo entre quadros em ciclos de RXC."""
         return GAP_BYTES if self.wide else GAP_NIBBLES
 
     async def drain(self) -> None:
-        """Wait until the queued data has left the pins."""
+        """Espera até os dados enfileirados saírem dos pinos."""
         while self._queue:
             await Timer(self.period_ns, unit="ns")
         await Timer(self.period_ns, unit="ns")
 
     async def _receive_clock(self) -> None:
-        """Generate RXC and drive RXD and RX_CTL ahead of each edge."""
+        """Gera RXC e conduz RXD e RX_CTL antes de cada borda."""
         clock, data, control = (getattr(self._dut, n) for n in RX_PINS)
         half = self.period_ns // 2
         data.value = 0
@@ -232,12 +231,12 @@ class RgmiiPhy:
             await Timer(half - CLOCK_DELAY_NS, unit="ns")
 
     async def _sample(self, edge: Trigger) -> tuple[int, int]:
-        """Wait for an edge of TXC and sample the data pins.
+        """Espera uma borda de TXC e amostra os pinos de dados.
 
         Parameters
         ----------
         edge : Trigger
-            The cocotb trigger of the edge.
+            O gatilho do cocotb da borda.
 
         Returns
         -------
@@ -252,7 +251,7 @@ class RgmiiPhy:
         return int(data.value), int(control.value)
 
     async def _capture(self) -> None:
-        """Decode the frames of the transmit pins."""
+        """Decodifica os quadros dos pinos de transmissão."""
         clock = getattr(self._dut, TX_PINS[0])
         units: list[int] = []
         gap = 0
@@ -274,26 +273,26 @@ class RgmiiPhy:
                 gap += 1
 
     def _unit(self, rise: int, fall: int, fall_ctl: int) -> int:
-        """Return the unit a TXC cycle carries.
+        """Devolve a unidade que um ciclo de TXC carrega.
 
         Parameters
         ----------
         rise : int
-            Data sampled on the rising edge.
+            Dados amostrados na borda de subida.
         fall : int
-            Data sampled on the falling edge.
+            Dados amostrados na borda de descida.
         fall_ctl : int
-            TX_CTL sampled on the falling edge, TX_EN xor TX_ER.
+            TX_CTL amostrado na borda de descida, TX_EN xor TX_ER.
 
         Returns
         -------
         int
-            The byte at 1000 Mbit/s, else the nibble.
+            O byte a 1000 Mbit/s, senão o nibble.
 
         Raises
         ------
         AssertionError
-            If TX_ER is set, or a slower speed repeats no nibble.
+            Se TX_ER estiver ligado, ou o nibble não se repetir.
         """
         if fall_ctl != 1:
             message = "TX_ER is not zero while TX_EN is high"
@@ -306,22 +305,22 @@ class RgmiiPhy:
         return rise
 
     def decode(self, index: int) -> bytes:
-        """Return a captured frame after the preamble and the SFD.
+        """Devolve um quadro capturado após o preâmbulo e o SFD.
 
         Parameters
         ----------
         index : int
-            Position of the frame in the capture.
+            Posição do quadro na captura.
 
         Returns
         -------
         bytes
-            The frame with its FCS.
+            O quadro com seu FCS.
 
         Raises
         ------
         AssertionError
-            If the preamble or the SFD is wrong.
+            Se o preâmbulo ou o SFD estiver errado.
         """
         data = self.tx.frames[index]
         head = data[: PREAMBLE_BYTES + 1]
@@ -333,12 +332,12 @@ class RgmiiPhy:
         return data[start:]
 
     def _finish(self, units: list[int]) -> None:
-        """Store a frame whose TX_CTL went low.
+        """Guarda um quadro cujo TX_CTL foi a baixo.
 
         Parameters
         ----------
         units : list[int]
-            Bytes at 1000 Mbit/s, else nibbles.
+            Bytes a 1000 Mbit/s, senão nibbles.
         """
         data = bytes(units) if self.wide else from_nibbles(units)
         self.tx.frames.append(data)

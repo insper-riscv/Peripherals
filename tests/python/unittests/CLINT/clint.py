@@ -1,4 +1,4 @@
-"""CLINT: mtime, mtimecmp, msip, the MTIP and MSIP outputs."""
+"""CLINT: mtime, mtimecmp, msip e as saídas MTIP e MSIP."""
 
 import itertools
 
@@ -29,35 +29,35 @@ CMP_VALUE = 25
 
 
 async def write64(dut: ClintDut, lo_addr: int, value: int) -> None:
-    """Write a 64-bit register, high half first and then the low half.
+    """Escreve um registrador de 64 bits, metade alta e depois a baixa.
 
     Parameters
     ----------
     dut : ClintDut
-        The design under test.
+        O projeto sob teste.
     lo_addr : int
-        Address of the low half (the high half is the next word).
+        Endereço da metade baixa (a metade alta é a palavra seguinte).
     value : int
-        The 64-bit value.
+        O valor de 64 bits.
     """
     await bus.write(dut, lo_addr + 1, value >> 32)
     await bus.write(dut, lo_addr, value & MASK32)
 
 
 async def write_mtimecmp(dut: ClintDut, value: int) -> list[int]:
-    """Write mtimecmp with the sequence of the FreeRTOS port.
+    """Escreve o mtimecmp com a sequência da porta do FreeRTOS.
 
     Parameters
     ----------
     dut : ClintDut
-        The design under test.
+        O projeto sob teste.
     value : int
-        The new 64-bit value.
+        O novo valor de 64 bits.
 
     Returns
     -------
     list[int]
-        The MTIP seen in every cycle of the sequence.
+        O MTIP visto em cada ciclo da sequência.
     """
     seen: list[int] = []
     for addr, data in (
@@ -72,7 +72,7 @@ async def write_mtimecmp(dut: ClintDut, value: int) -> list[int]:
 
 @cocotb.test()
 async def test_reset_state(dut: ClintDut) -> None:
-    """After reset: mtimecmp all ones, msip zero, no interrupt."""
+    """Após o reset: mtimecmp todo em um, msip zero, sem interrupção."""
     await bus.reset(dut)
     check(await bus.read(dut, MTIMECMP_LO) == MASK32)
     check(await bus.read(dut, MTIMECMP_HI) == MASK32)
@@ -84,7 +84,7 @@ async def test_reset_state(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_mtime_counts_one_per_cycle(dut: ClintDut) -> None:
-    """The mtime halves are writable and count one per cycle."""
+    """As metades do mtime são graváveis e contam um por ciclo."""
     await bus.reset(dut)
     await write64(dut, MTIME_LO, (HIGH_WORD << 32) | 0x100)
     values = [await bus.read(dut, MTIME_LO) for _ in range(5)]
@@ -94,7 +94,7 @@ async def test_mtime_counts_one_per_cycle(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_mtime_output_is_the_64_bit_value(dut: ClintDut) -> None:
-    """The o_mtime output is the whole mtime, across the low wrap."""
+    """A saída o_mtime é o mtime inteiro, também no transbordo baixo."""
     await bus.reset(dut)
     start = 0x0000_0003_FFFF_FFFC
     await write64(dut, MTIME_LO, start)
@@ -113,7 +113,7 @@ async def test_mtime_output_is_the_64_bit_value(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_carry_is_visible_in_the_high_half(dut: ClintDut) -> None:
-    """High, low and high reads across the low wrap give one value."""
+    """Leituras alta, baixa e alta no transbordo dão um só valor."""
     await bus.reset(dut)
     start = 0x0000_0003_FFFF_FFFC
     await write64(dut, MTIME_LO, start)
@@ -121,7 +121,7 @@ async def test_carry_is_visible_in_the_high_half(dut: ClintDut) -> None:
         hi_a = await bus.read(dut, MTIME_HI)
         lo = await bus.read(dut, MTIME_LO)
         hi_b = await bus.read(dut, MTIME_HI)
-        # The three reads of one iteration are at start + 3k + 0, 1, 2.
+        # As três leituras da iteração ficam em início + 3k + 0, 1, 2.
         base = start + 3 * k
         lo_wanted = (base + 1) & MASK32
         check(hi_a == (base >> 32), f"hi {hi_a:#x} at {base:#x}")
@@ -131,7 +131,7 @@ async def test_carry_is_visible_in_the_high_half(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_mtimecmp_reads_back(dut: ClintDut) -> None:
-    """Both halves of mtimecmp read back what was written."""
+    """As duas metades do mtimecmp devolvem o que foi escrito."""
     await bus.reset(dut)
     await bus.write(dut, MTIMECMP_LO, CMP_LOW_WORD)
     await bus.write(dut, MTIMECMP_HI, CMP_HIGH_WORD)
@@ -141,16 +141,16 @@ async def test_mtimecmp_reads_back(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_mtip_is_the_registered_comparison(dut: ClintDut) -> None:
-    """MTIP is mtime >= mtimecmp of the cycle before, in every cycle."""
+    """O MTIP é mtime >= mtimecmp do ciclo anterior, em todo ciclo."""
     await bus.reset(dut)
     await write64(dut, MTIME_LO, MTIME_START)
     await write64(dut, MTIMECMP_LO, CMP_VALUE)
-    # Two writes ran after the mtime write, so the first sample is 12.
+    # Duas escritas rodaram após a do mtime, então a 1ª amostra é 12.
     first = MTIME_START + 2
     fired = None
     for k in range(READ_WINDOW):
         await bus.read(dut, MSIP)
-        # After the read edge MTIP compares the cycle just sampled.
+        # Após a borda de leitura, o MTIP compara o ciclo amostrado.
         irq = int(dut.o_irq_timer.value)
         wanted = int(first + k >= CMP_VALUE)
         check(irq == wanted, f"cycle {k}: irq {irq}, wanted {wanted}")
@@ -161,7 +161,7 @@ async def test_mtip_is_the_registered_comparison(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_comparison_uses_all_64_bits(dut: ClintDut) -> None:
-    """The high half decides before the low half."""
+    """A metade alta decide antes da metade baixa."""
     await bus.reset(dut)
     await write64(dut, MTIME_LO, 0x1_0000_0000)
     await write64(dut, MTIMECMP_LO, 0xFFFF_FFFF)
@@ -182,7 +182,7 @@ async def test_comparison_uses_all_64_bits(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_port_sequence_never_fires_in_between(dut: ClintDut) -> None:
-    """The write sequence of the port raises no MTIP that is not due."""
+    """A sequência de escrita da porta não levanta MTIP indevido."""
     await bus.reset(dut)
     await write64(dut, MTIME_LO, 0x40)
     await write64(dut, MTIMECMP_LO, 0x80)
@@ -197,7 +197,7 @@ async def test_port_sequence_never_fires_in_between(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_port_sequence_drops_a_pending_mtip(dut: ClintDut) -> None:
-    """Moving the compare value above mtime lowers a pending MTIP."""
+    """Subir a comparação acima do mtime baixa um MTIP pendente."""
     await bus.reset(dut)
     await write64(dut, MTIME_LO, 0x100)
     await write64(dut, MTIMECMP_LO, 0x80)
@@ -212,7 +212,7 @@ async def test_port_sequence_drops_a_pending_mtip(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_naive_low_first_write_would_fire(dut: ClintDut) -> None:
-    """Writing the low half first does raise a spurious MTIP."""
+    """Escrever a metade baixa primeiro levanta um MTIP espúrio."""
     await bus.reset(dut)
     await write64(dut, MTIME_LO, 0x40)
     await write64(dut, MTIMECMP_LO, 0x80)
@@ -224,7 +224,7 @@ async def test_naive_low_first_write_would_fire(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_msip(dut: ClintDut) -> None:
-    """Bit 0 of msip drives MSIP; the other bits are not stored."""
+    """O bit 0 do msip aciona o MSIP; os outros não são guardados."""
     await bus.reset(dut)
     await bus.write(dut, MSIP, 0xFFFF_FFFF)
     check(int(dut.o_irq_software.value) == 1)
@@ -236,7 +236,7 @@ async def test_msip(dut: ClintDut) -> None:
 
 @cocotb.test()
 async def test_unmapped_addresses(dut: ClintDut) -> None:
-    """Addresses outside the map read zero and ignore writes."""
+    """Endereços fora do mapa leem zero e ignoram escritas."""
     await bus.reset(dut)
     for address in (1, 0x1000 - 1, 0x1002, 0x2FFD, 0x3FFF):
         await bus.write(dut, address, MASK32)
