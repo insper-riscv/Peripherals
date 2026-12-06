@@ -147,7 +147,7 @@ O projeto segue a prática de *Design for Reuse* descrita no *Reuse Methodology 
 
 ## 6. Normas Python
 
-O código Python (runner e testes em `tests/python/`) segue o [PEP 8](https://peps.python.org/pep-0008) (estilo) e o [PEP 257](https://peps.python.org/pep-0257) (docstrings); o `ruff` verifica ambos (regras `E`, `W`, `N` e `D`).
+O código Python (runner e testes em `tests/python/` e o fluxo formal em `formal/`) segue o [PEP 8](https://peps.python.org/pep-0008) (estilo) e o [PEP 257](https://peps.python.org/pep-0257) (docstrings); o `ruff` verifica ambos (regras `E`, `W`, `N` e `D`).
 
 ### 6.1. Estilo de Código (PEP 8)
 

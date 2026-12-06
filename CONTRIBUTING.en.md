@@ -147,7 +147,7 @@ The project follows the *Design for Reuse* practice described in the *Reuse Meth
 
 ## 6. Python Standards
 
-The Python code (runner and tests under `tests/python/`) follows [PEP 8](https://peps.python.org/pep-0008) (style) and [PEP 257](https://peps.python.org/pep-0257) (docstrings); `ruff` checks both (rules `E`, `W`, `N`, and `D`).
+The Python code (runner and tests under `tests/python/`, and the formal flow under `formal/`) follows [PEP 8](https://peps.python.org/pep-0008) (style) and [PEP 257](https://peps.python.org/pep-0257) (docstrings); `ruff` checks both (rules `E`, `W`, `N`, and `D`).
 
 ### 6.1. Code Style (PEP 8)
 

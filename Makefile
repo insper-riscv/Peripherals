@@ -34,7 +34,7 @@ paths:
 # the UART, with their mutants. The result of the run is build/formal/result-<engine>.tsv.
 FORMAL_ENGINE ?= bitwuzla
 formal:
-	FORMAL_ENGINE=$(FORMAL_ENGINE) uv run --group formal bash formal/run.sh
+	FORMAL_ENGINE=$(FORMAL_ENGINE) uv run --script formal/run.py
 
 clean:
 	rm -rf build

@@ -285,7 +285,7 @@ As provas usam o SymbiYosys sobre a netlist que o GHDL sintetiza do VHDL.
 | `eth_async_fifo` | `eth_async_fifo_props.sv` | limitada, 30 passos, clocks livres | A ocupação nunca passa da profundidade nem fica negativa; sem `o_full` ainda há espaço e sem `o_empty` ainda há palavra; os ponteiros são Gray dos binários e mudam um bit por borda |
 | `eth_regs` | `eth_regs_props.sv` | indução | Controle, máscara, pendências, endereço MAC, comprimento, ponteiro e estado do transmissor seguem um modelo ideal; a interrupção é pendência e habilitação; o pulso de início exige transmissor livre e comprimento diferente de zero |
 
-Cada prova tem um cover e mutantes que precisam fazê-la falhar. As provas rodam por `formal/eth.sh`, chamado por `formal/run.sh`.
+Cada prova tem um cover e mutantes que precisam fazê-la falhar. As provas estão em `formal/suite/eth.py`, que o `formal/run.py` executa.
 
 ---
 
