@@ -59,3 +59,7 @@ Every accepted scan takes up to four bytes out of the transmit queue. The JTAG c
 ## 5. Verification and a fixed defect
 
 The behavior is exercised through the bus, by the `ExtBus` system test of Insper-RISC-V (bytes in order, full queues, an answer shown once, the status flags). The block has an entity test of its own (queues, order, CONTROL and the three interrupt causes). The defect that shaped the host side is in [JTAG_UART_RESPOSTA_PERDIDA.md](../bugs/JTAG_UART_RESPOSTA_PERDIDA.md).
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

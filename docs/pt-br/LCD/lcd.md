@@ -154,3 +154,7 @@ Com `auto_init` ligado, o laço de `lcd_print` começa direto em `LCD_DATA`, poi
 ## 7. Verificação
 
 Os testes cocotb usam um modelo comportamental do HD44780 com DDRAM de 128 posições, cursor, limpar, entry mode e flag de ocupado. O modelo confere os tempos do barramento, recusa escrita com o chip ocupado, exige 15 ms de energização e exige que não haja conflito no barramento de dados. As provas formais cobrem a camada física (conflito, setup, hold, pulso, duração da operação, tempo limite) e os registradores (controle, flags de erro, interrupção, leitura); a fila é a `uart_fifo`, provada com a UART.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

@@ -1,33 +1,43 @@
-# Rust driver invariants and migration
+# Invariantes dos drivers Rust e migração
 
-The safe wrappers validate platform availability in their constructors and keep raw C handles private. C ABI validation remains intact for C and `-sys` users. Safe Rust operations no longer report failure merely because the already-validated peripheral or index could theoretically be invalid in C.
+🌐 [Português](RUST-DRIVER-INVARIANTS.md) · [English](RUST-DRIVER-INVARIANTS.en.md)
 
-## GPIO
+## 1. Visão geral
 
-`GPIO::get(index)` validates the immutable index once. `Pin::set_direction` and `Pin::configure_interrupt` now return `()`. `read`, `is_high`, and `is_low` return `bool`. Remove their old `?`, `unwrap`, or `expect` calls. The enum arguments exclude invalid direction and interrupt-mode constants. `OperationFailed` is removed.
+Os wrappers seguros validam a disponibilidade da plataforma nos construtores e mantêm privados os handles C brutos. A validação da ABI C permanece intacta para quem usa C e as crates `-sys`. As operações seguras em Rust não reportam mais falha só porque o periférico ou o índice, já validado, poderia em teoria ser inválido em C.
 
-`write`, `set_high`, `set_low`, and `toggle` still return `Result<(), GPIOError>` with `NotOutput`. This is a real hardware-state condition: the API permits multiple handles for one pin, and another handle can reconfigure its direction. An output typestate or cached direction would be unsound as a promise about that hardware state under the current aliasing model. The wrapper checks the current hardware direction and never caches it. Access from interrupts, C or raw bindings must still be serialized with Rust configuration operations; `NotOutput` is not a lock.
+## 2. GPIO
 
-## TIMER
+`GPIO::get(index)` valida o índice imutável uma única vez. `Pin::set_direction` e `Pin::configure_interrupt` agora devolvem `()`. `read`, `is_high` e `is_low` devolvem `bool`. Remova os `?`, `unwrap` ou `expect` antigos dessas chamadas. Os argumentos enum excluem as constantes inválidas de direção e de modo de interrupção. `OperationFailed` foi removido.
 
-`set_divider` accepts `core::num::NonZeroU32` and returns `()`. Convert external numeric input to `NonZeroU32` once at its boundary. A zero value cannot reach the operation. TIMER errors now describe only unavailable hardware.
+`write`, `set_high`, `set_low` e `toggle` continuam devolvendo `Result<(), GPIOError>` com `NotOutput`. Essa é uma condição real do estado do hardware, porque a API permite vários handles para um mesmo pino e outro handle pode reconfigurar a direção. Um typestate de saída ou uma direção em cache seria incorreto como promessa sobre esse estado de hardware no modelo atual de aliasing. O wrapper confere a direção atual no hardware e nunca a guarda em cache. O acesso a partir de interrupções, de C ou de bindings brutos ainda deve ser serializado com as operações de configuração em Rust; `NotOutput` não é um lock.
 
-## DISPLAY
+## 3. TIMER
 
-Use `display.digit(index)?` (or `Digit::new`) to obtain a validated handle borrowing its originating display. Use `HexDigit::new(value)?` to validate 0 through 15 once. `digit.write(value)` returns `()` and `digit.read()` returns `HexDigit`; `.value()` exposes its number. These replace `write_digit(index, raw_value)` and `read_digit(index)`.
+`set_divider` aceita `core::num::NonZeroU32` e devolve `()`. Converta a entrada numérica externa para `NonZeroU32` uma única vez, na sua fronteira. Um valor zero não chega à operação. Os erros do TIMER agora descrevem apenas hardware indisponível.
 
-## PLIC
+## 4. DISPLAY
 
-Use `plic.source(id)?` (or `Source::new`) to bind a validated source to its controller. `source.enable(bool)` and `source.pending()` are infallible. `source.set_priority(new_value)` and `plic.set_threshold(new_value)` still validate newly supplied numeric input against the platform-dependent maximum and report `InvalidPriority`; they do not revalidate a handle in Rust.
+Use `display.digit(index)?` (ou `Digit::new`) para obter um handle validado que empresta o display de origem. Use `HexDigit::new(value)?` para validar uma única vez o intervalo de 0 a 15. `digit.write(value)` devolve `()` e `digit.read()` devolve `HexDigit`, e `.value()` expõe o seu número. Eles substituem `write_digit(index, raw_value)` e `read_digit(index)`.
 
-`plic.claim()` returns an optional non-cloneable claim token. Service the interrupt, then call `claim.complete()`, which consumes that token. The safe interface no longer accepts arbitrary source numbers for completion. A claim exclusively borrows its controller, preventing another claim through that handle until it is completed or released. Dropping a claim does not complete hardware, so callers must service/complete it explicitly. Handles do not provide global ownership against independent C/raw access or separately constructed controller handles; such accesses must be serialized.
+## 5. PLIC
 
-## FLASH
+Use `plic.source(id)?` (ou `Source::new`) para associar uma fonte validada ao seu controlador. `source.enable(bool)` e `source.pending()` não falham. `source.set_priority(new_value)` e `plic.set_threshold(new_value)` ainda validam o número recém-fornecido contra o máximo que depende da plataforma e reportam `InvalidPriority`; eles não revalidam um handle em Rust.
 
-`flash.buffer_word(index)?` (or `BufferWord::new`) validates a page-buffer slot once. Its `.write(value)` returns only `Busy` if hardware is occupied. The same slot can be retried when busy clears. `submit` also retains `Busy`: construction cannot predict the progress of an asynchronous flash operation. Invalid slots have their own constructor error, `InvalidWord`. Flash examples remain read-only on attached hardware.
+`plic.claim()` devolve um token de claim opcional e não clonável. Atenda a interrupção e então chame `claim.complete()`, que consome esse token. A interface segura não aceita mais números de fonte arbitrários para a conclusão. Um claim empresta o controlador de forma exclusiva, o que impede outro claim por esse handle até ele ser concluído ou liberado. Descartar um claim não conclui o hardware, então quem chama deve atendê-lo e concluí-lo de forma explícita. Os handles não dão posse global contra acesso independente por C ou bindings brutos, nem contra handles de controlador construídos separadamente, por isso esses acessos devem ser serializados.
 
-## CLINT and UART
+## 6. FLASH
 
-Their operations already had appropriate infallible/readiness semantics. The unused catch-all `Rejected` errors are removed. UART's `false`, `None`, and partial writes continue to represent actual queue availability, not invalid handles.
+`flash.buffer_word(index)?` (ou `BufferWord::new`) valida uma única vez uma posição do buffer de página. O seu `.write(value)` devolve apenas `Busy` se o hardware estiver ocupado. A mesma posição pode ser tentada de novo quando o ocupado termina. `submit` também mantém `Busy`, porque a construção não consegue prever o andamento de uma operação assíncrona de flash. Posições inválidas têm o seu próprio erro de construtor, `InvalidWord`. Os exemplos de flash continuam somente leitura no hardware conectado.
 
-All seven safe crates move to 0.2.0 for the breaking API changes; the C ABI and sys crate versions remain unchanged. The SDK's generated examples and standalone Rust peripheral project use the new interfaces. Documentation tests include compiler-rejected examples for forging a hexadecimal value, outliving a display, supplying a raw zero divider, and completing one interrupt twice.
+## 7. CLINT e UART
+
+As operações desses dois já tinham a semântica adequada de não falha e de prontidão. Os erros genéricos `Rejected`, que não eram usados, foram removidos. Os `false`, `None` e escritas parciais da UART continuam representando a disponibilidade real da fila, não handles inválidos.
+
+## 8. Versões e testes
+
+Todas as sete crates seguras passam para a 0.2.0 por causa das mudanças incompatíveis na API; as versões da ABI C e das crates sys permanecem as mesmas. Os exemplos gerados pelo SDK e o projeto Rust autônomo de periféricos usam as novas interfaces. Os testes de documentação incluem exemplos rejeitados pelo compilador para forjar um valor hexadecimal, para manter um display além do seu tempo de vida, para fornecer um divisor zero bruto e para concluir a mesma interrupção duas vezes.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).

@@ -59,3 +59,7 @@ Toda varredura aceita tira até quatro bytes da fila de transmissão. O clock da
 ## 5. Verificação e um defeito corrigido
 
 O comportamento é exercitado pelo barramento, pelo teste de sistema `ExtBus` do Insper-RISC-V (bytes em ordem, filas cheias, uma resposta mostrada uma vez e os flags de status). O bloco tem teste de entidade próprio (filas, ordem, CONTROL e as três causas de interrupção). O defeito que moldou o lado do hospedeiro está em [JTAG_UART_RESPOSTA_PERDIDA.md](../bugs/JTAG_UART_RESPOSTA_PERDIDA.md).
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

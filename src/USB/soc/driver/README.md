@@ -1,16 +1,19 @@
-# USB HPI C and Rust driver
+# Driver USB HPI em C e Rust
 
-The safe Rust crate `insper-riscv-usb` wraps the C HPI bridge. `Usb::new()` and
-`Usb::instance(index)` select platform-generated instances. `ChipWord::new(index)`
-accepts a logical 16-bit word index and handles byte-address conversion. Slice
-operations reject address-space overflow; all waiting has a nonzero poll budget.
-See `cargo doc --no-deps` for function examples. Configuration must be serialized.
+🌐 [Português](README.md) · [English](README.en.md)
 
-The C instance factory is `rv32_usb_instance_new(index)`. Existing explicit
-C profile APIs remain compatible. `rv32_usb_profile_new()` initializes all
-fields without assuming a particular chip BIOS. The safe crate does not use
-unverified BIOS register defaults or implement USB host enumeration.
+## 1. API Rust
 
-`c/examples/main.c.in` and `main.rs.in` inspect bridge status only: no chip reset,
-chip RAM consumption or attached-device operation occurs. SDK 0.10.0 turns them
-into complete vendor example projects with Dev Container and editor files.
+O crate Rust seguro `insper-riscv-usb` encapsula a ponte HPI em C. `Usb::new()` e `Usb::instance(index)` selecionam as instâncias geradas pela plataforma. `ChipWord::new(index)` aceita um índice lógico de palavra de 16 bits e faz a conversão para endereço de byte. As operações com slices rejeitam estouro do espaço de endereços, e toda espera tem um orçamento de polling diferente de zero. Veja `cargo doc --no-deps` para exemplos de funções. A configuração deve ser serializada.
+
+## 2. API C
+
+A fábrica de instâncias em C é `rv32_usb_instance_new(index)`. `rv32_usb_profile_new()` inicializa todos os campos sem supor um BIOS de chip específico. O crate seguro não usa valores padrão de registradores do BIOS não verificados e não implementa a enumeração de host USB.
+
+## 3. Exemplos
+
+`c/examples/main.c.in` e `main.rs.in` inspecionam apenas o status da ponte, portanto não ocorrem reset do chip, consumo da RAM do chip nem operação de dispositivo conectado. O SDK 0.10.0 os transforma em projetos de exemplo completos de vendor, com arquivos de Dev Container e de editor.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

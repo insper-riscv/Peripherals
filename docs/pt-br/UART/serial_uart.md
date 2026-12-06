@@ -186,3 +186,7 @@ Os testes de entidade exercitam reset, ordem, enchimento, esvaziamento, volta do
 | `UARTFlow` | `tests/python/unittests/UART/uart_flow.py` | Registradores de fluxo, nenhum quadro com CTS inativo, quadro em curso que termina, RTS que acompanha o nível e o limiar do registrador, um terminal modelado que respeita o RTS sem perder byte, o mesmo terminal sem fluxo que perde, e a UART em loopback com RTS ligado ao seu CTS |
 
 A prova formal usa `formal/uart_props.sv` para o formato do quadro (início, dados, paridade e parada na transmissão, e os erros de linha na recepção) e `formal/uart_flow_props.sv` para o controle de fluxo. Nenhum byte sai da fila de transmissão para o transmissor com o fluxo ligado e CTS inativo, e `o_uart_rts` é o registro de "fluxo ligado e nível de RX maior ou igual ao limiar". Com o fluxo desligado, CTS é ignorado e RTS fica ativo. As provas, os mutantes e os motores estão em `docs/pt-br/formal/formal.md`.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

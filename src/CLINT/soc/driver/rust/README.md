@@ -1,18 +1,23 @@
-# CLINT Rust driver
+# Driver Rust CLINT
 
-`insper-riscv-clint` provides the no_std, address-free `Clint` API.
-`insper-riscv-clint-sys` builds and binds the sibling C implementation.
-Each public operation has a compiling `no_run` Rust documentation example.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Enable `generate_drivers = true` in rv32.toml. SDK setup copies both crates into
-vendor/CLINT/rust and adds the path dependency automatically when this peripheral
-is enabled in the selected CPU profile/platform. Hardware widths, queue backend,
-priorities and addresses are generated, never application constructor arguments.
-Without configuration constructors safely return Error::Unavailable.
+## 1. Visão geral
 
-Configuration is foreground-only: these handles are not Send/Sync; serialize
-access with interrupt handlers. Polling budgets are counts, not elapsed time.
-Flash commands can modify stored data; documentation examples are compile-only.
+O `insper-riscv-clint` oferece a API `Clint`, `no_std` e sem endereços. O `insper-riscv-clint-sys` compila e faz o binding da implementação em C vizinha. Cada operação pública tem um exemplo de documentação Rust `no_run` que compila.
 
-Run cargo test --workspace, cargo test --doc --workspace, and build for
-riscv32i-unknown-none-elf / riscv32im-unknown-none-elf with -j 2.
+## 2. Integração com o SDK
+
+Habilite `generate_drivers = true` em `rv32.toml`. A configuração do SDK copia os dois crates para `vendor/CLINT/rust` e adiciona a dependência por caminho automaticamente quando este periférico está habilitado no perfil de CPU e na plataforma selecionados. Larguras de hardware, backend de fila, prioridades e endereços são gerados, nunca argumentos de construtor da aplicação. Sem configuração, os construtores retornam `Error::Unavailable` com segurança.
+
+## 3. Restrições
+
+A configuração ocorre apenas em primeiro plano, portanto os handles não são `Send` nem `Sync` e o acesso deve ser serializado com os tratadores de interrupção. Os orçamentos de polling são contagens, não tempo decorrido. Comandos de flash podem modificar dados armazenados, portanto os exemplos da documentação apenas compilam.
+
+## 4. Verificação
+
+Execute `cargo test --workspace` e `cargo test --doc --workspace`, e compile para `riscv32i-unknown-none-elf` e `riscv32im-unknown-none-elf` com `-j 2`.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../../LICENSE).

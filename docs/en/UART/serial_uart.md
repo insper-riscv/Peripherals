@@ -186,3 +186,7 @@ The entity tests exercise reset, ordering, filling, draining, pointer wraparound
 | `UARTFlow` | `tests/python/unittests/UART/uart_flow.py` | Flow registers, no frame with CTS inactive, a frame in progress that finishes, RTS that follows the level and the register threshold, a modeled terminal that obeys RTS without losing a byte, the same terminal without flow control that loses bytes, and the UART in loopback with RTS tied to its own CTS |
 
 The formal proof uses `formal/uart_props.sv` for the frame format (start, data, parity, and stop in transmission, and the line errors in reception) and `formal/uart_flow_props.sv` for the flow control. No byte leaves the transmit queue for the transmitter with the flow on and CTS inactive, and `o_uart_rts` is the register of "flow on and RX level at or above the threshold". With the flow off, CTS is ignored and RTS stays active. The proofs, the mutants, and the engines are in `docs/en/formal/formal.md`.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

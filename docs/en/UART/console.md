@@ -62,3 +62,7 @@ A board with an RS-232 port, such as the DE2-115 (DB9 connector behind the ZT323
 | Mutants | `formal/run.sh` | Swapped polarity, address bits and strobe are caught by the proof |
 
 The two blocks keep their own proofs (`uart`, `uart_fifo` and `jtag_uart`), which the console does not repeat.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

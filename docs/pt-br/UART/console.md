@@ -62,3 +62,7 @@ Uma placa com porta RS-232, como a DE2-115 (conector DB9 atrás do transceptor Z
 | Mutantes | `formal/run.sh` | Inversão de polaridade, bits de endereço e estrobe trocados são pegos pela prova |
 
 Os dois blocos continuam com as suas próprias provas (`uart`, `uart_fifo` e `jtag_uart`), que o console não repete.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

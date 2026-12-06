@@ -1,38 +1,38 @@
-# MOUSE driver
+# Driver MOUSE
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-mouse-sys` and a `no_std` safe API in
-`rust/insper-riscv-mouse`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_mouse_new(instance)` or `Mouse::instance(instance)`;
-`Mouse::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/MOUSE`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-mouse-sys` e uma API segura `no_std` em `rust/insper-riscv-mouse`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/MOUSE/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_mouse_new(instance)` ou `Mouse::instance(instance)`; `Mouse::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com a Plataforma
 
-- `rv32_mouse_read_status_clear`: Read mouse status once; clears NEW, OVERFLOW and ERROR flags.
-- `rv32_mouse_take_dx`: Consume the accumulated signed X displacement.
-- `rv32_mouse_take_dy`: Consume the accumulated signed Y displacement.
-- `rv32_mouse_buttons`: Read left/right/middle button bits without clearing motion.
-- `rv32_mouse_enable_interrupt`: Enable new-packet interrupts; reading status clears the cause.
-- `rv32_mouse_reinitialize`: Restart initialization while preserving the interrupt enable.
+O SDK descobre `c/driver.yaml`, associa `kind` (e o `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e de variante em `vendor/MOUSE`. Para Rust, adiciona só o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no lugar, porque a regeneração se recusa a sobrescrever edições manuais.
+
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e depois usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com outros handles e com tratadores de interrupção, porque esses wrappers não oferecem um lock global do sistema nem um despachante de interrupções.
+
+## 5. Projetos de Exemplo
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/MOUSE/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidade sem consumir dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_mouse_read_status_clear` | Lê o status do mouse uma vez; limpa os flags NEW, OVERFLOW e ERROR. |
+| `rv32_mouse_take_dx` | Consome o deslocamento X acumulado, com sinal. |
+| `rv32_mouse_take_dy` | Consome o deslocamento Y acumulado, com sinal. |
+| `rv32_mouse_buttons` | Lê os bits dos botões esquerdo, direito e do meio sem limpar o movimento. |
+| `rv32_mouse_enable_interrupt` | Habilita as interrupções de novo pacote; a leitura do status limpa a causa. |
+| `rv32_mouse_reinitialize` | Reinicia a inicialização preservando a habilitação de interrupção. |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).
