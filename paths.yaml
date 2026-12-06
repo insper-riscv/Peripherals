@@ -106,7 +106,12 @@ tree:
     exclude: [src/ADC/max10/max10_adc_ip.vhd, src/ADC/max10/max10_adc_shell.vhd, src/ETH/rgmii/altera/eth_ddr_in.vhd,
       src/ETH/rgmii/altera/eth_ddr_out.vhd,
       src/MIPI/ddr/altera/mipi_ddr_in.vhd,
-      src/HDMI/tmds/altera/tmds_ddr_out.vhd]
+      src/HDMI/tmds/altera/tmds_ddr_out.vhd,
+      # Código de terceiros (OpenCores uart2bus), mantido como no upstream para poder ser atualizado e rastreado; a origem e a
+      # licença estão em ORIGIN.md e nos cabeçalhos REUSE. Por isso não segue os nomes do guia (inst_, proc_, rótulos).
+      src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd, src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd,
+      src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd, src/UART/serial/vendor/opencores_uart2bus/uartTop.vhd,
+      src/UART/serial/vendor/opencores_uart2bus/uartTx.vhd]
 
 provides:
   # Each component lists its sources in GHDL dependency order and the components it needs. A requires with the
