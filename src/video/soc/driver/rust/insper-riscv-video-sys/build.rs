@@ -3,7 +3,10 @@ use std::env;
 use std::path::PathBuf;
 
 fn main() {
-    let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let manifest = PathBuf::from(
+        env::var_os("CARGO_MANIFEST_DIR")
+            .expect("o Cargo sempre define CARGO_MANIFEST_DIR ao executar o build.rs"),
+    );
     let original = manifest.join("../../c");
     let c_dir = if original.join("rv32_video.c").is_file() {
         original
@@ -21,8 +24,8 @@ fn main() {
     let source = c_dir.join("rv32_video.c");
     let header = c_dir.join("rv32_video.h");
     let wrapper = manifest.join("wrapper.h");
-    let target = env::var("TARGET").unwrap();
-    let host = env::var("HOST").unwrap();
+    let target = env::var("TARGET").expect("o Cargo sempre define TARGET ao executar o build.rs");
+    let host = env::var("HOST").expect("o Cargo sempre define HOST ao executar o build.rs");
     let isa = target_isa(&target, &host);
 
     println!("cargo:rerun-if-changed={}", source.display());
@@ -47,7 +50,10 @@ fn main() {
         .prepend_enum_name(false)
         .use_core()
         .size_t_is_usize(true)
-        .rust_target(bindgen::RustTarget::stable(85, 0).unwrap())
+        .rust_target(
+            bindgen::RustTarget::stable(85, 0)
+                .expect("a versão 1.85.0 do Rust é um alvo válido do bindgen"),
+        )
         .rust_edition(bindgen::RustEdition::Edition2024)
         .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()));
 
@@ -67,8 +73,9 @@ fn main() {
         );
     }
 
-    // Rust's riscv32i/riscv32im triple names are not Clang target names.
-    // Both parsers must use the target ABI, never the build host's pointer size.
+    // Os triplos riscv32i/riscv32im do Rust não são nomes de alvo do Clang.
+    // Os dois analisadores devem usar a ABI do alvo, nunca o tamanho de
+    // ponteiro da máquina que compila.
     if let Some(isa) = isa {
         bindings = bindings.clang_args([
             "--target=riscv32-unknown-none-elf",
@@ -77,7 +84,9 @@ fn main() {
         ]);
     }
 
-    let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    let output = PathBuf::from(
+        env::var_os("OUT_DIR").expect("o Cargo sempre define OUT_DIR ao executar o build.rs"),
+    );
 
     bindings
         .generate()
@@ -98,14 +107,16 @@ fn main() {
         .warnings(true)
         .extra_warnings(true);
 
-    // cc-rs otherwise defaults to RV32IMAC for bare-metal RV32. Match the
-    // processor profile explicitly: our RV32I/IM cores do not implement A/C.
+    // Sem esta escolha, o cc-rs assume RV32IMAC para RV32 sem sistema
+    // operacional. O perfil do processador é fixado explicitamente porque os
+    // núcleos RV32I/IM não implementam as extensões A e C.
     if let Some(isa) = isa {
         c_build.flag(format!("-march={isa}")).flag("-mabi=ilp32");
     }
 
-    // Clang supports both host and bare-metal RV32 without an SDK sysroot.
-    // Respect cc-rs overrides when a caller explicitly selects another compiler.
+    // O Clang compila tanto para a máquina local quanto para RV32 sem sistema
+    // operacional, sem precisar de um sysroot. Se quem chama escolher outro
+    // compilador por variável de ambiente, essa escolha é respeitada.
     let underscored_target = target.replace('-', "_");
     let compiler_overridden = [
         format!("CC_{target}"),
@@ -125,10 +136,16 @@ fn main() {
         c_build.compiler(env::var_os("CLANG_PATH").unwrap_or_else(|| "clang".into()));
     }
 
-    // cc-rs emits Cargo link-search/link-lib directives for this static archive.
+    // O cc-rs emite as diretivas de busca e de ligação do Cargo para esta
+    // biblioteca estática.
     c_build.compile("rv32_video");
 }
 
+/// Devolve a ISA do Clang para o alvo, ou `None` quando o alvo é a máquina local.
+///
+/// # Panics
+///
+/// Entra em pânico se o alvo é um cruzado diferente de RV32I e RV32IM.
 fn target_isa(target: &str, host: &str) -> Option<&'static str> {
     match target {
         "riscv32i-unknown-none-elf" => Some("rv32i"),
