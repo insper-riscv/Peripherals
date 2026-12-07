@@ -22,7 +22,46 @@ BITS_PER_BYTE = 8
 
 
 @dataclass(frozen=True)
-class Geometry:  # pylint: disable=too-many-instance-attributes
+class PixelFormat:
+    """Formato do pixel no framebuffer.
+
+    Attributes
+    ----------
+    bits : int
+        Bits que cada pixel ocupa no framebuffer.
+    channel_bits : int
+        Bits de cada canal de cor.
+    indexed : bool
+        Formato indexado (com paleta) quando verdadeiro.
+    """
+
+    bits: int
+    channel_bits: int
+    indexed: bool
+
+
+@dataclass(frozen=True)
+class Zoom:
+    """Ampliação da imagem.
+
+    Attributes
+    ----------
+    scale : int
+        Fator de ampliação.
+    v_num : int
+        Numerador da ampliação vertical racional; 0 quando ela é igual a
+        scale (ampliação inteira).
+    v_den : int
+        Denominador da ampliação vertical racional.
+    """
+
+    scale: int
+    v_num: int = 0
+    v_den: int = 1
+
+
+@dataclass(frozen=True)
+class Geometry:
     """Dimensões e formato do framebuffer lidos do periférico.
 
     Attributes
@@ -31,42 +70,29 @@ class Geometry:  # pylint: disable=too-many-instance-attributes
         Largura em pixels.
     fb_height : int
         Altura em pixels.
-    pixel_bits : int
-        Bits que cada pixel ocupa no framebuffer.
-    scale : int
-        Fator de ampliação.
-    channel_bits : int
-        Bits de cada canal de cor.
-    indexed : bool
-        Formato indexado (com paleta) quando verdadeiro.
+    pixel : PixelFormat
+        Formato do pixel.
+    zoom : Zoom
+        Ampliação da imagem.
     addr_width : int
         Largura do endereço de palavra da janela.
     mode : Mode
         Temporização do modo de vídeo.
-    v_num : int
-        Numerador da ampliação vertical racional; 0 quando ela é igual a
-        scale (ampliação inteira).
-    v_den : int
-        Denominador da ampliação vertical racional.
     """
 
     fb_width: int
     fb_height: int
-    pixel_bits: int
-    scale: int
-    channel_bits: int
-    indexed: bool
+    pixel: PixelFormat
+    zoom: Zoom
     addr_width: int
     mode: Mode
-    v_num: int = 0
-    v_den: int = 1
 
     @property
     def v_ratio(self) -> tuple[int, int]:
         """Ampliação vertical efetiva como (numerador, denominador)."""
-        if self.v_num == 0:
-            return self.scale, 1
-        return self.v_num, self.v_den
+        if self.zoom.v_num == 0:
+            return self.zoom.scale, 1
+        return self.zoom.v_num, self.zoom.v_den
 
     @property
     def image_height(self) -> int:
@@ -82,7 +108,7 @@ class Geometry:  # pylint: disable=too-many-instance-attributes
     @property
     def pixels_per_word(self) -> int:
         """Pixels em cada palavra de 32 bits."""
-        return 32 // self.pixel_bits
+        return 32 // self.pixel.bits
 
     @property
     def words(self) -> int:
@@ -92,7 +118,7 @@ class Geometry:  # pylint: disable=too-many-instance-attributes
     @property
     def x_off(self) -> int:
         """Primeira coluna da imagem na tela."""
-        return (self.mode.h_visible - self.fb_width * self.scale) // 2
+        return (self.mode.h_visible - self.fb_width * self.zoom.scale) // 2
 
     @property
     def y_off(self) -> int:
@@ -107,18 +133,18 @@ class Geometry:  # pylint: disable=too-many-instance-attributes
     @property
     def channel_mask(self) -> int:
         """Máscara de um canal de cor."""
-        return (1 << self.channel_bits) - 1
+        return (1 << self.pixel.channel_bits) - 1
 
     @property
     def color_mask(self) -> int:
         """Máscara de uma cor de três canais."""
-        return (1 << (COLOR_CHANNELS * self.channel_bits)) - 1
+        return (1 << (COLOR_CHANNELS * self.pixel.channel_bits)) - 1
 
     @property
     def palette_mask(self) -> int:
         """Máscara de bytes que uma escrita na paleta deve cobrir."""
         bytes_needed = (
-            COLOR_CHANNELS * self.channel_bits + BITS_PER_BYTE - 1
+            COLOR_CHANNELS * self.pixel.channel_bits + BITS_PER_BYTE - 1
         ) // BITS_PER_BYTE
         return (1 << bytes_needed) - 1
 
@@ -141,14 +167,18 @@ async def read_geometry(dut: VideoDut) -> Geometry:
     return Geometry(
         fb_width=size & 0xFFFF,
         fb_height=size >> 16,
-        pixel_bits=fmt & 0xFF,
-        scale=(fmt >> 8) & 0xFF,
-        channel_bits=(fmt >> 16) & 0xFF,
-        indexed=bool(fmt & INDEXED_FLAG),
+        pixel=PixelFormat(
+            bits=fmt & 0xFF,
+            channel_bits=(fmt >> 16) & 0xFF,
+            indexed=bool(fmt & INDEXED_FLAG),
+        ),
+        zoom=Zoom(
+            scale=(fmt >> 8) & 0xFF,
+            v_num=(fmt >> 25) & 0xF,
+            v_den=max((fmt >> 29) & 0x7, 1),
+        ),
         addr_width=len(dut.i_address),
         mode=read_mode(dut),
-        v_num=(fmt >> 25) & 0xF,
-        v_den=max((fmt >> 29) & 0x7, 1),
     )
 
 
@@ -209,7 +239,7 @@ class Model:
             Habilitação de bytes.
         """
         need = self.geo.palette_mask
-        if self.geo.indexed and mask & need == need:
+        if self.geo.pixel.indexed and mask & need == need:
             self.palette[index] = data & self.geo.color_mask
 
     def pixel_color(self, x: int, y: int) -> Color:
@@ -231,9 +261,9 @@ class Model:
         number = y * geo.fb_width + x
         word = self.words[number // geo.pixels_per_word]
         slot = number % geo.pixels_per_word
-        raw = (word >> (geo.pixel_bits * slot)) & ((1 << geo.pixel_bits) - 1)
-        rgb = self.palette[raw] if geo.indexed else raw & geo.color_mask
-        bits = geo.channel_bits
+        raw = (word >> (geo.pixel.bits * slot)) & ((1 << geo.pixel.bits) - 1)
+        rgb = self.palette[raw] if geo.pixel.indexed else raw & geo.color_mask
+        bits = geo.pixel.channel_bits
         return (
             (rgb >> (2 * bits)) & geo.channel_mask,
             (rgb >> bits) & geo.channel_mask,
@@ -257,9 +287,9 @@ class Model:
         """
         geo = self.geo
         fx, fy = x - geo.x_off, y - geo.y_off
-        width, height = geo.fb_width * geo.scale, geo.image_height
+        width, height = geo.fb_width * geo.zoom.scale, geo.image_height
         if 0 <= fx < width and 0 <= fy < height:
-            return self.pixel_color(fx // geo.scale, geo.source_row(fy))
+            return self.pixel_color(fx // geo.zoom.scale, geo.source_row(fy))
         return BLACK
 
 

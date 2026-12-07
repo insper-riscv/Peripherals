@@ -12,6 +12,7 @@ bit na borda trailing. Com CPHA 1 o escravo troca de bit na borda
 leading e o mestre amostra na trailing.
 """
 
+from dataclasses import dataclass, field
 from typing import Protocol, override
 
 import cocotb
@@ -68,7 +69,51 @@ class SlavePins(Protocol):
     cs_n: Bit | None
 
 
-class SpiSlave:  # pylint: disable=too-many-instance-attributes
+@dataclass(frozen=True)
+class LineFormat:
+    """Formato do quadro na linha serial.
+
+    Attributes
+    ----------
+    cpol : int
+        Nível de repouso de SCLK.
+    cpha : int
+        Fase do relógio, 0 amostra na borda leading.
+    bits : int
+        Bits de cada palavra.
+    lsb_first : bool
+        Verdadeiro se o bit menos significativo vai primeiro.
+    """
+
+    cpol: int
+    cpha: int
+    bits: int
+    lsb_first: bool
+
+
+@dataclass
+class FrameState:
+    """Estado do quadro em andamento.
+
+    Attributes
+    ----------
+    out : list[int]
+        Bits da palavra de saída, na ordem de transmissão.
+    out_index : int
+        Próximo bit de ``out`` a apresentar.
+    incoming : list[int]
+        Bits amostrados da palavra de entrada.
+    selected : bool
+        Verdadeiro enquanto o escravo está selecionado.
+    """
+
+    out: list[int] = field(default_factory=list[int])
+    out_index: int = 0
+    incoming: list[int] = field(default_factory=list[int])
+    selected: bool = False
+
+
+class SpiSlave:
     """Escravo SPI genérico, com as palavras da subclasse."""
 
     def __init__(
@@ -92,15 +137,10 @@ class SpiSlave:  # pylint: disable=too-many-instance-attributes
             Verdadeiro se o bit menos significativo vai primeiro.
         """
         self.pins = pins
-        self.cpol, self.cpha = mode
-        self.bits = bits
-        self.lsb_first = lsb_first
+        self.line = LineFormat(mode[0], mode[1], bits, lsb_first)
         self.errors: list[str] = []
         self.sample_edges = 0
-        self._out: list[int] = []
-        self._out_index = 0
-        self._in: list[int] = []
-        self._selected = False
+        self._frame = FrameState()
         self._alive = False
 
     def start(self) -> None:
@@ -123,7 +163,7 @@ class SpiSlave:  # pylint: disable=too-many-instance-attributes
         int
             Palavra de ``bits`` bits.
         """
-        return (1 << self.bits) - 1
+        return (1 << self.line.bits) - 1
 
     def store_word(self, value: int) -> None:
         """Receba uma palavra completa do mestre.
@@ -142,52 +182,52 @@ class SpiSlave:  # pylint: disable=too-many-instance-attributes
 
     def _order(self, value: int) -> list[int]:
         """Separe uma palavra em bits, na ordem de transmissão."""
-        bits = [(value >> index) & 1 for index in range(self.bits)]
-        return bits if self.lsb_first else bits[::-1]
+        bits = [(value >> index) & 1 for index in range(self.line.bits)]
+        return bits if self.line.lsb_first else bits[::-1]
 
     def _join(self, bits: list[int]) -> int:
         """Monte a palavra a partir dos bits na ordem de chegada."""
-        ordered = bits if self.lsb_first else bits[::-1]
+        ordered = bits if self.line.lsb_first else bits[::-1]
         return sum(bit << index for index, bit in enumerate(ordered))
 
     def _new_word(self) -> None:
         """Carregue a próxima palavra de saída."""
-        self._out = self._order(self.load_word())
-        self._out_index = 0
+        self._frame.out = self._order(self.load_word())
+        self._frame.out_index = 0
 
     def _drive_next(self) -> None:
         """Apresente o próximo bit da palavra de saída."""
-        if self._out_index == self.bits:
+        if self._frame.out_index == self.line.bits:
             self._new_word()
-        self.pins.miso.value = self._out[self._out_index]
-        self._out_index += 1
+        self.pins.miso.value = self._frame.out[self._frame.out_index]
+        self._frame.out_index += 1
 
     def _select(self) -> None:
         """Comece um quadro."""
-        self._selected = True
-        self._in = []
+        self._frame.selected = True
+        self._frame.incoming = []
         self.frame_start()
         self._new_word()
-        self._out_index = 0
-        if self.cpha == 0:
+        self._frame.out_index = 0
+        if self.line.cpha == 0:
             self._drive_next()
 
     def _deselect(self) -> None:
         """Termine o quadro e solte a linha."""
-        if self._selected:
+        if self._frame.selected:
             self.frame_end()
-        self._selected = False
+        self._frame.selected = False
         self.pins.miso.value = 1
 
     def _edge(self, level: int) -> None:
         """Trate uma borda de SCLK com o escravo selecionado."""
-        leading = level != self.cpol
-        if leading == (self.cpha == 0):
+        leading = level != self.line.cpol
+        if leading == (self.line.cpha == 0):
             self.sample_edges += 1
-            self._in.append(int(self.pins.mosi.value))
-            if len(self._in) == self.bits:
-                self.store_word(self._join(self._in))
-                self._in = []
+            self._frame.incoming.append(int(self.pins.mosi.value))
+            if len(self._frame.incoming) == self.line.bits:
+                self.store_word(self._join(self._frame.incoming))
+                self._frame.incoming = []
         else:
             self._drive_next()
 
@@ -202,9 +242,9 @@ class SpiSlave:  # pylint: disable=too-many-instance-attributes
         """Siga a seleção de chip e devolva se o escravo está ativo."""
         cs_n = self.pins.cs_n
         low = cs_n is None or cs_n.level == 0
-        if low and not self._selected:
+        if low and not self._frame.selected:
             self._select()
-        elif not low and self._selected:
+        elif not low and self._frame.selected:
             self._deselect()
         return low
 
@@ -291,7 +331,7 @@ class WordSlave(SpiSlave):
         """
         if self.replies:
             return self.replies.pop(0)
-        return (1 << self.bits) - 1
+        return (1 << self.line.bits) - 1
 
     @override
     def store_word(self, value: int) -> None:

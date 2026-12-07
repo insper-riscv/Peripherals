@@ -16,11 +16,11 @@ async def test_format_register_reports_ratio(dut: VideoDut) -> None:
     """O registrador de formato traz num (28:25) e den (31:29)."""
     geo, _, _ = await prepare(dut)
     fmt = await bus.read(dut, FORMAT)
-    eq((fmt >> 25) & 0xF, geo.v_num, "numerador")
-    eq(fmt >> 29, geo.v_den, "denominador")
-    check(geo.v_num != 0, "o teste exige a razão não inteira")
-    eq((fmt >> 8) & 0xFF, geo.scale, "ampliação horizontal")
-    eq(bool(fmt & INDEXED_FLAG), geo.indexed, "formato indexado")
+    eq((fmt >> 25) & 0xF, geo.zoom.v_num, "numerador")
+    eq(fmt >> 29, geo.zoom.v_den, "denominador")
+    check(geo.zoom.v_num != 0, "o teste exige a razão não inteira")
+    eq((fmt >> 8) & 0xFF, geo.zoom.scale, "ampliação horizontal")
+    eq(bool(fmt & INDEXED_FLAG), geo.pixel.indexed, "formato indexado")
 
 
 @cocotb.test()
