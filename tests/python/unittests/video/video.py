@@ -92,7 +92,7 @@ async def prepare(
     geo = await read_geometry(dut)
     await fill(dut, Model(geo), lambda _: 0)
     model = Model(geo)
-    if geo.indexed:
+    if geo.pixel.indexed:
         await bus.write_burst(
             dut, ((PALETTE + n, 0, bus.FULL_MASK) for n in range(256))
         )
@@ -150,8 +150,8 @@ def image_rows(geo: Geometry) -> list[tuple[int, int]]:
     list[tuple[int, int]]
         Faixas contíguas, uma captura por faixa.
     """
-    height = geo.fb_height * geo.scale
-    if height <= 2 * EDGE_ROWS * geo.scale:
+    height = geo.fb_height * geo.zoom.scale
+    if height <= 2 * EDGE_ROWS * geo.zoom.scale:
         return [(geo.y_off - MARGIN, height + 2 * MARGIN)]
     return [
         (geo.y_off - MARGIN, EDGE_ROWS + MARGIN),
@@ -219,12 +219,12 @@ async def test_registers(dut: VideoDut) -> None:
         "geometria",
     )
     fmt = await bus.read(dut, FORMAT)
-    want_bits = storage_bits(geo.indexed, geo.channel_bits)
+    want_bits = storage_bits(geo.pixel.indexed, geo.pixel.channel_bits)
     eq(fmt & 0xFF, want_bits, "bits por pixel")
-    eq((fmt >> 8) & 0xFF, geo.scale, "ampliação")
-    eq(bool(fmt & INDEXED_FLAG), geo.indexed, "bit de formato indexado")
+    eq((fmt >> 8) & 0xFF, geo.zoom.scale, "ampliação")
+    eq(bool(fmt & INDEXED_FLAG), geo.pixel.indexed, "bit de formato indexado")
     eq(fmt >> 25, 0, "bits altos do formato")
-    check(geo.channel_bits in (4, 5, 8), "bits por canal")
+    check(geo.pixel.channel_bits in (4, 5, 8), "bits por canal")
     await bus.write(dut, CTRL, MASK32, 0b1110)
     eq(await bus.read(dut, CTRL), 0, "máscara sem o byte 0")
     await bus.write(dut, CTRL, 0xFFFFFFFE)
@@ -282,7 +282,7 @@ async def test_framebuffer_content(dut: VideoDut) -> None:
     """Pixels, ampliação, centralização e faixas contra o modelo."""
     geo, model, _ = await prepare(dut)
     rng = seeded(SEED)
-    if geo.indexed:
+    if geo.pixel.indexed:
         entries = [rng.getrandbits(32) for _ in range(PALETTE_ENTRIES)]
         for index, value in enumerate(entries):
             model.write_palette(index, value, bus.FULL_MASK)
@@ -322,7 +322,7 @@ async def test_palette(dut: VideoDut) -> None:
     """A paleta do formato indexado; sem ela, a escrita é ignorada."""
     geo, model, _ = await prepare(dut)
     rng = seeded(SEED + 2)
-    if not geo.indexed:
+    if not geo.pixel.indexed:
         await bus.write(dut, PALETTE, MASK32)
         eq(await bus.read(dut, PALETTE), 0, "sem paleta")
         return
@@ -437,7 +437,7 @@ async def white_screen(dut: VideoDut, geo: Geometry, model: Model) -> None:
     model : Model
         Modelo que acompanha a memória.
     """
-    if geo.indexed:
+    if geo.pixel.indexed:
         model.write_palette(0xFF, geo.color_mask, bus.FULL_MASK)
         await bus.write(dut, PALETTE + 0xFF, geo.color_mask)
     await fill(dut, model, lambda _: MASK32)

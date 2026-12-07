@@ -103,7 +103,7 @@ async def scan_fail(dut: Dut, value: int | None = None):
 
     """
     await jtag.tck(dut, ir=2)
-    word = 0 if value is None else 2 | int(value)
+    word = 0 if value is None else 2 | value
     out = await jtag.scan(dut, word, 2)
     await jtag.tck(dut, ir=1)
     return out & 1
