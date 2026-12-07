@@ -285,7 +285,7 @@ The proofs use SymbiYosys on the netlist that GHDL synthesizes from the VHDL.
 | `eth_async_fifo` | `eth_async_fifo_props.sv` | bounded, 30 steps, free clocks | Occupancy never exceeds the depth nor goes negative; without `o_full` there is still room and without `o_empty` there is still a word; the pointers are Gray codes of the binaries and change one bit per edge |
 | `eth_regs` | `eth_regs_props.sv` | induction | Control, mask, pending flags, MAC address, length, pointer and transmitter state follow an ideal model; the interrupt is pending and enabled; the start pulse needs a free transmitter and a non-zero length |
 
-Each proof has a cover and mutants that must make it fail. The proofs run through `formal/eth.sh`, called by `formal/run.sh`.
+Each proof has a cover and mutants that must make it fail. The proofs are in `formal/suite/eth.py`, which `formal/run.py` runs.
 
 ---
 

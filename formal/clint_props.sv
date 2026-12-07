@@ -17,7 +17,7 @@ module props (input clk);
   wire [31:0] dout;
   wire irq_timer, irq_software;
   wire [63:0] mtime_out;
-  // Os registradores do CLINT, expostos pelo script (expose em formal/run.sh) para a invariante de indução.
+  // Os registradores do CLINT, expostos pelo script (expose em formal/flow/vhdl.py) para a invariante de indução.
   wire dbg_msip;
   wire [31:0] dbg_cmp_lo, dbg_cmp_hi, dbg_mtime_lo, dbg_mtime_hi;
   wire [1:0] dbg_gen_tick_divided_phase;
