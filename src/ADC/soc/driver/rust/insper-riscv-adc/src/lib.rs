@@ -83,11 +83,11 @@ impl Adc {
     pub fn instance(index: usize) -> Result<Self, Error> {
         // SAFETY: a função C só consulta o mapa de plataforma gerado e devolve um handle por
         // valor; um índice inexistente produz um handle inválido, sem acessar o hardware.
-        let inner = unsafe { sys::Rv32AdcNew(index) };
+        let inner = unsafe { sys::rv32_adc_new(index) };
 
-        // SAFETY: `inner` acabou de ser produzido por `Rv32AdcNew`, que é o handle que
-        // `Rv32AdcValid` espera inspecionar.
-        if !unsafe { sys::Rv32AdcValid(inner) } {
+        // SAFETY: `inner` acabou de ser produzido por `rv32_adc_new`, que é o handle que
+        // `rv32_adc_valid` espera inspecionar.
+        if !unsafe { sys::rv32_adc_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -110,7 +110,7 @@ impl Adc {
     pub fn instance_count() -> usize {
         // SAFETY: a função C só devolve uma constante do mapa de plataforma gerado e não
         // acessa o hardware.
-        unsafe { sys::Rv32AdcInstanceCount() }
+        unsafe { sys::rv32_adc_instance_count() }
     }
 
     /// Número de canais do backend deste conversor.
@@ -140,7 +140,7 @@ impl Adc {
     pub fn busy(&mut self) -> bool {
         // SAFETY: `self.inner` veio do construtor validado, com a base MMIO do conversor, e
         // `&mut self` serializa a leitura do registrador de status feita por este handle.
-        unsafe { sys::Rv32AdcBusy(self.inner) }
+        unsafe { sys::rv32_adc_busy(self.inner) }
     }
 
     /// Indica se uma varredura terminou desde o último reconhecimento.
@@ -156,7 +156,7 @@ impl Adc {
     pub fn done(&mut self) -> bool {
         // SAFETY: `self.inner` veio do construtor validado, com a base MMIO do conversor, e
         // `&mut self` serializa a leitura do registrador de status feita por este handle.
-        unsafe { sys::Rv32AdcDone(self.inner) }
+        unsafe { sys::rv32_adc_done(self.inner) }
     }
 
     /// Habilita ou interrompe as varreduras contínuas; uma conversão ativa termina normalmente.
@@ -172,7 +172,7 @@ impl Adc {
     pub fn continuous(&mut self, enabled: bool) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // modificação do registrador de controle feita por este handle.
-        unsafe { sys::Rv32AdcContinuous(self.inner, enabled) };
+        unsafe { sys::rv32_adc_continuous(self.inner, enabled) };
     }
 
     /// Habilita a interrupção de fim de varredura, que depende do backend.
@@ -188,7 +188,7 @@ impl Adc {
     pub fn enable_interrupt(&mut self, enabled: bool) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // modificação do registrador de habilitação de interrupção feita por este handle.
-        unsafe { sys::Rv32AdcEnableInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_adc_enable_interrupt(self.inner, enabled) };
     }
 
     /// Inicia uma varredura sem esperar; hardware ocupado pode bloquear o pedido.
@@ -208,7 +208,7 @@ impl Adc {
     pub fn start(&mut self) -> Result<(), Error> {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
         // no registrador de controle feita por este handle.
-        if unsafe { sys::Rv32AdcStart(self.inner) } {
+        if unsafe { sys::rv32_adc_start(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -228,7 +228,7 @@ impl Adc {
     pub fn clear_events(&mut self) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
         // no registrador de status feita por este handle.
-        unsafe { sys::Rv32AdcClearEvents(self.inner) };
+        unsafe { sys::rv32_adc_clear_events(self.inner) };
     }
 
     /// Valida um canal lógico uma única vez e empresta o conversor de origem.
@@ -275,7 +275,7 @@ impl Adc {
 
         // SAFETY: `self.inner` veio do construtor validado, o backend é o MAX10 (verificado
         // acima) e `mask` foi validada por `ChannelMask::new` dentro da faixa de 18 bits.
-        if unsafe { sys::Rv32AdcSetMask(self.inner, mask.value()) } {
+        if unsafe { sys::rv32_adc_set_mask(self.inner, mask.value()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -305,7 +305,7 @@ impl Adc {
 
         // SAFETY: `self.inner` veio do construtor validado, o backend é o MAX10 (verificado
         // acima) e `NonZeroU32` garante que o período passado ao C nunca é zero.
-        if unsafe { sys::Rv32AdcSetPeriod(self.inner, cycles.get()) } {
+        if unsafe { sys::rv32_adc_set_period(self.inner, cycles.get()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -334,7 +334,7 @@ impl Adc {
 
         // SAFETY: `self.inner` veio do construtor validado e o backend é o conversor serial
         // externo (verificado acima), o único que possui o registrador de divisor.
-        if unsafe { sys::Rv32AdcSetSerialDivider(self.inner, divider) } {
+        if unsafe { sys::rv32_adc_set_serial_divider(self.inner, divider) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -390,7 +390,7 @@ impl<'a> Channel<'a> {
         // SAFETY: o handle do conversor veio do construtor validado, `self.index` foi
         // validado em `Channel::new` contra o número de canais e o empréstimo exclusivo de
         // `self.device` serializa a leitura, que consome as flags de frescor.
-        Sample::new(unsafe { sys::Rv32AdcReadChannel(self.device.inner, self.index) })
+        Sample::new(unsafe { sys::rv32_adc_read_channel(self.device.inner, self.index) })
     }
 }
 
@@ -515,13 +515,13 @@ mod register_contract {
         let mut registers = [0u32; 64];
         // SAFETY: `usize::MAX` não existe no mapa de plataforma, então a função C só devolve
         // um handle inválido, sem acessar o hardware; a base é ajustada logo abaixo.
-        let mut inner = unsafe { sys::Rv32AdcNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_adc_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.backend = 0;
         inner.channels = 8;
         // SAFETY: `inner` é um handle por valor com a base apontando para `registers`, que
         // vive até o fim do teste.
-        assert!(unsafe { sys::Rv32AdcValid(inner) });
+        assert!(unsafe { sys::rv32_adc_valid(inner) });
         let mut device = Adc {
             inner,
             _single_thread: PhantomData,

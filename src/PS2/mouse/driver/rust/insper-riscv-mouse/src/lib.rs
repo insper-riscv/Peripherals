@@ -81,11 +81,11 @@ impl Mouse {
     pub fn instance(index: usize) -> Result<Self, Error> {
         // SAFETY: o construtor C só valida o índice contra o mapa de plataforma e nunca
         // acessa o MMIO; um índice inválido resulta num handle inválido, rejeitado abaixo.
-        let inner = unsafe { sys::Rv32MouseNew(index) };
+        let inner = unsafe { sys::rv32_mouse_new(index) };
 
         // SAFETY: `inner` acabou de sair do construtor C e a função apenas inspeciona
         // os campos do handle, sem acessar o MMIO.
-        if !unsafe { sys::Rv32MouseValid(inner) } {
+        if !unsafe { sys::rv32_mouse_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -108,7 +108,7 @@ impl Mouse {
     pub fn instance_count() -> usize {
         // SAFETY: a função C só devolve a quantidade de instâncias do mapa de
         // plataforma, sem argumentos e sem acessar o MMIO.
-        unsafe { sys::Rv32MouseInstanceCount() }
+        unsafe { sys::rv32_mouse_instance_count() }
     }
 
     /// Lê o estado do mouse uma vez; limpa as flags NEW, OVERFLOW e ERROR.
@@ -123,8 +123,8 @@ impl Mouse {
     /// ```
     pub fn read_status_clear(&mut self) -> Status {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32MouseReadStatusClear` só acessa o MMIO desse handle.
-        Status::new(unsafe { sys::Rv32MouseReadStatusClear(self.inner) })
+        // concorrente a ele; `rv32_mouse_read_status_clear` só acessa o MMIO desse handle.
+        Status::new(unsafe { sys::rv32_mouse_read_status_clear(self.inner) })
     }
 
     /// Consome o deslocamento X acumulado, com sinal.
@@ -139,8 +139,8 @@ impl Mouse {
     /// ```
     pub fn take_dx(&mut self) -> i32 {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32MouseTakeDx` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32MouseTakeDx(self.inner) }
+        // concorrente a ele; `rv32_mouse_take_dx` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_mouse_take_dx(self.inner) }
     }
 
     /// Consome o deslocamento Y acumulado, com sinal.
@@ -155,8 +155,8 @@ impl Mouse {
     /// ```
     pub fn take_dy(&mut self) -> i32 {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32MouseTakeDy` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32MouseTakeDy(self.inner) }
+        // concorrente a ele; `rv32_mouse_take_dy` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_mouse_take_dy(self.inner) }
     }
 
     /// Lê os bits dos botões esquerdo, direito e do meio sem limpar o movimento.
@@ -171,8 +171,8 @@ impl Mouse {
     /// ```
     pub fn buttons(&mut self) -> u8 {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32MouseButtons` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32MouseButtons(self.inner) }
+        // concorrente a ele; `rv32_mouse_buttons` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_mouse_buttons(self.inner) }
     }
 
     /// Habilita ou desabilita as interrupções de novo pacote; ler o estado limpa a causa.
@@ -187,8 +187,8 @@ impl Mouse {
     /// ```
     pub fn enable_interrupt(&mut self, enabled: bool) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32MouseEnableInterrupt` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32MouseEnableInterrupt(self.inner, enabled) };
+        // concorrente a ele; `rv32_mouse_enable_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_mouse_enable_interrupt(self.inner, enabled) };
     }
 
     /// Reinicia a inicialização preservando a habilitação de interrupção.
@@ -203,8 +203,8 @@ impl Mouse {
     /// ```
     pub fn reinitialize(&mut self) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32MouseReinitialize` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32MouseReinitialize(self.inner) };
+        // concorrente a ele; `rv32_mouse_reinitialize` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_mouse_reinitialize(self.inner) };
     }
 }
 
@@ -295,12 +295,12 @@ mod register_contract {
         let mut registers = [0u32; 64];
         // SAFETY: o construtor C só valida o índice e nunca acessa o MMIO; `usize::MAX`
         // é inválido de propósito e a base é trocada abaixo pelo vetor local.
-        let mut inner = unsafe { sys::Rv32MouseNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_mouse_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
         // SAFETY: `inner` é um handle local cuja base aponta para o vetor `registers`,
         // vivo durante todo o teste; a função apenas inspeciona os campos do handle.
-        assert!(unsafe { sys::Rv32MouseValid(inner) });
+        assert!(unsafe { sys::rv32_mouse_valid(inner) });
         let mut device = Mouse {
             inner,
             _single_thread: PhantomData,

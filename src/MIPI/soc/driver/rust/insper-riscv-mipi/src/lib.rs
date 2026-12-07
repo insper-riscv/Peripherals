@@ -86,14 +86,14 @@ impl Mipi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        // SAFETY: `Rv32MipiNew` só consulta a tabela de bases da plataforma e
+        // SAFETY: `rv32_mipi_new` só consulta a tabela de bases da plataforma e
         // não acessa MMIO; um índice inexistente produz uma alça inválida, que
         // a validação logo abaixo rejeita.
-        let inner = unsafe { sys::Rv32MipiNew(index) };
+        let inner = unsafe { sys::rv32_mipi_new(index) };
 
-        // SAFETY: `inner` é um valor devolvido por `Rv32MipiNew` nesta mesma
-        // função; `Rv32MipiValid` só inspeciona a base da alça e não acessa MMIO.
-        if !unsafe { sys::Rv32MipiValid(inner) } {
+        // SAFETY: `inner` é um valor devolvido por `rv32_mipi_new` nesta mesma
+        // função; `rv32_mipi_valid` só inspeciona a base da alça e não acessa MMIO.
+        if !unsafe { sys::rv32_mipi_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -116,7 +116,7 @@ impl Mipi {
     pub fn instance_count() -> usize {
         // SAFETY: a função só devolve o tamanho da tabela constante da
         // plataforma, sem argumentos e sem acesso a MMIO.
-        unsafe { sys::Rv32MipiInstanceCount() }
+        unsafe { sys::rv32_mipi_instance_count() }
     }
 
     /// Libera o reset do receptor externo e habilita o seu domínio de clock.
@@ -132,7 +132,7 @@ impl Mipi {
     pub fn enable(&mut self, enabled: bool) {
         // SAFETY: `self.inner` veio de `instance`, que validou a alça, e
         // `&mut self` garante que nenhuma outra referência a usa agora.
-        unsafe { sys::Rv32MipiEnable(self.inner, enabled) };
+        unsafe { sys::rv32_mipi_enable(self.inner, enabled) };
     }
 
     /// Habilita as interrupções de quadro pronto.
@@ -148,7 +148,7 @@ impl Mipi {
     pub fn frame_interrupt(&mut self, enabled: bool) {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        unsafe { sys::Rv32MipiFrameInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_mipi_frame_interrupt(self.inner, enabled) };
     }
 
     /// Habilita as interrupções de erro do receptor.
@@ -164,7 +164,7 @@ impl Mipi {
     pub fn error_interrupt(&mut self, enabled: bool) {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        unsafe { sys::Rv32MipiErrorInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_mipi_error_interrupt(self.inner, enabled) };
     }
 
     /// Informa se há uma captura em andamento.
@@ -180,7 +180,7 @@ impl Mipi {
     pub fn busy(&mut self) -> bool {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de controle.
-        unsafe { sys::Rv32MipiBusy(self.inner) }
+        unsafe { sys::rv32_mipi_busy(self.inner) }
     }
 
     /// Informa se há um quadro completo disponível.
@@ -196,7 +196,7 @@ impl Mipi {
     pub fn ready(&mut self) -> bool {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de estado.
-        unsafe { sys::Rv32MipiReady(self.inner) }
+        unsafe { sys::rv32_mipi_ready(self.inner) }
     }
 
     /// Informa se há um erro de captura pendente.
@@ -212,7 +212,7 @@ impl Mipi {
     pub fn has_error(&mut self) -> bool {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de estado.
-        unsafe { sys::Rv32MipiHasError(self.inner) }
+        unsafe { sys::rv32_mipi_has_error(self.inner) }
     }
 
     /// Reconhece as bandeiras de quadro pronto e de erro com escritas W1C.
@@ -228,7 +228,7 @@ impl Mipi {
     pub fn clear_events(&mut self) {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        unsafe { sys::Rv32MipiClearEvents(self.inner) };
+        unsafe { sys::rv32_mipi_clear_events(self.inner) };
     }
 
     /// Número de quadros completos.
@@ -244,7 +244,7 @@ impl Mipi {
     pub fn frame_count(&mut self) -> u32 {
         // SAFETY: alça validada em `instance`; a função apenas lê o contador de
         // quadros.
-        unsafe { sys::Rv32MipiFrameCount(self.inner) }
+        unsafe { sys::rv32_mipi_frame_count(self.inner) }
     }
 
     /// Largura do quadro (bytes por linha no MIPI).
@@ -260,7 +260,7 @@ impl Mipi {
     pub fn width(&mut self) -> u16 {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de geometria.
-        unsafe { sys::Rv32MipiWidth(self.inner) }
+        unsafe { sys::rv32_mipi_width(self.inner) }
     }
 
     /// Altura do quadro em linhas.
@@ -276,7 +276,7 @@ impl Mipi {
     pub fn height(&mut self) -> u16 {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de geometria.
-        unsafe { sys::Rv32MipiHeight(self.inner) }
+        unsafe { sys::rv32_mipi_height(self.inner) }
     }
 
     /// Pede uma captura; receptor desabilitado ou ocupado pode bloqueá-la.
@@ -297,7 +297,7 @@ impl Mipi {
     pub fn start(&mut self) -> Result<(), Error> {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        if unsafe { sys::Rv32MipiStart(self.inner) } {
+        if unsafe { sys::rv32_mipi_start(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -317,7 +317,7 @@ impl Mipi {
     pub fn word_count(&mut self) -> usize {
         // SAFETY: alça validada em `instance`; a função só calcula a capacidade
         // a partir dos registradores de geometria.
-        unsafe { sys::Rv32MipiWordCount(self.inner) }
+        unsafe { sys::rv32_mipi_word_count(self.inner) }
     }
 
     /// Lê um intervalo limitado do quadro com a captura parada, sem inventar
@@ -347,7 +347,8 @@ impl Mipi {
         // SAFETY: alça validada em `instance`; `words` é uma fatia exclusiva,
         // então o ponteiro é válido para escrita de `words.len()` palavras, e o
         // intervalo já foi verificado contra a capacidade do quadro.
-        if unsafe { sys::Rv32MipiReadWords(self.inner, first, words.as_mut_ptr(), words.len()) } {
+        if unsafe { sys::rv32_mipi_read_words(self.inner, first, words.as_mut_ptr(), words.len()) }
+        {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -378,7 +379,7 @@ impl Mipi {
         // SAFETY: alça validada em `instance`; `DataType` e `NonZeroU8` já
         // garantem os argumentos aceitos pelo driver C (tipo de 16 a 63 e passo
         // diferente de zero).
-        if unsafe { sys::Rv32MipiConfigure(self.inner, data_type.value(), line_step.get()) } {
+        if unsafe { sys::rv32_mipi_configure(self.inner, data_type.value(), line_step.get()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -399,7 +400,7 @@ impl Mipi {
     pub fn clear_error_counts(&mut self) {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        unsafe { sys::Rv32MipiClearErrorCounts(self.inner) };
+        unsafe { sys::rv32_mipi_clear_error_counts(self.inner) };
     }
 }
 
@@ -474,14 +475,14 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        // SAFETY: `Rv32MipiNew` só consulta a tabela da plataforma e não
+        // SAFETY: `rv32_mipi_new` só consulta a tabela da plataforma e não
         // acessa MMIO; a base é trocada logo abaixo por um vetor local.
-        let mut inner = unsafe { sys::Rv32MipiNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_mipi_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        // SAFETY: `Rv32MipiValid` só inspeciona a base da alça, que aponta para
+        // SAFETY: `rv32_mipi_valid` só inspeciona a base da alça, que aponta para
         // o vetor local alinhado.
-        assert!(unsafe { sys::Rv32MipiValid(inner) });
+        assert!(unsafe { sys::rv32_mipi_valid(inner) });
         let mut device = Mipi {
             inner,
             _single_thread: PhantomData,

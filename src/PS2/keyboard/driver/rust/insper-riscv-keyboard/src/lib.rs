@@ -86,15 +86,15 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        // SAFETY: `Rv32KeyboardNew` só consulta a tabela de bases da plataforma
+        // SAFETY: `rv32_keyboard_new` só consulta a tabela de bases da plataforma
         // e não acessa MMIO; um índice inexistente produz uma alça inválida,
         // que a validação logo abaixo rejeita.
-        let inner = unsafe { sys::Rv32KeyboardNew(index) };
+        let inner = unsafe { sys::rv32_keyboard_new(index) };
 
-        // SAFETY: `inner` é um valor devolvido por `Rv32KeyboardNew` nesta
-        // mesma função; `Rv32KeyboardValid` só inspeciona a base da alça e não
+        // SAFETY: `inner` é um valor devolvido por `rv32_keyboard_new` nesta
+        // mesma função; `rv32_keyboard_valid` só inspeciona a base da alça e não
         // acessa MMIO.
-        if !unsafe { sys::Rv32KeyboardValid(inner) } {
+        if !unsafe { sys::rv32_keyboard_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -117,7 +117,7 @@ impl Keyboard {
     pub fn instance_count() -> usize {
         // SAFETY: a função só devolve o tamanho da tabela constante da
         // plataforma, sem argumentos e sem acesso a MMIO.
-        unsafe { sys::Rv32KeyboardInstanceCount() }
+        unsafe { sys::rv32_keyboard_instance_count() }
     }
 
     /// Retira um byte de código de varredura do conjunto 2; `None` indica que
@@ -138,7 +138,7 @@ impl Keyboard {
 
         // SAFETY: alça validada em `instance`; `&mut value` é um ponteiro
         // válido e exclusivo para um `u8` local, vivo durante a chamada.
-        if unsafe { sys::Rv32KeyboardTryRead(self.inner, &mut value) } {
+        if unsafe { sys::rv32_keyboard_try_read(self.inner, &mut value) } {
             Some(value)
         } else {
             None
@@ -162,7 +162,7 @@ impl Keyboard {
     pub fn try_command(&mut self, value: u8) -> Result<(), Error> {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        if unsafe { sys::Rv32KeyboardTryCommand(self.inner, value) } {
+        if unsafe { sys::rv32_keyboard_try_command(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -182,7 +182,7 @@ impl Keyboard {
     pub fn queue_level(&mut self) -> u8 {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de estado da fila.
-        unsafe { sys::Rv32KeyboardQueueLevel(self.inner) }
+        unsafe { sys::rv32_keyboard_queue_level(self.inner) }
     }
 
     /// Informa se há um byte de código de varredura disponível.
@@ -198,7 +198,7 @@ impl Keyboard {
     pub fn ready(&mut self) -> bool {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de estado.
-        unsafe { sys::Rv32KeyboardReady(self.inner) }
+        unsafe { sys::rv32_keyboard_ready(self.inner) }
     }
 
     /// Habilita as interrupções de recepção de código de varredura.
@@ -214,7 +214,7 @@ impl Keyboard {
     pub fn receive_interrupt(&mut self, enabled: bool) {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        unsafe { sys::Rv32KeyboardReceiveInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_keyboard_receive_interrupt(self.inner, enabled) };
     }
 
     /// Habilita as interrupções de erro de enquadramento e de estouro.
@@ -230,7 +230,7 @@ impl Keyboard {
     pub fn error_interrupt(&mut self, enabled: bool) {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        unsafe { sys::Rv32KeyboardErrorInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_keyboard_error_interrupt(self.inner, enabled) };
     }
 
     /// Limpa somente o estouro de recepção, o erro de recepção e o comando
@@ -247,7 +247,7 @@ impl Keyboard {
     pub fn clear_errors(&mut self) {
         // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
         // `&mut self`.
-        unsafe { sys::Rv32KeyboardClearErrors(self.inner) };
+        unsafe { sys::rv32_keyboard_clear_errors(self.inner) };
     }
 }
 
@@ -278,14 +278,14 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        // SAFETY: `Rv32KeyboardNew` só consulta a tabela da plataforma e não
+        // SAFETY: `rv32_keyboard_new` só consulta a tabela da plataforma e não
         // acessa MMIO; a base é trocada logo abaixo por um vetor local.
-        let mut inner = unsafe { sys::Rv32KeyboardNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_keyboard_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        // SAFETY: `Rv32KeyboardValid` só inspeciona a base da alça, que aponta
+        // SAFETY: `rv32_keyboard_valid` só inspeciona a base da alça, que aponta
         // para o vetor local alinhado.
-        assert!(unsafe { sys::Rv32KeyboardValid(inner) });
+        assert!(unsafe { sys::rv32_keyboard_valid(inner) });
         let mut device = Keyboard {
             inner,
             _single_thread: PhantomData,

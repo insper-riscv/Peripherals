@@ -61,9 +61,9 @@ impl Uart {
     pub fn new() -> Result<Self, Error> {
         // SAFETY: a função em C só lê a constante de instância gerada e devolve um descritor
         // por valor, sem acessar ponteiros do chamador.
-        let inner = unsafe { sys::Rv32UartPlatformNew(sys::kRv32UartDefaultInstance) };
-        // SAFETY: `inner` acabou de ser produzido por `Rv32UartPlatformNew` e é só lido.
-        if !unsafe { sys::Rv32UartValid(inner) } {
+        let inner = unsafe { sys::rv32_uart_platform_new(sys::RV32_UART_DEFAULT_INSTANCE) };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_uart_platform_new` e é só lido.
+        if !unsafe { sys::rv32_uart_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -87,15 +87,15 @@ impl Uart {
     /// ```
     pub fn new_for(instance: Instance) -> Result<Self, Error> {
         let instance = match instance {
-            Instance::Default => sys::kRv32UartDefaultInstance,
-            Instance::Serial => sys::kRv32UartSerialInstance,
-            Instance::Jtag => sys::kRv32UartJtagInstance,
+            Instance::Default => sys::RV32_UART_DEFAULT_INSTANCE,
+            Instance::Serial => sys::RV32_UART_SERIAL_INSTANCE,
+            Instance::Jtag => sys::RV32_UART_JTAG_INSTANCE,
         };
         // SAFETY: `instance` é uma das constantes de instância geradas pelo bindgen e a função
         // em C devolve o descritor por valor, sem acessar ponteiros do chamador.
-        let inner = unsafe { sys::Rv32UartPlatformNew(instance) };
-        // SAFETY: `inner` acabou de ser produzido por `Rv32UartPlatformNew` e é só lido.
-        if !unsafe { sys::Rv32UartValid(inner) } {
+        let inner = unsafe { sys::rv32_uart_platform_new(instance) };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_uart_platform_new` e é só lido.
+        if !unsafe { sys::rv32_uart_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -116,7 +116,7 @@ impl Uart {
     pub fn try_write(&mut self, byte: u8) -> bool {
         // SAFETY: `self.inner` vem de um construtor que validou o descritor e o empréstimo
         // exclusivo (`&mut self`) serializa o acesso aos registradores.
-        unsafe { sys::Rv32UartTryWrite(self.inner, byte) }
+        unsafe { sys::rv32_uart_try_write(self.inner, byte) }
     }
     /// Tenta ler um byte. `None` indica que não há entrada disponível.
     ///
@@ -132,7 +132,7 @@ impl Uart {
         let mut byte = 0;
         // SAFETY: o descritor em `self.inner` foi validado no construtor e `&mut byte` é um
         // ponteiro de saída válido durante a chamada.
-        if unsafe { sys::Rv32UartTryRead(self.inner, &mut byte) } {
+        if unsafe { sys::rv32_uart_try_read(self.inner, &mut byte) } {
             Some(byte)
         } else {
             None
@@ -152,7 +152,7 @@ impl Uart {
     pub fn write(&mut self, bytes: &[u8], poll_budget: usize) -> usize {
         // SAFETY: o ponteiro e o tamanho vêm do mesmo slice, válido durante o empréstimo, e o
         // descritor em `self.inner` foi validado no construtor.
-        unsafe { sys::Rv32UartWrite(self.inner, bytes.as_ptr(), bytes.len(), poll_budget) }
+        unsafe { sys::rv32_uart_write(self.inner, bytes.as_ptr(), bytes.len(), poll_budget) }
     }
     /// Informa se a transmissão terminou. Na serial espera o bit de parada; na JTAG indica fila
     /// vazia no host. A leitura do status confirma os descartes de transmissão da JTAG.
@@ -168,7 +168,7 @@ impl Uart {
     pub fn tx_idle(&mut self) -> bool {
         // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
         // serializa o acesso aos registradores.
-        unsafe { sys::Rv32UartTxIdle(self.inner) }
+        unsafe { sys::rv32_uart_tx_idle(self.inner) }
     }
     /// Configura as fontes de evento. A rota de interrupção da CPU é habilitada à parte.
     ///
@@ -183,7 +183,7 @@ impl Uart {
     pub fn configure_interrupts(&mut self, receive: bool, transmit_empty: bool, errors: bool) {
         // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
         // evita configurações concorrentes pelo mesmo handle.
-        unsafe { sys::Rv32UartIrqConfigure(self.inner, receive, transmit_empty, errors) };
+        unsafe { sys::rv32_uart_irq_configure(self.inner, receive, transmit_empty, errors) };
     }
     /// Confirma os erros persistentes (W1C na serial; leitura do status na JTAG).
     ///
@@ -198,7 +198,7 @@ impl Uart {
     pub fn clear_errors(&mut self) {
         // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
         // serializa o acesso aos registradores.
-        unsafe { sys::Rv32UartClearErrors(self.inner) };
+        unsafe { sys::rv32_uart_clear_errors(self.inner) };
     }
     /// Lê o status uma vez. Na JTAG, a leitura confirma os eventos de transmissão descartada.
     ///
@@ -214,7 +214,7 @@ impl Uart {
     pub fn status(&mut self) -> Status {
         // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
         // serializa o acesso aos registradores.
-        let bits = unsafe { sys::Rv32UartStatusRead(self.inner) };
+        let bits = unsafe { sys::rv32_uart_status_read(self.inner) };
         Status::new(bits, self.inner.backend)
     }
 }
@@ -237,7 +237,7 @@ pub struct Status {
 impl Status {
     /// Decodifica a palavra de status bruta conforme o backend.
     fn new(bits: u32, backend: sys::Rv32UartBackend) -> Self {
-        if backend == sys::kRv32UartJtag {
+        if backend == sys::RV32_UART_JTAG {
             Self {
                 transmit_ready: bits & 0xff != 0,
                 receive_ready: bits & 0xff00 != 0,
@@ -272,7 +272,7 @@ mod tests {
             // SAFETY: `words` tem 4 palavras, igual ao tamanho informado, e vive até o fim do
             // teste, depois de todos os usos do descritor.
             inner: unsafe {
-                sys::Rv32UartNew(words.as_mut_ptr() as usize, sys::kRv32UartSerial, 4)
+                sys::rv32_uart_new(words.as_mut_ptr() as usize, sys::RV32_UART_SERIAL, 4)
             },
             _single_thread: PhantomData,
         };
@@ -292,7 +292,7 @@ mod tests {
         assert_eq!(words[2], 12);
         uart.configure_interrupts(true, false, true);
         assert_eq!(words[3], 5);
-        uart.inner.backend = sys::kRv32UartJtag;
+        uart.inner.backend = sys::RV32_UART_JTAG;
         words[2] = 4 | (2 << 8) | (1 << 16) | (1 << 17);
         let status = uart.status();
         assert!(status.transmit_ready);

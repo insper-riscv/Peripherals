@@ -50,10 +50,10 @@ impl Clint {
     pub fn new() -> Result<Self, Error> {
         // SAFETY: a função C só lê os metadados de plataforma gerados em tempo de compilação
         // e devolve um handle por valor, sem ponteiros que o chamador precise manter válidos.
-        let inner = unsafe { sys::Rv32ClintPlatformNew() };
-        // SAFETY: `inner` acabou de ser produzido por `Rv32ClintPlatformNew`, que é o handle
-        // que `Rv32ClintValid` espera inspecionar.
-        if !unsafe { sys::Rv32ClintValid(inner) } {
+        let inner = unsafe { sys::rv32_clint_platform_new() };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_clint_platform_new`, que é o handle
+        // que `rv32_clint_valid` espera inspecionar.
+        if !unsafe { sys::rv32_clint_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -74,7 +74,7 @@ impl Clint {
     pub fn time(&mut self) -> u64 {
         // SAFETY: `self.inner` veio do construtor validado e o empréstimo `&mut self`
         // impede acessos concorrentes aos registradores `mtime` por este handle.
-        unsafe { sys::Rv32ClintTime(self.inner) }
+        unsafe { sys::rv32_clint_time(self.inner) }
     }
     /// Atualiza o prazo do temporizador sem gerar interrupções espúrias transitórias no RV32.
     ///
@@ -89,7 +89,7 @@ impl Clint {
     pub fn set_deadline(&mut self, ticks: u64) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
         // nos registradores `mtimecmp` feita por este handle.
-        unsafe { sys::Rv32ClintSetDeadline(self.inner, ticks) };
+        unsafe { sys::rv32_clint_set_deadline(self.inner, ticks) };
     }
     /// Ativa ou limpa a fonte de interrupção de software.
     ///
@@ -104,7 +104,7 @@ impl Clint {
     pub fn set_software_interrupt(&mut self, pending: bool) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
         // no registrador `msip` feita por este handle.
-        unsafe { sys::Rv32ClintSoftwareIrq(self.inner, pending) };
+        unsafe { sys::rv32_clint_software_irq(self.inner, pending) };
     }
     /// Lê o estado da fonte de interrupção de software.
     ///
@@ -119,7 +119,7 @@ impl Clint {
     pub fn software_interrupt_pending(&mut self) -> bool {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a leitura
         // do registrador `msip` feita por este handle.
-        unsafe { sys::Rv32ClintSoftwareIrqPending(self.inner) }
+        unsafe { sys::rv32_clint_software_irq_pending(self.inner) }
     }
 }
 
@@ -138,7 +138,7 @@ mod tests {
         let mut clint = Clint {
             // SAFETY: `words` cobre os 0xc000 bytes do bloco do CLINT, está alinhado a 4 bytes
             // e vive mais que `clint`, que só o acessa até o fim do teste.
-            inner: unsafe { sys::Rv32ClintNew(words.as_mut_ptr() as usize) },
+            inner: unsafe { sys::rv32_clint_new(words.as_mut_ptr() as usize) },
             _single_thread: PhantomData,
         };
         words[0xbff8 / 4] = 0x12345678;

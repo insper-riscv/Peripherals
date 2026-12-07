@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+use bindgen::callbacks::{EnumVariantValue, ItemInfo, ItemKind, ParseCallbacks};
 use std::env;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 fn main() {
     let manifest = PathBuf::from(
@@ -38,6 +40,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=LIBCLANG_PATH");
     println!("cargo:rerun-if-env-changed=CLANG_PATH");
 
+    let names = Arc::new(Mutex::new(Vec::new()));
     let mut bindings = bindgen::Builder::default()
         .header(wrapper.to_string_lossy())
         .clang_arg(format!("-I{}", c_dir.display()))
@@ -55,7 +58,10 @@ fn main() {
                 .expect("a versão 1.85 do Rust é um alvo válido do bindgen"),
         )
         .rust_edition(bindgen::RustEdition::Edition2024)
-        .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()));
+        .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))
+        .parse_callbacks(Box::new(RustNames {
+            seen: Arc::clone(&names),
+        }));
 
     if let Some(ref directory) = config {
         assert!(
@@ -92,6 +98,16 @@ fn main() {
         .expect("SD bindgen failed: install host libclang and check LIBCLANG_PATH")
         .write_to_file(output.join("bindings.rs"))
         .expect("Cannot write generated SD bindings");
+
+    // Mapa nome em C -> nome em Rust, lido pelo gerador da documentação.
+    let mut map: Vec<(String, String)> = names
+        .lock()
+        .expect("o mutex de nomes nunca é envenenado")
+        .clone();
+    map.sort();
+    let table: String = map.iter().map(|(c, r)| format!("{c}\t{r}\n")).collect();
+    std::fs::write(output.join("rust_names.tsv"), table)
+        .expect("Cannot write the C to Rust name map");
 
     let mut c_build = cc::Build::new();
 
@@ -144,4 +160,75 @@ fn target_isa(target: &str, host: &str) -> Option<&'static str> {
         _ if target == host => None,
         _ => panic!("Unsupported cross target {target}; use RV32I, RV32IM or native host tests"),
     }
+}
+
+/// Converte os nomes do C (estilo Google) em nomes idiomáticos de Rust e registra
+/// cada par (nome em C, nome em Rust) para o mapa publicado na documentação.
+#[derive(Debug)]
+struct RustNames {
+    /// Pares vistos durante a geração, compartilhados com o `main`.
+    seen: Arc<Mutex<Vec<(String, String)>>>,
+}
+
+impl ParseCallbacks for RustNames {
+    fn item_name(&self, info: ItemInfo<'_>) -> Option<String> {
+        let renamed = match info.kind {
+            ItemKind::Function if info.name.starts_with(|c: char| c.is_ascii_uppercase()) => {
+                to_snake_case(info.name)
+            }
+            ItemKind::Var if is_k_constant(info.name) => {
+                to_snake_case(&info.name[1..]).to_ascii_uppercase()
+            }
+            _ => return None,
+        };
+        self.seen
+            .lock()
+            .expect("o mutex de nomes nunca é envenenado")
+            .push((info.name.to_owned(), renamed.clone()));
+        Some(renamed)
+    }
+
+    fn enum_variant_name(
+        &self,
+        _enum_name: Option<&str>,
+        original_variant_name: &str,
+        _variant_value: EnumVariantValue,
+    ) -> Option<String> {
+        if !is_k_constant(original_variant_name) {
+            return None;
+        }
+        let renamed = to_snake_case(&original_variant_name[1..]).to_ascii_uppercase();
+        self.seen
+            .lock()
+            .expect("o mutex de nomes nunca é envenenado")
+            .push((original_variant_name.to_owned(), renamed.clone()));
+        Some(renamed)
+    }
+}
+
+/// Diz se o nome C é uma constante no estilo `kNomeConstante`.
+fn is_k_constant(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars.next() == Some('k') && chars.next().is_some_and(|c| c.is_ascii_uppercase())
+}
+
+/// Converte `UpperCamelCase` em `snake_case`, mantendo dígitos junto da palavra
+/// anterior (`Rv32Adxl345Busy` vira `rv32_adxl345_busy`).
+fn to_snake_case(name: &str) -> String {
+    let chars: Vec<char> = name.chars().collect();
+    let mut out = String::with_capacity(name.len() + 8);
+    for (i, &c) in chars.iter().enumerate() {
+        if c.is_ascii_uppercase() && i > 0 {
+            let prev = chars[i - 1];
+            let next_is_lower = chars.get(i + 1).is_some_and(|n| n.is_ascii_lowercase());
+            if prev.is_ascii_lowercase()
+                || prev.is_ascii_digit()
+                || (prev.is_ascii_uppercase() && next_is_lower)
+            {
+                out.push('_');
+            }
+        }
+        out.push(c.to_ascii_lowercase());
+    }
+    out
 }

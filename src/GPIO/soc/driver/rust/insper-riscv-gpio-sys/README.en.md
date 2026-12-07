@@ -58,7 +58,7 @@ Then import the raw layer.
 use insper_riscv_gpio_sys as sys;
 ```
 
-The exported names follow C, for example `sys::Rv32Gpio`, `sys::Rv32GpioNew`, `sys::Rv32GpioPinWrite`, `sys::kRv32GpioOutputPin` and `sys::kRv32GpioIrqBothEdges`. C `size_t` and `uintptr_t` map to pointer-sized Rust types, and the pin argument uses `usize`. C enum typedefs remain integer types and their values are constants, so the bindings do not invent a Rust enum validity invariant.
+The exported names follow C, for example `sys::Rv32Gpio`, `sys::rv32_gpio_new`, `sys::rv32_gpio_pin_write`, `sys::RV32_GPIO_OUTPUT_PIN` and `sys::RV32_GPIO_IRQ_BOTH_EDGES`. C `size_t` and `uintptr_t` map to pointer-sized Rust types, and the pin argument uses `usize`. C enum typedefs remain integer types and their values are constants, so the bindings do not invent a Rust enum validity invariant.
 
 ## 6. Safety
 
@@ -66,7 +66,7 @@ Calling these functions requires `unsafe`. The wrapper decides how to validate t
 
 ## 7. SDK integration
 
-This crate owns the compilation and linking of the C GPIO driver, so that C source must not also be added to the final application's SDK sources. For a Rust project using this crate, enable `generate_drivers = true`. The SDK then generates headers without adding the C source to its runtime objects, and passes the generated GPIO directory through `RV32_GPIO_CONFIG_DIR`. Without that configuration, `Rv32GpioPlatformNew` safely returns an invalid handle. For direct Cargo builds, export the absolute generated directory yourself. The build tracks changes to both `rv32_gpio_platform.h` and its parent `rv32_platform.h`.
+This crate owns the compilation and linking of the C GPIO driver, so that C source must not also be added to the final application's SDK sources. For a Rust project using this crate, enable `generate_drivers = true`. The SDK then generates headers without adding the C source to its runtime objects, and passes the generated GPIO directory through `RV32_GPIO_CONFIG_DIR`. Without that configuration, `rv32_gpio_platform_new` safely returns an invalid handle. For direct Cargo builds, export the absolute generated directory yourself. The build tracks changes to both `rv32_gpio_platform.h` and its parent `rv32_platform.h`.
 
 `publish = false` is set because the build uses sibling C sources from this checkout.
 

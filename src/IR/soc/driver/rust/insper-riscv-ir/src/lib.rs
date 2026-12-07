@@ -81,11 +81,11 @@ impl Ir {
     pub fn instance(index: usize) -> Result<Self, Error> {
         // SAFETY: o construtor C só valida o índice contra o mapa de plataforma e nunca
         // acessa o MMIO; um índice inválido resulta num handle inválido, rejeitado abaixo.
-        let inner = unsafe { sys::Rv32IrNew(index) };
+        let inner = unsafe { sys::rv32_ir_new(index) };
 
         // SAFETY: `inner` acabou de sair do construtor C e a função apenas inspeciona
         // os campos do handle, sem acessar o MMIO.
-        if !unsafe { sys::Rv32IrValid(inner) } {
+        if !unsafe { sys::rv32_ir_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -108,7 +108,7 @@ impl Ir {
     pub fn instance_count() -> usize {
         // SAFETY: a função C só devolve a quantidade de instâncias do mapa de
         // plataforma, sem argumentos e sem acessar o MMIO.
-        unsafe { sys::Rv32IrInstanceCount() }
+        unsafe { sys::rv32_ir_instance_count() }
     }
 
     /// Habilita ou desabilita a recepção sem descartar os quadros pendentes.
@@ -123,8 +123,8 @@ impl Ir {
     /// ```
     pub fn enable(&mut self, enabled: bool) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrEnable` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrEnable(self.inner, enabled) };
+        // concorrente a ele; `rv32_ir_enable` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_enable(self.inner, enabled) };
     }
 
     /// Habilita as interrupções de quadro disponível.
@@ -139,8 +139,8 @@ impl Ir {
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrFrameInterrupt` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrFrameInterrupt(self.inner, enabled) };
+        // concorrente a ele; `rv32_ir_frame_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_frame_interrupt(self.inner, enabled) };
     }
 
     /// Habilita as interrupções de quadro malformado e de estouro.
@@ -155,8 +155,8 @@ impl Ir {
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrErrorInterrupt` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrErrorInterrupt(self.inner, enabled) };
+        // concorrente a ele; `rv32_ir_error_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_error_interrupt(self.inner, enabled) };
     }
 
     /// Aceita os endereços NEC estendidos de 16 bits.
@@ -171,8 +171,8 @@ impl Ir {
     /// ```
     pub fn extended_addresses(&mut self, enabled: bool) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrExtendedAddresses` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrExtendedAddresses(self.inner, enabled) };
+        // concorrente a ele; `rv32_ir_extended_addresses` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_extended_addresses(self.inner, enabled) };
     }
 
     /// Habilita as interrupções de medição bruta de tempo.
@@ -187,8 +187,8 @@ impl Ir {
     /// ```
     pub fn raw_interrupt(&mut self, enabled: bool) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrRawInterrupt` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrRawInterrupt(self.inner, enabled) };
+        // concorrente a ele; `rv32_ir_raw_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_raw_interrupt(self.inner, enabled) };
     }
 
     /// Descarta os quadros enfileirados sem alterar as habilitações.
@@ -203,8 +203,8 @@ impl Ir {
     /// ```
     pub fn flush(&mut self) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrFlush` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrFlush(self.inner) };
+        // concorrente a ele; `rv32_ir_flush` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_flush(self.inner) };
     }
 
     /// Indica se há um quadro NEC completo na fila.
@@ -219,8 +219,8 @@ impl Ir {
     /// ```
     pub fn ready(&mut self) -> bool {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrReady` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrReady(self.inner) }
+        // concorrente a ele; `rv32_ir_ready` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_ready(self.inner) }
     }
 
     /// Limpa as flags de erro de quadro, estouro e nova medição bruta (W1C).
@@ -235,8 +235,8 @@ impl Ir {
     /// ```
     pub fn clear_events(&mut self) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrClearEvents` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrClearEvents(self.inner) };
+        // concorrente a ele; `rv32_ir_clear_events` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_clear_events(self.inner) };
     }
 
     /// Retira um quadro NEC empacotado; `None` significa que a FIFO está vazia.
@@ -256,7 +256,7 @@ impl Ir {
 
         // SAFETY: `&mut value` é um ponteiro de saída válido e exclusivo durante a chamada; o handle
         // `self.inner` foi validado em `instance`.
-        if unsafe { sys::Rv32IrTryRead(self.inner, &mut value) } {
+        if unsafe { sys::rv32_ir_try_read(self.inner, &mut value) } {
             Some(Frame::new(value))
         } else {
             None
@@ -275,8 +275,8 @@ impl Ir {
     /// ```
     pub fn raw_mark_cycles(&mut self) -> u32 {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrRawMarkCycles` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrRawMarkCycles(self.inner) }
+        // concorrente a ele; `rv32_ir_raw_mark_cycles` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_raw_mark_cycles(self.inner) }
     }
 
     /// Duração do espaço infravermelho mais recente.
@@ -291,8 +291,8 @@ impl Ir {
     /// ```
     pub fn raw_space_cycles(&mut self) -> u32 {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32IrRawSpaceCycles` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32IrRawSpaceCycles(self.inner) }
+        // concorrente a ele; `rv32_ir_raw_space_cycles` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_raw_space_cycles(self.inner) }
     }
 }
 
@@ -388,12 +388,12 @@ mod register_contract {
         let mut registers = [0u32; 64];
         // SAFETY: o construtor C só valida o índice e nunca acessa o MMIO; `usize::MAX`
         // é inválido de propósito e a base é trocada abaixo pelo vetor local.
-        let mut inner = unsafe { sys::Rv32IrNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_ir_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
         // SAFETY: `inner` é um handle local cuja base aponta para o vetor `registers`,
         // vivo durante todo o teste; a função apenas inspeciona os campos do handle.
-        assert!(unsafe { sys::Rv32IrValid(inner) });
+        assert!(unsafe { sys::rv32_ir_valid(inner) });
         let mut device = Ir {
             inner,
             _single_thread: PhantomData,

@@ -56,10 +56,10 @@ impl Plic {
     pub fn new() -> Result<Self, Error> {
         // SAFETY: a função C só lê os metadados de plataforma gerados em tempo de compilação
         // e devolve um handle por valor, sem ponteiros que o chamador precise manter válidos.
-        let inner = unsafe { sys::Rv32PlicPlatformNew() };
-        // SAFETY: `inner` acabou de ser produzido por `Rv32PlicPlatformNew`, que é o handle
-        // que `Rv32PlicValid` espera inspecionar.
-        if !unsafe { sys::Rv32PlicValid(inner) } {
+        let inner = unsafe { sys::rv32_plic_platform_new() };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_plic_platform_new`, que é o handle
+        // que `rv32_plic_valid` espera inspecionar.
+        if !unsafe { sys::rv32_plic_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -121,7 +121,7 @@ impl Plic {
         }
         // SAFETY: `self.inner` veio do construtor validado, `priority` foi verificada contra
         // `max_priority` acima e `&mut self` serializa a escrita no registrador de limiar.
-        unsafe { sys::Rv32PlicSetThreshold(self.inner, priority) };
+        unsafe { sys::rv32_plic_set_threshold(self.inner, priority) };
         Ok(())
     }
 
@@ -142,7 +142,7 @@ impl Plic {
     pub fn claim(&mut self) -> Option<Claim<'_>> {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a leitura
         // do registrador de claim, que tem efeito colateral no hardware.
-        let id = unsafe { sys::Rv32PlicClaim(self.inner) };
+        let id = unsafe { sys::rv32_plic_claim(self.inner) };
         if id == 0 || id > self.source_count() {
             return None;
         }
@@ -215,7 +215,7 @@ impl<'a> Source<'a> {
         }
         // SAFETY: o handle do controlador veio do construtor validado, `self.id` foi validado
         // em `Source::new` e `priority` foi verificada contra `max_priority` acima.
-        unsafe { sys::Rv32PlicSetPriority(self.plic.inner, self.id, priority) };
+        unsafe { sys::rv32_plic_set_priority(self.plic.inner, self.id, priority) };
         Ok(())
     }
 
@@ -232,7 +232,7 @@ impl<'a> Source<'a> {
     pub fn enable(&mut self, enabled: bool) {
         // SAFETY: o handle do controlador veio do construtor validado, `self.id` foi validado
         // em `Source::new` e `&mut self` serializa a modificação do registrador de habilitação.
-        unsafe { sys::Rv32PlicEnable(self.plic.inner, self.id, enabled) };
+        unsafe { sys::rv32_plic_enable(self.plic.inner, self.id, enabled) };
     }
 
     /// Lê o bit de pendência da fonte sem fazer o claim.
@@ -248,7 +248,7 @@ impl<'a> Source<'a> {
     pub fn pending(&self) -> bool {
         // SAFETY: o handle do controlador veio do construtor validado, `self.id` foi validado
         // em `Source::new` e a leitura do registrador de pendência não tem efeito colateral.
-        unsafe { sys::Rv32PlicPending(self.plic.inner, self.id) }
+        unsafe { sys::rv32_plic_pending(self.plic.inner, self.id) }
     }
 }
 
@@ -313,7 +313,7 @@ impl<'a> Claim<'a> {
         // SAFETY: o handle do controlador veio do construtor validado e `self.id` é o ID que o
         // próprio `Plic::claim` devolveu e validou; `self` é consumido, então a conclusão
         // ocorre uma única vez para este claim.
-        unsafe { sys::Rv32PlicComplete(self.plic.inner, self.id) };
+        unsafe { sys::rv32_plic_complete(self.plic.inner, self.id) };
     }
 }
 
@@ -333,7 +333,7 @@ mod tests {
         let mut plic = Plic {
             // SAFETY: `words` cobre os 0x200008 bytes do bloco do PLIC (40 fontes, 3 bits de
             // prioridade), está alinhado a 4 bytes e vive mais que `plic`.
-            inner: unsafe { sys::Rv32PlicNew(words.as_mut_ptr() as usize, 40, 3) },
+            inner: unsafe { sys::rv32_plic_new(words.as_mut_ptr() as usize, 40, 3) },
             _single_thread: PhantomData,
         };
         assert!(matches!(plic.source(0), Err(Error::InvalidSource)));

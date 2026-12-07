@@ -43,11 +43,11 @@ impl GPIO {
     pub fn group(index: usize) -> Result<Self, GPIOError> {
         // SAFETY: o construtor C só valida os metadados do mapa de plataforma e
         // nunca acessa o MMIO; um índice inválido resulta num handle inválido.
-        let inner = unsafe { sys::Rv32GpioPlatformGroupNew(index) };
+        let inner = unsafe { sys::rv32_gpio_platform_group_new(index) };
 
-        // SAFETY: `inner` acabou de sair do construtor C e `Rv32GpioValid` apenas
+        // SAFETY: `inner` acabou de sair do construtor C e `rv32_gpio_valid` apenas
         // inspeciona os campos do handle, sem acessar o MMIO.
-        if !unsafe { sys::Rv32GpioValid(inner) } {
+        if !unsafe { sys::rv32_gpio_valid(inner) } {
             return Err(GPIOError::InvalidBuilder);
         }
 
@@ -67,7 +67,7 @@ impl GPIO {
     pub fn group_count() -> usize {
         // SAFETY: a função C só devolve uma constante do mapa de plataforma, sem
         // argumentos e sem acesso ao MMIO.
-        unsafe { sys::Rv32GpioGroupCount() }
+        unsafe { sys::rv32_gpio_group_count() }
     }
 
     /// Seleciona o GPIO padrão da plataforma e expõe seus primeiros `pin_count` pinos.
@@ -131,16 +131,16 @@ impl GPIO {
     /// ```
     pub fn from_platform(instance: Instance) -> Result<Self, GPIOError> {
         let instance = match instance {
-            Instance::Default => sys::kRv32GpioDefaultInstance,
-            Instance::Switches => sys::kRv32GpioSwitchesInstance,
-            Instance::Keys => sys::kRv32GpioKeysInstance,
+            Instance::Default => sys::RV32_GPIO_DEFAULT_INSTANCE,
+            Instance::Switches => sys::RV32_GPIO_SWITCHES_INSTANCE,
+            Instance::Keys => sys::RV32_GPIO_KEYS_INSTANCE,
         };
         // SAFETY: o construtor C valida os metadados e nunca acessa o MMIO; a
         // instância é uma constante do driver obtida de um `match` exaustivo.
-        let inner = unsafe { sys::Rv32GpioPlatformNew(instance) };
-        // SAFETY: `inner` acabou de sair do construtor C e `Rv32GpioValid` apenas
+        let inner = unsafe { sys::rv32_gpio_platform_new(instance) };
+        // SAFETY: `inner` acabou de sair do construtor C e `rv32_gpio_valid` apenas
         // inspeciona os campos do handle, sem acessar o MMIO.
-        if !unsafe { sys::Rv32GpioValid(inner) } {
+        if !unsafe { sys::rv32_gpio_valid(inner) } {
             return Err(GPIOError::InvalidBuilder);
         }
         Ok(Self {
@@ -201,7 +201,7 @@ impl GPIO {
         Interrupts::new(
             // SAFETY: o handle vem de um construtor validado e não é Send nem Sync,
             // então a leitura que limpa os eventos não corre com outra thread.
-            unsafe { sys::Rv32GpioIrqReadClear(self.inner) },
+            unsafe { sys::rv32_gpio_irq_read_clear(self.inner) },
             self.pin_count,
         )
     }
@@ -240,7 +240,7 @@ impl Interrupts {
         }
         // SAFETY: a função C só testa um bit do valor copiado `self.bits`, sem
         // acessar o MMIO, e o índice acabou de ser conferido contra `pin_count`.
-        Ok(unsafe { sys::Rv32GpioIrqContains(self.bits, pin_idx) })
+        Ok(unsafe { sys::rv32_gpio_irq_contains(self.bits, pin_idx) })
     }
 }
 
@@ -284,7 +284,7 @@ mod tests {
         let gpio = GPIO {
             // SAFETY: `registers` está alinhado, vive até o fim do teste e é usado
             // só por ele; o construtor C não desreferencia a base.
-            inner: unsafe { sys::Rv32GpioNew(registers.as_mut_ptr() as usize, 32) },
+            inner: unsafe { sys::rv32_gpio_new(registers.as_mut_ptr() as usize, 32) },
             pin_count: 32,
             _single_thread: PhantomData,
         };
@@ -326,7 +326,7 @@ mod tests {
         let gpio = GPIO {
             // SAFETY: `registers` está alinhado, vive até o fim do teste e é usado
             // só por ele; o construtor C não desreferencia a base.
-            inner: unsafe { sys::Rv32GpioNew(registers.as_mut_ptr() as usize, 4) },
+            inner: unsafe { sys::rv32_gpio_new(registers.as_mut_ptr() as usize, 4) },
             pin_count: 4,
             _single_thread: PhantomData,
         };

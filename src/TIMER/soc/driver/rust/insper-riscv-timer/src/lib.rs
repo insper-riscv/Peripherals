@@ -50,10 +50,10 @@ impl Timer {
     pub fn new() -> Result<Self, Error> {
         // SAFETY: a função C só lê os metadados de plataforma gerados em tempo de compilação
         // e devolve um handle por valor, sem ponteiros que o chamador precise manter válidos.
-        let inner = unsafe { sys::Rv32TimerPlatformNew() };
-        // SAFETY: `inner` acabou de ser produzido por `Rv32TimerPlatformNew`, que é o handle
-        // que `Rv32TimerValid` espera inspecionar.
-        if !unsafe { sys::Rv32TimerValid(inner) } {
+        let inner = unsafe { sys::rv32_timer_platform_new() };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_timer_platform_new`, que é o handle
+        // que `rv32_timer_valid` espera inspecionar.
+        if !unsafe { sys::rv32_timer_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -74,7 +74,7 @@ impl Timer {
     pub fn start(&mut self) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // modificação do registrador de controle feita por este handle.
-        unsafe { sys::Rv32TimerStart(self.inner) };
+        unsafe { sys::rv32_timer_start(self.inner) };
     }
     /// Para a contagem.
     ///
@@ -89,7 +89,7 @@ impl Timer {
     pub fn stop(&mut self) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // modificação do registrador de controle feita por este handle.
-        unsafe { sys::Rv32TimerStop(self.inner) };
+        unsafe { sys::rv32_timer_stop(self.inner) };
     }
     /// Seleciona o modo de disparo único.
     ///
@@ -104,7 +104,7 @@ impl Timer {
     pub fn one_shot(&mut self, enabled: bool) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // modificação do registrador de controle feita por este handle.
-        unsafe { sys::Rv32TimerOneShot(self.inner, enabled) };
+        unsafe { sys::rv32_timer_one_shot(self.inner, enabled) };
     }
     /// Habilita a geração do evento de estouro; o roteamento até a CPU é separado.
     ///
@@ -119,7 +119,7 @@ impl Timer {
     pub fn enable_interrupt(&mut self, enabled: bool) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // modificação do registrador de controle feita por este handle.
-        unsafe { sys::Rv32TimerIrqEnable(self.inner, enabled) };
+        unsafe { sys::rv32_timer_irq_enable(self.inner, enabled) };
     }
     /// Habilita a saída PWM do hardware.
     ///
@@ -134,7 +134,7 @@ impl Timer {
     pub fn enable_pwm(&mut self, enabled: bool) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // modificação do registrador de controle feita por este handle.
-        unsafe { sys::Rv32TimerPwmEnable(self.inner, enabled) };
+        unsafe { sys::rv32_timer_pwm_enable(self.inner, enabled) };
     }
     /// Define o valor de topo do contador.
     ///
@@ -149,7 +149,7 @@ impl Timer {
     pub fn set_top(&mut self, ticks: u32) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // escrita no registrador de topo feita por este handle.
-        unsafe { sys::Rv32TimerSetTop(self.inner, ticks) };
+        unsafe { sys::rv32_timer_set_top(self.inner, ticks) };
     }
     /// Define o valor de comparação do ciclo de trabalho do PWM.
     ///
@@ -164,7 +164,7 @@ impl Timer {
     pub fn set_duty(&mut self, ticks: u32) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // escrita no registrador de comparação feita por este handle.
-        unsafe { sys::Rv32TimerSetDuty(self.inner, ticks) };
+        unsafe { sys::rv32_timer_set_duty(self.inner, ticks) };
     }
     /// Define quantos ciclos de clock formam um tick do temporizador. O tipo exclui o zero.
     ///
@@ -188,7 +188,7 @@ impl Timer {
     pub fn set_divider(&mut self, cycles: NonZeroU32) {
         // SAFETY: `self.inner` veio do construtor validado e `NonZeroU32` garante que o
         // divisor passado ao C nunca é zero; `&mut self` serializa a escrita no registrador.
-        unsafe { sys::Rv32TimerSetDivider(self.inner, cycles.get()) };
+        unsafe { sys::rv32_timer_set_divider(self.inner, cycles.get()) };
     }
     /// Carrega o contador.
     ///
@@ -203,7 +203,7 @@ impl Timer {
     pub fn load(&mut self, ticks: u32) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // escrita no registrador do contador feita por este handle.
-        unsafe { sys::Rv32TimerLoad(self.inner, ticks) };
+        unsafe { sys::rv32_timer_load(self.inner, ticks) };
     }
     /// Reinicia o estado do contador do temporizador.
     ///
@@ -218,7 +218,7 @@ impl Timer {
     pub fn reset(&mut self) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // escrita no registrador de reinício feita por este handle.
-        unsafe { sys::Rv32TimerReset(self.inner) };
+        unsafe { sys::rv32_timer_reset(self.inner) };
     }
     /// Lê a contagem atual.
     ///
@@ -233,7 +233,7 @@ impl Timer {
     pub fn count(&mut self) -> u32 {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // leitura do registrador do contador feita por este handle.
-        unsafe { sys::Rv32TimerCount(self.inner) }
+        unsafe { sys::rv32_timer_count(self.inner) }
     }
     /// Lê e limpa o evento de estouro pendente.
     ///
@@ -248,7 +248,7 @@ impl Timer {
     pub fn take_overflow(&mut self) -> bool {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // leitura com limpeza do registrador de estouro feita por este handle.
-        unsafe { sys::Rv32TimerOverflowReadClear(self.inner) }
+        unsafe { sys::rv32_timer_overflow_read_clear(self.inner) }
     }
     /// Lê o nível da saída PWM.
     ///
@@ -263,7 +263,7 @@ impl Timer {
     pub fn pwm_high(&mut self) -> bool {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
         // leitura do registrador de nível do PWM feita por este handle.
-        unsafe { sys::Rv32TimerPwmRead(self.inner) }
+        unsafe { sys::rv32_timer_pwm_read(self.inner) }
     }
 }
 
@@ -281,7 +281,7 @@ mod tests {
         let mut timer = Timer {
             // SAFETY: `words` tem os 8 registradores de 32 bits do TIMER, alinhados a 4 bytes,
             // e vive mais que `timer`, que só o acessa até o fim do teste.
-            inner: unsafe { sys::Rv32TimerNew(words.as_mut_ptr() as usize) },
+            inner: unsafe { sys::rv32_timer_new(words.as_mut_ptr() as usize) },
             _single_thread: PhantomData,
         };
         timer.start();

@@ -82,11 +82,11 @@ impl Spi {
     pub fn instance(index: usize) -> Result<Self, Error> {
         // SAFETY: a função em C apenas consulta a tabela de instâncias da plataforma e
         // devolve um handle com base nula quando o índice não existe; não acessa MMIO.
-        let inner = unsafe { sys::Rv32SpiNew(index) };
+        let inner = unsafe { sys::rv32_spi_new(index) };
 
         // SAFETY: `inner` acabou de ser produzido pelo construtor em C e é passado por
         // valor; a validação só inspeciona o handle, sem acessar MMIO.
-        if !unsafe { sys::Rv32SpiValid(inner) } {
+        if !unsafe { sys::rv32_spi_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -108,7 +108,7 @@ impl Spi {
     /// ```
     pub fn instance_count() -> usize {
         // SAFETY: a função em C só devolve o tamanho da tabela constante de instâncias.
-        unsafe { sys::Rv32SpiInstanceCount() }
+        unsafe { sys::rv32_spi_instance_count() }
     }
 
     /// Informa se ainda há transferências enfileiradas ou ativas.
@@ -124,7 +124,7 @@ impl Spi {
     pub fn busy(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32SpiBusy(self.inner) }
+        unsafe { sys::rv32_spi_busy(self.inner) }
     }
 
     /// Informa se a fila de transmissão aceita mais uma palavra.
@@ -140,7 +140,7 @@ impl Spi {
     pub fn tx_ready(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32SpiTxReady(self.inner) }
+        unsafe { sys::rv32_spi_tx_ready(self.inner) }
     }
 
     /// Informa se a fila de recepção contém dados.
@@ -156,7 +156,7 @@ impl Spi {
     pub fn rx_ready(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32SpiRxReady(self.inner) }
+        unsafe { sys::rv32_spi_rx_ready(self.inner) }
     }
 
     /// Devolve a ocupação da fila de recepção.
@@ -172,7 +172,7 @@ impl Spi {
     pub fn receive_level(&mut self) -> u8 {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32SpiReceiveLevel(self.inner) }
+        unsafe { sys::rv32_spi_receive_level(self.inner) }
     }
 
     /// Devolve a ocupação da fila de transmissão.
@@ -188,7 +188,7 @@ impl Spi {
     pub fn transmit_level(&mut self) -> u8 {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32SpiTransmitLevel(self.inner) }
+        unsafe { sys::rv32_spi_transmit_level(self.inner) }
     }
 
     /// Retira uma palavra recebida, ou devolve `None` se não houver dados.
@@ -208,7 +208,7 @@ impl Spi {
 
         // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso concorrente
         // à fila e `&mut value` é um ponteiro válido e alinhado durante toda a chamada.
-        if unsafe { sys::Rv32SpiTryRead(self.inner, &mut value) } {
+        if unsafe { sys::rv32_spi_try_read(self.inner, &mut value) } {
             Some(value)
         } else {
             None
@@ -232,7 +232,7 @@ impl Spi {
     pub fn try_write(&mut self, value: u32) -> Result<(), Error> {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente à fila; a função em C só enfileira se houver espaço.
-        if unsafe { sys::Rv32SpiTryWrite(self.inner, value) } {
+        if unsafe { sys::rv32_spi_try_write(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -256,7 +256,7 @@ impl Spi {
     pub fn try_listen(&mut self, value: u32) -> Result<(), Error> {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente à fila; a função em C só enfileira se houver espaço.
-        if unsafe { sys::Rv32SpiTryListen(self.inner, value) } {
+        if unsafe { sys::rv32_spi_try_listen(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -276,7 +276,7 @@ impl Spi {
     pub fn clear_events(&mut self) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede que outra
         // referência escreva no registrador de eventos durante a chamada.
-        unsafe { sys::Rv32SpiClearEvents(self.inner) };
+        unsafe { sys::rv32_spi_clear_events(self.inner) };
     }
 
     /// Define o divisor de meio relógio do hardware.
@@ -292,7 +292,7 @@ impl Spi {
     pub fn set_divider(&mut self, value: u16) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de configuração durante a escrita.
-        unsafe { sys::Rv32SpiSetDivider(self.inner, value) };
+        unsafe { sys::rv32_spi_set_divider(self.inner, value) };
     }
 
     /// Habilita a interrupção de recepção; o roteamento para a CPU é separado.
@@ -308,7 +308,7 @@ impl Spi {
     pub fn receive_interrupt(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32SpiReceiveInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_spi_receive_interrupt(self.inner, enabled) };
     }
 
     /// Habilita a interrupção de fila vazia; o roteamento para a CPU é separado.
@@ -324,7 +324,7 @@ impl Spi {
     pub fn empty_interrupt(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32SpiEmptyInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_spi_empty_interrupt(self.inner, enabled) };
     }
 
     /// Habilita a interrupção de transferência concluída; o roteamento para a CPU é separado.
@@ -340,7 +340,7 @@ impl Spi {
     pub fn done_interrupt(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32SpiDoneInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_spi_done_interrupt(self.inner, enabled) };
     }
 
     /// Habilita a interrupção de erro; o roteamento para a CPU é separado.
@@ -356,7 +356,7 @@ impl Spi {
     pub fn error_interrupt(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32SpiErrorInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_spi_error_interrupt(self.inner, enabled) };
     }
 
     /// Configura modo e largura com o controlador ocioso; preserva a seleção de escravo e as máscaras de IRQ.
@@ -381,7 +381,7 @@ impl Spi {
 
         // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso concorrente
         // e `mode` e `bits` já foram validados; a largura foi checada contra a da instância.
-        if unsafe { sys::Rv32SpiConfigure(self.inner, mode.value(), bits.value(), lsb_first) } {
+        if unsafe { sys::rv32_spi_configure(self.inner, mode.value(), bits.value(), lsb_first) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -518,7 +518,7 @@ impl<'a> ChipSelect<'a> {
         // SAFETY: o handle do controlador veio do construtor validado, o empréstimo
         // exclusivo `&'a mut Spi` impede acesso concorrente e `index` foi checado em `new`
         // contra a quantidade de seleções da instância.
-        if unsafe { sys::Rv32SpiSelect(self.device.inner, self.index, asserted) } {
+        if unsafe { sys::rv32_spi_select(self.device.inner, self.index, asserted) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -553,12 +553,12 @@ mod register_contract {
         let mut registers = [0u32; 64];
         // SAFETY: o construtor em C só consulta a tabela da plataforma; com `usize::MAX`
         // devolve um handle nulo, e a base é redirecionada logo abaixo para o vetor.
-        let mut inner = unsafe { sys::Rv32SpiNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_spi_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.select_count = 1;
         inner.word_bits = 32;
         // SAFETY: a base aponta para `registers`, alinhada a 4 bytes e viva até o fim do teste.
-        assert!(unsafe { sys::Rv32SpiValid(inner) });
+        assert!(unsafe { sys::rv32_spi_valid(inner) });
         let mut device = Spi {
             inner,
             _single_thread: PhantomData,

@@ -81,11 +81,11 @@ impl Usb {
     pub fn instance(index: usize) -> Result<Self, Error> {
         // SAFETY: o construtor C só valida o índice contra o mapa de plataforma e nunca
         // acessa o MMIO; um índice inválido resulta num handle inválido, rejeitado abaixo.
-        let inner = unsafe { sys::Rv32UsbInstanceNew(index) };
+        let inner = unsafe { sys::rv32_usb_instance_new(index) };
 
         // SAFETY: `inner` acabou de sair do construtor C e a função apenas inspeciona
         // os campos do handle, sem acessar o MMIO.
-        if !unsafe { sys::Rv32UsbValid(inner) } {
+        if !unsafe { sys::rv32_usb_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -108,7 +108,7 @@ impl Usb {
     pub fn instance_count() -> usize {
         // SAFETY: a função C só devolve a quantidade de instâncias do mapa de
         // plataforma, sem argumentos e sem acessar o MMIO.
-        unsafe { sys::Rv32UsbInstanceCount() }
+        unsafe { sys::rv32_usb_instance_count() }
     }
 
     /// Indica se a ponte está ocupada com uma transferência. Não consome dados do chip.
@@ -123,8 +123,8 @@ impl Usb {
     /// ```
     pub fn busy(&mut self) -> bool {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbBridgeStatus` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 8 != 0 }
+        // concorrente a ele; `rv32_usb_bridge_status` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_bridge_status(self.inner) & 8 != 0 }
     }
 
     /// Indica se a ponte registrou um erro. Não consome dados do chip.
@@ -139,8 +139,8 @@ impl Usb {
     /// ```
     pub fn has_error(&mut self) -> bool {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbBridgeStatus` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 16 != 0 }
+        // concorrente a ele; `rv32_usb_bridge_status` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_bridge_status(self.inner) & 16 != 0 }
     }
 
     /// Indica se a entrada de interrupção 0 do chip está ativa. Não consome dados do chip.
@@ -155,8 +155,8 @@ impl Usb {
     /// ```
     pub fn interrupt0(&mut self) -> bool {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbBridgeStatus` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 1 != 0 }
+        // concorrente a ele; `rv32_usb_bridge_status` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_bridge_status(self.inner) & 1 != 0 }
     }
 
     /// Indica se a entrada de interrupção 1 do chip está ativa. Não consome dados do chip.
@@ -171,8 +171,8 @@ impl Usb {
     /// ```
     pub fn interrupt1(&mut self) -> bool {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbBridgeStatus` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 2 != 0 }
+        // concorrente a ele; `rv32_usb_bridge_status` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_bridge_status(self.inner) & 2 != 0 }
     }
 
     /// Indica se o chip está pedindo DMA. Não consome dados do chip.
@@ -187,8 +187,8 @@ impl Usb {
     /// ```
     pub fn dma_requested(&mut self) -> bool {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbBridgeStatus` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 4 != 0 }
+        // concorrente a ele; `rv32_usb_bridge_status` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_bridge_status(self.inner) & 4 != 0 }
     }
 
     /// Limpa somente o bit de erro da ponte com uma escrita W1C.
@@ -203,8 +203,8 @@ impl Usb {
     /// ```
     pub fn clear_error(&mut self) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbBridgeClearError` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbBridgeClearError(self.inner) };
+        // concorrente a ele; `rv32_usb_bridge_clear_error` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_bridge_clear_error(self.inner) };
     }
 
     /// Mantém ou libera o reset do chip; nenhum atraso de inicialização é presumido.
@@ -219,8 +219,8 @@ impl Usb {
     /// ```
     pub fn hold_reset(&mut self, held: bool) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbChipHoldReset` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbChipHoldReset(self.inner, held) };
+        // concorrente a ele; `rv32_usb_chip_hold_reset` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_chip_hold_reset(self.inner, held) };
     }
 
     /// Limita as leituras de estado por espera do HPI; não é uma duração em microssegundos.
@@ -251,8 +251,8 @@ impl Usb {
         let mask = u8::from(interrupt0) | (u8::from(interrupt1) << 1);
 
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbIrqMask` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbIrqMask(self.inner, mask) };
+        // concorrente a ele; `rv32_usb_irq_mask` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_irq_mask(self.inner, mask) };
     }
 
     /// Define os campos de preparação, pulso e recuperação em ciclos da FPGA; os valores vêm
@@ -268,8 +268,8 @@ impl Usb {
     /// ```
     pub fn set_timing(&mut self, setup: u8, pulse: u8, recovery: u8) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
-        // concorrente a ele; `Rv32UsbSetTiming` só acessa o MMIO desse handle.
-        unsafe { sys::Rv32UsbSetTiming(self.inner, setup, pulse, recovery) };
+        // concorrente a ele; `rv32_usb_set_timing` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_usb_set_timing(self.inner, setup, pulse, recovery) };
     }
 
     /// Lê uma porta HPI tipada, com polling de ocupado limitado.
@@ -293,7 +293,7 @@ impl Usb {
 
         // SAFETY: `&mut value` é um ponteiro de saída válido e exclusivo durante a chamada; o handle
         // `self.inner` foi validado em `instance` e `port.raw()` é uma porta do enum.
-        completed(unsafe { sys::Rv32UsbPortRead(self.inner, port.raw(), &mut value) })?;
+        completed(unsafe { sys::rv32_usb_port_read(self.inner, port.raw(), &mut value) })?;
 
         Ok(value)
     }
@@ -317,7 +317,7 @@ impl Usb {
     pub fn port_write(&mut self, port: Port, value: u16) -> Result<(), Error> {
         // SAFETY: o handle `self.inner` foi validado em `instance`, `port.raw()` é uma porta do enum e o
         // valor é passado por cópia.
-        completed(unsafe { sys::Rv32UsbPortWrite(self.inner, port.raw(), value) })
+        completed(unsafe { sys::rv32_usb_port_write(self.inner, port.raw(), value) })
     }
 
     /// Acessa as palavras do chip por índice numerado; confere a faixa inteira antes de qualquer
@@ -346,7 +346,7 @@ impl Usb {
         // `words.len()` palavras, e a faixa a partir de `first` foi conferida contra as
         // 32768 palavras do chip; o handle `self.inner` foi validado em `instance`.
         completed(unsafe {
-            sys::Rv32UsbHpiReadWords(self.inner, first.0 * 2, words.as_mut_ptr(), words.len())
+            sys::rv32_usb_hpi_read_words(self.inner, first.0 * 2, words.as_mut_ptr(), words.len())
         })
     }
 
@@ -376,7 +376,7 @@ impl Usb {
         // palavras, e a faixa a partir de `first` foi conferida contra as 32768 palavras do
         // chip; o handle `self.inner` foi validado em `instance`.
         completed(unsafe {
-            sys::Rv32UsbHpiWriteWords(self.inner, first.0 * 2, words.as_ptr(), words.len())
+            sys::rv32_usb_hpi_write_words(self.inner, first.0 * 2, words.as_ptr(), words.len())
         })
     }
 }
@@ -397,10 +397,10 @@ pub enum Port {
 impl Port {
     fn raw(self) -> sys::Rv32UsbPort {
         match self {
-            Self::Data => sys::kRv32UsbPortData,
-            Self::Mailbox => sys::kRv32UsbPortMailbox,
-            Self::Address => sys::kRv32UsbPortAddress,
-            Self::Status => sys::kRv32UsbPortStatus,
+            Self::Data => sys::RV32_USB_PORT_DATA,
+            Self::Mailbox => sys::RV32_USB_PORT_MAILBOX,
+            Self::Address => sys::RV32_USB_PORT_ADDRESS,
+            Self::Status => sys::RV32_USB_PORT_STATUS,
         }
     }
 }
@@ -433,8 +433,8 @@ impl ChipWord {
 
 fn completed(result: sys::Rv32UsbErr) -> Result<(), Error> {
     match result {
-        sys::kRv32UsbOk => Ok(()),
-        sys::kRv32UsbEBusyTimeout | sys::kRv32UsbEMailboxTimeout => Err(Error::Timeout),
+        sys::RV32_USB_OK => Ok(()),
+        sys::RV32_USB_E_BUSY_TIMEOUT | sys::RV32_USB_E_MAILBOX_TIMEOUT => Err(Error::Timeout),
         _ => Err(Error::Hardware),
     }
 }

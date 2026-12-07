@@ -98,9 +98,9 @@ impl Display {
     pub fn new() -> Result<Self, Error> {
         // SAFETY: a função em C só lê os metadados constantes da plataforma e devolve um
         // descritor por valor, sem acessar ponteiros do chamador nem o MMIO.
-        let inner = unsafe { sys::Rv32DisplayPlatformNew() };
-        // SAFETY: `inner` acabou de ser produzido por `Rv32DisplayPlatformNew` e é só lido.
-        if !unsafe { sys::Rv32DisplayValid(inner) } {
+        let inner = unsafe { sys::rv32_display_platform_new() };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_display_platform_new` e é só lido.
+        if !unsafe { sys::rv32_display_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -155,7 +155,7 @@ impl Display {
     pub fn write(&mut self, value: u32) {
         // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
         // serializa o acesso ao registrador do display.
-        unsafe { sys::Rv32DisplayWrite(self.inner, value) };
+        unsafe { sys::rv32_display_write(self.inner, value) };
     }
 
     /// Lê a palavra lógica completa do display.
@@ -171,7 +171,7 @@ impl Display {
     pub fn read(&self) -> u32 {
         // SAFETY: `self.inner` vem de um construtor que validou o descritor, e a leitura do
         // registrador não altera o estado do hardware.
-        unsafe { sys::Rv32DisplayRead(self.inner) }
+        unsafe { sys::rv32_display_read(self.inner) }
     }
 }
 
@@ -246,7 +246,7 @@ impl<'a> Digit<'a> {
     pub fn write(&mut self, value: HexDigit) {
         // SAFETY: o descritor em `self.display.inner` foi validado no construtor, `self.index`
         // foi conferido contra `digit_count` em `new` e `value.0` está em 0..=15 por `HexDigit`.
-        unsafe { sys::Rv32DisplayWriteDigit(self.display.inner, self.index, value.0) };
+        unsafe { sys::rv32_display_write_digit(self.display.inner, self.index, value.0) };
     }
 
     /// Lê um valor hexadecimal; o campo do hardware tem exatamente quatro bits.
@@ -263,7 +263,7 @@ impl<'a> Digit<'a> {
         let mut value = 0;
         // SAFETY: o descritor em `self.display.inner` foi validado no construtor, `self.index`
         // foi conferido em `new` e `&mut value` é um ponteiro de saída válido durante a chamada.
-        unsafe { sys::Rv32DisplayReadDigit(self.display.inner, self.index, &mut value) };
+        unsafe { sys::rv32_display_read_digit(self.display.inner, self.index, &mut value) };
         HexDigit(value)
     }
 }
@@ -285,7 +285,7 @@ mod tests {
         let mut display = Display {
             // SAFETY: `words` tem uma palavra, suficiente para o registrador do display, e vive
             // até o fim do teste, depois de todos os usos do descritor.
-            inner: unsafe { sys::Rv32DisplayNew(words.as_mut_ptr() as usize, 6) },
+            inner: unsafe { sys::rv32_display_new(words.as_mut_ptr() as usize, 6) },
             _single_thread: PhantomData,
         };
         display.write(0xff123456);

@@ -11,8 +11,8 @@ fn constructor_and_target_layout() {
     // SAFETY: os construtores validam os argumentos sem desreferenciar a base,
     // então as bases inválidas 0 e 3 nunca são acessadas.
     unsafe {
-        assert!(!gpio::Rv32GpioValid(gpio::Rv32GpioNew(0, 4)));
-        assert!(!gpio::Rv32GpioValid(gpio::Rv32GpioNew(3, 4)));
+        assert!(!gpio::rv32_gpio_valid(gpio::rv32_gpio_new(0, 4)));
+        assert!(!gpio::rv32_gpio_valid(gpio::rv32_gpio_new(3, 4)));
     }
 }
 
@@ -25,40 +25,40 @@ fn pin_indices_reach_the_c_driver_and_link_real_symbols() {
     // SAFETY: o vetor está alinhado, permanece vivo e é usado exclusivamente neste
     // teste; todas as chamadas C acessam só as onze palavras que ele contém.
     unsafe {
-        let handle = gpio::Rv32GpioNew(base, 4);
+        let handle = gpio::rv32_gpio_new(base, 4);
 
-        assert!(gpio::Rv32GpioValid(handle));
-        assert!(gpio::Rv32GpioPinDirection(
+        assert!(gpio::rv32_gpio_valid(handle));
+        assert!(gpio::rv32_gpio_pin_direction(
             handle,
             3,
-            gpio::kRv32GpioOutputPin,
+            gpio::RV32_GPIO_OUTPUT_PIN,
         ));
         assert_eq!(registers[0], 8);
 
-        assert!(gpio::Rv32GpioPinWrite(handle, 3, true));
+        assert!(gpio::rv32_gpio_pin_write(handle, 3, true));
         assert_eq!(registers[2], 8);
-        assert!(gpio::Rv32GpioPinWrite(handle, 3, false));
+        assert!(gpio::rv32_gpio_pin_write(handle, 3, false));
         assert_eq!(registers[3], 8);
-        assert!(gpio::Rv32GpioPinToggle(handle, 3));
+        assert!(gpio::rv32_gpio_pin_toggle(handle, 3));
         assert_eq!(registers[4], 8);
 
         // A checagem de limites do C deve rejeitá-los antes do MMIO e do
         // deslocamento de bits.
-        assert!(!gpio::Rv32GpioPinWrite(handle, 4, true));
-        assert!(!gpio::Rv32GpioPinWrite(handle, usize::MAX, true));
+        assert!(!gpio::rv32_gpio_pin_write(handle, 4, true));
+        assert!(!gpio::rv32_gpio_pin_write(handle, usize::MAX, true));
         assert_eq!(registers[2], 8);
 
         registers[9] = 8;
         let mut high = false;
 
-        assert!(gpio::Rv32GpioPinRead(handle, 3, &mut high));
+        assert!(gpio::rv32_gpio_pin_read(handle, 3, &mut high));
         assert!(high);
-        assert!(!gpio::Rv32GpioPinRead(handle, 3, core::ptr::null_mut()));
+        assert!(!gpio::rv32_gpio_pin_read(handle, 3, core::ptr::null_mut()));
 
-        assert!(gpio::Rv32GpioPinIrqConfigure(
+        assert!(gpio::rv32_gpio_pin_irq_configure(
             handle,
             3,
-            gpio::kRv32GpioIrqBothEdges,
+            gpio::RV32_GPIO_IRQ_BOTH_EDGES,
         ));
         assert_eq!(registers[5], 8);
         assert_eq!(registers[6], 8);
@@ -66,9 +66,9 @@ fn pin_indices_reach_the_c_driver_and_link_real_symbols() {
         assert_eq!(registers[10], 0);
 
         registers[8] = 8;
-        let snapshot = gpio::Rv32GpioIrqReadClear(handle);
+        let snapshot = gpio::rv32_gpio_irq_read_clear(handle);
 
-        assert!(gpio::Rv32GpioIrqContains(snapshot, 3));
+        assert!(gpio::rv32_gpio_irq_contains(snapshot, 3));
         assert_eq!(registers[8], 8); // A RAM não modela a limpeza na leitura.
     }
 }

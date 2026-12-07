@@ -82,11 +82,11 @@ impl Adxl345 {
     pub fn instance(index: usize) -> Result<Self, Error> {
         // SAFETY: a função em C apenas consulta a tabela de instâncias da plataforma e
         // devolve um handle com base nula quando o índice não existe; não acessa MMIO.
-        let inner = unsafe { sys::Rv32Adxl345New(index) };
+        let inner = unsafe { sys::rv32_adxl345_new(index) };
 
         // SAFETY: `inner` acabou de ser produzido pelo construtor em C e é passado por
         // valor; a validação só inspeciona o handle, sem acessar MMIO.
-        if !unsafe { sys::Rv32Adxl345Valid(inner) } {
+        if !unsafe { sys::rv32_adxl345_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -108,7 +108,7 @@ impl Adxl345 {
     /// ```
     pub fn instance_count() -> usize {
         // SAFETY: a função em C só devolve o tamanho da tabela constante de instâncias.
-        unsafe { sys::Rv32Adxl345InstanceCount() }
+        unsafe { sys::rv32_adxl345_instance_count() }
     }
 
     /// Lê a amostra bruta do eixo X, com sinal; a escala depende da faixa e da resolução.
@@ -124,7 +124,7 @@ impl Adxl345 {
     pub fn x(&mut self) -> i32 {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a função em C ainda revalida o handle antes de ler o registrador.
-        unsafe { sys::Rv32Adxl345X(self.inner) }
+        unsafe { sys::rv32_adxl345_x(self.inner) }
     }
 
     /// Lê a amostra bruta do eixo Y, com sinal; a escala depende da faixa e da resolução.
@@ -140,7 +140,7 @@ impl Adxl345 {
     pub fn y(&mut self) -> i32 {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a função em C ainda revalida o handle antes de ler o registrador.
-        unsafe { sys::Rv32Adxl345Y(self.inner) }
+        unsafe { sys::rv32_adxl345_y(self.inner) }
     }
 
     /// Lê a amostra bruta do eixo Z, com sinal; a escala depende da faixa e da resolução.
@@ -156,7 +156,7 @@ impl Adxl345 {
     pub fn z(&mut self) -> i32 {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a função em C ainda revalida o handle antes de ler o registrador.
-        unsafe { sys::Rv32Adxl345Z(self.inner) }
+        unsafe { sys::rv32_adxl345_z(self.inner) }
     }
 
     /// Informa se há uma transação ativa ou pendente.
@@ -172,7 +172,7 @@ impl Adxl345 {
     pub fn busy(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32Adxl345Busy(self.inner) }
+        unsafe { sys::rv32_adxl345_busy(self.inner) }
     }
 
     /// Informa se chegou uma amostra nova desde a última confirmação.
@@ -188,7 +188,7 @@ impl Adxl345 {
     pub fn sample_ready(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32Adxl345SampleReady(self.inner) }
+        unsafe { sys::rv32_adxl345_sample_ready(self.inner) }
     }
 
     /// Informa se alguma amostra já chegou desde o reset.
@@ -204,7 +204,7 @@ impl Adxl345 {
     pub fn valid_sample(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32Adxl345ValidSample(self.inner) }
+        unsafe { sys::rv32_adxl345_valid_sample(self.inner) }
     }
 
     /// Informa se a configuração do dispositivo terminou.
@@ -220,7 +220,7 @@ impl Adxl345 {
     pub fn configured(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32Adxl345Configured(self.inner) }
+        unsafe { sys::rv32_adxl345_configured(self.inner) }
     }
 
     /// Limpa os sinalizadores SAMPLE e de NACK/arbitragem do I2C, sem ler-modificar-escrever.
@@ -236,7 +236,7 @@ impl Adxl345 {
     pub fn clear_events(&mut self) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede que outra
         // referência escreva no mesmo registrador durante a chamada.
-        unsafe { sys::Rv32Adxl345ClearEvents(self.inner) };
+        unsafe { sys::rv32_adxl345_clear_events(self.inner) };
     }
 
     /// Habilita a configuração e a amostragem automáticas do dispositivo.
@@ -252,7 +252,7 @@ impl Adxl345 {
     pub fn enable(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de controle durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32Adxl345Enable(self.inner, enabled) };
+        unsafe { sys::rv32_adxl345_enable(self.inner, enabled) };
     }
 
     /// Habilita as interrupções de amostra disponível.
@@ -268,7 +268,7 @@ impl Adxl345 {
     pub fn enable_interrupt(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de controle durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32Adxl345EnableInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_adxl345_enable_interrupt(self.inner, enabled) };
     }
 
     /// Seleciona a operação em resolução total na próxima configuração.
@@ -284,7 +284,7 @@ impl Adxl345 {
     pub fn full_resolution(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de controle durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32Adxl345FullResolution(self.inner, enabled) };
+        unsafe { sys::rv32_adxl345_full_resolution(self.inner, enabled) };
     }
 
     /// Usa a linha externa de dado pronto em vez da amostragem periódica.
@@ -300,7 +300,7 @@ impl Adxl345 {
     pub fn interrupt_triggered(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de controle durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32Adxl345InterruptTriggered(self.inner, enabled) };
+        unsafe { sys::rv32_adxl345_interrupt_triggered(self.inner, enabled) };
     }
 
     /// Lê o identificador devolvido pelo chip.
@@ -316,7 +316,7 @@ impl Adxl345 {
     pub fn device_id(&mut self) -> u8 {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a função em C ainda revalida o handle antes de ler o registrador.
-        unsafe { sys::Rv32Adxl345DeviceId(self.inner) }
+        unsafe { sys::rv32_adxl345_device_id(self.inner) }
     }
 
     /// Define o divisor do relógio serial; o hardware I2C limita valores abaixo de dois.
@@ -332,7 +332,7 @@ impl Adxl345 {
     pub fn set_divider(&mut self, value: u16) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de configuração durante a escrita.
-        unsafe { sys::Rv32Adxl345SetDivider(self.inner, value) };
+        unsafe { sys::rv32_adxl345_set_divider(self.inner, value) };
     }
 
     /// Aplica um valor de configuração do acelerômetro já validado.
@@ -348,7 +348,7 @@ impl Adxl345 {
     pub fn set_range(&mut self, value: Range) {
         // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso
         // concorrente e `value` já foi validado dentro da faixa aceita pelo hardware.
-        unsafe { sys::Rv32Adxl345SetRange(self.inner, value.value()) };
+        unsafe { sys::rv32_adxl345_set_range(self.inner, value.value()) };
     }
 
     /// Aplica um valor de configuração do acelerômetro já validado.
@@ -364,7 +364,7 @@ impl Adxl345 {
     pub fn set_rate(&mut self, value: Rate) {
         // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso
         // concorrente e `value` já foi validado dentro da faixa aceita pelo hardware.
-        unsafe { sys::Rv32Adxl345SetRate(self.inner, value.value()) };
+        unsafe { sys::rv32_adxl345_set_rate(self.inner, value.value()) };
     }
 
     /// Aplica um valor de configuração do acelerômetro já validado.
@@ -380,7 +380,7 @@ impl Adxl345 {
     pub fn set_period(&mut self, value: Period) {
         // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso
         // concorrente e `value` já foi validado dentro da faixa aceita pelo hardware.
-        unsafe { sys::Rv32Adxl345SetPeriod(self.inner, value.value()) };
+        unsafe { sys::rv32_adxl345_set_period(self.inner, value.value()) };
     }
 }
 
@@ -534,11 +534,11 @@ mod register_contract {
         let mut registers = [0u32; 64];
         // SAFETY: o construtor em C só consulta a tabela da plataforma; com `usize::MAX`
         // devolve um handle nulo, e a base é redirecionada logo abaixo para o vetor.
-        let mut inner = unsafe { sys::Rv32Adxl345New(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_adxl345_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
         // SAFETY: a base aponta para `registers`, alinhada a 4 bytes e viva até o fim do teste.
-        assert!(unsafe { sys::Rv32Adxl345Valid(inner) });
+        assert!(unsafe { sys::rv32_adxl345_valid(inner) });
         let mut device = Adxl345 {
             inner,
             _single_thread: PhantomData,

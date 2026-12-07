@@ -86,14 +86,14 @@ impl Video {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        // SAFETY: `Rv32VideoNew` só consulta a tabela de bases da plataforma e
+        // SAFETY: `rv32_video_new` só consulta a tabela de bases da plataforma e
         // não acessa MMIO; um índice inexistente produz uma alça inválida, que
         // a validação logo abaixo rejeita.
-        let inner = unsafe { sys::Rv32VideoNew(index) };
+        let inner = unsafe { sys::rv32_video_new(index) };
 
-        // SAFETY: `inner` é um valor devolvido por `Rv32VideoNew` nesta mesma
-        // função; `Rv32VideoValid` só inspeciona a alça e não acessa MMIO.
-        if !unsafe { sys::Rv32VideoValid(inner) } {
+        // SAFETY: `inner` é um valor devolvido por `rv32_video_new` nesta mesma
+        // função; `rv32_video_valid` só inspeciona a alça e não acessa MMIO.
+        if !unsafe { sys::rv32_video_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -116,7 +116,7 @@ impl Video {
     pub fn instance_count() -> usize {
         // SAFETY: a função só devolve o tamanho da tabela constante da
         // plataforma, sem argumentos e sem acesso a MMIO.
-        unsafe { sys::Rv32VideoInstanceCount() }
+        unsafe { sys::rv32_video_instance_count() }
     }
 
     /// Habilita a exibição do framebuffer; a temporização do modo vem do perfil
@@ -133,7 +133,7 @@ impl Video {
     pub fn enable(&mut self, enabled: bool) {
         // SAFETY: `self.inner` veio de `instance`, que validou a alça, e
         // `&mut self` garante que nenhuma outra referência a usa agora.
-        unsafe { sys::Rv32VideoEnable(self.inner, enabled) };
+        unsafe { sys::rv32_video_enable(self.inner, enabled) };
     }
 
     /// Nível atual, já sincronizado, do sinal de sincronismo vertical.
@@ -149,7 +149,7 @@ impl Video {
     pub fn vertical_sync(&mut self) -> bool {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de estado.
-        unsafe { sys::Rv32VideoVerticalSync(self.inner) }
+        unsafe { sys::rv32_video_vertical_sync(self.inner) }
     }
 
     /// Intervalo atual, já sincronizado, de apagamento vertical.
@@ -165,7 +165,7 @@ impl Video {
     pub fn vertical_blank(&mut self) -> bool {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de estado.
-        unsafe { sys::Rv32VideoVerticalBlank(self.inner) }
+        unsafe { sys::rv32_video_vertical_blank(self.inner) }
     }
 
     /// Contador de quadros, incrementado no início do apagamento vertical.
@@ -181,7 +181,7 @@ impl Video {
     pub fn frame_count(&mut self) -> u32 {
         // SAFETY: alça validada em `instance`; a função apenas lê o contador de
         // quadros.
-        unsafe { sys::Rv32VideoFrameCount(self.inner) }
+        unsafe { sys::rv32_video_frame_count(self.inner) }
     }
 
     /// Largura imutável do framebuffer.
@@ -197,7 +197,7 @@ impl Video {
     pub fn width(&mut self) -> u16 {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de geometria.
-        unsafe { sys::Rv32VideoWidth(self.inner) }
+        unsafe { sys::rv32_video_width(self.inner) }
     }
 
     /// Altura imutável do framebuffer.
@@ -213,7 +213,7 @@ impl Video {
     pub fn height(&mut self) -> u16 {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de geometria.
-        unsafe { sys::Rv32VideoHeight(self.inner) }
+        unsafe { sys::rv32_video_height(self.inner) }
     }
 
     /// Bits de armazenamento por pixel do framebuffer.
@@ -229,7 +229,7 @@ impl Video {
     pub fn pixel_bits(&mut self) -> u8 {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de formato.
-        unsafe { sys::Rv32VideoPixelBits(self.inner) }
+        unsafe { sys::rv32_video_pixel_bits(self.inner) }
     }
 
     /// Bits armazenados por canal de cor.
@@ -245,7 +245,7 @@ impl Video {
     pub fn channel_bits(&mut self) -> u8 {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de formato.
-        unsafe { sys::Rv32VideoChannelBits(self.inner) }
+        unsafe { sys::rv32_video_channel_bits(self.inner) }
     }
 
     /// Informa se este hardware oferece uma paleta indexada.
@@ -261,7 +261,7 @@ impl Video {
     pub fn indexed(&mut self) -> bool {
         // SAFETY: alça validada em `instance`; a função apenas lê o registrador
         // de formato.
-        unsafe { sys::Rv32VideoIndexed(self.inner) }
+        unsafe { sys::rv32_video_indexed(self.inner) }
     }
 
     /// Capacidade do quadro, conferida contra a geometria imutável e contra a
@@ -278,7 +278,7 @@ impl Video {
     pub fn word_count(&mut self) -> usize {
         // SAFETY: alça validada em `instance`; a função só calcula a capacidade
         // a partir da geometria e da janela da plataforma.
-        unsafe { sys::Rv32VideoWordCount(self.inner) }
+        unsafe { sys::rv32_video_word_count(self.inner) }
     }
 
     /// Valida uma posição do framebuffer uma única vez e toma emprestado o
@@ -368,7 +368,7 @@ impl<'a> FramebufferWord<'a> {
         // SAFETY: a alça de `device` foi validada em `Video::instance`; o
         // índice foi conferido contra a capacidade em `new` e a geometria é
         // imutável, e o empréstimo exclusivo de `device` impede outro acesso.
-        unsafe { sys::Rv32VideoWriteWord(self.device.inner, self.index, pixels) };
+        unsafe { sys::rv32_video_write_word(self.device.inner, self.index, pixels) };
     }
 }
 
@@ -414,7 +414,7 @@ impl<'a> Palette<'a> {
         // SAFETY: a alça de `device` foi validada em `Video::instance` e o
         // hardware indexado, com canal de 1 a 10 bits, foi conferido em `new`;
         // o empréstimo exclusivo de `device` impede outro acesso.
-        unsafe { sys::Rv32VideoPaletteWrite(self.device.inner, index, red, green, blue) };
+        unsafe { sys::rv32_video_palette_write(self.device.inner, index, red, green, blue) };
     }
 }
 
@@ -445,15 +445,15 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        // SAFETY: `Rv32VideoNew` só consulta a tabela da plataforma e não
+        // SAFETY: `rv32_video_new` só consulta a tabela da plataforma e não
         // acessa MMIO; a base é trocada logo abaixo por um vetor local.
-        let mut inner = unsafe { sys::Rv32VideoNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_video_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.framebuffer_offset = 131072;
         inner.window_bytes = 262144;
-        // SAFETY: `Rv32VideoValid` só inspeciona a alça, cuja base aponta para o
+        // SAFETY: `rv32_video_valid` só inspeciona a alça, cuja base aponta para o
         // vetor local alinhado.
-        assert!(unsafe { sys::Rv32VideoValid(inner) });
+        assert!(unsafe { sys::rv32_video_valid(inner) });
         let mut device = Video {
             inner,
             _single_thread: PhantomData,

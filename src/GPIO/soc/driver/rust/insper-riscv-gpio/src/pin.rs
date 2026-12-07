@@ -72,12 +72,12 @@ impl<'a> Pin<'a> {
     /// ```
     pub fn set_direction(&mut self, dir: Direction) {
         let dir = match dir {
-            Direction::Input => sys::kRv32GpioInput,
-            Direction::Output => sys::kRv32GpioOutputPin,
+            Direction::Input => sys::RV32_GPIO_INPUT,
+            Direction::Output => sys::RV32_GPIO_OUTPUT_PIN,
         };
         // SAFETY: `GPIO::get` validou o índice contra a quantidade de pinos, o
         // handle do GPIO vem de um construtor validado e `Direction` é exaustivo.
-        unsafe { sys::Rv32GpioPinDirection(self.gpio.inner, self.idx, dir) };
+        unsafe { sys::rv32_gpio_pin_direction(self.gpio.inner, self.idx, dir) };
     }
 
     /// Lê a direção atual do hardware, para que outro identificador do pino não
@@ -95,7 +95,7 @@ impl<'a> Pin<'a> {
     pub fn direction(&self) -> Direction {
         // SAFETY: o handle do GPIO vem de um construtor validado, e o pino emprestado
         // mantém o GPIO vivo durante a chamada, que apenas lê o registrador de direção.
-        let outputs = unsafe { sys::Rv32GpioGetDirection(self.gpio.inner) };
+        let outputs = unsafe { sys::rv32_gpio_get_direction(self.gpio.inner) };
         if outputs & (1_u32 << self.idx) != 0 {
             Direction::Output
         } else {
@@ -123,7 +123,7 @@ impl<'a> Pin<'a> {
         self.require_output()?;
         // SAFETY: o índice foi validado por `GPIO::get`, o handle vem de um construtor
         // validado e a direção de saída acabou de ser conferida em `require_output`.
-        unsafe { sys::Rv32GpioPinWrite(self.gpio.inner, self.idx, high) };
+        unsafe { sys::rv32_gpio_pin_write(self.gpio.inner, self.idx, high) };
         Ok(())
     }
 
@@ -187,7 +187,7 @@ impl<'a> Pin<'a> {
         self.require_output()?;
         // SAFETY: o índice foi validado por `GPIO::get`, o handle vem de um construtor
         // validado e a direção de saída acabou de ser conferida em `require_output`.
-        unsafe { sys::Rv32GpioPinToggle(self.gpio.inner, self.idx) };
+        unsafe { sys::rv32_gpio_pin_toggle(self.gpio.inner, self.idx) };
         Ok(())
     }
 
@@ -207,7 +207,7 @@ impl<'a> Pin<'a> {
         let mut high = false;
         // SAFETY: `&mut high` é um ponteiro de saída válido durante a chamada, o
         // índice foi validado por `GPIO::get` e o handle vem de um construtor validado.
-        unsafe { sys::Rv32GpioPinRead(self.gpio.inner, self.idx, &mut high) };
+        unsafe { sys::rv32_gpio_pin_read(self.gpio.inner, self.idx, &mut high) };
         high
     }
 
@@ -254,16 +254,16 @@ impl<'a> Pin<'a> {
     /// ```
     pub fn configure_interrupt(&mut self, mode: InterruptMode) {
         let mode = match mode {
-            InterruptMode::Disabled => sys::kRv32GpioIrqDisabled,
-            InterruptMode::RisingEdge => sys::kRv32GpioIrqRisingEdge,
-            InterruptMode::FallingEdge => sys::kRv32GpioIrqFallingEdge,
-            InterruptMode::BothEdges => sys::kRv32GpioIrqBothEdges,
-            InterruptMode::HighLevel => sys::kRv32GpioIrqHighLevel,
-            InterruptMode::LowLevel => sys::kRv32GpioIrqLowLevel,
+            InterruptMode::Disabled => sys::RV32_GPIO_IRQ_DISABLED,
+            InterruptMode::RisingEdge => sys::RV32_GPIO_IRQ_RISING_EDGE,
+            InterruptMode::FallingEdge => sys::RV32_GPIO_IRQ_FALLING_EDGE,
+            InterruptMode::BothEdges => sys::RV32_GPIO_IRQ_BOTH_EDGES,
+            InterruptMode::HighLevel => sys::RV32_GPIO_IRQ_HIGH_LEVEL,
+            InterruptMode::LowLevel => sys::RV32_GPIO_IRQ_LOW_LEVEL,
         };
         // SAFETY: o índice foi validado por `GPIO::get`, o handle vem de um construtor
         // validado e o modo é uma constante do driver C obtida de um `match` exaustivo.
-        unsafe { sys::Rv32GpioPinIrqConfigure(self.gpio.inner, self.idx, mode) };
+        unsafe { sys::rv32_gpio_pin_irq_configure(self.gpio.inner, self.idx, mode) };
     }
 
     fn require_output(&self) -> Result<(), GPIOError> {

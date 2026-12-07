@@ -82,11 +82,11 @@ impl Lcd {
     pub fn instance(index: usize) -> Result<Self, Error> {
         // SAFETY: a função em C apenas consulta a tabela de instâncias da plataforma e
         // devolve um handle com base nula quando o índice não existe; não acessa MMIO.
-        let inner = unsafe { sys::Rv32LcdNew(index) };
+        let inner = unsafe { sys::rv32_lcd_new(index) };
 
         // SAFETY: `inner` acabou de ser produzido pelo construtor em C e é passado por
         // valor; a validação só inspeciona o handle, sem acessar MMIO.
-        if !unsafe { sys::Rv32LcdValid(inner) } {
+        if !unsafe { sys::rv32_lcd_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -108,7 +108,7 @@ impl Lcd {
     /// ```
     pub fn instance_count() -> usize {
         // SAFETY: a função em C só devolve o tamanho da tabela constante de instâncias.
-        unsafe { sys::Rv32LcdInstanceCount() }
+        unsafe { sys::rv32_lcd_instance_count() }
     }
 
     /// Informa se a inicialização ou uma operação do LCD na fila está ativa.
@@ -124,7 +124,7 @@ impl Lcd {
     pub fn busy(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32LcdBusy(self.inner) }
+        unsafe { sys::rv32_lcd_busy(self.inner) }
     }
 
     /// Informa se a inicialização do hardware está ativa.
@@ -140,7 +140,7 @@ impl Lcd {
     pub fn initializing(&mut self) -> bool {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32LcdInitializing(self.inner) }
+        unsafe { sys::rv32_lcd_initializing(self.inner) }
     }
 
     /// Devolve o número de comandos e bytes de dados na fila.
@@ -156,7 +156,7 @@ impl Lcd {
     pub fn queue_level(&mut self) -> u8 {
         // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
         // exclusivo; a leitura do registrador de estado não tem efeito colateral.
-        unsafe { sys::Rv32LcdQueueLevel(self.inner) }
+        unsafe { sys::rv32_lcd_queue_level(self.inner) }
     }
 
     /// Habilita as interrupções de fila vazia.
@@ -172,7 +172,7 @@ impl Lcd {
     pub fn empty_interrupt(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32LcdEmptyInterrupt(self.inner, enabled) };
+        unsafe { sys::rv32_lcd_empty_interrupt(self.inner, enabled) };
     }
 
     /// Usa a linha de ocupado (busy) do LCD quando esta implementação a oferece.
@@ -188,7 +188,7 @@ impl Lcd {
     pub fn busy_polling(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de controle durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32LcdBusyPolling(self.inner, enabled) };
+        unsafe { sys::rv32_lcd_busy_polling(self.inner, enabled) };
     }
 
     /// Controla a saída de alimentação do LCD.
@@ -204,7 +204,7 @@ impl Lcd {
     pub fn power(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de controle durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32LcdPower(self.inner, enabled) };
+        unsafe { sys::rv32_lcd_power(self.inner, enabled) };
     }
 
     /// Controla a saída da luz de fundo do LCD.
@@ -220,7 +220,7 @@ impl Lcd {
     pub fn backlight(&mut self, enabled: bool) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente ao registrador de controle durante a leitura-modificação-escrita.
-        unsafe { sys::Rv32LcdBacklight(self.inner, enabled) };
+        unsafe { sys::rv32_lcd_backlight(self.inner, enabled) };
     }
 
     /// Limpa apenas os sinalizadores de escrita descartada e de tempo esgotado (W1C).
@@ -236,7 +236,7 @@ impl Lcd {
     pub fn clear_errors(&mut self) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede que outra
         // referência escreva no registrador de estado durante a chamada.
-        unsafe { sys::Rv32LcdClearErrors(self.inner) };
+        unsafe { sys::rv32_lcd_clear_errors(self.inner) };
     }
 
     /// Enfileira um comando do controlador sem esperar.
@@ -256,7 +256,7 @@ impl Lcd {
     pub fn try_command(&mut self, value: u8) -> Result<(), Error> {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente à fila; a função em C só enfileira se houver espaço.
-        if unsafe { sys::Rv32LcdTryCommand(self.inner, value) } {
+        if unsafe { sys::rv32_lcd_try_command(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -280,7 +280,7 @@ impl Lcd {
     pub fn try_write(&mut self, value: u8) -> Result<(), Error> {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
         // concorrente à fila; a função em C só enfileira se houver espaço.
-        if unsafe { sys::Rv32LcdTryWrite(self.inner, value) } {
+        if unsafe { sys::rv32_lcd_try_write(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -323,7 +323,7 @@ impl Lcd {
         // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso concorrente
         // e `position` já foi validada (linha menor que 2 e coluna menor que 16).
         if unsafe {
-            sys::Rv32LcdCursor(self.inner, position.row as usize, position.column as usize)
+            sys::rv32_lcd_cursor(self.inner, position.row as usize, position.column as usize)
         } {
             Ok(())
         } else {
@@ -391,11 +391,11 @@ mod register_contract {
         let mut registers = [0u32; 64];
         // SAFETY: o construtor em C só consulta a tabela da plataforma; com `usize::MAX`
         // devolve um handle nulo, e a base é redirecionada logo abaixo para o vetor.
-        let mut inner = unsafe { sys::Rv32LcdNew(usize::MAX) };
+        let mut inner = unsafe { sys::rv32_lcd_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
         // SAFETY: a base aponta para `registers`, alinhada a 4 bytes e viva até o fim do teste.
-        assert!(unsafe { sys::Rv32LcdValid(inner) });
+        assert!(unsafe { sys::rv32_lcd_valid(inner) });
         let mut device = Lcd {
             inner,
             _single_thread: PhantomData,
