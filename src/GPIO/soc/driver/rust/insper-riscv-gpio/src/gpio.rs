@@ -3,17 +3,20 @@ use insper_riscv_gpio_sys as sys;
 
 use crate::{error::GPIOError, pin::Pin};
 
-/// A platform instance, never a physical address.
+/// Uma instância da plataforma, nunca um endereço físico.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instance {
-    /// The first GPIO in the platform map (normally Switches).
+    /// O primeiro GPIO do mapa da plataforma (normalmente as chaves).
     Default,
+    /// O GPIO das chaves deslizantes (switches).
     Switches,
+    /// O GPIO dos botões (keys).
     Keys,
 }
 
-/// An owned, allocation-free handle. Not Send/Sync: configuration uses RMW.
-/// Do not access the same instance from an interrupt handler while configuring it.
+/// Um identificador com posse e sem alocação. Não é Send nem Sync: a configuração
+/// usa leitura, modificação e escrita. Não acesse a mesma instância a partir de um
+/// tratador de interrupção enquanto ela é configurada.
 #[derive(Debug)]
 pub struct GPIO {
     pub(crate) inner: sys::Rv32Gpio,
@@ -22,8 +25,12 @@ pub struct GPIO {
 }
 
 impl GPIO {
-    /// Select a logical GPIO group from the generated platform map.
-    /// Pins within the group are always numbered from zero.
+    /// Seleciona um grupo lógico de GPIO do mapa de plataforma gerado.
+    /// Os pinos dentro do grupo são sempre numerados a partir de zero.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`GPIOError::InvalidBuilder`] se o grupo não existir ou for inválido.
     ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError};
@@ -34,8 +41,12 @@ impl GPIO {
     /// # }
     /// ```
     pub fn group(index: usize) -> Result<Self, GPIOError> {
+        // SAFETY: o construtor C só valida os metadados do mapa de plataforma e
+        // nunca acessa o MMIO; um índice inválido resulta num handle inválido.
         let inner = unsafe { sys::Rv32GpioPlatformGroupNew(index) };
 
+        // SAFETY: `inner` acabou de sair do construtor C e `Rv32GpioValid` apenas
+        // inspeciona os campos do handle, sem acessar o MMIO.
         if !unsafe { sys::Rv32GpioValid(inner) } {
             return Err(GPIOError::InvalidBuilder);
         }
@@ -47,18 +58,26 @@ impl GPIO {
         })
     }
 
-    /// Count the groups described by the platform.
+    /// Conta os grupos descritos pela plataforma.
     ///
     /// ```
     /// use insper_riscv_gpio::GPIO;
     /// let count = GPIO::group_count();
     /// ```
     pub fn group_count() -> usize {
+        // SAFETY: a função C só devolve uma constante do mapa de plataforma, sem
+        // argumentos e sem acesso ao MMIO.
         unsafe { sys::Rv32GpioGroupCount() }
     }
 
-    /// Select the default platform GPIO and expose its first `pin_count` pins.
-    /// The platform-generated width is an upper bound, not an MMIO window size.
+    /// Seleciona o GPIO padrão da plataforma e expõe seus primeiros `pin_count` pinos.
+    /// A largura gerada pela plataforma é um limite superior, não o tamanho da janela MMIO.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`GPIOError::InvalidBuilder`] se o GPIO estiver indisponível ou se
+    /// `pin_count` for zero ou maior que a largura da plataforma.
+    ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
     /// # fn example() -> Result<(), GPIOError> {
@@ -71,7 +90,13 @@ impl GPIO {
         Self::new_for(Instance::Default, pin_count)
     }
 
-    /// Select a named instance without exposing its address.
+    /// Seleciona uma instância nomeada sem expor seu endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`GPIOError::InvalidBuilder`] se a instância estiver indisponível ou se
+    /// `pin_count` for zero ou maior que a largura da plataforma.
+    ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
     /// # fn example() -> Result<(), GPIOError> {
@@ -90,7 +115,12 @@ impl GPIO {
         Ok(gpio)
     }
 
-    /// Use the complete width generated from the selected platform/RTL.
+    /// Usa a largura completa gerada a partir da plataforma e do RTL selecionados.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`GPIOError::InvalidBuilder`] se a instância estiver indisponível.
+    ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
     /// # fn example() -> Result<(), GPIOError> {
@@ -105,8 +135,11 @@ impl GPIO {
             Instance::Switches => sys::kRv32GpioSwitchesInstance,
             Instance::Keys => sys::kRv32GpioKeysInstance,
         };
-        // The C constructor validates metadata and never accesses MMIO.
+        // SAFETY: o construtor C valida os metadados e nunca acessa o MMIO; a
+        // instância é uma constante do driver obtida de um `match` exaustivo.
         let inner = unsafe { sys::Rv32GpioPlatformNew(instance) };
+        // SAFETY: `inner` acabou de sair do construtor C e `Rv32GpioValid` apenas
+        // inspeciona os campos do handle, sem acessar o MMIO.
         if !unsafe { sys::Rv32GpioValid(inner) } {
             return Err(GPIOError::InvalidBuilder);
         }
@@ -117,6 +150,8 @@ impl GPIO {
         })
     }
 
+    /// Devolve a quantidade de pinos expostos por este GPIO.
+    ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
     /// # fn example() -> Result<(), GPIOError> {
@@ -129,6 +164,12 @@ impl GPIO {
         self.pin_count
     }
 
+    /// Empresta o pino de índice `pin_idx`.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`GPIOError::InvalidPinIndex`] se o índice estiver fora dos limites.
+    ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
     /// # fn example() -> Result<(), GPIOError> {
@@ -144,8 +185,10 @@ impl GPIO {
         Ok(Pin::new(pin_idx, self))
     }
 
-    /// Read and clear ALL pending events once. Inspect this snapshot for each pin.
-    /// A persistent level condition can immediately assert a new event.
+    /// Lê e limpa TODOS os eventos pendentes de uma só vez. Inspecione este
+    /// instantâneo para cada pino. Uma condição de nível persistente pode
+    /// acionar um novo evento imediatamente.
+    ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
     /// # fn example() -> Result<(), GPIOError> {
@@ -156,13 +199,15 @@ impl GPIO {
     /// ```
     pub fn take_interrupts(&self) -> Interrupts {
         Interrupts::new(
+            // SAFETY: o handle vem de um construtor validado e não é Send nem Sync,
+            // então a leitura que limpa os eventos não corre com outra thread.
             unsafe { sys::Rv32GpioIrqReadClear(self.inner) },
             self.pin_count,
         )
     }
 }
 
-/// A side-effect-free copy of the read-to-clear interrupt status.
+/// Uma cópia, sem efeitos colaterais, do estado de interrupção que é limpo na leitura.
 #[derive(Clone, Copy, Debug)]
 pub struct Interrupts {
     bits: u32,
@@ -174,6 +219,12 @@ impl Interrupts {
         Self { bits, pin_count }
     }
 
+    /// Indica se o pino `pin_idx` tinha um evento pendente no instantâneo.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`GPIOError::InvalidPinIndex`] se o índice estiver fora dos limites.
+    ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
     /// # fn example() -> Result<(), GPIOError> {
@@ -187,6 +238,8 @@ impl Interrupts {
         if pin_idx >= self.pin_count {
             return Err(GPIOError::InvalidPinIndex);
         }
+        // SAFETY: a função C só testa um bit do valor copiado `self.bits`, sem
+        // acessar o MMIO, e o índice acabou de ser conferido contra `pin_count`.
         Ok(unsafe { sys::Rv32GpioIrqContains(self.bits, pin_idx) })
     }
 }
@@ -229,6 +282,8 @@ mod tests {
     fn numbered_pins_direction_output_input_and_boundaries() {
         let mut registers = [0_u32; 11];
         let gpio = GPIO {
+            // SAFETY: `registers` está alinhado, vive até o fim do teste e é usado
+            // só por ele; o construtor C não desreferencia a base.
             inner: unsafe { sys::Rv32GpioNew(registers.as_mut_ptr() as usize, 32) },
             pin_count: 32,
             _single_thread: PhantomData,
@@ -258,7 +313,7 @@ mod tests {
         assert_eq!(registers[0], 0);
         registers[8] = (1 << 31) | 1;
         let pending = gpio.take_interrupts();
-        assert_eq!(registers[8], (1 << 31) | 1); // RAM has no read-to-clear.
+        assert_eq!(registers[8], (1 << 31) | 1); // A RAM não limpa na leitura.
         assert!(pending.contains(31).unwrap());
         assert!(pending.contains(0).unwrap());
         assert!(!pending.contains(1).unwrap());
@@ -269,6 +324,8 @@ mod tests {
     fn every_interrupt_mode_maps_to_the_c_registers() {
         let mut registers = [0_u32; 11];
         let gpio = GPIO {
+            // SAFETY: `registers` está alinhado, vive até o fim do teste e é usado
+            // só por ele; o construtor C não desreferencia a base.
             inner: unsafe { sys::Rv32GpioNew(registers.as_mut_ptr() as usize, 4) },
             pin_count: 4,
             _single_thread: PhantomData,

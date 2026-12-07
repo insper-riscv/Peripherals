@@ -1,17 +1,24 @@
-//! Platform-selected MOUSE; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! Periférico selecionado pela plataforma; nenhum endereço MMIO da aplicação é necessário.
+//! A configuração deve ser serializada com os tratadores de interrupção e os outros usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_mouse_sys as sys;
 
+/// Erros devolvidos pela API do periférico.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar esta operação.
     WouldBlock,
+    /// O orçamento limitado de espera por polling esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +37,8 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Uma instância do mouse PS/2 selecionada pela plataforma.
+/// Não é Send nem Sync: a configuração exige serialização com as interrupções.
 #[derive(Debug)]
 pub struct Mouse {
     inner: sys::Rv32Mouse,
@@ -37,7 +46,11 @@ pub struct Mouse {
 }
 
 impl Mouse {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver o periférico.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -51,7 +64,11 @@ impl Mouse {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma numerada a partir de zero, nunca um endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a instância não existir.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -62,8 +79,12 @@ impl Mouse {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
+        // SAFETY: o construtor C só valida o índice contra o mapa de plataforma e nunca
+        // acessa o MMIO; um índice inválido resulta num handle inválido, rejeitado abaixo.
         let inner = unsafe { sys::Rv32MouseNew(index) };
 
+        // SAFETY: `inner` acabou de sair do construtor C e a função apenas inspeciona
+        // os campos do handle, sem acessar o MMIO.
         if !unsafe { sys::Rv32MouseValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -74,7 +95,7 @@ impl Mouse {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa de plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -85,10 +106,12 @@ impl Mouse {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
+        // SAFETY: a função C só devolve a quantidade de instâncias do mapa de
+        // plataforma, sem argumentos e sem acessar o MMIO.
         unsafe { sys::Rv32MouseInstanceCount() }
     }
 
-    /// Read mouse status once; clears NEW, OVERFLOW and ERROR flags.
+    /// Lê o estado do mouse uma vez; limpa as flags NEW, OVERFLOW e ERROR.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -99,10 +122,12 @@ impl Mouse {
     /// # }
     /// ```
     pub fn read_status_clear(&mut self) -> Status {
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `Rv32MouseReadStatusClear` só acessa o MMIO desse handle.
         Status::new(unsafe { sys::Rv32MouseReadStatusClear(self.inner) })
     }
 
-    /// Consume the accumulated signed X displacement.
+    /// Consome o deslocamento X acumulado, com sinal.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -113,10 +138,12 @@ impl Mouse {
     /// # }
     /// ```
     pub fn take_dx(&mut self) -> i32 {
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `Rv32MouseTakeDx` só acessa o MMIO desse handle.
         unsafe { sys::Rv32MouseTakeDx(self.inner) }
     }
 
-    /// Consume the accumulated signed Y displacement.
+    /// Consome o deslocamento Y acumulado, com sinal.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -127,10 +154,12 @@ impl Mouse {
     /// # }
     /// ```
     pub fn take_dy(&mut self) -> i32 {
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `Rv32MouseTakeDy` só acessa o MMIO desse handle.
         unsafe { sys::Rv32MouseTakeDy(self.inner) }
     }
 
-    /// Read left/right/middle button bits without clearing motion.
+    /// Lê os bits dos botões esquerdo, direito e do meio sem limpar o movimento.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -141,10 +170,12 @@ impl Mouse {
     /// # }
     /// ```
     pub fn buttons(&mut self) -> u8 {
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `Rv32MouseButtons` só acessa o MMIO desse handle.
         unsafe { sys::Rv32MouseButtons(self.inner) }
     }
 
-    /// Enable new-packet interrupts; reading status clears the cause.
+    /// Habilita ou desabilita as interrupções de novo pacote; ler o estado limpa a causa.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -155,10 +186,12 @@ impl Mouse {
     /// # }
     /// ```
     pub fn enable_interrupt(&mut self, enabled: bool) {
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `Rv32MouseEnableInterrupt` só acessa o MMIO desse handle.
         unsafe { sys::Rv32MouseEnableInterrupt(self.inner, enabled) };
     }
 
-    /// Restart initialization while preserving the interrupt enable.
+    /// Reinicia a inicialização preservando a habilitação de interrupção.
     ///
     /// ```no_run
     /// use insper_riscv_mouse::{Mouse, Error};
@@ -169,11 +202,13 @@ impl Mouse {
     /// # }
     /// ```
     pub fn reinitialize(&mut self) {
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `Rv32MouseReinitialize` só acessa o MMIO desse handle.
         unsafe { sys::Rv32MouseReinitialize(self.inner) };
     }
 }
 
-/// A snapshot of mouse events; reading it never clears hardware a second time.
+/// Um instantâneo dos eventos do mouse; lê-lo nunca limpa o hardware uma segunda vez.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Status(u32);
 
@@ -182,7 +217,7 @@ impl Status {
         Self(value)
     }
 
-    /// Query the new_packet flag captured by one status-register read.
+    /// Consulta a flag new_packet capturada por uma leitura do registrador de estado.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_mouse::Error> {
     /// let mut mouse = insper_riscv_mouse::Mouse::new()?;
@@ -194,7 +229,7 @@ impl Status {
         self.0 & (1 << 0) != 0
     }
 
-    /// Query the overflowed flag captured by one status-register read.
+    /// Consulta a flag overflowed capturada por uma leitura do registrador de estado.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_mouse::Error> {
     /// let mut mouse = insper_riscv_mouse::Mouse::new()?;
@@ -206,7 +241,7 @@ impl Status {
         self.0 & (1 << 1) != 0
     }
 
-    /// Query the error flag captured by one status-register read.
+    /// Consulta a flag de erro capturada por uma leitura do registrador de estado.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_mouse::Error> {
     /// let mut mouse = insper_riscv_mouse::Mouse::new()?;
@@ -218,7 +253,7 @@ impl Status {
         self.0 & (1 << 2) != 0
     }
 
-    /// Query the streaming flag captured by one status-register read.
+    /// Consulta a flag streaming capturada por uma leitura do registrador de estado.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_mouse::Error> {
     /// let mut mouse = insper_riscv_mouse::Mouse::new()?;
@@ -258,17 +293,25 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
+        // SAFETY: o construtor C só valida o índice e nunca acessa o MMIO; `usize::MAX`
+        // é inválido de propósito e a base é trocada abaixo pelo vetor local.
         let mut inner = unsafe { sys::Rv32MouseNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
+        // SAFETY: `inner` é um handle local cuja base aponta para o vetor `registers`,
+        // vivo durante todo o teste; a função apenas inspeciona os campos do handle.
         assert!(unsafe { sys::Rv32MouseValid(inner) });
         let mut device = Mouse {
             inner,
             _single_thread: PhantomData,
         };
         assert_eq!(device.buttons(), 0);
+        // SAFETY: o deslocamento fica dentro do vetor `registers` de 64 palavras, que
+        // está alinhado e vivo; a escrita simula o registrador de hardware.
         unsafe { registers.as_mut_ptr().add(3).write_volatile(u32::MAX) };
         assert_eq!(device.buttons(), 7);
+        // SAFETY: o deslocamento fica dentro do vetor `registers` de 64 palavras, que
+        // está alinhado e vivo; a escrita simula o registrador de hardware.
         unsafe { registers.as_mut_ptr().add(3).write_volatile(0) };
         assert_eq!(device.buttons(), 0);
     }

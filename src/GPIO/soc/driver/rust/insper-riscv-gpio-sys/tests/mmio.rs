@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Native RAM-backed FFI tests. RAM does not emulate GPIO hardware side effects.
+//! Testes nativos de FFI sustentados por RAM.
+//! A RAM não emula os efeitos colaterais do hardware de GPIO.
 use insper_riscv_gpio_sys as gpio;
 
 #[test]
@@ -7,7 +8,8 @@ fn constructor_and_target_layout() {
     assert_eq!(size_of::<gpio::Rv32Gpio>(), 2 * size_of::<usize>());
     assert_eq!(align_of::<gpio::Rv32Gpio>(), align_of::<usize>());
 
-    // Constructors validate arguments without dereferencing the base.
+    // SAFETY: os construtores validam os argumentos sem desreferenciar a base,
+    // então as bases inválidas 0 e 3 nunca são acessadas.
     unsafe {
         assert!(!gpio::Rv32GpioValid(gpio::Rv32GpioNew(0, 4)));
         assert!(!gpio::Rv32GpioValid(gpio::Rv32GpioNew(3, 4)));
@@ -16,11 +18,12 @@ fn constructor_and_target_layout() {
 
 #[test]
 fn pin_indices_reach_the_c_driver_and_link_real_symbols() {
-    // Eleven MMIO words are registers, not eleven GPIO pins.
+    // Onze palavras MMIO são registradores, não onze pinos de GPIO.
     let mut registers = [0_u32; 11];
     let base = registers.as_mut_ptr() as usize;
 
-    // The array is aligned, remains alive and is exclusively used in this test.
+    // SAFETY: o vetor está alinhado, permanece vivo e é usado exclusivamente neste
+    // teste; todas as chamadas C acessam só as onze palavras que ele contém.
     unsafe {
         let handle = gpio::Rv32GpioNew(base, 4);
 
@@ -39,7 +42,8 @@ fn pin_indices_reach_the_c_driver_and_link_real_symbols() {
         assert!(gpio::Rv32GpioPinToggle(handle, 3));
         assert_eq!(registers[4], 8);
 
-        // The C bounds check must reject these before MMIO/bit shifting.
+        // A checagem de limites do C deve rejeitá-los antes do MMIO e do
+        // deslocamento de bits.
         assert!(!gpio::Rv32GpioPinWrite(handle, 4, true));
         assert!(!gpio::Rv32GpioPinWrite(handle, usize::MAX, true));
         assert_eq!(registers[2], 8);
@@ -65,6 +69,6 @@ fn pin_indices_reach_the_c_driver_and_link_real_symbols() {
         let snapshot = gpio::Rv32GpioIrqReadClear(handle);
 
         assert!(gpio::Rv32GpioIrqContains(snapshot, 3));
-        assert_eq!(registers[8], 8); // RAM cannot model read-to-clear.
+        assert_eq!(registers[8], 8); // A RAM não modela a limpeza na leitura.
     }
 }
