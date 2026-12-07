@@ -115,7 +115,7 @@ begin
     -- Registrador de direção: controla se o pino é entrada ou saída.
     -- 0 = entrada, 1 = saída
     -----------------------------------------------------------------------------
-    u_reg_dir : entity work.flip_flop
+    inst_reg_dir : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -128,7 +128,7 @@ begin
     -- Multiplexador das operações de escrita.
     -- Seletor 00 = carrega, 01 = liga, 10 = limpa, 11 = inverte
     -----------------------------------------------------------------------------
-    u_mux_write : entity work.mux_4x1
+    inst_mux_write : entity work.mux_4x1
         generic map (
             data_width => 1
         )
@@ -148,7 +148,7 @@ begin
     -- Registrador de saída: guarda o valor enviado ao pino.
     -- Habilitado nas cargas e quando o bit é selecionado (dado de entrada = 1) em ligar, limpar e inverter.
     -----------------------------------------------------------------------------
-    u_reg_out : entity work.flip_flop
+    inst_reg_out : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -169,7 +169,7 @@ begin
     -- Sincronizador: leva a entrada assíncrona do pino ao domínio do clock.
     -- Evita metaestabilidade na leitura do pino.
     -----------------------------------------------------------------------------
-    u_sync : entity work.synchronizer
+    inst_sync : entity work.synchronizer
         generic map (
             stages => 2, data_width => 1
         )
@@ -183,7 +183,7 @@ begin
     -- Registrador do valor anterior do pino.
     -- Usado na detecção de bordas da lógica de interrupção.
     -----------------------------------------------------------------------------
-    u_reg_prev : entity work.flip_flop
+    inst_reg_prev : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => '0',
@@ -196,7 +196,7 @@ begin
     -- Registrador de máscara de interrupção: habilita ou desabilita as interrupções desta célula.
     -- Com irq_mask = '1' as interrupções estão habilitadas; com '0', desabilitadas.
     -----------------------------------------------------------------------------
-    u_irq_mask : entity work.flip_flop
+    inst_irq_mask : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -209,7 +209,7 @@ begin
     -- Registrador de máscara de borda de subida: controla a detecção de interrupção por borda de subida.
     -- Com irq_rise_mask = '1' as interrupções por borda de subida estão habilitadas; com '0', desabilitadas.
     -----------------------------------------------------------------------------
-    u_irq_rise : entity work.flip_flop
+    inst_irq_rise : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -222,7 +222,7 @@ begin
     -- Registrador de máscara de borda de descida: controla a detecção de interrupção por borda de descida.
     -- Com irq_fall_mask = '1' as interrupções por borda de descida estão habilitadas; com '0', desabilitadas.
     --------------------------------------------------------------------------
-    u_irq_fall : entity work.flip_flop
+    inst_irq_fall : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -245,7 +245,7 @@ begin
     -- interrupção enquanto o pino está em nível alto, e a de descida enquanto
     -- está em nível baixo. O status religa a cada ciclo enquanto a condição vale.
     -----------------------------------------------------------------------------
-    u_irq_level : entity work.flip_flop
+    inst_irq_level : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -264,7 +264,7 @@ begin
     -- O status é limpo quando o processador escreve '1' no registrador (W1C).
     -- O status liga quando a lógica de interrupção está em '1' e a máscara está habilitada.
     ----------------------------------------------------------------------------
-    u_irq_status : entity work.clearable_register
+    inst_irq_status : entity work.clearable_register
         generic map (
             data_width => 1
         )

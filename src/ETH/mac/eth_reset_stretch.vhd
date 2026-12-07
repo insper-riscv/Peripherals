@@ -32,7 +32,7 @@ architecture rtl of eth_reset_stretch is
 
 begin
 
-    p_count : process (i_clk) is
+    proc_count : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -43,7 +43,7 @@ begin
             end if;
         end if;
 
-    end process p_count;
+    end process proc_count;
 
     o_rst <= '1' when remaining > 0 else '0';
 

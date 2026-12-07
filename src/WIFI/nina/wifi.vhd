@@ -69,9 +69,9 @@ entity wifi is
         -- Endereço de palavra dentro do periférico.
         i_address     : in    std_logic_vector(WIFI_ADDR_WIDTH - 1 downto 0);
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura para o processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção de nível, ativa em '1'.
         o_irq         : out   std_logic;
         -- Reset do módulo, ativo em '0'.
@@ -115,11 +115,11 @@ architecture rtl of wifi is
     signal sel_uart   : std_logic;
 
     -- Dado de leitura do bloco de controle.
-    signal ctrl_data  : word_t;
+    signal ctrl_data  : word_st;
     -- Dado de leitura do mestre SPI.
-    signal spi_data   : word_t;
+    signal spi_data   : word_st;
     -- Dado de leitura da UART.
-    signal uart_data  : word_t;
+    signal uart_data  : word_st;
     -- Interrupção do bloco de controle.
     signal ctrl_irq   : std_logic;
     -- Interrupção do mestre SPI.
@@ -147,7 +147,7 @@ begin
     o_irq      <= ctrl_irq or spi_irq or uart_irq;
     o_wm_cs_n  <= spi_cs_n(0);
 
-    u_ctrl : entity work.wifi_regs
+    inst_ctrl : entity work.wifi_regs
         generic map (
             reset_pulse_cycles => clock_hz / 1000 * reset_pulse_ms,
             run_at_reset       => run_at_reset
@@ -166,7 +166,7 @@ begin
             o_wm_gpio0_oe => o_wm_gpio0_oe
         );
 
-    u_spi : entity work.spi
+    inst_spi : entity work.spi
         generic map (
             clock_hz      => clock_hz,
             reset_sclk_hz => spi_reset_sclk_hz,
@@ -191,7 +191,7 @@ begin
             o_cs_n     => spi_cs_n
         );
 
-    u_uart : entity work.uart
+    inst_uart : entity work.uart
         generic map (
             data_width       => XLEN,
             baud_freq        => uart_baud_freq,

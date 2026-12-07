@@ -116,7 +116,7 @@ begin
         severity failure;
 
     -- Máquina de estados do quadro NEC.
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
         -- Palavra de 32 bits do quadro recebido.
         variable w   : unsigned(31 downto 0);
         -- Indica que o quadro recebido é inválido.
@@ -258,6 +258,6 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

@@ -39,7 +39,7 @@ begin
 
     o_level <= level;
 
-    p_tone : process (i_clk) is
+    proc_tone : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -56,6 +56,6 @@ begin
             end if;
         end if;
 
-    end process p_tone;
+    end process proc_tone;
 
 end architecture rtl;

@@ -146,7 +146,7 @@ begin
     o_fb_addr <= std_logic_vector(to_unsigned(
         to_integer(unsigned(i_fb_y)) * ROW_STRIDE + to_integer(unsigned(i_fb_x)) / PPW, ADDR_BITS));
 
-    p_stage1 : process (i_clk) is
+    proc_stage1 : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -163,10 +163,10 @@ begin
             end if;
         end if;
 
-    end process p_stage1;
+    end process proc_stage1;
 
     -- Pixel da palavra lida: percorre as posições possíveis e fica com a que sel_q aponta.
-    p_pick : process (i_fb_data, sel_q) is
+    proc_pick : process (i_fb_data, sel_q) is
     begin
 
         pixel <= (others => '0');
@@ -179,18 +179,18 @@ begin
 
         end loop;
 
-    end process p_pick;
+    end process proc_pick;
 
     gen_direct : if not is_indexed(pixel_format) generate
         -- O pixel RGB565 é expandido e registrado para alinhar com ctrl_s2.
-        p_color : process (i_clk) is
+        proc_color : process (i_clk) is
         begin
 
             if rising_edge(i_clk) then
                 color <= expand_565(pixel);
             end if;
 
-        end process p_color;
+        end process proc_color;
 
         o_pal_addr <= (others => '0');
     end generate gen_direct;

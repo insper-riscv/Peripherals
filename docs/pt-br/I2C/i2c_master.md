@@ -24,7 +24,7 @@ O mestre gera as condições de início, de repetição de início e de parada, 
 | `i_clk`, `i_rst` | entrada | Clock e reset síncrono, ativo em 1 |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura do barramento |
 | `i_address` | entrada, 3 bits | Endereço de palavra do registrador |
-| `i_data_in`, `o_data_out` | entrada e saída, `word_t` | Dados do barramento; a saída vale zero fora de uma leitura |
+| `i_data_in`, `o_data_out` | entrada e saída, `word_st` | Dados do barramento; a saída vale zero fora de uma leitura |
 | `o_irq` | saída | Interrupção em nível |
 | `o_scl_low`, `o_sda_low` | saída | Valem 1 quando o mestre puxa a linha para baixo |
 | `i_scl`, `i_sda` | entrada | Nível lido de cada pino, sincronizado por dois flip-flops dentro do bloco |

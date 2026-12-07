@@ -20,11 +20,11 @@ entity seg_display_zero_tb is
         -- Reset síncrono, ativo em '1'.
         i_rst       : in    std_logic;
         -- Dado escrito pelo core.
-        i_data_in   : in    word_t;
+        i_data_in   : in    word_st;
         -- Pulso de escrita do core.
         i_write     : in    std_logic;
         -- Dado lido pelo core.
-        o_rdata     : out   word_t;
+        o_rdata     : out   word_st;
         -- Comprimento dos segmentos, que deve ser zero.
         o_hex_len   : out   natural;
         -- Comprimento do valor, que deve ser zero.
@@ -41,7 +41,7 @@ architecture rtl of seg_display_zero_tb is
 
 begin
 
-    u_dut : entity work.seg_display
+    inst_dut : entity work.seg_display
         generic map (
             digits => 0
         )

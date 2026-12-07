@@ -128,7 +128,7 @@ begin
     o_lcd_data    <= data_reg;
     o_lcd_data_oe <= oe_reg;
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -261,6 +261,6 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

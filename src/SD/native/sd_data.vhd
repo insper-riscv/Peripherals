@@ -191,7 +191,7 @@ begin
 
     g_crc : for line in 0 to 3 generate
 
-        u_crc16 : entity work.sd_crc16
+        inst_crc16 : entity work.sd_crc16
             port map (
                 i_clk    => i_clk,
                 i_rst    => i_rst,
@@ -203,7 +203,7 @@ begin
 
     end generate g_crc;
 
-    p_control : process (i_clk) is
+    proc_control : process (i_clk) is
 
         -- Byte completo que acaba de chegar na leitura.
         variable new_byte  : std_logic_vector(7 downto 0);
@@ -523,6 +523,6 @@ begin
             end if;
         end if;
 
-    end process p_control;
+    end process proc_control;
 
 end architecture rtl;

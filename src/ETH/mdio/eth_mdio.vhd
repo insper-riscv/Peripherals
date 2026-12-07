@@ -98,7 +98,7 @@ architecture rtl of eth_mdio is
 
 begin
 
-    u_sync : entity work.synchronizer
+    inst_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -110,7 +110,7 @@ begin
             o_d    => mdio_sync
         );
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
         -- Índice do bit dentro do quadro de 32 bits.
         variable frame_idx : natural range 0 to FRAME_BITS - 1;
     begin
@@ -179,7 +179,7 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
     o_rdata    <= rdata;
     o_busy     <= active;

@@ -23,13 +23,13 @@ entity jtag_uart_shell is
         -- Endereço do acesso.
         i_addr  : in    std_logic_vector(7 downto 0);
         -- Dado de escrita.
-        i_wdata : in    word_t;
+        i_wdata : in    word_st;
         -- Escrita ('1') ou leitura ('0').
         i_we    : in    std_logic;
         -- Leitura ('1').
         i_re    : in    std_logic;
         -- Dado lido.
-        o_rdata : out   word_t;
+        o_rdata : out   word_st;
         -- Requisição de interrupção de nível da UART.
         o_irq   : out   std_logic
     );
@@ -56,7 +56,7 @@ architecture rtl of jtag_uart_shell is
 
 begin
 
-    u_vjtag : entity work.virtual_jtag
+    inst_vjtag : entity work.virtual_jtag
         generic map (
             instance_index      => 1,
             auto_instance_index => "NO",
@@ -73,7 +73,7 @@ begin
             o_state_uir => st_uir
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => i_clk,
             i_rst       => i_rst,

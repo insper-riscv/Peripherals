@@ -108,7 +108,7 @@ begin
     o_sda_oe  <= sda_low;
     o_scl_oe  <= scl_low;
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -198,6 +198,6 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

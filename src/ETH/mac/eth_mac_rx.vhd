@@ -112,7 +112,7 @@ begin
     crc_clear  <= '1' when state /= S_DATA else '0';
     crc_enable <= '1' when state = S_DATA and dv_q = '1' else '0';
 
-    u_crc : entity work.eth_crc32
+    inst_crc : entity work.eth_crc32
         port map (
             i_clk        => i_clk,
             i_rst        => i_rst,
@@ -125,7 +125,7 @@ begin
             o_residue_ok => residue_ok
         );
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
         -- Byte completo no ciclo.
         variable byte      : std_logic_vector(7 downto 0);
         -- Flags do quadro que termina neste ciclo.
@@ -232,7 +232,7 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
     o_wr_en   <= wr_en_reg;
     o_wr_data <= wr_data_reg;

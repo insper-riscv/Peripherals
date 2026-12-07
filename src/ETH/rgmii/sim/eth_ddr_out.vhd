@@ -37,7 +37,7 @@ architecture sim of eth_ddr_out is
 
 begin
 
-    p_reg : process (i_clk) is
+    proc_reg : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -47,7 +47,7 @@ begin
             pin <= fall_reg;
         end if;
 
-    end process p_reg;
+    end process proc_reg;
 
     o_q <= pin;
 

@@ -56,9 +56,9 @@ entity tv_regs is
         -- Endereço de palavra dentro do periférico.
         i_address     : in    std_logic_vector(TV_ADDR_WIDTH - 1 downto 0);
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura para o processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq         : out   std_logic;
         -- Vídeo presente, já sincronizado em i_clk.
@@ -148,7 +148,7 @@ begin
     rd_addr_wr  <= i_write when addr_idx = ADDR_RD_ADDR else '0';
 
     -- Próximo valor do ponteiro: escrita válida carrega, leitura do dado avança com volta ao início.
-    p_pointer : process (all) is
+    proc_pointer : process (all) is
     begin
 
         rd_next <= rd_ptr;
@@ -163,7 +163,7 @@ begin
             end if;
         end if;
 
-    end process p_pointer;
+    end process proc_pointer;
 
     o_rd_addr     <= std_logic_vector(rd_next);
     o_start_tog   <= start_tog;
@@ -175,7 +175,7 @@ begin
     o_irq         <= (frame_irq and frame_ready) or (error_irq and sync_error);
 
     -- Leitura combinacional dos registradores.
-    p_read : process (all) is
+    proc_read : process (all) is
     begin
 
         o_data_out <= (others => '0');
@@ -211,9 +211,9 @@ begin
                 null;
         end case;
 
-    end process p_read;
+    end process proc_read;
 
-    p_write : process (i_clk) is
+    proc_write : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -294,6 +294,6 @@ begin
             end if;
         end if;
 
-    end process p_write;
+    end process proc_write;
 
 end architecture rtl;

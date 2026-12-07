@@ -33,7 +33,7 @@ entity gpio_tb is
         -- Reset, ativo em '1'.
         i_rst          : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in      : in    word_t;
+        i_data_in      : in    word_st;
         -- Endereço de palavra acessado pelo processador.
         i_address      : in    std_logic_vector(block_addr_width(count_groups(partition)) - 1 downto 0);
         -- Pulso de escrita do processador ('1' = escreve).
@@ -41,7 +41,7 @@ entity gpio_tb is
         -- Pulso de leitura do processador ('1' = lê).
         i_read         : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out     : out   word_t;
+        o_data_out     : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq          : out   std_logic;
         -- Valor que o mundo externo coloca em cada pino.
@@ -75,7 +75,7 @@ begin
 
     o_pins <= gpio_pins;
 
-    u_dut : entity work.gpio
+    inst_dut : entity work.gpio
         generic map (
             pin_count      => pins,
             group_count    => count_groups(partition),

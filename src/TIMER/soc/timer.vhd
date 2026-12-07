@@ -133,7 +133,7 @@ begin
     -------------------------------------------------------------------------------
     -- Decodificador de operações do temporizador
     -------------------------------------------------------------------------------
-    u_timer_operation_decoder : entity work.timer_operation_decoder
+    inst_timer_operation_decoder : entity work.timer_operation_decoder
         port map (
             i_address => i_address,
             i_write   => i_write,
@@ -151,7 +151,7 @@ begin
     -- O registrador tem 32 bits.
     -- É zerado no reset do sistema.
     -------------------------------------------------------------------------------
-    u_prescaler_reg : entity work.clearable_register
+    inst_prescaler_reg : entity work.clearable_register
         generic map (
             data_width => 32
         )
@@ -170,7 +170,7 @@ begin
     -- O prescaler reduz a frequência de contagem do temporizador.
     -- O prescaler tem 32 bits; a frequência de contagem vai de 50 MHz a 0,0116 Hz.
     -------------------------------------------------------------------------------
-    u_clock_prescaler : entity work.clock_prescaler
+    inst_clock_prescaler : entity work.clock_prescaler
         generic map (
             data_width => data_width
         )
@@ -196,7 +196,7 @@ begin
     -- 2: pwm_en
     -- 3: irq_mask
     -------------------------------------------------------------------------------
-    u_config_reg : entity work.clearable_register
+    inst_config_reg : entity work.clearable_register
         generic map (
             data_width => 4
         )
@@ -219,7 +219,7 @@ begin
     -- Com cnt_sel = '1', o contador recebe i_data_in.
     -- Com cnt_sel = '0', o contador é incrementado de 1.
     ---------------------------------------------------------------------------
-    u_mux_cnt_sel : entity work.mux_2x1
+    inst_mux_cnt_sel : entity work.mux_2x1
         generic map (
             data_width => data_width
         )
@@ -237,7 +237,7 @@ begin
     -- quando há overflow e o modo é de reinício automático.
     -- Habilitado na carga, ou com a partida ligada e sem overflow no modo de parada.
     ------------------------------------------------------------------------------
-    u_counter_reg : entity work.clearable_register
+    inst_counter_reg : entity work.clearable_register
         generic map (
             data_width => data_width
         )
@@ -253,7 +253,7 @@ begin
     -- Somador de constante
     -- Incrementa o contador de 1.
     ------------------------------------------------------------------------------
-    u_constant_adder : entity work.adder
+    inst_constant_adder : entity work.adder
         generic map (
             data_width => data_width
         )
@@ -268,7 +268,7 @@ begin
     -- Define a contagem máxima. O valor padrão, também o do reset, é 0xFFFFFFFF.
     -- É carregado com i_data_in quando wr_en(4) está em '1'.
     --------------------------------------------------------------------------
-    u_top_reg : entity work.clearable_register
+    inst_top_reg : entity work.clearable_register
         generic map (
             data_width  => data_width,
             clear_value => '1'
@@ -285,7 +285,7 @@ begin
     -- Unidade de detecção de overflow
     -- O overflow ocorre quando o contador alcança o topo.
     ---------------------------------------------------------------------------
-    u_counter_overflow : entity work.counter_overflow
+    inst_counter_overflow : entity work.counter_overflow
         generic map (
             data_width => data_width
         )
@@ -298,7 +298,7 @@ begin
     -- ============================================================================
     -- Registra o overflow anterior
     -- ============================================================================
-    u_ovf_prev : entity work.flip_flop
+    inst_ovf_prev : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -313,7 +313,7 @@ begin
     -- Guarda o status de overflow do temporizador.
     -- É limpo na leitura.
     ---------------------------------------------------------------------------
-    u_irq_status_reg : entity work.clearable_register
+    inst_irq_status_reg : entity work.clearable_register
         generic map (
             data_width => 1
         )
@@ -334,7 +334,7 @@ begin
     -- Com a máscara em '0', a interrupção não sobe.
     -- Habilita ou desabilita a interrupção de overflow.
     -------------------------------------------------------------------------------
-    u_mux_irq_sel : entity work.mux_2x1
+    inst_mux_irq_sel : entity work.mux_2x1
         generic map (
             data_width => 1
         )
@@ -353,7 +353,7 @@ begin
     -- É carregado com i_data_in quando wr_en(5) está em '1'.
     -- Define a largura do pulso do PWM.
     ---------------------------------------------------------------------------
-    u_duty_reg : entity work.clearable_register
+    inst_duty_reg : entity work.clearable_register
         generic map (
             data_width => data_width
         )
@@ -371,7 +371,7 @@ begin
     -- A saída indica se o contador é menor que o ciclo de trabalho.
     -- Esse sinal controla a saída PWM.
     ---------------------------------------------------------------------------
-    u_pwm_alu : entity work.alu_ge_unsigned
+    inst_pwm_alu : entity work.alu_ge_unsigned
         generic map (
             data_width => data_width
         )
@@ -387,7 +387,7 @@ begin
     -- Com o PWM habilitado, a saída é dirigida pelo comparador. O buffer alimenta só a porta, porque um
     -- tri-state lido dentro do chip não existe em células padrão (a FPGA o converte em fio).
     ---------------------------------------------------------------------------
-    u_pwm_tristate : entity work.tristate_buffer_1bit
+    inst_pwm_tristate : entity work.tristate_buffer_1bit
         port map (
             i_d      => pwm_inverted,
             i_enable => pwm_en,
@@ -407,7 +407,7 @@ begin
     -- Concatena o status de overflow para o multiplexador.
     overflow_readback <= (data_width - 1 downto 1 => '0') & overflow_status;
 
-    u_mux_out_sel : entity work.mux_8x1
+    inst_mux_out_sel : entity work.mux_8x1
         generic map (
             data_width => data_width
         )

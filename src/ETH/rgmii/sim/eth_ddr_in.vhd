@@ -43,16 +43,16 @@ architecture sim of eth_ddr_in is
 
 begin
 
-    p_fall : process (i_clk) is
+    proc_fall : process (i_clk) is
     begin
 
         if falling_edge(i_clk) then
             fall_cap <= i_d;
         end if;
 
-    end process p_fall;
+    end process proc_fall;
 
-    p_rise : process (i_clk) is
+    proc_rise : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -61,7 +61,7 @@ begin
             rise_cap <= i_d;
         end if;
 
-    end process p_rise;
+    end process proc_rise;
 
     o_q_rise <= rise_q;
     o_q_fall <= fall_q;

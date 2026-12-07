@@ -40,9 +40,9 @@ entity i2c_master is
         -- Endereço de palavra do registrador.
         i_address  : in    std_logic_vector(I2C_ADDR_BITS - 1 downto 0);
         -- Dado de escrita do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Dado de leitura para o processador (zero fora de uma leitura).
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq      : out   std_logic;
         -- Puxa SCL para baixo quando '1' (o topo liga o tristate).
@@ -115,13 +115,13 @@ architecture rtl of i2c_master is
     -- Último byte recebido.
     signal core_rx       : std_logic_vector(7 downto 0);
     -- Palavra do registrador de estado.
-    signal status_word   : word_t;
+    signal status_word   : word_st;
     -- Palavra lida no endereço atual.
-    signal read_word     : word_t;
+    signal read_word     : word_st;
 
 begin
 
-    u_sync : entity work.synchronizer
+    inst_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 2
@@ -145,7 +145,7 @@ begin
                        and (i_data_in(CMD_START_BIT) = '1' or core_active = '1')
               else '0';
 
-    u_core : entity work.i2c_core
+    inst_core : entity work.i2c_core
         port map (
             i_clk        => i_clk,
             i_rst        => i_rst,
@@ -172,7 +172,7 @@ begin
         );
 
     -- Registradores de configuração e bits sticky de estado.
-    p_regs : process (i_clk) is
+    proc_regs : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -231,7 +231,7 @@ begin
             end if;
         end if;
 
-    end process p_regs;
+    end process proc_regs;
 
     status_word(ST_BUSY_BIT)       <= core_busy or core_done;
     status_word(ST_BUS_ACTIVE_BIT) <= core_active;
@@ -239,10 +239,10 @@ begin
     status_word(ST_NACK_BIT)       <= st_nack;
     status_word(ST_ARB_LOST_BIT)   <= st_arb_lost;
     status_word(ST_REJECTED_BIT)   <= st_rejected;
-    status_word(word_t'high downto ST_REJECTED_BIT + 1) <= (others => '0');
+    status_word(word_st'high downto ST_REJECTED_BIT + 1) <= (others => '0');
 
     -- Leitura combinacional por endereço.
-    p_read : process (all) is
+    proc_read : process (all) is
     begin
 
         read_word <= (others => '0');
@@ -265,7 +265,7 @@ begin
 
         end case;
 
-    end process p_read;
+    end process proc_read;
 
     o_data_out <= read_word when i_read = '1' else (others => '0');
 

@@ -102,7 +102,7 @@ begin
     o_chip_data    <= wdata;
     o_chip_data_oe <= data_oe;
 
-    process (i_clk) is
+    proc_bus : process (i_clk) is
     begin
         if rising_edge(i_clk) then
             if i_rst = '1' then
@@ -166,6 +166,6 @@ begin
                 end case;
             end if;
         end if;
-    end process;
+    end process proc_bus;
 
 end architecture rtl;

@@ -251,7 +251,7 @@ begin
              or ((rx_overrun or tx_dropped) and err_irq_enable)
              or ((frame_error or parity_error) and line_irq_enable);
 
-    u_tx_fifo : entity work.uart_fifo
+    inst_tx_fifo : entity work.uart_fifo
         generic map (
             data_width => 8,
             depth      => tx_fifo_depth
@@ -270,7 +270,7 @@ begin
             o_level         => tx_fifo_level
         );
 
-    u_rx_fifo : entity work.uart_fifo
+    inst_rx_fifo : entity work.uart_fifo
         generic map (
             data_width => 8,
             depth      => rx_fifo_depth
@@ -289,7 +289,7 @@ begin
             o_level         => rx_fifo_level
         );
 
-    u_uart_phy : entity work.uarttop
+    inst_uart_phy : entity work.uarttop
         port map (
             clr       => i_rst,
             clk       => i_clk,
@@ -310,7 +310,7 @@ begin
             parityerr    => phy_parity_error
         );
 
-    p_registers : process (i_rst, i_clk) is
+    proc_registers : process (i_rst, i_clk) is
     begin
 
         if i_rst = '1' then
@@ -393,9 +393,9 @@ begin
             end if;
         end if;
 
-    end process p_registers;
+    end process proc_registers;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, rx_fifo_data, rx_fifo_empty, rx_fifo_full, rx_fifo_level, tx_fifo_empty,
                           tx_fifo_full, tx_fifo_level, phy_tx_busy, rx_overrun, tx_dropped, rx_irq_enable,
                           tx_irq_enable, err_irq_enable, frame_error, parity_error, parity_enable, parity_odd,
@@ -461,6 +461,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

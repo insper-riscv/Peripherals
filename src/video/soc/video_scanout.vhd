@@ -130,7 +130,7 @@ begin
     o_fb_addr <= std_logic_vector(to_unsigned(
         to_integer(unsigned(i_fb_y)) * ROW_STRIDE + to_integer(unsigned(i_fb_x)) / PPW, ADDR_BITS));
 
-    p_stage1 : process (i_clk) is
+    proc_stage1 : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -142,10 +142,10 @@ begin
             ctrl_s2               <= ctrl_s1;
         end if;
 
-    end process p_stage1;
+    end process proc_stage1;
 
     -- Pixel da palavra lida: percorre as posições possíveis e fica com a que sel_q aponta.
-    p_pick : process (i_fb_data, sel_q) is
+    proc_pick : process (i_fb_data, sel_q) is
     begin
 
         pixel <= (others => '0');
@@ -158,18 +158,18 @@ begin
 
         end loop;
 
-    end process p_pick;
+    end process proc_pick;
 
     gen_direct : if not is_indexed(pixel_format) generate
         -- Os 3 x channel_bits bits baixos do pixel são a cor, registrados para alinhar com ctrl_s2.
-        p_color : process (i_clk) is
+        proc_color : process (i_clk) is
         begin
 
             if rising_edge(i_clk) then
                 color <= pixel(3 * channel_bits - 1 downto 0);
             end if;
 
-        end process p_color;
+        end process proc_color;
 
         o_pal_addr <= (others => '0');
     end generate gen_direct;

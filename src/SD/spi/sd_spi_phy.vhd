@@ -52,7 +52,7 @@ architecture rtl of sd_spi_phy is
 
 begin
 
-    u_master : entity work.spi_master
+    inst_master : entity work.spi_master
         generic map (
             divider_width => divider_width,
             word_width    => 8

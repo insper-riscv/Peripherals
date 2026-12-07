@@ -102,7 +102,7 @@ begin
     -- Lado de escrita
     -----------------------------------------------------------------------------
 
-    u_sync_rptr : entity work.synchronizer
+    inst_sync_rptr : entity work.synchronizer
         generic map (
             stages     => sync_stages,
             data_width => addr_bits + 1
@@ -121,7 +121,7 @@ begin
     wr_ok      <= i_wr_en and not full;
     wbin_next  <= wbin + 1 when wr_ok = '1' else wbin;
 
-    p_wptr : process (i_wclk) is
+    proc_wptr : process (i_wclk) is
     begin
 
         if rising_edge(i_wclk) then
@@ -134,7 +134,7 @@ begin
             end if;
         end if;
 
-    end process p_wptr;
+    end process proc_wptr;
 
     o_full <= full;
 
@@ -146,7 +146,7 @@ begin
     -- Lado de leitura
     -----------------------------------------------------------------------------
 
-    u_sync_wptr : entity work.synchronizer
+    inst_sync_wptr : entity work.synchronizer
         generic map (
             stages     => sync_stages,
             data_width => addr_bits + 1
@@ -163,7 +163,7 @@ begin
     rd_ok     <= i_rd_en and not empty;
     rbin_next <= rbin + 1 when rd_ok = '1' else rbin;
 
-    p_rptr : process (i_rclk) is
+    proc_rptr : process (i_rclk) is
     begin
 
         if rising_edge(i_rclk) then
@@ -176,7 +176,7 @@ begin
             end if;
         end if;
 
-    end process p_rptr;
+    end process proc_rptr;
 
     o_empty <= empty;
 
@@ -184,7 +184,7 @@ begin
     -- Memória
     -----------------------------------------------------------------------------
 
-    u_mem : entity work.eth_dpram
+    inst_mem : entity work.eth_dpram
         generic map (
             data_width => data_width,
             addr_width => addr_bits

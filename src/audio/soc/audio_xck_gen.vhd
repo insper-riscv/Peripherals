@@ -51,7 +51,7 @@ begin
     o_xck  <= xck;
     o_edge <= edge_pulse;
 
-    p_xck : process (i_clk) is
+    proc_xck : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -78,6 +78,6 @@ begin
             end if;
         end if;
 
-    end process p_xck;
+    end process proc_xck;
 
 end architecture rtl;

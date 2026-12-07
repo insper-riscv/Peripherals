@@ -40,7 +40,7 @@ A vector of numbers has one 8-bit field per element, with element $k$ in bits $8
 The four vectors have no declared range (Quartus Lite refuses a generic whose range depends on another generic of the list), and the width of each one is checked at elaboration; whoever instantiates the block writes the vectors with the width the other generics impose, and an `others` aggregate does not work, because the generic does not fix the range. The example below is the partition `[[0,1,2,3],[5,6]]` of a role with 7 pins, all free and active high, with pin 4 off.
 
 ```vhdl
-u_leds : entity work.gpio
+inst_leds : entity work.gpio
     generic map (
         pin_count      => 7,
         group_count    => 2,
@@ -59,10 +59,10 @@ The concatenation lists the last element first, because element 0 is the least s
 | Port | Direction | Type | Function |
 | :--- | :--- | :--- | :--- |
 | `i_clk`, `i_rst` | input | `std_logic` | Clock and reset, active at 1 |
-| `i_data_in` | input | `word_t` | Write data |
+| `i_data_in` | input | `word_st` | Write data |
 | `i_address` | input | `std_logic_vector(block_addr_width(group_count) - 1 downto 0)` | Word address inside the window |
 | `i_write`, `i_read` | input | `std_logic` | Write and read pulses |
-| `o_data_out` | output | `word_t` | Read data, combinational on the address |
+| `o_data_out` | output | `word_st` | Read data, combinational on the address |
 | `o_irq` | output | `std_logic` | 1 while any group has a pending interrupt |
 | `io_gpio_pins` | inout | `std_logic_vector(pin_count - 1 downto 0)` | Physical pins |
 

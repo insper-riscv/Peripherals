@@ -76,11 +76,11 @@ entity seg_display is
         -- Deslocamento de palavra dentro da janela do periférico.
         i_address   : in    std_logic_vector(7 downto 0);
         -- Dado escrito pelo core.
-        i_data_in   : in    word_t;
+        i_data_in   : in    word_st;
         -- Pulso de escrita do core ('1' = escreve).
         i_write     : in    std_logic;
         -- Dado lido pelo core, válido no ciclo do pulso.
-        o_rdata     : out   word_t;
+        o_rdata     : out   word_st;
         -- Clock da cadeia JTAG.
         i_tck       : in    std_logic;
         -- Dado serial vindo do hospedeiro.
@@ -154,7 +154,7 @@ begin
         severity failure;
 
     -- Leva o toggle de gravação do domínio de tck ao de i_clk.
-    u_sync_tog : entity work.synchronizer
+    inst_sync_tog : entity work.synchronizer
         port map (
             i_clk  => i_clk,
             i_d(0) => host_tog,
@@ -165,7 +165,7 @@ begin
 
     -- Leitura do core: só a palavra 0 de cada grupo existente tem conteúdo; o dígito k do grupo
     -- aparece nos bits 4k+3 a 4k, e um dígito fora de todos os grupos não aparece em palavra alguma.
-    p_read : process (i_address, value, dp) is
+    proc_read : process (i_address, value, dp) is
 
         -- Grupo endereçado.
         variable sel : natural;
@@ -213,10 +213,10 @@ begin
             end loop;
         end if;
 
-    end process p_read;
+    end process proc_read;
 
     -- Registrador no domínio de i_clk: o core tem prioridade sobre o hospedeiro.
-    p_value_reg : process (i_clk) is
+    proc_value_reg : process (i_clk) is
 
         -- Grupo endereçado.
         variable sel : natural;
@@ -253,10 +253,10 @@ begin
             end if;
         end if;
 
-    end process p_value_reg;
+    end process proc_value_reg;
 
     -- Registrador do ponto decimal no domínio de i_clk: só o core o escreve, na palavra 1 do grupo.
-    p_dp_reg : process (i_clk) is
+    proc_dp_reg : process (i_clk) is
 
         -- Grupo endereçado.
         variable sel : natural;
@@ -288,7 +288,7 @@ begin
             end if;
         end if;
 
-    end process p_dp_reg;
+    end process proc_dp_reg;
 
     o_dp <= dp;
 
@@ -299,7 +299,7 @@ begin
              bypass;
 
     -- Lado do hospedeiro, no domínio de tck.
-    p_tck_side : process (i_tck) is
+    proc_tck_side : process (i_tck) is
     begin
 
         if rising_edge(i_tck) then
@@ -321,14 +321,14 @@ begin
             end if;
         end if;
 
-    end process p_tck_side;
+    end process proc_tck_side;
 
     gen_digits : for n in 0 to digits - 1 generate
 
         -- O dígito n pertence a algum grupo: mostra o seu valor; senão fica apagado.
         gen_on : if is_member(group_members, member_count, n) generate
 
-            u_digit : entity work.hex_to_seg7
+            inst_digit : entity work.hex_to_seg7
                 port map (
                     i_digit => value(4 * n + 3 downto 4 * n),
                     o_seg   => seg_low(7 * n + 6 downto 7 * n)

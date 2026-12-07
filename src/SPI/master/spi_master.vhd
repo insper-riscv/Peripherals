@@ -76,13 +76,13 @@ end entity spi_master;
 architecture rtl of spi_master is
 
     -- Palavra na largura máxima.
-    subtype word_t is std_logic_vector(word_width - 1 downto 0);
+    subtype word_st is std_logic_vector(word_width - 1 downto 0);
 
     -- Inverte a ordem dos bits de uma palavra inteira.
-    function reverse (value : word_t) return word_t is
+    function reverse (value : word_st) return word_st is
 
         -- Resultado da inversão.
-        variable result : word_t;
+        variable result : word_st;
 
     begin
 
@@ -95,15 +95,15 @@ architecture rtl of spi_master is
     end function reverse;
 
     -- Desloca a palavra à direita de modo que os n bits mais recentes fiquem nos bits baixos.
-    function align (value : word_t; bits : natural) return word_t is
+    function align (value : word_st; bits : natural) return word_st is
     begin
 
-        return word_t(shift_right(unsigned(value), word_width - bits));
+        return word_st(shift_right(unsigned(value), word_width - bits));
 
     end function align;
 
     -- Máscara com os n bits baixos em 1.
-    function low_mask (bits : natural) return word_t is
+    function low_mask (bits : natural) return word_st is
     begin
 
         return align((others => '1'), bits);
@@ -111,7 +111,7 @@ architecture rtl of spi_master is
     end function low_mask;
 
     -- Ordem de saída: o bit 0 do resultado é o primeiro a ser transmitido.
-    function to_order (value : word_t; bits : natural; lsb_first : std_logic) return word_t is
+    function to_order (value : word_st; bits : natural; lsb_first : std_logic) return word_st is
     begin
 
         if lsb_first = '1' then
@@ -123,10 +123,10 @@ architecture rtl of spi_master is
     end function to_order;
 
     -- Palavra alinhada à direita a partir dos bits na ordem de chegada (o primeiro a chegar no bit 0).
-    function from_order (arrived : word_t; bits : natural; lsb_first : std_logic) return word_t is
+    function from_order (arrived : word_st; bits : natural; lsb_first : std_logic) return word_st is
 
         -- Bits da chegada já alinhados à direita.
-        variable aligned : word_t;
+        variable aligned : word_st;
 
     begin
 
@@ -167,11 +167,11 @@ architecture rtl of spi_master is
     -- Nível atual de SCLK.
     signal sclk      : std_logic;
     -- Bits a transmitir, o próximo em tx_shift(0).
-    signal tx_shift  : word_t;
+    signal tx_shift  : word_st;
     -- Bits recebidos na ordem de chegada, o mais recente no bit mais alto.
-    signal rx_shift  : word_t;
+    signal rx_shift  : word_st;
     -- Palavra recebida da última transferência.
-    signal rx_data   : word_t;
+    signal rx_data   : word_st;
     -- Bits que ainda faltam amostrar na palavra.
     signal bits_left : natural range 0 to word_width;
     -- Quantidade de bits da palavra em andamento.
@@ -198,10 +198,10 @@ begin
     o_mosi    <= tx_shift(0);
     o_mosi_oe <= drive;
 
-    p_phy : process (i_clk) is
+    proc_phy : process (i_clk) is
 
         -- Palavra recebida com o bit desta amostra.
-        variable arrived : word_t;
+        variable arrived : word_st;
 
     begin
 
@@ -269,6 +269,6 @@ begin
             end if;
         end if;
 
-    end process p_phy;
+    end process proc_phy;
 
 end architecture rtl;

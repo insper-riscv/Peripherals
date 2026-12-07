@@ -26,7 +26,7 @@ O núcleo do conversor é IP do fornecedor, e o GHDL não tem o modelo dele. Os 
 | `i_clk`, `i_rst` | entrada | Clock e reset síncrono, ativo em 1 |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura do barramento |
 | `i_address` | entrada, 5 bits | Endereço de palavra do registrador |
-| `i_data_in`, `o_data_out` | entrada e saída, `word_t` | Dados do barramento; a saída vale zero fora de uma leitura |
+| `i_data_in`, `o_data_out` | entrada e saída, `word_st` | Dados do barramento; a saída vale zero fora de uma leitura |
 | `o_irq` | saída | Interrupção em nível |
 | `o_cmd_valid`, `o_cmd_channel`, `o_cmd_sop`, `o_cmd_eop`, `i_cmd_ready` | saída e entrada | Interface Avalon-ST de comando do núcleo: canal de 5 bits, início e fim do pacote da varredura |
 | `i_rsp_valid`, `i_rsp_channel`, `i_rsp_data` | entrada | Interface Avalon-ST de resposta do núcleo: canal de 5 bits e amostra de 12 bits |

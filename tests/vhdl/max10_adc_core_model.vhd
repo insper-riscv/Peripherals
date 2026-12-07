@@ -80,7 +80,7 @@ architecture sim of max10_adc_core_model is
 
 begin
 
-    p_core : process (i_clk) is
+    proc_core : process (i_clk) is
         -- Canal do comando como inteiro.
         variable v_channel : natural;
     begin
@@ -151,7 +151,7 @@ begin
             end if;
         end if;
 
-    end process p_core;
+    end process proc_core;
 
     o_rsp_channel <= channel;
     o_rsp_data    <= data;

@@ -74,7 +74,7 @@ begin
 
     rst_n <= not i_rst;
 
-    u_host : entity work.ps2_host
+    inst_host : entity work.ps2_host
         generic map (
             filter_cycles  => filter_cycles,
             inhibit_cycles => inhibit_cycles,
@@ -93,7 +93,7 @@ begin
             o_tx_ready => phy_tx_ready
         );
 
-    u_mouse : entity work.ps2_mouse
+    inst_mouse : entity work.ps2_mouse
         generic map (
             data_width            => data_width,
             init_timeout_cycles   => init_timeout_cycles,

@@ -25,7 +25,7 @@ Este periférico mede cada pulso e cada espaço da linha em ciclos de clock, rec
 | Porta | Sentido | Função |
 | :--- | :--- | :--- |
 | `i_clk`, `i_rst` | entrada | Clock e reset síncrono, ativo em 1 |
-| `i_data_in`, `i_address` | entrada | Dado de escrita (`word_t`) e endereço de palavra de 3 bits |
+| `i_data_in`, `i_address` | entrada | Dado de escrita (`word_st`) e endereço de palavra de 3 bits |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura |
 | `o_data_out` | saída | Dado de leitura, combinacional no endereço e amostrado antes da borda da leitura |
 | `o_irq` | saída | Interrupção de nível, ativa em 1 |

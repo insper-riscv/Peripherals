@@ -35,7 +35,7 @@ The frame fits in the memory if $\lceil \text{src\_width} / x \rceil \le \text{f
 | `i_clk`, `i_rst` | input | System clock and synchronous reset, active at 1 |
 | `i_write`, `i_read` | input | Write and read pulses of the processor |
 | `i_address` | input | 4-bit word address |
-| `i_data_in`, `o_data_out` | input, output | Write and read data (`word_t`); the registers use the low 32 bits |
+| `i_data_in`, `o_data_out` | input, output | Write and read data (`word_st`); the registers use the low 32 bits |
 | `o_irq` | output | Level interrupt, active at 1 |
 | `i_td_clk27` | input | `TD_CLK27`, asynchronous to `i_clk` |
 | `i_td_data` | input | `TD_DATA[7:0]` |

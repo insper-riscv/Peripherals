@@ -160,7 +160,7 @@ begin
     o_ok     <= ok_reg;
     o_format <= format;
 
-    p_capture : process (i_clk) is
+    proc_capture : process (i_clk) is
 
         -- Captura dos dois campos entrelaçados.
         variable both : boolean;
@@ -339,6 +339,6 @@ begin
             end if;
         end if;
 
-    end process p_capture;
+    end process proc_capture;
 
 end architecture rtl;

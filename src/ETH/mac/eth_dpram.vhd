@@ -51,7 +51,7 @@ architecture rtl of eth_dpram is
 
 begin
 
-    p_write : process (i_wclk) is
+    proc_write : process (i_wclk) is
     begin
 
         if rising_edge(i_wclk) then
@@ -60,15 +60,15 @@ begin
             end if;
         end if;
 
-    end process p_write;
+    end process proc_write;
 
-    p_read : process (i_rclk) is
+    proc_read : process (i_rclk) is
     begin
 
         if rising_edge(i_rclk) then
             o_rdata <= mem(to_integer(unsigned(i_raddr)));
         end if;
 
-    end process p_read;
+    end process proc_read;
 
 end architecture rtl;

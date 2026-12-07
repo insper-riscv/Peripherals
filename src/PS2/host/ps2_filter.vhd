@@ -38,7 +38,7 @@ begin
 
     o_d <= level;
 
-    p_filter : process (i_clk) is
+    proc_filter : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -55,6 +55,6 @@ begin
             end if;
         end if;
 
-    end process p_filter;
+    end process proc_filter;
 
 end architecture rtl;

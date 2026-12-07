@@ -50,7 +50,7 @@ entity sd_spi is
         -- Reset síncrono, ativo em nível alto.
         i_rst      : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Endereço de palavra do registrador, entre zero e quatro.
         i_address  : in    std_logic_vector(2 downto 0);
         -- Pulso de escrita do processador.
@@ -58,7 +58,7 @@ entity sd_spi is
         -- Pulso de leitura do processador.
         i_read     : in    std_logic;
         -- Dado de leitura devolvido ao processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Requisição de interrupção de nível.
         o_irq      : out   std_logic;
         -- Relógio serial do cartão (SD_CLK).
@@ -173,7 +173,7 @@ begin
              or (done_irq_enable and done_flag)
              or (err_irq_enable and (rx_overrun or tx_dropped));
 
-    u_miso_sync : entity work.synchronizer
+    inst_miso_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -185,7 +185,7 @@ begin
             o_d   => miso_sync
         );
 
-    u_tx_fifo : entity work.uart_fifo
+    inst_tx_fifo : entity work.uart_fifo
         generic map (
             data_width => 8,
             depth      => tx_fifo_depth
@@ -204,7 +204,7 @@ begin
             o_level         => tx_fifo_level
         );
 
-    u_rx_fifo : entity work.uart_fifo
+    inst_rx_fifo : entity work.uart_fifo
         generic map (
             data_width => 8,
             depth      => rx_fifo_depth
@@ -225,7 +225,7 @@ begin
 
     phy_tx_data <= tx_fifo_data;
 
-    u_phy : entity work.sd_spi_phy
+    inst_phy : entity work.sd_spi_phy
         generic map (
             divider_width => DIVIDER_WIDTH
         )
@@ -243,7 +243,7 @@ begin
             i_miso    => miso_sync(0)
         );
 
-    p_registers : process (i_clk) is
+    proc_registers : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -291,16 +291,16 @@ begin
             end if;
         end if;
 
-    end process p_registers;
+    end process proc_registers;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, rx_fifo_data, rx_fifo_empty, rx_fifo_full, rx_fifo_level, tx_fifo_empty,
                           tx_fifo_full, tx_fifo_level, phy_busy, phy_done, done_flag, rx_overrun, tx_dropped, cs_assert,
                           rx_irq_enable, tx_irq_enable, done_irq_enable, err_irq_enable, divider
                          ) is
 
         -- Valor montado para o registrador selecionado.
-        variable value : word_t;
+        variable value : word_st;
 
     begin
 
@@ -345,6 +345,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

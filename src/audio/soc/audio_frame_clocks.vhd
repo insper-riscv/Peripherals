@@ -50,7 +50,7 @@ begin
     o_bclk <= bclk;
     o_lrck <= lrck;
 
-    p_clocks : process (i_clk) is
+    proc_clocks : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -78,6 +78,6 @@ begin
             end if;
         end if;
 
-    end process p_clocks;
+    end process proc_clocks;
 
 end architecture rtl;

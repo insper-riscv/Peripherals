@@ -54,7 +54,7 @@ begin
     pin   <= cell_drv when cell_en = '1' else 'Z';
     o_pin <= pin;
 
-    u_dut : entity work.gpio_cell
+    inst_dut : entity work.gpio_cell
         generic map (
             dir_mode   => dir_mode,
             active_low => active_low

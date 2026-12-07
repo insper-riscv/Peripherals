@@ -36,7 +36,7 @@ entity gpio_group is
         i_rst : in    std_logic;
 
         -- Dado de escrita vindo do processador.
-        i_data_in : in    word_t;
+        i_data_in : in    word_st;
 
         -- Endereço de palavra dentro do grupo (0 a 15).
         i_address : in    std_logic_vector(3 downto 0);
@@ -48,7 +48,7 @@ entity gpio_group is
         i_read : in    std_logic;
 
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
 
         -- Requisição de interrupção, ativa em '1'.
         o_irq : out   std_logic;
@@ -129,7 +129,7 @@ begin
     -----------------------------------------------------------------------------
     -- Decodificador de operações do GPIO
     -----------------------------------------------------------------------------
-    u_gpio_operation_decoder : entity work.gpio_operation_decoder
+    inst_gpio_operation_decoder : entity work.gpio_operation_decoder
         port map (
             i_address  => i_address,
             i_write    => i_write,
@@ -147,7 +147,7 @@ begin
     gen_cells : for i in 0 to width - 1 generate
     begin
 
-        u_gpio_cell : entity work.gpio_cell
+        inst_gpio_cell : entity work.gpio_cell
             generic map (
                 dir_mode   => to_mode(MODES(2 * i + 1 downto 2 * i)),
                 active_low => LOWS(i) = '1'
@@ -177,7 +177,7 @@ begin
     -----------------------------------------------------------------------------
     -- Multiplexador de leitura
     -----------------------------------------------------------------------------
-    u_read_mux : entity work.mux_8x1
+    inst_read_mux : entity work.mux_8x1
         generic map (
             data_width => width
         )
@@ -197,13 +197,13 @@ begin
     level_read <= irq_level when rd_level = '1' else ZERO_VECTOR;
 
     -- Os bits acima de width leem zero.
-    p_read_pad : process (selected_read) is
+    proc_read_pad : process (selected_read) is
     begin
 
         o_data_out                  <= (others => '0');
         o_data_out(width - 1 downto 0) <= selected_read;
 
-    end process p_read_pad;
+    end process proc_read_pad;
 
     -----------------------------------------------------------------------------
     -- Lógica de geração da interrupção.

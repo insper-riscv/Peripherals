@@ -52,7 +52,7 @@ begin
 
     o_q <= token;
 
-    p_encode : process (i_clk) is
+    proc_encode : process (i_clk) is
 
         -- Nove bits da etapa de minimização de transições.
         variable q_m    : std_logic_vector(PIXEL_BITS downto 0);
@@ -151,6 +151,6 @@ begin
             end if;
         end if;
 
-    end process p_encode;
+    end process proc_encode;
 
 end architecture rtl;

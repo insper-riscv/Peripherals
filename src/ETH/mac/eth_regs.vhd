@@ -291,7 +291,7 @@ begin
                    rx_ptr + 1 when rx_pop = '1' else
                    rx_ptr;
 
-    p_regs : process (i_clk) is
+    proc_regs : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -407,7 +407,7 @@ begin
             end if;
         end if;
 
-    end process p_regs;
+    end process proc_regs;
 
     status <= (STATUS_TX_BUSY    => tx_busy,
                STATUS_RX_READY   => i_rx_ready,

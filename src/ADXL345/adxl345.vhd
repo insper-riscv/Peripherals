@@ -68,13 +68,13 @@ entity adxl345 is
         -- Reset síncrono, ativo em nível alto.
         i_rst         : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Endereço de palavra do registrador, entre zero e sete.
         i_address     : in    std_logic_vector(2 downto 0);
         -- Pulso de escrita do processador.
         i_write       : in    std_logic;
         -- Dado de leitura devolvido ao processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção de nível.
         o_irq         : out   std_logic;
         -- Seleção de chip do acelerômetro, ativa em nível baixo.
@@ -218,7 +218,7 @@ begin
     o_adxl_cs_n <= cs_n;
     o_irq       <= irq_enable and sample_flag;
 
-    u_miso_sync : entity work.synchronizer
+    inst_miso_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -230,7 +230,7 @@ begin
             o_d   => miso_sync
         );
 
-    u_int1_sync : entity work.synchronizer
+    inst_int1_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -242,7 +242,7 @@ begin
             o_d   => int1_sync
         );
 
-    u_master : entity work.spi_master
+    inst_master : entity work.spi_master
         generic map (
             divider_width => 16,
             word_width    => 8
@@ -267,7 +267,7 @@ begin
             i_miso      => miso_sync(0)
         );
 
-    p_sequencer : process (i_clk) is
+    proc_sequencer : process (i_clk) is
 
         -- Valor de DATA_FORMAT da configuração atual.
         variable data_format : std_logic_vector(7 downto 0);
@@ -491,15 +491,15 @@ begin
             end if;
         end if;
 
-    end process p_sequencer;
+    end process proc_sequencer;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, axis_x, axis_y, axis_z, state, sample_flag, valid, configured, enable, irq_enable,
                           range_sel, full_res, use_int1, rate, period, devid, divider
                          ) is
 
         -- Valor montado para o registrador selecionado.
-        variable value : word_t;
+        variable value : word_st;
 
     begin
 
@@ -554,6 +554,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

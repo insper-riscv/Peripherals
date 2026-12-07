@@ -146,7 +146,7 @@ begin
     o_sent      <= std_logic_vector(to_unsigned(sent_q, 8));
     o_nacks     <= std_logic_vector(to_unsigned(nacks_q, 8));
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -198,6 +198,6 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

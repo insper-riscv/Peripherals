@@ -38,7 +38,7 @@ architecture rtl of plic_gateway is
 
 begin
 
-    p_gateway : process (i_clk) is
+    proc_gateway : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -59,7 +59,7 @@ begin
             end if;
         end if;
 
-    end process p_gateway;
+    end process proc_gateway;
 
     o_pending <= pending;
 

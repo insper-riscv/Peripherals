@@ -52,7 +52,7 @@ O topo `wifi` só decodifica o endereço, escolhe o dado de leitura e soma as in
 | `i_clk`, `i_rst` | entrada | Clock do sistema e reset síncrono, ativo em 1 |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura do processador |
 | `i_address` | entrada | Endereço de palavra de 5 bits |
-| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura (`word_t`) |
+| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura (`word_st`) |
 | `o_irq` | saída | Interrupção em nível, ativa em 1 |
 | `o_wm_reset_n` | saída | Reset do módulo, ativo em 0 |
 | `o_wm_gpio0`, `o_wm_gpio0_oe` | saída | Valor (sempre 0) e habilitação do driver de GPIO0; a plataforma põe o pino em alta impedância quando a habilitação vale 0 |

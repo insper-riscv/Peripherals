@@ -82,7 +82,7 @@ begin
     o_underflow  <= new_slot and not i_lrck and i_enable and not i_available;
     o_sdata      <= sdata;
 
-    p_serial : process (i_clk) is
+    proc_serial : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -123,6 +123,6 @@ begin
             end if;
         end if;
 
-    end process p_serial;
+    end process proc_serial;
 
 end architecture rtl;
