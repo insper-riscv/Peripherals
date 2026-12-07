@@ -75,7 +75,9 @@ limites, empacotamento de bytes e caminhos de ocupado).
 documentação compile-fail/no-run, o Clippy e as compilações RV32I/RV32IM.
 O canal `stable` declarado em `rust-toolchain.toml` (com Clippy, rustfmt e os alvos
 RV32I e RV32IM) roda todas as conferências, e o MSRV declarado nas crates é o
-Rust 1.85. O SDK tem testes adicionais de geração, de posse e de compilação de
+Rust 1.85. As crates `*-sys` convertem os nomes do C para o estilo do Rust no
+`build.rs`, e `uv run --no-project python tests/c/generate_rust_sys_name_map.py <target>`
+atualiza o mapa de nomes na documentação de cada uma. O SDK tem testes adicionais de geração, de posse e de compilação de
 projeto completo.
 
 As regressões de RTL usam o catálogo existente de `tests/python/runner.py`. Os
