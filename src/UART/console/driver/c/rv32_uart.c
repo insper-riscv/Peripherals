@@ -1,12 +1,14 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include "rv32_uart.h"
 
 #include <rv32_uart_platform.h>
 
+// Devolve o ponteiro volátil do registrador no deslocamento dado em bytes.
 static volatile uint32_t* UartReg(Rv32Uart uart, uintptr_t offset) {
     return (volatile uint32_t*)(uart.base + offset);
 }
 
+// Valida base, backend e capacidade; argumento inválido dá alça zerada.
 Rv32Uart Rv32UartNew(uintptr_t base, Rv32UartBackend backend,
                      size_t tx_capacity) {
     Rv32Uart uart = {0};
@@ -22,12 +24,16 @@ Rv32Uart Rv32UartNew(uintptr_t base, Rv32UartBackend backend,
     return uart;
 }
 
+// Uma alça é válida quando a base não é nula.
 bool Rv32UartValid(Rv32Uart uart) { return uart.base != 0; }
 
+// Lê o registrador de status, ou zero se a alça for inválida.
 uint32_t Rv32UartStatusRead(Rv32Uart uart) {
     return Rv32UartValid(uart) ? *UartReg(uart, 0x08) : 0;
 }
 
+// Escreve se houver espaço: no JTAG o byte baixo do status conta as vagas e
+// na serial o bit 1 indica TX pronto.
 bool Rv32UartTryWrite(Rv32Uart uart, uint8_t byte) {
     if (!Rv32UartValid(uart)) {
         return false;
@@ -46,6 +52,8 @@ bool Rv32UartTryWrite(Rv32Uart uart, uint8_t byte) {
     return true;
 }
 
+// Lê um byte: na serial o bit 0 do status indica dado e no JTAG o bit 8 do
+// valor lido indica validade.
 bool Rv32UartTryRead(Rv32Uart uart, uint8_t* byte) {
     if (!Rv32UartValid(uart) || byte == nullptr) {
         return false;
@@ -67,6 +75,7 @@ bool Rv32UartTryRead(Rv32Uart uart, uint8_t* byte) {
     return true;
 }
 
+// Repete TryWrite até esgotar o orçamento de sondagens ou enviar tudo.
 size_t Rv32UartWrite(Rv32Uart uart, const uint8_t* data, size_t length,
                      size_t poll_budget) {
     if (!Rv32UartValid(uart) || data == nullptr) {
@@ -84,6 +93,7 @@ size_t Rv32UartWrite(Rv32Uart uart, const uint8_t* data, size_t length,
     return sent;
 }
 
+// No JTAG a fila livre iguala a capacidade; na serial o bit 6 indica ocioso.
 bool Rv32UartTxIdle(Rv32Uart uart) {
     if (!Rv32UartValid(uart)) {
         return false;
@@ -95,6 +105,7 @@ bool Rv32UartTxIdle(Rv32Uart uart) {
                                          : (status & 0x40) != 0;
 }
 
+// Escreve a máscara de interrupções: recepção, TX vazio e erro.
 void Rv32UartIrqConfigure(Rv32Uart uart, bool receive, bool transmit_empty,
                           bool errors) {
     if (Rv32UartValid(uart)) {
@@ -103,6 +114,7 @@ void Rv32UartIrqConfigure(Rv32Uart uart, bool receive, bool transmit_empty,
     }
 }
 
+// Na serial escreve 1 nos bits de erro (W1C); no JTAG basta ler o status.
 void Rv32UartClearErrors(Rv32Uart uart) {
     if (!Rv32UartValid(uart)) {
         return;
@@ -115,6 +127,7 @@ void Rv32UartClearErrors(Rv32Uart uart) {
     }
 }
 
+// Escolhe base, backend e capacidade da instância pelo mapa da plataforma.
 Rv32Uart Rv32UartPlatformNew(Rv32UartInstance instance) {
     switch (instance) {
         case kRv32UartDefaultInstance:

@@ -69,7 +69,7 @@ if (Rv32UsbSmoke(usb, ENDERECO_DO_REGISTRADOR, &status, &word) != kRv32UsbOk) {
 
 ## 5. Verificação
 
-`make usb-driver-test` compila o driver com `-std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow` e as funções `rv32_usb_hook_*` do teste substituem o acesso MMIO por um modelo em C. O modelo tem duas partes. A ponte segue o RTL: leitura de porta só pede o acesso, `RDATA` vale ao fim do `BUSY`, pedido com `BUSY` é descartado e liga `ERROR`. O chip é uma suposição do autor (portas HPI, ponteiro com autoincremento, mailbox, BIOS com os valores C2). O teste cobre handle, fumaça, autoincremento, erros da ponte, registradores, reset, carga com e sem corrupção, comandos do BIOS, recusa, silêncio do BIOS e perfil vazio. Passar prova a coerência do driver com o modelo e com a ponte, não o comportamento do chip real.
+`make usb-driver-test` compila o driver com `-std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow` e as funções `Rv32UsbHook*` do teste substituem o acesso MMIO por um modelo em C. O modelo tem duas partes. A ponte segue o RTL: leitura de porta só pede o acesso, `RDATA` vale ao fim do `BUSY`, pedido com `BUSY` é descartado e liga `ERROR`. O chip é uma suposição do autor (portas HPI, ponteiro com autoincremento, mailbox, BIOS com os valores C2). O teste cobre handle, fumaça, autoincremento, erros da ponte, registradores, reset, carga com e sem corrupção, comandos do BIOS, recusa, silêncio do BIOS e perfil vazio. Passar prova a coerência do driver com o modelo e com a ponte, não o comportamento do chip real.
 
 ## 6. O que o datasheet precisa confirmar
 

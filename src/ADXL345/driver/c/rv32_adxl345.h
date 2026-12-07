@@ -1,70 +1,83 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #ifndef RV32_ADXL345_H
 #define RV32_ADXL345_H
 
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with Rv32Adxl345New; fields are driver implementation state. */
+// Handle de uma instância do acelerômetro ADXL345; construa com Rv32Adxl345New,
+// os campos são estado interno do driver.
 typedef struct {
     uintptr_t base;
 } Rv32Adxl345;
 
-/* Instance is a zero-based platform instance, never an MMIO address.
- * Construction performs no MMIO and does not reset or enable hardware. */
+// Cria o handle da instância `instance`, índice da plataforma que começa em
+// zero e nunca um endereço MMIO. Não acessa MMIO nem reseta ou habilita o
+// hardware; instância inexistente ou inválida devolve um handle inválido.
 Rv32Adxl345 Rv32Adxl345New(size_t instance);
+// Informa se o handle é válido: base não nula, alinhada a 4 bytes e com a
+// janela de registradores dentro do espaço de endereços.
 bool Rv32Adxl345Valid(Rv32Adxl345 device);
+// Devolve a quantidade de instâncias ADXL345 da plataforma.
 size_t Rv32Adxl345InstanceCount(void);
 
-/* Read the signed raw axis sample; scaling depends on range/resolution. */
+// Lê a amostra bruta do eixo X, com sinal; a escala depende da faixa e da
+// resolução.
 int32_t Rv32Adxl345X(Rv32Adxl345 device);
 
-/* Read the signed raw axis sample; scaling depends on range/resolution. */
+// Lê a amostra bruta do eixo Y, com sinal; a escala depende da faixa e da
+// resolução.
 int32_t Rv32Adxl345Y(Rv32Adxl345 device);
 
-/* Read the signed raw axis sample; scaling depends on range/resolution. */
+// Lê a amostra bruta do eixo Z, com sinal; a escala depende da faixa e da
+// resolução.
 int32_t Rv32Adxl345Z(Rv32Adxl345 device);
 
-/* Whether a transaction is active or pending. */
+// Diz se há uma transação ativa ou pendente.
 bool Rv32Adxl345Busy(Rv32Adxl345 device);
 
-/* Whether a new sample arrived since acknowledgement. */
+// Diz se chegou uma amostra nova desde a última confirmação.
 bool Rv32Adxl345SampleReady(Rv32Adxl345 device);
 
-/* Whether any sample has arrived since reset. */
+// Diz se alguma amostra chegou desde o reset.
 bool Rv32Adxl345ValidSample(Rv32Adxl345 device);
 
-/* Whether device configuration has completed. */
+// Diz se a configuração do dispositivo foi concluída.
 bool Rv32Adxl345Configured(Rv32Adxl345 device);
 
-/* Clear SAMPLE and I2C NACK/arbitration flags without read-modify-write. */
+// Limpa as flags de amostra e de NACK ou arbitragem do I2C com uma escrita só,
+// sem ler, modificar e escrever.
 void Rv32Adxl345ClearEvents(Rv32Adxl345 device);
 
-/* Enable automatic device configuration and sampling. */
+// Habilita ou desabilita a configuração e a amostragem automáticas do
+// dispositivo.
 void Rv32Adxl345Enable(Rv32Adxl345 device, bool enabled);
 
-/* Enable sample-available interrupts. */
+// Habilita ou desabilita a interrupção de amostra disponível.
 void Rv32Adxl345EnableInterrupt(Rv32Adxl345 device, bool enabled);
 
-/* Select full-resolution operation on the next configuration. */
+// Seleciona a operação em resolução total na próxima configuração.
 void Rv32Adxl345FullResolution(Rv32Adxl345 device, bool enabled);
 
-/* Use the external data-ready line instead of periodic sampling. */
+// Usa a linha externa de dado pronto no lugar da amostragem periódica.
 void Rv32Adxl345InterruptTriggered(Rv32Adxl345 device, bool enabled);
 
-/* Read the identifier returned by the chip. */
+// Lê o identificador devolvido pelo chip.
 uint8_t Rv32Adxl345DeviceId(Rv32Adxl345 device);
 
-/* Set the serial clock divider; I2C hardware clamps values below two. */
+// Configura o divisor do clock serial; o hardware I2C limita valores abaixo de
+// dois.
 void Rv32Adxl345SetDivider(Rv32Adxl345 device, uint16_t value);
 
-/* Apply a validated accelerometer configuration value. */
+// Configura a faixa de medição (0 a 3). Devolve falso para valor inválido.
 bool Rv32Adxl345SetRange(Rv32Adxl345 device, uint8_t value);
 
-/* Apply a validated accelerometer configuration value. */
+// Configura a taxa de dados de saída (0 a 15). Devolve falso para valor
+// inválido.
 bool Rv32Adxl345SetRate(Rv32Adxl345 device, uint8_t value);
 
-/* Apply a validated accelerometer configuration value. */
+// Configura o período de amostragem, valor de 1 a 16777215. Devolve falso para
+// valor fora da faixa.
 bool Rv32Adxl345SetPeriod(Rv32Adxl345 device, uint32_t value);
 
 #endif

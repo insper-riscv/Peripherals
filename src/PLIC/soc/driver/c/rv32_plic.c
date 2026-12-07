@@ -1,12 +1,14 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include "rv32_plic.h"
 
 #include <rv32_plic_platform.h>
 
+// Devolve o ponteiro volátil do registrador no deslocamento dado em bytes.
 static volatile uint32_t* PlicReg(Rv32Plic plic, uintptr_t offset) {
     return (volatile uint32_t*)(plic.base + offset);
 }
 
+// Valida os argumentos e monta a alça; a prioridade máxima vem dos bits.
 Rv32Plic Rv32PlicNew(uintptr_t base, size_t source_count,
                      size_t priority_bits) {
     Rv32Plic plic = {0};
@@ -22,14 +24,17 @@ Rv32Plic Rv32PlicNew(uintptr_t base, size_t source_count,
     return plic;
 }
 
+// Uma alça é válida com base não nula e ao menos uma fonte.
 bool Rv32PlicValid(Rv32Plic plic) {
     return plic.base != 0 && plic.source_count > 0;
 }
 
+// Confere a alça e se a fonte está entre 1 e source_count.
 static bool ValidSource(Rv32Plic plic, size_t source) {
     return Rv32PlicValid(plic) && source > 0 && source <= plic.source_count;
 }
 
+// Escreve a prioridade da fonte no registrador de prioridades.
 bool Rv32PlicSetPriority(Rv32Plic plic, size_t source, uint32_t priority) {
     if (!ValidSource(plic, source) || priority > plic.max_priority) {
         return false;
@@ -40,6 +45,7 @@ bool Rv32PlicSetPriority(Rv32Plic plic, size_t source, uint32_t priority) {
     return true;
 }
 
+// Escreve o limiar de prioridade do contexto.
 bool Rv32PlicSetThreshold(Rv32Plic plic, uint32_t threshold) {
     if (!Rv32PlicValid(plic) || threshold > plic.max_priority) {
         return false;
@@ -50,6 +56,8 @@ bool Rv32PlicSetThreshold(Rv32Plic plic, uint32_t threshold) {
     return true;
 }
 
+// Liga ou desliga o bit da fonte no registrador de habilitação (leitura,
+// modificação e escrita).
 bool Rv32PlicEnable(Rv32Plic plic, size_t source, bool enabled) {
     if (!ValidSource(plic, source)) {
         return false;
@@ -64,6 +72,7 @@ bool Rv32PlicEnable(Rv32Plic plic, size_t source, bool enabled) {
     return true;
 }
 
+// Lê o bit de pendência da fonte, sem efeito colateral.
 bool Rv32PlicPending(Rv32Plic plic, size_t source) {
     if (!ValidSource(plic, source)) {
         return false;
@@ -74,10 +83,12 @@ bool Rv32PlicPending(Rv32Plic plic, size_t source) {
     return (value & (UINT32_C(1) << (source % 32))) != 0;
 }
 
+// Lê o registrador de claim, que consome o pedido vencedor.
 size_t Rv32PlicClaim(Rv32Plic plic) {
     return Rv32PlicValid(plic) ? *PlicReg(plic, 0x200004) : 0;
 }
 
+// Escreve o ID da fonte no registrador de complete.
 bool Rv32PlicComplete(Rv32Plic plic, size_t source) {
     if (!ValidSource(plic, source)) {
         return false;
@@ -88,6 +99,7 @@ bool Rv32PlicComplete(Rv32Plic plic, size_t source) {
     return true;
 }
 
+// Constrói a alça com os valores padrão do mapa da plataforma.
 Rv32Plic Rv32PlicPlatformNew(void) {
     return Rv32PlicNew(RV32_PLIC_DEFAULT_BASE, RV32_PLIC_DEFAULT_SOURCE_COUNT,
                        RV32_PLIC_DEFAULT_PRIORITY_BITS);

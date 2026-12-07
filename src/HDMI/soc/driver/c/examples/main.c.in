@@ -1,8 +1,9 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_hdmi.h"
 
+// Exemplo mínimo: constrói a instância 0 de HDMI e confere que é válida.
 int main(void) {
     Rv32Hdmi device = Rv32HdmiNew(0);
 

@@ -1,8 +1,10 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_keyboard.h"
 
+// Exemplo mínimo: constrói a instância 0 de o teclado PS/2 e confere que é
+// válida.
 int main(void) {
     Rv32Keyboard device = Rv32KeyboardNew(0);
 

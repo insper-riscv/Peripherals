@@ -1,9 +1,10 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_drivers.h"
 
-static bool wait_pin(Rv32Gpio gpio, size_t pin, bool expected) {
+// Espera, em até 2048 leituras, que o pino atinja o nível esperado.
+static bool WaitPin(Rv32Gpio gpio, size_t pin, bool expected) {
     for (size_t attempt = 0; attempt < 2048; ++attempt) {
         bool level = false;
 
@@ -19,6 +20,7 @@ static bool wait_pin(Rv32Gpio gpio, size_t pin, bool expected) {
     return false;
 }
 
+// Exemplo do GPIO: liga, confere, inverte e confere o pino 0.
 int main(void) {
     Rv32Gpio gpio = Rv32GpioPlatformNew(kRv32GpioDefaultInstance);
 
@@ -34,7 +36,7 @@ int main(void) {
         return 3;
     }
 
-    if (!wait_pin(gpio, 0, true)) {
+    if (!WaitPin(gpio, 0, true)) {
         return 4;
     }
 
@@ -42,7 +44,7 @@ int main(void) {
         return 5;
     }
 
-    if (!wait_pin(gpio, 0, false)) {
+    if (!WaitPin(gpio, 0, false)) {
         return 6;
     }
 

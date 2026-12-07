@@ -1,8 +1,9 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_drivers.h"
 
+// Exemplo da FLASH: lê os flags de ocupado e de recusa, sem comandar.
 int main(void) {
     Rv32Flash flash = Rv32FlashPlatformNew();
 
@@ -10,7 +11,7 @@ int main(void) {
         return 1;
     }
 
-    /* Read-only demonstration: no write-enable, erase or program command. */
+    // Demonstração só de leitura: sem write-enable, apagar nem programar.
     bool busy = Rv32FlashBusy(flash);
     bool refused = Rv32FlashRefused(flash);
 

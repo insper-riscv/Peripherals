@@ -1,12 +1,13 @@
-/* SPDX-License-Identifier: Apache-2.0
- * MMIO em RAM valida endereços, índices e máscaras. RAM não emula efeitos
- * como SET/CLEAR/TOGGLE ou read-to-clear; esses efeitos são testados no RTL.
- */
+// SPDX-License-Identifier: Apache-2.0
+// MMIO em RAM valida endereços, índices e máscaras. RAM não emula efeitos
+// como SET/CLEAR/TOGGLE ou read-to-clear; esses efeitos são testados no RTL.
 #include <assert.h>
 #include <stdint.h>
 
 #include "rv32_gpio.h"
 
+// Confere a API de máscaras de registrador contra as palavras de RAM que
+// fazem o papel dos registradores.
 static void TestRegisterCompatibility(Rv32Gpio gpio, volatile uint32_t* words) {
     Rv32GpioSetDirection(gpio, 0xa5);
     assert(words[0] == 0xa5);
@@ -37,6 +38,8 @@ static void TestRegisterCompatibility(Rv32Gpio gpio, volatile uint32_t* words) {
     assert(words[8] == 5);
 }
 
+// Confere o acesso por pino: direção, escrita, inversão, leitura e rejeição
+// de argumentos inválidos.
 static void TestPinAccess(Rv32Gpio gpio, volatile uint32_t* words) {
     words[0] = 2;
     assert(Rv32GpioPinDirection(gpio, 0, kRv32GpioOutputPin));
@@ -68,6 +71,7 @@ static void TestPinAccess(Rv32Gpio gpio, volatile uint32_t* words) {
     assert(!Rv32GpioIrqContains(UINT32_MAX, 32));
 }
 
+// Confere a configuração de interrupção por pino em todos os modos.
 static void TestPinInterrupts(Rv32Gpio gpio, volatile uint32_t* words) {
     Rv32GpioIrqConfigure(gpio, 2, 2, 2, 2);
 
@@ -95,13 +99,15 @@ static void TestPinInterrupts(Rv32Gpio gpio, volatile uint32_t* words) {
     assert(!Rv32GpioPinIrqConfigure(gpio, 0, (Rv32GpioIrqMode)99));
 }
 
+// Roda os testes do driver GPIO sobre RAM; qualquer falha aborta por assert.
 int main(void) {
     volatile uint32_t words[11] = {0};
     Rv32Gpio gpio = Rv32GpioNew((uintptr_t)words, 32);
     Rv32Gpio narrow = Rv32GpioNew((uintptr_t)words, 4);
     Rv32Gpio invalid = Rv32GpioNew(0, 4);
 
-    /* Source-tree placeholders never dereference address zero. */
+    // Os valores de reserva da árvore de fontes nunca dereferenciam o endereço
+    // zero.
     assert(!Rv32GpioValid(Rv32GpioPlatformNew(kRv32GpioDefaultInstance)));
     assert(!Rv32GpioValid(Rv32GpioPlatformNew(kRv32GpioSwitchesInstance)));
     assert(!Rv32GpioValid(Rv32GpioPlatformNew(kRv32GpioKeysInstance)));

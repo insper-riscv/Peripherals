@@ -1,6 +1,6 @@
-/* SPDX-License-Identifier: Apache-2.0
- * RAM-backed MMIO tests. Device side effects require the separate RTL tests.
- */
+// SPDX-License-Identifier: Apache-2.0
+// Testes de MMIO sobre RAM. Os efeitos colaterais dos dispositivos exigem os
+// testes de RTL separados.
 #include <assert.h>
 
 #include "rv32_clint.h"
@@ -10,6 +10,7 @@
 #include "rv32_timer.h"
 #include "rv32_uart.h"
 
+// Confere o TIMER: controle, topo, razão cíclica, divisor, carga e overflow.
 static void TestTimer(void) {
     volatile uint32_t words[8] = {0};
     Rv32Timer timer = Rv32TimerNew((uintptr_t)words);
@@ -44,6 +45,7 @@ static void TestTimer(void) {
     assert(Rv32TimerPwmRead(timer));
 }
 
+// Confere o CLINT: leitura coerente do tempo, prazo e interrupção de software.
 static void TestClint(void) {
     static volatile uint32_t words[0xc000 / 4];
     Rv32Clint clint = Rv32ClintNew((uintptr_t)words);
@@ -64,6 +66,8 @@ static void TestClint(void) {
     assert(!Rv32ClintSoftwareIrqPending(clint));
 }
 
+// Confere o PLIC: limites de fonte e prioridade, habilitação, pendência,
+// claim e complete.
 static void TestPlic(void) {
     static volatile uint32_t words[0x200008 / 4];
     Rv32Plic plic = Rv32PlicNew((uintptr_t)words, 1023, 32);
@@ -100,6 +104,8 @@ static void TestPlic(void) {
     assert(!Rv32PlicComplete(plic, 0));
 }
 
+// Confere a UART nos backends serial e JTAG: escrita, leitura, ociosidade,
+// erros e interrupções.
 static void TestUart(void) {
     volatile uint32_t words[4] = {0};
     Rv32Uart serial = Rv32UartNew((uintptr_t)words, kRv32UartSerial, 16);
@@ -149,6 +155,7 @@ static void TestUart(void) {
     assert(words[3] == 5);
 }
 
+// Confere o display de sete segmentos: grupos, dígitos e largura estreita.
 static void TestDisplay(void) {
     volatile uint32_t word = 0;
     Rv32Display display = Rv32DisplayNew((uintptr_t)&word, 8);
@@ -180,6 +187,7 @@ static void TestDisplay(void) {
     assert(word == 0xfff);
 }
 
+// Confere o controlador de FLASH: buffer, submissão, status e interrupções.
 static void TestFlash(void) {
     volatile uint32_t words[7] = {0};
     Rv32Flash flash = Rv32FlashNew((uintptr_t)words, 256);
@@ -214,6 +222,7 @@ static void TestFlash(void) {
     assert(words[6] == 1);
 }
 
+// Roda os testes dos periféricos sobre RAM; qualquer falha aborta por assert.
 int main(void) {
     TestTimer();
     TestClint();

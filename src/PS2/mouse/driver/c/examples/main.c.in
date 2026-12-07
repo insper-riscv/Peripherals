@@ -1,8 +1,10 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_mouse.h"
 
+// Exemplo mínimo: constrói a instância 0 de o mouse PS/2 e confere que é
+// válida.
 int main(void) {
     Rv32Mouse device = Rv32MouseNew(0);
 

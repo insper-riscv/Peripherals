@@ -1,70 +1,83 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #ifndef RV32_WIFI_H
 #define RV32_WIFI_H
 
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with Rv32WifiNew; fields are driver implementation state. */
+// Handle de uma instância do módulo WiFi; construa com Rv32WifiNew, os campos
+// são estado interno do driver.
 typedef struct {
     uintptr_t base;
 } Rv32Wifi;
 
-/* Instance is a zero-based platform instance, never an MMIO address.
- * Construction performs no MMIO and does not reset or enable hardware. */
+// Cria o handle da instância `instance`, índice da plataforma que começa em
+// zero e nunca um endereço MMIO. Não acessa MMIO nem reseta ou habilita o
+// hardware; instância inexistente ou inválida devolve um handle inválido.
 Rv32Wifi Rv32WifiNew(size_t instance);
+// Informa se o handle é válido: base não nula, alinhada a 4 bytes e com a
+// janela de registradores dentro do espaço de endereços.
 bool Rv32WifiValid(Rv32Wifi device);
+// Devolve a quantidade de instâncias WiFi da plataforma.
 size_t Rv32WifiInstanceCount(void);
 
-/* Release or hold module reset; firmware startup is asynchronous. */
+// Libera ou mantém o reset do módulo; a partida do firmware é assíncrona.
 void Rv32WifiRun(Rv32Wifi device, bool enabled);
 
-/* Drive GPIO0 low for the external firmware bootloader. */
+// Leva o GPIO0 a nível baixo para entrar no bootloader do firmware externo.
 void Rv32WifiBootloaderMode(Rv32Wifi device, bool enabled);
 
-/* Enable rising ACK edge interrupts. */
+// Habilita ou desabilita a interrupção da borda de subida do ACK.
 void Rv32WifiRiseInterrupt(Rv32Wifi device, bool enabled);
 
-/* Enable falling ACK edge interrupts. */
+// Habilita ou desabilita a interrupção da borda de descida do ACK.
 void Rv32WifiFallInterrupt(Rv32Wifi device, bool enabled);
 
-/* Read the synchronized module ACK line. */
+// Lê a linha ACK do módulo já sincronizada.
 bool Rv32WifiAcknowledge(Rv32Wifi device);
 
-/* Whether a timed module reset pulse is active. */
+// Diz se um pulso temporizado de reset do módulo está ativo.
 bool Rv32WifiResetting(Rv32Wifi device);
 
-/* Clear ACK rising/falling edge flags with W1C writes. */
+// Limpa as flags de borda de subida e de descida do ACK (escrita de 1 para
+// limpar).
 void Rv32WifiClearEvents(Rv32Wifi device);
 
-/* Request the hardware-timed reset pulse; no software delay is invented. */
+// Pede o pulso de reset temporizado pelo hardware; o software não inventa
+// espera.
 void Rv32WifiResetPulse(Rv32Wifi device);
 
-/* Whether the SPI transport still has pending work. */
+// Diz se o transporte SPI ainda tem trabalho pendente.
 bool Rv32WifiSpiBusy(Rv32Wifi device);
 
-/* Pop one SPI transport byte. */
+// Retira um byte do transporte SPI e o grava em `value`. Devolve falso se não
+// houver dado ou `value` for nulo.
 bool Rv32WifiSpiTryRead(Rv32Wifi device, uint8_t* value);
 
-/* Queue one SPI transport byte. */
+// Enfileira um byte no transporte SPI. Devolve falso se a fila estiver cheia ou
+// o handle for inválido.
 bool Rv32WifiSpiTryWrite(Rv32Wifi device, uint8_t value);
 
-/* Set the SPI half-clock divider. */
+// Configura o divisor de meio clock do SPI.
 void Rv32WifiSpiSetDivider(Rv32Wifi device, uint16_t value);
 
-/* Change chip select only while the SPI transport is idle. */
+// Muda a seleção de escravo só com o transporte SPI ocioso. Devolve falso se
+// estiver ocupado ou o handle for inválido.
 bool Rv32WifiSpiSelect(Rv32Wifi device, bool selected);
 
-/* Pop one UART transport byte. */
+// Retira um byte do transporte UART e o grava em `value`. Devolve falso se não
+// houver dado ou `value` for nulo.
 bool Rv32WifiUartTryRead(Rv32Wifi device, uint8_t* value);
 
-/* Queue one UART transport byte. */
+// Enfileira um byte no transporte UART. Devolve falso se a fila estiver cheia
+// ou o handle for inválido.
 bool Rv32WifiUartTryWrite(Rv32Wifi device, uint8_t value);
 
-/* Clear the SPI transport sticky events (W1C). */
+// Limpa as flags persistentes do transporte SPI (escrita de 1 para limpar).
 void Rv32WifiSpiClearEvents(Rv32Wifi device);
 
-/* Clear UART receive-overflow and transmit-drop flags (W1C). */
+// Limpa as flags de estouro de recepção e de byte descartado na transmissão da
+// UART (escrita de 1 para limpar).
 void Rv32WifiUartClearErrors(Rv32Wifi device);
 
 #endif

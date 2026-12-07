@@ -1,8 +1,9 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_drivers.h"
 
+// Exemplo mínimo do display de sete segmentos.
 int main(void) {
     Rv32Display display = Rv32DisplayPlatformNew();
     uint8_t digit = 0;

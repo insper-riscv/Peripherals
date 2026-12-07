@@ -1,8 +1,9 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_usb.h"
 
+// Exemplo do USB: lê o status da ponte, sem tocar no chip.
 int main(void) {
     Rv32Usb usb = Rv32UsbInstanceNew(0);
 
@@ -10,7 +11,7 @@ int main(void) {
         return 1;
     }
 
-    /* Read only the FPGA bridge; do not reset or enumerate attached devices. */
+    // Lê só a ponte da FPGA; não reinicia nem enumera dispositivos ligados.
     (void)Rv32UsbBridgeStatus(usb);
     puts("USB example: PASS");
 

@@ -1,26 +1,26 @@
-/* SPDX-License-Identifier: Apache-2.0
- * Teste do driver USB no computador, contra um MODELO escrito junto com o
- * driver.
- *
- * SUPOSICAO: o modelo do CY7C67200 abaixo (portas HPI, ponteiro com
- * autoincremento, mailbox, flag de mailbox no bit 0 do status, comandos do
- * BIOS) reflete o que o autor lembra do chip, sem datasheet. Passar neste teste
- * prova que o driver e coerente com o modelo e com a ponte do RTL
- * (usb_regs.vhd), NAO que o chip real se comporta assim. O modelo da ponte
- * segue o RTL (secao 2 do doc da ponte): leitura de porta so pede o acesso e o
- * dado fica em RDATA; pedido com BUSY ligado e descartado e liga ERROR.
- */
+// SPDX-License-Identifier: Apache-2.0
+// Teste do driver USB no computador, contra um MODELO escrito junto com o
+// driver.
+//
+// SUPOSICAO: o modelo do CY7C67200 abaixo (portas HPI, ponteiro com
+// autoincremento, mailbox, flag de mailbox no bit 0 do status, comandos do
+// BIOS) reflete o que o autor lembra do chip, sem datasheet. Passar neste teste
+// prova que o driver e coerente com o modelo e com a ponte do RTL
+// (usb_regs.vhd), NAO que o chip real se comporta assim. O modelo da ponte
+// segue o RTL (secao 2 do doc da ponte): leitura de porta so pede o acesso e o
+// dado fica em RDATA; pedido com BUSY ligado e descartado e liga ERROR.
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "rv32_usb.h"
 
+// Endereço base da ponte USB no modelo de teste.
 static constexpr uint32_t kBase = 0x40000000u;
+// Tamanho da memória do chip modelado, em palavras de 16 bits.
 static constexpr int kMemWords = 0x8000;
 
-/* Perfil que o modelo implementa (os mesmos valores de rv32_usb_unverified.c).
- */
+// Perfil que o modelo implementa (os mesmos valores de rv32_usb_unverified.c).
 static constexpr Rv32UsbProfile kModelProfile = {
     .mailbox_in_flag = 0x0001,
     .param_address = 0x0144,
@@ -33,8 +33,10 @@ static constexpr Rv32UsbProfile kModelProfile = {
     .cmd_call_code = 0xCE04,
 };
 
+// Estado do modelo: registradores da ponte e memória, ponteiro, mailbox e
+// BIOS do chip, com chaves para injetar falhas.
 static struct {
-    /* ponte */
+    // ponte
     uint32_t ctrl, irq_mask, timing, rdata;
     bool error;
     unsigned busy_left;
@@ -42,7 +44,7 @@ static struct {
     bool force_error_next;
     unsigned accesses;
     unsigned discarded;
-    /* chip */
+    // chip
     uint16_t mem[kMemWords];
     uint16_t ctrl_regs[16];
     uint16_t ptr;
@@ -58,12 +60,16 @@ static struct {
     unsigned last_status_flags;
 } m;
 
+// Zera o modelo e fixa o estado inicial: reset do chip ligado e 2 leituras de
+// BUSY por acesso.
 static void ModelReset(void) {
     memset(&m, 0, sizeof(m));
     m.ctrl = 1;
     m.busy_per_access = 2;
 }
 
+// Executa um comando LCP do BIOS modelado: prepara a resposta no mailbox e
+// aplica o efeito do comando sobre os parâmetros.
 static void BiosCommand(uint16_t cmd) {
     const uint16_t* p = &m.mem[kModelProfile.param_address / 2];
 
@@ -90,6 +96,7 @@ static void BiosCommand(uint16_t cmd) {
     }
 }
 
+// Lê uma porta HPI do chip modelado, com auto-incremento na porta DATA.
 static uint16_t ChipRead(unsigned port) {
     switch (port) {
         case kRv32UsbPortData: {
@@ -113,6 +120,7 @@ static uint16_t ChipRead(unsigned port) {
     }
 }
 
+// Escreve uma porta HPI do chip modelado, com auto-incremento na porta DATA.
 static void ChipWrite(unsigned port, uint16_t value) {
     switch (port) {
         case kRv32UsbPortData:
@@ -131,6 +139,8 @@ static void ChipWrite(unsigned port, uint16_t value) {
     }
 }
 
+// Gancho de leitura de MMIO do driver: modela a ponte, que descarta acessos
+// com BUSY ligado e guarda o dado lido em RDATA.
 uint32_t Rv32UsbHookRead(uintptr_t address) {
     unsigned word = (unsigned)((address - kBase) / 4u);
 
@@ -175,6 +185,8 @@ uint32_t Rv32UsbHookRead(uintptr_t address) {
     }
 }
 
+// Gancho de escrita de MMIO do driver: modela os registradores da ponte e as
+// portas do chip.
 void Rv32UsbHookWrite(uintptr_t address, uint32_t value) {
     unsigned word = (unsigned)((address - kBase) / 4u);
 
@@ -211,15 +223,19 @@ void Rv32UsbHookWrite(uintptr_t address, uint32_t value) {
     }
 }
 
+// Registro de cada atraso pedido por ChipReset: estado do CTRL e duração.
 static unsigned reset_log[4];
+// Quantidade de atrasos pedidos por ChipReset.
 static unsigned reset_calls;
 
+// Atraso falso que só registra o estado do CTRL e a duração pedida.
 static void FakeDelay(void* context, uint32_t microseconds) {
     (void)context;
     assert(reset_calls < 4);
     reset_log[reset_calls++] = (unsigned)(m.ctrl | (microseconds << 4));
 }
 
+// Reinicia o modelo e devolve uma alça válida para ele.
 static Rv32Usb Make(void) {
     ModelReset();
 
@@ -230,6 +246,7 @@ static Rv32Usb Make(void) {
     return usb;
 }
 
+// Confere a validação da alça e que alças inválidas são recusadas.
 static void TestHandle(void) {
     assert(!Rv32UsbValid(Rv32UsbNew(0, 8)));
     assert(!Rv32UsbValid(Rv32UsbNew(3, 8)));
@@ -243,6 +260,7 @@ static void TestHandle(void) {
            kRv32UsbEInvalid);
 }
 
+// Confere o teste de fumaça: status da HPI e leitura de uma palavra.
 static void TestSmoke(void) {
     Rv32Usb usb = Make();
     uint16_t status = 0xffff;
@@ -256,6 +274,7 @@ static void TestSmoke(void) {
     assert(Rv32UsbSmoke(usb, 0x21, &status, &word) == kRv32UsbEInvalid);
 }
 
+// Confere leitura e escrita de palavras com auto-incremento do ponteiro.
 static void TestWordsAutoincrement(void) {
     Rv32Usb usb = Make();
     const uint16_t src[5] = {0xA001, 0xA002, 0xA003, 0xA004, 0xA005};
@@ -275,28 +294,30 @@ static void TestWordsAutoincrement(void) {
     assert(m.discarded == 0);
 }
 
+// Confere o tempo esgotado do BUSY e o tratamento do bit ERROR da ponte.
 static void TestBridgeErrors(void) {
     Rv32Usb usb = Make();
     uint16_t v = 0;
 
-    /* BUSY dura mais que o orcamento: tempo esgotado, sem pedido descartado. */
+    // BUSY dura mais que o orcamento: tempo esgotado, sem pedido descartado.
     m.busy_per_access = 1000;
     assert(Rv32UsbPortWrite(usb, kRv32UsbPortAddress, 0) ==
            kRv32UsbEBusyTimeout);
     assert(Rv32UsbPortRead(usb, kRv32UsbPortData, &v) == kRv32UsbEBusyTimeout);
 
-    /* ERROR depois do acesso vira E_BRIDGE e e limpo. */
+    // ERROR depois do acesso vira E_BRIDGE e e limpo.
     usb = Make();
     m.force_error_next = true;
     assert(Rv32UsbPortWrite(usb, kRv32UsbPortAddress, 0) == kRv32UsbEBridge);
     assert(!m.error);
     assert(Rv32UsbPortWrite(usb, kRv32UsbPortAddress, 0) == kRv32UsbOk);
 
-    /* ERROR antigo e limpo na entrada e nao contamina o acesso seguinte. */
+    // ERROR antigo e limpo na entrada e nao contamina o acesso seguinte.
     m.error = true;
     assert(Rv32UsbPortRead(usb, kRv32UsbPortStatus, &v) == kRv32UsbOk);
 }
 
+// Confere os registradores da ponte: tempos, máscara de IRQ e reset do chip.
 static void TestRegisters(void) {
     Rv32Usb usb = Make();
 
@@ -318,6 +339,8 @@ static void TestRegisters(void) {
     assert(Rv32UsbChipReset(usb, nullptr, nullptr, 1, 1) == kRv32UsbEInvalid);
 }
 
+// Confere a carga de código, os comandos LCP, ACK e NAK, BIOS mudo e perfil
+// vazio.
 static void TestLoadAndLcp(void) {
     Rv32Usb usb = Make();
     const Rv32UsbProfile p = Rv32UsbProfileUnverified();
@@ -342,7 +365,7 @@ static void TestLoadAndLcp(void) {
     assert(Rv32UsbReadCtrlReg(usb, &p, 5, &v) == kRv32UsbOk);
     assert(v == 0xBEEF);
 
-    /* Sem esperar o ACK, a resposta fica no mailbox. */
+    // Sem esperar o ACK, a resposta fica no mailbox.
     m.mbx_full = false;
     assert(Rv32UsbRunCode(usb, &p, 0x0600, false) == kRv32UsbOk);
     assert(m.mbx_full);
@@ -356,7 +379,7 @@ static void TestLoadAndLcp(void) {
     assert(Rv32UsbRunCode(usb, &p, 0x0400, true) == kRv32UsbEMailboxTimeout);
     m.bios_silent = false;
 
-    /* Perfil vazio: nada e inventado, tudo recusa. */
+    // Perfil vazio: nada e inventado, tudo recusa.
     const Rv32UsbProfile empty = {0};
 
     assert(Rv32UsbRunCode(usb, &empty, 0x0400, true) == kRv32UsbEInvalid);
@@ -365,6 +388,8 @@ static void TestLoadAndLcp(void) {
     assert(m.discarded == 0);
 }
 
+// Roda os testes do driver USB contra o modelo; qualquer falha aborta por
+// assert.
 int main(void) {
     TestHandle();
     TestSmoke();

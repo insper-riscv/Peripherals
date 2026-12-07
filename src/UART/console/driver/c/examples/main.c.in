@@ -1,8 +1,9 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_drivers.h"
 
+// Exemplo da UART: envia uma mensagem com sondagem limitada.
 int main(void) {
     Rv32Uart uart = Rv32UartPlatformNew(kRv32UartDefaultInstance);
     static const uint8_t message[] = "UART example: PASS\n";
@@ -11,7 +12,8 @@ int main(void) {
         return 1;
     }
 
-    /* Bounded polling: a missing host or full queue cannot hang the program. */
+    // Sondagem limitada: sem hospedeiro ou com a fila cheia, o programa não
+    // trava.
     size_t sent = Rv32UartWrite(uart, message, sizeof(message) - 1, 4096);
 
     if (sent != sizeof(message) - 1) {

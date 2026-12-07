@@ -1,8 +1,10 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_adc.h"
 
+// Exemplo do driver de ADC: cria a alça e confere o resultado. Devolve 0 em
+// sucesso e um código diferente de zero na primeira falha.
 int main(void) {
     Rv32Adc device = Rv32AdcNew(0);
 

@@ -1,11 +1,14 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_drivers.h"
 
+// Exemplo do driver do PLIC: configura a prioridade e o limiar da fonte e
+// confere o resultado. Devolve 0 em sucesso e um código diferente de zero na
+// primeira falha.
 int main(void) {
     Rv32Plic plic = Rv32PlicPlatformNew();
-    size_t source = @SOURCE @;
+    size_t source = @SOURCE@;
 
     if (!Rv32PlicValid(plic)) {
         return 1;
@@ -23,8 +26,8 @@ int main(void) {
         return 4;
     }
 
-    /* Observe pending without consuming it. Claim/complete needs an IRQ source.
-     */
+    // Observa a pendência sem consumi-la. Claim e complete exigem uma fonte
+    // de IRQ real.
     (void)Rv32PlicPending(plic, source);
 
     if (!Rv32PlicEnable(plic, source, false)) {

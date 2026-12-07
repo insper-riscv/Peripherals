@@ -1,8 +1,10 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
 #include "rv32_sd_spi.h"
 
+// Exemplo mínimo: constrói a instância 0 de o SD por SPI e confere que é
+// válida.
 int main(void) {
     Rv32SdSpi device = Rv32SdSpiNew(0);
 

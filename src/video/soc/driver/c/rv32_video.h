@@ -1,62 +1,73 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
+// Driver C23 do framebuffer de vídeo. Os endereços das instâncias vêm do
+// mapa da plataforma.
 #ifndef RV32_VIDEO_H
 #define RV32_VIDEO_H
 
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with Rv32VideoNew; fields are driver implementation state. */
+// Alça do framebuffer de vídeo. Construa com Rv32VideoNew; os campos são estado
+// interno do driver.
 typedef struct {
     uintptr_t base;
     uint32_t framebuffer_offset;
     uint32_t window_bytes;
 } Rv32Video;
 
-/* Instance is a zero-based platform instance, never an MMIO address.
- * Construction performs no MMIO and does not reset or enable hardware. */
+// Cria a alça da instância de plataforma `instance`, um índice a partir
+// de zero e nunca um endereço MMIO. Não faz acesso MMIO nem reseta ou
+// habilita o hardware. Instância inexistente ou inválida devolve uma
+// alça inválida.
 Rv32Video Rv32VideoNew(size_t instance);
+// Informa se a alça tem base alinhada e janela de registradores que
+// cabe no espaço de endereços.
 bool Rv32VideoValid(Rv32Video device);
+// Número de instâncias que a plataforma declara.
 size_t Rv32VideoInstanceCount(void);
 
-/* Enable the framebuffer display; mode timing comes from the hardware profile.
- */
+// Habilita a exibição do framebuffer. A temporização do modo vem do perfil
+// do hardware.
 void Rv32VideoEnable(Rv32Video device, bool enabled);
 
-/* Current synchronized vertical-sync level. */
+// Nível sincronizado atual do sinal de sincronismo vertical.
 bool Rv32VideoVerticalSync(Rv32Video device);
 
-/* Current synchronized vertical-blank interval. */
+// Informa se o intervalo de apagamento vertical sincronizado está
+// ativo.
 bool Rv32VideoVerticalBlank(Rv32Video device);
 
-/* Frame counter increments at the start of vertical blanking. */
+// Contador de quadros, incrementado no início do apagamento vertical.
 uint32_t Rv32VideoFrameCount(Rv32Video device);
 
-/* Immutable framebuffer width. */
+// Largura do framebuffer, imutável.
 uint16_t Rv32VideoWidth(Rv32Video device);
 
-/* Immutable framebuffer height. */
+// Altura do framebuffer, imutável.
 uint16_t Rv32VideoHeight(Rv32Video device);
 
-/* Framebuffer storage bits per pixel. */
+// Bits de armazenamento por pixel do framebuffer.
 uint8_t Rv32VideoPixelBits(Rv32Video device);
 
-/* Stored bits per color channel. */
+// Bits armazenados por canal de cor.
 uint8_t Rv32VideoChannelBits(Rv32Video device);
 
-/* Whether this hardware provides an indexed palette. */
+// Informa se este hardware tem paleta indexada.
 bool Rv32VideoIndexed(Rv32Video device);
 
-/* Frame capacity checked against both immutable geometry and the platform
- * window. */
+// Capacidade do quadro em palavras, conferida contra a geometria
+// imutável e contra a janela da plataforma. Devolve 0 se a geometria
+// é inválida ou não cabe na janela.
 size_t Rv32VideoWordCount(Rv32Video device);
 
-/* Write one numbered framebuffer word; never read back write-only framebuffer
- * memory.
- */
+// Escreve a palavra `index` do framebuffer. Nunca lê de volta, porque
+// a memória do framebuffer é só de escrita. Devolve falso se o índice
+// está fora do quadro.
 bool Rv32VideoWriteWord(Rv32Video device, size_t index, uint32_t value);
 
-/* Write a palette entry using eight-bit RGB components scaled to the hardware
- * channel width. */
+// Escreve uma entrada da paleta com componentes RGB de oito bits,
+// escalados para a largura de canal do hardware. Devolve falso se
+// o hardware não é indexado.
 bool Rv32VideoPaletteWrite(Rv32Video device, uint8_t index, uint8_t red,
                            uint8_t green, uint8_t blue);
 

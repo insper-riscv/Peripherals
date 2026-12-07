@@ -1,6 +1,8 @@
-/* SPDX-License-Identifier: Apache-2.0
- * Independent bus-side models for FIFO/read-clear/W1C/pointer behavior.
- * RTL entity tests separately verify the real devices and pin protocols. */
+// SPDX-License-Identifier: Apache-2.0
+// Modelos independentes do lado do barramento para o comportamento de FIFO,
+// leitura que limpa, W1C e ponteiros.
+// Os testes de entidades RTL verificam à parte os dispositivos reais e os
+// protocolos dos pinos.
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -25,6 +27,8 @@
 #include "rv32_video.h"
 #include "rv32_wifi.h"
 
+// Índices dos blocos de registradores simulados, um por periférico, e o
+// tamanho de cada bloco em palavras.
 enum : uint32_t {
     kSlotSpi = 0,
     kSlotSdSpi = 1,
@@ -48,17 +52,28 @@ enum : uint32_t {
     kWords = 65536
 };
 
+// Registradores simulados de cada periférico, indexados por slot e palavra.
 static uint32_t registers[kSlotCount][kWords];
+// Buffer de dados do cartão SD simulado, de 128 palavras.
 static uint32_t sd_buffer[128];
+// Palavras enviadas ao transmissor Ethernet simulado.
 static uint32_t eth_sent[8];
+// Palavras que o receptor Ethernet simulado entrega na leitura.
 static uint32_t eth_received[2] = {0x04030201u, 0x08070605u};
+// Quantas palavras já foram enviadas ao Ethernet simulado.
 static size_t eth_sent_count;
+// Posição da próxima palavra a entregar pelo Ethernet simulado.
 static size_t eth_received_index;
+// Contagem de leituras de MMIO feitas pelos drivers.
 static size_t reads;
+// Contagem de escritas de MMIO feitas pelos drivers.
 static size_t writes;
+// Endereço da última escrita de MMIO.
 static uintptr_t last_address;
+// Valor da última escrita de MMIO.
 static uint32_t last_value;
 
+// Converte um endereço de MMIO no índice do periférico simulado.
 static size_t SlotOf(uintptr_t address) {
     assert(address >= 0x10000000u);
 
@@ -69,6 +84,7 @@ static size_t SlotOf(uintptr_t address) {
     return slot;
 }
 
+// Converte um endereço de MMIO no índice da palavra dentro do bloco.
 static size_t WordOf(uintptr_t address) {
     assert(address % 4u == 0);
 
@@ -79,11 +95,18 @@ static size_t WordOf(uintptr_t address) {
     return word;
 }
 
+// Gancho de leitura de 32 bits, chamado pelos drivers com RV32_MMIO_TEST; este
+// teste o implementa como modelo do lado do barramento.
 uint32_t Rv32MmioRead32(uintptr_t address);
+// Gancho de escrita de 32 bits, implementado como modelo do lado do barramento.
 void Rv32MmioWrite32(uintptr_t address, uint32_t value);
+// Gancho de escrita de 8 bits, que nenhum driver deve usar.
 void Rv32MmioWrite8(uintptr_t address, uint8_t value);
+// Gancho de escrita de 16 bits, que nenhum driver deve usar.
 void Rv32MmioWrite16(uintptr_t address, uint16_t value);
 
+// Leitura de 32 bits do modelo, com os efeitos colaterais de leitura que
+// limpam eventos, avançam ponteiros e consomem filas.
 uint32_t Rv32MmioRead32(uintptr_t address) {
     size_t slot = SlotOf(address);
     size_t word = WordOf(address);
@@ -92,7 +115,7 @@ uint32_t Rv32MmioRead32(uintptr_t address) {
     reads++;
 
     if (slot == kSlotVideo || slot == kSlotHdmi) {
-        assert(word < 512); /* Framebuffers and palettes are write-only. */
+        assert(word < 512);  // Framebuffers e paletas são só de escrita.
     }
 
     if (slot == kSlotMouse && word < 3) {
@@ -132,6 +155,8 @@ uint32_t Rv32MmioRead32(uintptr_t address) {
     return value;
 }
 
+// Escrita de 32 bits do modelo, com os bits W1C, o buffer do SD e a fila de
+// transmissão do Ethernet.
 void Rv32MmioWrite32(uintptr_t address, uint32_t value) {
     size_t slot = SlotOf(address);
     size_t word = WordOf(address);
@@ -170,18 +195,22 @@ void Rv32MmioWrite32(uintptr_t address, uint32_t value) {
     }
 }
 
+// Escrita de 8 bits: nenhum driver deve fazê-la, então o modelo aborta.
 void Rv32MmioWrite8(uintptr_t address, uint8_t value) {
     (void)address;
     (void)value;
-    assert(false); /* These APIs never invent partial writes. */
+    assert(false);  // Estas APIs nunca inventam escritas parciais.
 }
 
+// Escrita de 16 bits: nenhum driver deve fazê-la, então o modelo aborta.
 void Rv32MmioWrite16(uintptr_t address, uint16_t value) {
     (void)address;
     (void)value;
     assert(false);
 }
 
+// Confere que os construtores aceitam o índice zero, rejeitam o inválido e
+// não fazem acesso de MMIO.
 static void Constructors(void) {
     assert(Rv32SpiValid(Rv32SpiNew(0)));
     assert(!Rv32SpiValid(Rv32SpiNew(SIZE_MAX)));
@@ -220,6 +249,8 @@ static void Constructors(void) {
     assert(reads == 0 && writes == 0);
 }
 
+// Confere as filas seriais (SPI, teclado, SD SPI): prontidão, leitura,
+// configuração e eventos.
 static void SerialQueues(void) {
     Rv32Spi spi = Rv32SpiNew(0);
     uint32_t value = 99;
@@ -264,13 +295,14 @@ static void SerialQueues(void) {
     assert(last_value == 0xFF);
 }
 
+// Confere os comandos do I2C: início, escrita, leitura com parada e eventos.
 static void I2cCommands(void) {
     Rv32I2c i2c = Rv32I2cNew(0);
 
     assert(!Rv32I2cStartWrite(i2c, 0xA0));
     Rv32I2cEnable(i2c, true);
-    assert(!Rv32I2cCommand(i2c, 13, 0)); /* READ and WRITE together. */
-    assert(!Rv32I2cWriteByte(i2c, 1));   /* No open transaction. */
+    assert(!Rv32I2cCommand(i2c, 13, 0));  // READ e WRITE juntos.
+    assert(!Rv32I2cWriteByte(i2c, 1));    // Sem transação aberta.
     assert(!Rv32I2cSetDivider(i2c, 1));
     assert(Rv32I2cSetDivider(i2c, 99));
     assert(Rv32I2cStartWrite(i2c, 0xA0));
@@ -286,6 +318,7 @@ static void I2cCommands(void) {
     assert(registers[kSlotI2c][5] == 3);
 }
 
+// Confere amostras e eventos: ADC, IR, mouse e acelerômetro.
 static void SamplesAndEvents(void) {
     Rv32Adc external = Rv32AdcNew(0);
     Rv32Adc max10 = Rv32AdcNew(1);
@@ -332,6 +365,7 @@ static void SamplesAndEvents(void) {
     assert((registers[kSlotAdxl345][4] & 12u) == 12u);
 }
 
+// Confere os buffers de bloco e de quadro: SD, TV e MIPI.
 static void FrameAndBlockBuffers(void) {
     Rv32Sd sd = Rv32SdNew(0);
     uint32_t words[2] = {0x12345678, 0};
@@ -364,6 +398,7 @@ static void FrameAndBlockBuffers(void) {
     assert(!Rv32MipiConfigure(mipi, 0x2A, 1));
 }
 
+// Confere framebuffer e saídas: vídeo, HDMI, LCD, áudio e Wi-Fi.
 static void FramebufferAndOutput(void) {
     Rv32Video video = Rv32VideoNew(0);
     Rv32Hdmi hdmi = Rv32HdmiNew(0);
@@ -414,6 +449,7 @@ static void FramebufferAndOutput(void) {
     assert(registers[kSlotWifi][16] == 0xA5);
 }
 
+// Confere o envio e o recebimento de quadros Ethernet, o MAC e o MDIO.
 static void EthernetFrames(void) {
     Rv32Eth eth = Rv32EthNew(0);
     const uint8_t mac[6] = {2, 3, 4, 5, 6, 7};
@@ -443,6 +479,8 @@ static void EthernetFrames(void) {
     assert(registers[kSlotEth][12] == (3u | (16u << 5) | (1u << 10)));
 }
 
+// Roda os contratos de barramento dos periféricos novos; falha aborta por
+// assert.
 int main(void) {
     Constructors();
     SerialQueues();
