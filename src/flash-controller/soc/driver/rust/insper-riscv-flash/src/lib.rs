@@ -1,14 +1,20 @@
-//! Platform-selected FLASH. No heap, raw addresses or register offsets.
-//! Handles are not Send/Sync. Serialize configuration, including interrupt handlers.
+//! FLASH escolhida pela plataforma, sem heap, endereços brutos nem deslocamentos de registradores.
+//!
+//! Os handles não são `Send` nem `Sync`. A configuração, inclusive dos tratadores de interrupção,
+//! deve ser serializada por quem usa o crate.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_flash_sys as sys;
 
+/// Erro das operações da FLASH.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// A plataforma ou o perfil selecionado não possui a FLASH.
     Unavailable,
+    /// O índice da palavra está fora do buffer de página.
     InvalidWord,
+    /// A FLASH está ocupada; a operação pode ser repetida quando ela terminar.
     Busy,
 }
 
@@ -23,20 +29,29 @@ impl fmt::Display for Error {
 }
 impl core::error::Error for Error {}
 
+/// Handle do controlador de FLASH da plataforma.
 #[derive(Debug)]
 pub struct Flash {
+    /// Descritor validado pelo construtor, usado em toda chamada ao driver em C.
     inner: sys::Rv32Flash,
+    /// Marcador que torna o handle `!Send` e `!Sync`.
     _single_thread: PhantomData<*mut ()>,
 }
 
+/// Comando que a FLASH aceita.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Command {
+    /// Apaga um setor.
     EraseSector,
+    /// Programa uma página com o conteúdo do buffer.
     ProgramPage,
+    /// Protege um setor contra escrita.
     ProtectSector,
+    /// Remove a proteção de um setor.
     UnprotectSector,
 }
 impl Command {
+    /// Converte o comando para a constante do driver em C.
     fn raw(self) -> sys::Rv32FlashCommand {
         match self {
             Self::EraseSector => sys::kRv32FlashEraseSector,
@@ -48,7 +63,12 @@ impl Command {
 }
 
 impl Flash {
-    /// Construct using generated platform metadata; does not reset the hardware.
+    /// Constrói o handle com os metadados gerados da plataforma, sem reiniciar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver a FLASH.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -58,7 +78,10 @@ impl Flash {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
+        // SAFETY: a função em C só lê os metadados constantes da plataforma e devolve um
+        // descritor por valor, sem acessar ponteiros do chamador.
         let inner = unsafe { sys::Rv32FlashPlatformNew() };
+        // SAFETY: `inner` acabou de ser produzido por `Rv32FlashPlatformNew` e é só lido.
         if !unsafe { sys::Rv32FlashValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -67,7 +90,8 @@ impl Flash {
             _single_thread: PhantomData,
         })
     }
-    /// Return the generated flash programming page size.
+    /// Devolve o tamanho da página de programação da FLASH, vindo dos metadados gerados.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -79,7 +103,8 @@ impl Flash {
     pub fn page_bytes(&self) -> usize {
         self.inner.page_bytes
     }
-    /// Check whether an operation is in progress.
+    /// Verifica se há uma operação em andamento.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -89,9 +114,12 @@ impl Flash {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32FlashBusy(self.inner) }
     }
-    /// Check the hardware refused-operation flag.
+    /// Verifica o sinalizador de operação recusada pelo hardware.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -101,9 +129,16 @@ impl Flash {
     /// # }
     /// ```
     pub fn refused(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32FlashRefused(self.inner) }
     }
-    /// Validate a page-buffer index once. Acquiring the handle does not write flash.
+    /// Valida uma vez o índice do buffer de página. Obter o handle não escreve na FLASH.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidWord`] se o índice estiver fora da página.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -116,7 +151,13 @@ impl Flash {
     pub fn buffer_word(&mut self, index: usize) -> Result<BufferWord<'_>, Error> {
         BufferWord::new(self, index)
     }
-    /// Submit a flash command, not wait for completion. Offset is within flash, not MMIO. Erase/program must execute outside that flash.
+    /// Envia um comando à FLASH sem esperar a conclusão. O deslocamento é dentro da FLASH, não
+    /// no MMIO. Apagar e programar devem ser executados fora dessa FLASH.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Busy`] se a FLASH não puder aceitar o comando agora.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -126,13 +167,16 @@ impl Flash {
     /// # }
     /// ```
     pub fn submit(&mut self, command: Command, byte_offset: u32) -> Result<(), Error> {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor, `command.raw()` é
+        // uma constante de comando do driver e o `&mut self` serializa o acesso aos registradores.
         if unsafe { sys::Rv32FlashSubmit(self.inner, command.raw(), byte_offset) } {
             Ok(())
         } else {
             Err(Error::Busy)
         }
     }
-    /// Configure completion/refusal event generation.
+    /// Configura a geração de eventos de conclusão e de recusa.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -142,9 +186,12 @@ impl Flash {
     /// # }
     /// ```
     pub fn configure_interrupts(&mut self, done: bool, refused: bool) {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // evita configurações concorrentes pelo mesmo handle.
         unsafe { sys::Rv32FlashIrqConfigure(self.inner, done, refused) };
     }
-    /// Acknowledge selected events using the flash W1C protocol.
+    /// Confirma os eventos selecionados pelo protocolo W1C da FLASH.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -154,9 +201,12 @@ impl Flash {
     /// # }
     /// ```
     pub fn acknowledge_interrupts(&mut self, done: bool, refused: bool) {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32FlashIrqAcknowledge(self.inner, done, refused) };
     }
-    /// Read pending events without clearing them.
+    /// Lê os eventos pendentes sem limpá-los.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error, Command};
     /// # fn example() -> Result<(), Error> {
@@ -166,20 +216,29 @@ impl Flash {
     /// # }
     /// ```
     pub fn pending_interrupts(&mut self) -> (bool, bool) {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e a leitura dos
+        // eventos pendentes não os limpa.
         let pending = unsafe { sys::Rv32FlashIrqPending(self.inner) };
         (pending & 1 != 0, pending & 2 != 0)
     }
 }
 
-/// A validated word slot borrowing its flash controller. No raw MMIO is exposed.
+/// Posição de palavra validada que empresta o controlador de FLASH. Nenhum MMIO bruto é exposto.
 #[derive(Debug)]
 pub struct BufferWord<'a> {
+    /// Controlador emprestado de forma exclusiva enquanto a posição existir.
     flash: &'a mut Flash,
+    /// Índice já conferido contra o tamanho da página.
     index: usize,
 }
 
 impl<'a> BufferWord<'a> {
-    /// Validate an index, measured in 32-bit words within the programming page.
+    /// Valida um índice, medido em palavras de 32 bits dentro da página de programação.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidWord`] se o índice estiver fora da página.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, BufferWord, Error};
     /// # fn example() -> Result<(), Error> {
@@ -195,7 +254,8 @@ impl<'a> BufferWord<'a> {
         Ok(Self { flash, index })
     }
 
-    /// Return the validated word index.
+    /// Devolve o índice de palavra já validado.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error};
     /// # fn example() -> Result<(), Error> {
@@ -208,8 +268,13 @@ impl<'a> BufferWord<'a> {
         self.index
     }
 
-    /// Fill this buffer slot. Busy is a runtime state and can be retried.
-    /// Fill every page word before submitting ProgramPage.
+    /// Preenche esta posição do buffer. Ocupada é um estado de execução e pode ser repetido.
+    /// Preencha todas as palavras da página antes de enviar `ProgramPage`.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Busy`] se a FLASH estiver ocupada.
+    ///
     /// ```no_run
     /// use insper_riscv_flash::{Flash, Error};
     /// # fn example() -> Result<(), Error> {
@@ -220,6 +285,8 @@ impl<'a> BufferWord<'a> {
     /// # }
     /// ```
     pub fn write(&mut self, value: u32) -> Result<(), Error> {
+        // SAFETY: o descritor em `self.flash.inner` foi validado no construtor e `self.index`
+        // foi conferido contra o tamanho da página em `new`.
         if unsafe { sys::Rv32FlashBufferWord(self.flash.inner, self.index, value) } {
             Ok(())
         } else {
@@ -240,6 +307,8 @@ mod tests {
     fn ffi_registers_boundaries_and_side_effect_contracts() {
         let mut words = [0_u32; 7];
         let mut flash = Flash {
+            // SAFETY: `words` tem 7 palavras, o bastante para os registradores que o driver
+            // acessa, e vive até o fim do teste, depois de todos os usos do descritor.
             inner: unsafe { sys::Rv32FlashNew(words.as_mut_ptr() as usize, 256) },
             _single_thread: PhantomData,
         };
@@ -258,7 +327,7 @@ mod tests {
         let mut word = flash.buffer_word(0).unwrap();
         assert_eq!(word.index(), 0);
         assert_eq!(word.write(0), Err(Error::Busy));
-        // The same valid word becomes writable when hardware clears busy.
+        // A mesma palavra válida volta a aceitar escrita quando o hardware limpa o ocupado.
         words[2] = 0;
         word.write(99).unwrap();
         assert_eq!(words[4], 99);

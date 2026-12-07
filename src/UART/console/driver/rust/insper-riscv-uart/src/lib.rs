@@ -1,12 +1,16 @@
-//! Platform-selected UART. No heap, raw addresses or register offsets.
-//! Handles are not Send/Sync. Serialize configuration, including interrupt handlers.
+//! UART escolhida pela plataforma, sem heap, endereços brutos nem deslocamentos de registradores.
+//!
+//! Os handles não são `Send` nem `Sync`. A configuração, inclusive dos tratadores de interrupção,
+//! deve ser serializada por quem usa o crate.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_uart_sys as sys;
 
+/// Erro ao obter a UART da plataforma.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// A plataforma ou o perfil selecionado não possui a UART pedida.
     Unavailable,
 }
 
@@ -19,21 +23,33 @@ impl fmt::Display for Error {
 }
 impl core::error::Error for Error {}
 
+/// Handle de uma UART da plataforma.
 #[derive(Debug)]
 pub struct Uart {
+    /// Descritor validado pelo construtor, usado em toda chamada ao driver em C.
     inner: sys::Rv32Uart,
+    /// Marcador que torna o handle `!Send` e `!Sync`.
     _single_thread: PhantomData<*mut ()>,
 }
 
+/// Instância de UART que a plataforma pode oferecer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instance {
+    /// UART padrão da plataforma.
     Default,
+    /// UART serial.
     Serial,
+    /// UART acessada pelo JTAG.
     Jtag,
 }
 
 impl Uart {
-    /// Construct using generated platform metadata; does not reset the hardware.
+    /// Constrói o handle com os metadados gerados da plataforma, sem reiniciar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver a UART padrão.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -43,7 +59,10 @@ impl Uart {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
+        // SAFETY: a função em C só lê a constante de instância gerada e devolve um descritor
+        // por valor, sem acessar ponteiros do chamador.
         let inner = unsafe { sys::Rv32UartPlatformNew(sys::kRv32UartDefaultInstance) };
+        // SAFETY: `inner` acabou de ser produzido por `Rv32UartPlatformNew` e é só lido.
         if !unsafe { sys::Rv32UartValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -52,7 +71,12 @@ impl Uart {
             _single_thread: PhantomData,
         })
     }
-    /// Select the serial or JTAG UART without specifying a backend or address.
+    /// Seleciona a UART serial ou a JTAG sem informar backend nem endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver a instância pedida.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -67,7 +91,10 @@ impl Uart {
             Instance::Serial => sys::kRv32UartSerialInstance,
             Instance::Jtag => sys::kRv32UartJtagInstance,
         };
+        // SAFETY: `instance` é uma das constantes de instância geradas pelo bindgen e a função
+        // em C devolve o descritor por valor, sem acessar ponteiros do chamador.
         let inner = unsafe { sys::Rv32UartPlatformNew(instance) };
+        // SAFETY: `inner` acabou de ser produzido por `Rv32UartPlatformNew` e é só lido.
         if !unsafe { sys::Rv32UartValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -76,7 +103,8 @@ impl Uart {
             _single_thread: PhantomData,
         })
     }
-    /// Try one byte without waiting. False means the TX queue was not ready.
+    /// Tenta enviar um byte sem esperar. Falso indica que a fila de transmissão não estava pronta.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -86,9 +114,12 @@ impl Uart {
     /// # }
     /// ```
     pub fn try_write(&mut self, byte: u8) -> bool {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o empréstimo
+        // exclusivo (`&mut self`) serializa o acesso aos registradores.
         unsafe { sys::Rv32UartTryWrite(self.inner, byte) }
     }
-    /// Try reading one byte. None means no input is available.
+    /// Tenta ler um byte. `None` indica que não há entrada disponível.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -99,13 +130,17 @@ impl Uart {
     /// ```
     pub fn try_read(&mut self) -> Option<u8> {
         let mut byte = 0;
+        // SAFETY: o descritor em `self.inner` foi validado no construtor e `&mut byte` é um
+        // ponteiro de saída válido durante a chamada.
         if unsafe { sys::Rv32UartTryRead(self.inner, &mut byte) } {
             Some(byte)
         } else {
             None
         }
     }
-    /// Write with a total status-poll budget, returning the number sent. Budget is not time.
+    /// Escreve com um orçamento total de consultas ao status e devolve quantos bytes foram
+    /// enviados. O orçamento é contado em consultas, não em tempo.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -115,9 +150,13 @@ impl Uart {
     /// # }
     /// ```
     pub fn write(&mut self, bytes: &[u8], poll_budget: usize) -> usize {
+        // SAFETY: o ponteiro e o tamanho vêm do mesmo slice, válido durante o empréstimo, e o
+        // descritor em `self.inner` foi validado no construtor.
         unsafe { sys::Rv32UartWrite(self.inner, bytes.as_ptr(), bytes.len(), poll_budget) }
     }
-    /// Serial waits for the stop bit; JTAG reports an empty host queue. Status reads acknowledge JTAG TX drops.
+    /// Informa se a transmissão terminou. Na serial espera o bit de parada; na JTAG indica fila
+    /// vazia no host. A leitura do status confirma os descartes de transmissão da JTAG.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -127,9 +166,12 @@ impl Uart {
     /// # }
     /// ```
     pub fn tx_idle(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32UartTxIdle(self.inner) }
     }
-    /// Configure event sources; enable the CPU interrupt route separately.
+    /// Configura as fontes de evento. A rota de interrupção da CPU é habilitada à parte.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -139,9 +181,12 @@ impl Uart {
     /// # }
     /// ```
     pub fn configure_interrupts(&mut self, receive: bool, transmit_empty: bool, errors: bool) {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // evita configurações concorrentes pelo mesmo handle.
         unsafe { sys::Rv32UartIrqConfigure(self.inner, receive, transmit_empty, errors) };
     }
-    /// Acknowledge sticky errors (serial W1C; JTAG status read).
+    /// Confirma os erros persistentes (W1C na serial; leitura do status na JTAG).
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -151,9 +196,12 @@ impl Uart {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32UartClearErrors(self.inner) };
     }
-    /// Read status once. JTAG status reads acknowledge dropped TX events.
+    /// Lê o status uma vez. Na JTAG, a leitura confirma os eventos de transmissão descartada.
+    ///
     /// ```no_run
     /// use insper_riscv_uart::{Uart, Error, Instance};
     /// # fn example() -> Result<(), Error> {
@@ -164,22 +212,30 @@ impl Uart {
     /// # }
     /// ```
     pub fn status(&mut self) -> Status {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // serializa o acesso aos registradores.
         let bits = unsafe { sys::Rv32UartStatusRead(self.inner) };
         Status::new(bits, self.inner.backend)
     }
 }
 
-/// Decoded UART status; JTAG status reads acknowledge transmit drops.
+/// Status decodificado da UART. Na JTAG, a leitura confirma as transmissões descartadas.
 #[derive(Clone, Copy, Debug)]
 pub struct Status {
+    /// A fila de transmissão aceita ao menos um byte.
     pub transmit_ready: bool,
+    /// Há ao menos um byte disponível para leitura.
     pub receive_ready: bool,
+    /// Houve transmissão descartada desde a última confirmação.
     pub transmit_dropped: bool,
+    /// Se há host conectado; só é conhecido na JTAG, na serial vale `None`.
     pub host_attached: Option<bool>,
+    /// Houve perda de byte recebido por sobrecarga; só existe na serial.
     pub receive_overrun: bool,
 }
 
 impl Status {
+    /// Decodifica a palavra de status bruta conforme o backend.
     fn new(bits: u32, backend: sys::Rv32UartBackend) -> Self {
         if backend == sys::kRv32UartJtag {
             Self {
@@ -213,6 +269,8 @@ mod tests {
     fn ffi_registers_boundaries_and_side_effect_contracts() {
         let mut words = [0_u32; 4];
         let mut uart = Uart {
+            // SAFETY: `words` tem 4 palavras, igual ao tamanho informado, e vive até o fim do
+            // teste, depois de todos os usos do descritor.
             inner: unsafe {
                 sys::Rv32UartNew(words.as_mut_ptr() as usize, sys::kRv32UartSerial, 4)
             },

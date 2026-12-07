@@ -7,7 +7,7 @@ license = "Apache-2.0"
 description = "Raw no_std bindings to the Insper RISC-V I2C C driver"
 links = "rv32_i2c"
 build = "build.rs"
-# The C sources live in the sibling driver/c directory in this repository.
+# Os fontes em C ficam no diretório irmão driver/c deste repositório.
 publish = false
 
 [build-dependencies]

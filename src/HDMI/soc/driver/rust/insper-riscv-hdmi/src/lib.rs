@@ -1,17 +1,25 @@
-//! Platform-selected HDMI; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! HDMI escolhido pela plataforma; nenhum endereço MMIO é necessário na aplicação.
+//!
+//! A configuração deve ser serializada com os tratadores de interrupção e com os demais usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_hdmi_sys as sys;
 
+/// Erro das operações do HDMI.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// A plataforma não possui a instância pedida.
     Unavailable,
+    /// A operação não é suportada por esta variante do hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas se esgotou.
     Timeout,
+    /// O hardware reportou erro na operação.
     Hardware,
 }
 
@@ -30,14 +38,21 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Handle de uma instância do HDMI da plataforma.
 #[derive(Debug)]
 pub struct Hdmi {
+    /// Descritor validado pelo construtor, usado em toda chamada ao driver em C.
     inner: sys::Rv32Hdmi,
+    /// Marcador que torna o handle `!Send` e `!Sync`.
     _single_thread: PhantomData<*mut ()>,
 }
 
 impl Hdmi {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver o HDMI.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -51,7 +66,11 @@ impl Hdmi {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice a partir de zero, nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existir na plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -62,8 +81,11 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
+        // SAFETY: a função em C só consulta a tabela da plataforma com o índice e devolve um
+        // descritor por valor; um índice inexistente produz um descritor inválido, sem acesso MMIO.
         let inner = unsafe { sys::Rv32HdmiNew(index) };
 
+        // SAFETY: `inner` acabou de ser produzido por `Rv32HdmiNew` e é só lido.
         if !unsafe { sys::Rv32HdmiValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -74,7 +96,7 @@ impl Hdmi {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -85,10 +107,11 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
+        // SAFETY: a função em C não recebe argumentos e só lê a tabela constante da plataforma.
         unsafe { sys::Rv32HdmiInstanceCount() }
     }
 
-    /// Enable the framebuffer display; mode timing comes from the hardware profile.
+    /// Habilita a exibição do framebuffer; a temporização do modo vem do perfil do hardware.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -99,10 +122,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiEnable(self.inner, enabled) };
     }
 
-    /// Current synchronized vertical-sync level.
+    /// Nível sincronizado atual do sincronismo vertical.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -113,10 +138,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn vertical_sync(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiVerticalSync(self.inner) }
     }
 
-    /// Current synchronized vertical-blank interval.
+    /// Intervalo sincronizado atual de apagamento vertical.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -127,10 +154,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn vertical_blank(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiVerticalBlank(self.inner) }
     }
 
-    /// Frame counter increments at the start of vertical blanking.
+    /// Contador de quadros, incrementado no início do apagamento vertical.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -141,10 +170,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn frame_count(&mut self) -> u32 {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiFrameCount(self.inner) }
     }
 
-    /// Immutable framebuffer width.
+    /// Largura imutável do framebuffer.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -155,10 +186,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn width(&mut self) -> u16 {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiWidth(self.inner) }
     }
 
-    /// Immutable framebuffer height.
+    /// Altura imutável do framebuffer.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -169,10 +202,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn height(&mut self) -> u16 {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiHeight(self.inner) }
     }
 
-    /// Framebuffer storage bits per pixel.
+    /// Bits de armazenamento por pixel do framebuffer.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -183,10 +218,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn pixel_bits(&mut self) -> u8 {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiPixelBits(self.inner) }
     }
 
-    /// Stored bits per color channel.
+    /// Bits armazenados por canal de cor.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -197,10 +234,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn channel_bits(&mut self) -> u8 {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiChannelBits(self.inner) }
     }
 
-    /// Whether this hardware provides an indexed palette.
+    /// Informa se este hardware oferece paleta indexada.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -211,10 +250,13 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn indexed(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiIndexed(self.inner) }
     }
 
-    /// Frame capacity checked against both immutable geometry and the platform window.
+    /// Capacidade do quadro em palavras, conferida contra a geometria imutável e a janela da
+    /// plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -225,10 +267,16 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn word_count(&mut self) -> usize {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiWordCount(self.inner) }
     }
 
-    /// Validate one framebuffer position once and borrow its display.
+    /// Valida uma posição do framebuffer uma única vez e empresta o display a ela.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o índice não couber no quadro.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -243,7 +291,11 @@ impl Hdmi {
         FramebufferWord::new(self, index)
     }
 
-    /// Obtain palette operations only for a validated indexed display.
+    /// Obtém as operações de paleta, apenas para um display indexado validado.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unsupported`] se o hardware não tiver paleta indexada utilizável.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -258,7 +310,7 @@ impl Hdmi {
         Palette::new(self)
     }
 
-    /// Read the hardware video mode and sync-polarity information.
+    /// Lê o modo de vídeo do hardware e a informação de polaridade dos sincronismos.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -269,10 +321,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn mode(&mut self) -> u32 {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiMode(self.inner) }
     }
 
-    /// Read the declared mode clock; this is not a measured FPGA clock.
+    /// Lê o clock de modo declarado; não é um clock do FPGA medido.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -283,10 +337,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn pixel_clock_khz(&mut self) -> u32 {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiPixelClockKhz(self.inner) }
     }
 
-    /// External transmitter interrupt, or HPD for direct TMDS.
+    /// Interrupção do transmissor externo, ou HPD no caso de TMDS direto.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -297,10 +353,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn transmitter_interrupt(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiTransmitterInterrupt(self.inner) }
     }
 
-    /// Whether the transmitter initialization sequencer is active.
+    /// Informa se o sequenciador de inicialização do transmissor está ativo.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -311,10 +369,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn initializing(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiInitializing(self.inner) }
     }
 
-    /// Whether the initialization table completed.
+    /// Informa se a tabela de inicialização foi concluída.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -325,10 +385,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn initialized(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiInitialized(self.inner) }
     }
 
-    /// Whether a transmitter table write was not acknowledged.
+    /// Informa se uma escrita da tabela no transmissor não foi reconhecida (NACK).
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -339,10 +401,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn initialization_nack(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiInitializationNack(self.inner) }
     }
 
-    /// Whether this hardware includes a transmitter initialization sequencer.
+    /// Informa se este hardware inclui um sequenciador de inicialização do transmissor.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -353,10 +417,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn has_initialization(&mut self) -> bool {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiHasInitialization(self.inner) }
     }
 
-    /// Enable end-of-frame interrupts.
+    /// Habilita as interrupções de fim de quadro.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -367,10 +433,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiFrameInterrupt(self.inner, enabled) };
     }
 
-    /// Enable external interrupt or hot-plug edge interrupts.
+    /// Habilita a interrupção externa ou as interrupções por borda de hot-plug.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -381,10 +449,12 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn transmitter_irq_enable(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiTransmitterIrqEnable(self.inner, enabled) };
     }
 
-    /// Clear only frame and transmitter edge interrupt events.
+    /// Limpa apenas os eventos de interrupção de quadro e de borda do transmissor.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -395,10 +465,18 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         unsafe { sys::Rv32HdmiClearEvents(self.inner) };
     }
 
-    /// Restart the platform-provided table; direct TMDS has no external transmitter to initialize.
+    /// Reinicia a tabela fornecida pela plataforma; o TMDS direto não tem transmissor externo
+    /// para inicializar.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unsupported`] se o hardware não tiver sequenciador de inicialização e
+    /// [`Error::WouldBlock`] se o sequenciador não puder reiniciar agora.
     ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, Error};
@@ -413,6 +491,8 @@ impl Hdmi {
             return Err(Error::Unsupported);
         }
 
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
         if unsafe { sys::Rv32HdmiRestartInitialization(self.inner) } {
             Ok(())
         } else {
@@ -421,14 +501,21 @@ impl Hdmi {
     }
 }
 
-/// A validated framebuffer word tied to its display.
+/// Palavra do framebuffer validada e atrelada ao seu display.
 pub struct FramebufferWord<'a> {
+    /// Display emprestado de forma exclusiva enquanto a palavra existir.
     device: &'a mut Hdmi,
+    /// Índice já conferido contra a capacidade do quadro.
     index: usize,
 }
 
 impl<'a> FramebufferWord<'a> {
-    /// Validate a numbered word, without exposing the framebuffer offset.
+    /// Valida uma palavra numerada, sem expor o deslocamento no framebuffer.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o índice não couber no quadro.
+    ///
     /// ```no_run
     /// use insper_riscv_hdmi::{Hdmi, FramebufferWord, Error};
     /// # fn example() -> Result<(), Error> {
@@ -446,7 +533,8 @@ impl<'a> FramebufferWord<'a> {
         Ok(Self { device, index })
     }
 
-    /// Write packed pixels; this immutable geometry cannot invalidate the index.
+    /// Escreve pixels empacotados; a geometria imutável impede que o índice se invalide.
+    ///
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_hdmi::Error> {
     /// let mut display = insper_riscv_hdmi::Hdmi::new()?;
@@ -455,17 +543,26 @@ impl<'a> FramebufferWord<'a> {
     /// # }
     /// ```
     pub fn write(&mut self, pixels: u32) {
+        // SAFETY: `self.device.inner` vem de um display validado e `self.index` foi conferido
+        // contra `word_count` em `new`, então a escrita fica dentro da janela do framebuffer.
         unsafe { sys::Rv32HdmiWriteWord(self.device.inner, self.index, pixels) };
     }
 }
 
-/// An indexed palette; direct-color hardware cannot construct this handle.
+/// Paleta indexada; o hardware de cor direta não consegue construir este handle.
 pub struct Palette<'a> {
+    /// Display emprestado de forma exclusiva enquanto a paleta existir.
     device: &'a mut Hdmi,
 }
 
 impl<'a> Palette<'a> {
-    /// Validate palette availability and its immutable channel width once.
+    /// Valida uma única vez a disponibilidade da paleta e a largura imutável do canal.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unsupported`] se o display não for indexado ou se a largura do canal
+    /// estiver fora de 1 a 10 bits.
+    ///
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_hdmi::Error> {
     /// let mut display = insper_riscv_hdmi::Hdmi::new()?;
@@ -481,7 +578,8 @@ impl<'a> Palette<'a> {
         Ok(Self { device })
     }
 
-    /// Set one of 256 entries using RGB components from zero to 255.
+    /// Define uma das 256 entradas usando componentes RGB de zero a 255.
+    ///
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_hdmi::Error> {
     /// let mut display = insper_riscv_hdmi::Hdmi::new()?;
@@ -490,6 +588,8 @@ impl<'a> Palette<'a> {
     /// # }
     /// ```
     pub fn set(&mut self, index: u8, red: u8, green: u8, blue: u8) {
+        // SAFETY: `self.device.inner` vem de um display validado, e `new` confirmou que ele é
+        // indexado com largura de canal válida; `index` é `u8`, sempre dentro das 256 entradas.
         unsafe { sys::Rv32HdmiPaletteWrite(self.device.inner, index, red, green, blue) };
     }
 }
@@ -521,18 +621,24 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
+        // SAFETY: o índice máximo não existe na plataforma; a função em C devolve um descritor
+        // por valor, sem acesso MMIO, e a base é redirecionada logo abaixo.
         let mut inner = unsafe { sys::Rv32HdmiNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.framebuffer_offset = 131072;
         inner.window_bytes = 262144;
+        // SAFETY: `inner` é só lido e sua base aponta para `registers`, que vive até o fim do teste.
         assert!(unsafe { sys::Rv32HdmiValid(inner) });
         let mut device = Hdmi {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.vertical_sync());
+        // SAFETY: o deslocamento 1 está dentro das 64 palavras de `registers`, alinhado e válido
+        // para escrita.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(u32::MAX) };
         assert!(device.vertical_sync());
+        // SAFETY: mesmo ponteiro e mesma justificativa da escrita anterior.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(0) };
         assert!(!device.vertical_sync());
     }
