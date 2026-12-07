@@ -1,4 +1,4 @@
-"""The display with decimal points, active high: 3 digits, one group."""
+"""O display com pontos decimais, ativo em alto: 3 dígitos, um grupo."""
 
 from tests.python.unittests.display import dp_checks as d
 

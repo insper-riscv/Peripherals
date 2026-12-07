@@ -345,7 +345,7 @@ class Image:
         seed : int
             Semente do sorteio.
         """
-        rng = random.Random(seed)  # noqa: S311
+        rng = random.Random(seed)
         self.geometry = geometry
         limit = 256 if geometry.indexed else 1 << 16
         self.pixels = [

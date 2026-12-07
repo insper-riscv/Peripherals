@@ -109,7 +109,7 @@ begin
 
     o_arm <= '0' when state = st_unlock else '1';
 
-    p_packet : process (i_clk) is
+    proc_packet : process (i_clk) is
 
         -- Quantidade de bytes esperados no próximo grupo.
         variable need     : natural range 0 to lanes;
@@ -279,6 +279,6 @@ begin
             end if;
         end if;
 
-    end process p_packet;
+    end process proc_packet;
 
 end architecture rtl;

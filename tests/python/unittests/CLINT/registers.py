@@ -1,4 +1,4 @@
-"""Word addresses of the CLINT registers, shared by its tests."""
+"""Endereços de palavra dos registradores do CLINT nos testes."""
 
 MSIP = 0x0000 // 4
 MTIMECMP_LO = 0x4000 // 4

@@ -24,7 +24,7 @@ The master generates the start, repeated start and stop conditions, sends and re
 | `i_clk`, `i_rst` | input | Clock and synchronous reset, active high |
 | `i_write`, `i_read` | input | Bus write and read strobes |
 | `i_address` | input, 3 bits | Register word address |
-| `i_data_in`, `o_data_out` | input and output, `word_t` | Bus data; the output is zero outside a read |
+| `i_data_in`, `o_data_out` | input and output, `word_st` | Bus data; the output is zero outside a read |
 | `o_irq` | output | Level interrupt |
 | `o_scl_low`, `o_sda_low` | output | Are 1 when the master pulls the line low |
 | `i_scl`, `i_sda` | input | Level read from each pin, synchronized by two flip-flops inside the block |

@@ -1,59 +1,61 @@
-# HDMI driver
+# Driver HDMI
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-hdmi-sys` and a `no_std` safe API in
-`rust/insper-riscv-hdmi`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_hdmi_new(instance)` or `Hdmi::instance(instance)`;
-`Hdmi::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/HDMI`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-hdmi-sys` e uma API segura `no_std` em `rust/insper-riscv-hdmi`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/HDMI/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_hdmi_new(instance)` ou `Hdmi::instance(instance)`; `Hdmi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com a Plataforma
 
-- `rv32_hdmi_enable`: Enable the framebuffer display; mode timing comes from the hardware profile.
-- `rv32_hdmi_vertical_sync`: Current synchronized vertical-sync level.
-- `rv32_hdmi_vertical_blank`: Current synchronized vertical-blank interval.
-- `rv32_hdmi_frame_count`: Frame counter increments at the start of vertical blanking.
-- `rv32_hdmi_width`: Immutable framebuffer width.
-- `rv32_hdmi_height`: Immutable framebuffer height.
-- `rv32_hdmi_pixel_bits`: Framebuffer storage bits per pixel.
-- `rv32_hdmi_channel_bits`: Stored bits per color channel.
-- `rv32_hdmi_indexed`: Whether this hardware provides an indexed palette.
-- `rv32_hdmi_word_count`: Frame capacity checked against both immutable geometry and the platform window.
-- `rv32_hdmi_write_word`: Write one numbered framebuffer word; never read back write-only framebuffer memory.
-- `rv32_hdmi_palette_write`: Write a palette entry using eight-bit RGB components scaled to the hardware channel width.
-- `rv32_hdmi_framebuffer_word`: Validate one framebuffer position once and borrow its display.
-- `rv32_hdmi_palette`: Obtain palette operations only for a validated indexed display.
-- `rv32_hdmi_mode`: Read the hardware video mode and sync-polarity information.
-- `rv32_hdmi_pixel_clock_khz`: Read the declared mode clock; this is not a measured FPGA clock.
-- `rv32_hdmi_transmitter_interrupt`: External transmitter interrupt, or HPD for direct TMDS.
-- `rv32_hdmi_initializing`: Whether the transmitter initialization sequencer is active.
-- `rv32_hdmi_initialized`: Whether the initialization table completed.
-- `rv32_hdmi_initialization_nack`: Whether a transmitter table write was not acknowledged.
-- `rv32_hdmi_has_initialization`: Whether this hardware includes a transmitter initialization sequencer.
-- `rv32_hdmi_frame_interrupt`: Enable end-of-frame interrupts.
-- `rv32_hdmi_transmitter_irq_enable`: Enable external interrupt or hot-plug edge interrupts.
-- `rv32_hdmi_clear_events`: Clear only frame and transmitter edge interrupt events.
-- `rv32_hdmi_restart_initialization`: Restart the platform-provided table; direct TMDS has no external transmitter to initialize.
+O SDK descobre `c/driver.yaml`, associa `kind` (e o `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e de variante em `vendor/HDMI`. Para Rust, adiciona só o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no lugar, porque a regeneração se recusa a sobrescrever edições manuais.
 
-External codec/sensor/transmitter setup remains board/device specific. No undocumented initialization sequence is assumed.
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e depois usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com outros handles e com tratadores de interrupção, porque esses wrappers não oferecem um lock global do sistema nem um despachante de interrupções.
+
+## 5. Projetos de Exemplo
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/HDMI/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidade sem consumir dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_hdmi_enable` | Habilita a exibição do framebuffer; a temporização do modo vem do perfil de hardware. |
+| `rv32_hdmi_vertical_sync` | Nível atual, sincronizado, do sinal de sincronismo vertical. |
+| `rv32_hdmi_vertical_blank` | Intervalo atual, sincronizado, de apagamento vertical. |
+| `rv32_hdmi_frame_count` | Contador de quadros, incrementado no início do apagamento vertical. |
+| `rv32_hdmi_width` | Largura imutável do framebuffer. |
+| `rv32_hdmi_height` | Altura imutável do framebuffer. |
+| `rv32_hdmi_pixel_bits` | Bits de armazenamento por pixel do framebuffer. |
+| `rv32_hdmi_channel_bits` | Bits armazenados por canal de cor. |
+| `rv32_hdmi_indexed` | Indica se este hardware oferece paleta indexada. |
+| `rv32_hdmi_word_count` | Capacidade do quadro, verificada contra a geometria imutável e contra a janela da plataforma. |
+| `rv32_hdmi_write_word` | Escreve uma palavra numerada do framebuffer; nunca lê de volta a memória do framebuffer, que é somente de escrita. |
+| `rv32_hdmi_palette_write` | Escreve uma entrada da paleta com componentes RGB de oito bits, escalados para a largura de canal do hardware. |
+| `rv32_hdmi_framebuffer_word` | Valida uma vez uma posição do framebuffer e empresta o display correspondente. |
+| `rv32_hdmi_palette` | Obtém as operações de paleta somente para um display indexado já validado. |
+| `rv32_hdmi_mode` | Lê o modo de vídeo do hardware e a polaridade dos sincronismos. |
+| `rv32_hdmi_pixel_clock_khz` | Lê o clock de modo declarado; não é um clock medido da FPGA. |
+| `rv32_hdmi_transmitter_interrupt` | Interrupção do transmissor externo, ou HPD no caso de TMDS direto. |
+| `rv32_hdmi_initializing` | Indica se o sequenciador de inicialização do transmissor está ativo. |
+| `rv32_hdmi_initialized` | Indica se a tabela de inicialização foi concluída. |
+| `rv32_hdmi_initialization_nack` | Indica se uma escrita da tabela no transmissor não foi confirmada. |
+| `rv32_hdmi_has_initialization` | Indica se este hardware inclui um sequenciador de inicialização do transmissor. |
+| `rv32_hdmi_frame_interrupt` | Habilita as interrupções de fim de quadro. |
+| `rv32_hdmi_transmitter_irq_enable` | Habilita a interrupção externa ou as interrupções de borda de hot-plug. |
+| `rv32_hdmi_clear_events` | Limpa somente os eventos de interrupção de quadro e de borda do transmissor. |
+| `rv32_hdmi_restart_initialization` | Reinicia a tabela fornecida pela plataforma; TMDS direto não tem transmissor externo a inicializar. |
+
+## 7. Configuração do Dispositivo
+
+A configuração de codec, sensor e transmissor externos continua específica da placa e do dispositivo, e nenhuma sequência de inicialização não documentada é assumida.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

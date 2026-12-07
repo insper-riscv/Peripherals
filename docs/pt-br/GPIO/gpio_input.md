@@ -22,7 +22,7 @@ O bloco é o `gpio_group` com todos os pinos fixos em entrada e sem as portas do
 | Porta | Sentido | Descrição |
 | :--- | :--- | :--- |
 | `i_clk`, `i_rst` | entrada | Clock e reset síncrono, ativo em 1 |
-| `i_data_in`, `o_data_out` | entrada e saída, `word_t` | Dados do barramento; a leitura é combinacional no endereço |
+| `i_data_in`, `o_data_out` | entrada e saída, `word_st` | Dados do barramento; a leitura é combinacional no endereço |
 | `i_address` | entrada, 4 bits | Endereço de palavra dentro do bloco |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura |
 | `o_irq` | saída | Vale 1 enquanto algum pino tem pendência |

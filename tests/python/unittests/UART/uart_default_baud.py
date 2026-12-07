@@ -1,4 +1,4 @@
-"""Timing check for UART's production 50 MHz / 115200-baud defaults."""
+"""Teste de tempo da UART nos padrões de 50 MHz e 115200 baud."""
 
 import cocotb
 from cocotb.triggers import FallingEdge, RisingEdge, Timer, with_timeout
@@ -19,7 +19,7 @@ BITS_LOW = 9
 async def test_default_generics_generate_115200_baud_at_50_mhz(
     dut: UartDut,
 ) -> None:
-    """The default generics send a bit every 1 / 115200 s at 50 MHz."""
+    """Confira que os generics padrão geram 115200 baud a 50 MHz."""
     dut.i_uart_rx.value = 1
     await bus.reset(dut, period_ns=CLOCK_PERIOD_NS)
 
@@ -38,9 +38,9 @@ async def test_default_generics_generate_115200_baud_at_50_mhz(
     await with_timeout(RisingEdge(dut.o_uart_tx), 100, "us")
     stop_ns = float(get_sim_time(unit="ns"))
 
-    # For 0x00, the line remains low for the start bit plus eight zero
-    # data bits, then rises at the beginning of the stop bit: exactly
-    # nine bits.
+    # Para 0x00, a linha fica baixa durante o bit de início mais oito
+    # bits de dados zero e sobe no começo do bit de parada, ou seja,
+    # exatamente nove bits.
     expected_ns = BITS_LOW * NS_PER_SECOND / BAUD_RATE
     measured_ns = stop_ns - start_ns
     check(

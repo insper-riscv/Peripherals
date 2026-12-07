@@ -1,4 +1,4 @@
-"""Speed selection: the SPEED register and the PHY poll."""
+"""Seleção de velocidade: o registrador SPEED e a consulta ao PHY."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -19,16 +19,16 @@ RESERVED = (3 << 14) | reg.PHY_STATUS_LINK | reg.PHY_STATUS_RESOLVED
 
 
 async def master(dut: Dut, answers: dict[str, int], starts: list[int]) -> None:
-    """Play the MDIO master: each start is answered some cycles later.
+    """Faz o papel do mestre MDIO: cada início é respondido depois.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     answers : dict[str, int]
-        The `rdata` the master returns and `no_ack` (0 or 1).
+        O `rdata` que o mestre devolve e `no_ack` (0 ou 1).
     starts : list[int]
-        Receives the register address of each start.
+        Recebe o endereço do registrador de cada início.
     """
     while True:
         await RisingEdge(dut.i_clk)
@@ -47,17 +47,17 @@ async def master(dut: Dut, answers: dict[str, int], starts: list[int]) -> None:
 
 
 async def begin(dut: Dut) -> tuple[dict[str, int], list[int]]:
-    """Start the clock, the master model and the reset.
+    """Inicia o relógio, o modelo do mestre e o reset.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
 
     Returns
     -------
     tuple[dict[str, int], list[int]]
-        The answers of the master and the list of its starts.
+        As respostas do mestre e a lista de seus inícios.
     """
     answers = {"rdata": 0, "no_ack": 0}
     starts: list[int] = []
@@ -77,31 +77,31 @@ async def begin(dut: Dut) -> tuple[dict[str, int], list[int]]:
 
 
 async def active(dut: Dut) -> int:
-    """Return the speed code in use.
+    """Devolve o código de velocidade em uso.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
 
     Returns
     -------
     int
-        0 for 10, 1 for 100 and 2 for 1000 Mbit/s.
+        0 para 10, 1 para 100 e 2 para 1000 Mbit/s.
     """
     await RisingEdge(dut.i_clk)
     return int(dut.o_speed.value)
 
 
 async def write_mode(dut: Dut, mode: int) -> None:
-    """Write the SPEED register.
+    """Escreve o registrador SPEED.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     mode : int
-        Value of the mode field.
+        Valor do campo de modo.
     """
     dut.i_address.value = reg.SPEED
     dut.i_data_in.value = mode
@@ -113,7 +113,7 @@ async def write_mode(dut: Dut, mode: int) -> None:
 
 @cocotb.test()
 async def test_reset_and_forced(dut: Dut) -> None:
-    """Reset is automatic at 1000 Mbit/s; a forced mode wins."""
+    """O reset é automático a 1000 Mbit/s; um modo forçado prevalece."""
     await begin(dut)
     check_equal(await active(dut), 2)
     check_equal(int(dut.o_data_out.value), 2 << reg.SPEED_ACTIVE_SHIFT)
@@ -127,7 +127,7 @@ async def test_reset_and_forced(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_poll_learns(dut: Dut) -> None:
-    """The poll reads register 17 and follows the speed."""
+    """A consulta lê o registrador 17 e segue a velocidade."""
     answers, starts = await begin(dut)
     answers["rdata"] = STATUS_100 | reg.PHY_STATUS_DUPLEX
     for _ in range(4 * (POLL_CYCLES + MASTER_LATENCY + 4)):
@@ -158,7 +158,7 @@ async def test_poll_learns(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_request_of_the_program_wins(dut: Dut) -> None:
-    """With a request of the program the poll does not start."""
+    """Com um pedido do programa a consulta não começa."""
     _, starts = await begin(dut)
     dut.i_sw_start.value = 1
     for _ in range(6 * POLL_CYCLES):

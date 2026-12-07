@@ -1,4 +1,4 @@
-"""Run the cocotb tests of the peripherals listed in tests.json."""
+"""Executa os testes cocotb dos periféricos listados em tests.json."""
 
 import argparse
 import json
@@ -9,8 +9,8 @@ from dataclasses import InitVar, dataclass, field
 from pathlib import Path
 from typing import Any, cast
 
-# cocotb 2.0 split the Python test-runner API out of the main cocotb
-# package into cocotb-tools, imported as cocotb_tools.runner.
+# O cocotb 2.0 separou a API do test runner em Python do pacote
+# principal para o cocotb-tools, importado como cocotb_tools.runner.
 from cocotb_tools.check_results import get_results
 from cocotb_tools.runner import get_runner
 
@@ -21,26 +21,26 @@ Parameters = dict[str, bool | int | str]
 
 @dataclass(frozen=True)
 class Config:
-    """One entry of tests.json.
+    """Uma entrada de tests.json.
 
     Attributes
     ----------
     toplevel : str
-        Name of the top-level entity.
+        Nome da entidade de topo.
     sources : list[str]
-        VHDL sources, relative to the repository root.
+        Fontes VHDL, relativas à raiz do repositório.
     test_module : str
-        Dotted name of the cocotb test module.
+        Nome pontuado do módulo de teste cocotb.
     parameters : Parameters
-        Generics of the top-level.
+        Generics da entidade de topo.
     build_args : list[str]
-        Extra arguments of the build step.
+        Argumentos extras da etapa de build.
     test_args : list[str]
-        Extra arguments of the test step.
+        Argumentos extras da etapa de teste.
     skip : bool
-        Leave the test out of the sweep of all tests.
+        Deixa o teste fora da varredura de todos os testes.
     skip_reason : str
-        Why the test is skipped.
+        Motivo de o teste ser pulado.
     c_driver : dict
         Fontes e teste C associados ao contrato do periférico.
     """
@@ -57,20 +57,20 @@ class Config:
 
 
 def _resolve_path_parameter(value: str, repo_root: Path) -> str:
-    """Return the absolute path a parameter names, or the value itself.
+    """Retorna o caminho absoluto que um parâmetro nomeia, ou o valor.
 
     Parameters
     ----------
     value : str
-        Parameter value that may be a path.
+        Valor do parâmetro, que pode ser um caminho.
     repo_root : Path
-        Root of the repository, tried when the path is not relative to
-        the current directory.
+        Raiz do repositório, tentada quando o caminho não é relativo ao
+        diretório atual.
 
     Returns
     -------
     str
-        The resolved path if it exists, otherwise the original value.
+        O caminho resolvido se existir, senão o valor original.
     """
     for candidate in (Path(value), repo_root / value):
         if candidate.exists():
@@ -79,19 +79,19 @@ def _resolve_path_parameter(value: str, repo_root: Path) -> str:
 
 
 def _to_vhdl_parameter(value: bool | int | str, repo_root: Path) -> str:
-    """Convert one generic value to the text the simulator expects.
+    """Transforma um generic no texto que o simulador espera.
 
     Parameters
     ----------
     value : bool | int | str
-        Value of the generic.
+        Valor do generic.
     repo_root : Path
-        Root of the repository, used to resolve path values.
+        Raiz do repositório, usada para resolver valores de caminho.
 
     Returns
     -------
     str
-        The value as text.
+        O valor como texto.
     """
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -101,21 +101,21 @@ def _to_vhdl_parameter(value: bool | int | str, repo_root: Path) -> str:
 
 
 def _build_dir(tests_root: Path, test_module: str, toplevel: str) -> Path:
-    """Return the simulation build directory of a test.
+    """Retorna o diretório de build da simulação de um teste.
 
     Parameters
     ----------
     tests_root : Path
-        The tests directory of the repository.
+        O diretório de testes do repositório.
     test_module : str
-        Dotted name of the cocotb test module.
+        Nome pontuado do módulo de teste cocotb.
     toplevel : str
-        Name of the top-level entity.
+        Nome da entidade de topo.
 
     Returns
     -------
     Path
-        The directory, already created.
+        O diretório, já criado.
     """
     if ".entities." in test_module:
         group, name = "entities", toplevel
@@ -129,17 +129,17 @@ def _build_dir(tests_root: Path, test_module: str, toplevel: str) -> Path:
 
 
 def run_cocotb_test(config: Config) -> None:
-    """Build one top-level with the simulator and run its cocotb tests.
+    """Compila uma entidade de topo no simulador e roda seus testes.
 
     Parameters
     ----------
     config : Config
-        The entry of tests.json to run.
+        A entrada de tests.json a executar.
 
     Raises
     ------
     RuntimeError
-        If any cocotb test fails.
+        Se algum teste cocotb falhar.
     """
     tests_root = Path(__file__).resolve().parents[1]
     repo_root = Path(__file__).resolve().parents[2]
@@ -172,8 +172,8 @@ def run_cocotb_test(config: Config) -> None:
     )
     print(f"Waves: {wave_file} (generated)")
 
-    # runner.test() returns normally when a cocotb test fails; the
-    # failures are only in results.xml.
+    # O runner.test() retorna normalmente quando um teste cocotb falha;
+    # as falhas aparecem só no results.xml.
     total, failed = get_results(results_xml)
     if failed:
         message = f"{failed} of {total} cocotb tests failed"
@@ -181,17 +181,17 @@ def run_cocotb_test(config: Config) -> None:
 
 
 def _load_configs(json_path: Path) -> dict[str, Config]:
-    """Read tests.json, exiting with a message if it cannot be used.
+    """Lê o tests.json, saindo com uma mensagem se não puder ser usado.
 
     Parameters
     ----------
     json_path : Path
-        Path of tests.json.
+        Caminho do tests.json.
 
     Returns
     -------
     dict[str, Config]
-        The test configurations by name.
+        As configurações de teste pelo nome.
     """
     try:
         with json_path.open(encoding="utf-8") as file:
@@ -205,16 +205,17 @@ def _load_configs(json_path: Path) -> dict[str, Config]:
 
 
 def _run_all(configs: dict[str, Config]) -> None:
-    """Run every test that is not marked as skip.
+    """Roda todo teste que não esteja marcado como skip.
 
-    The skip and skip_reason keys are a config-level opt-out for a test
-    that is known to be broken for an unrelated reason. They only apply
-    to this sweep; running a test by name still attempts it.
+    As chaves skip e skip_reason são uma exclusão no nível da
+    configuração para um teste sabidamente quebrado por motivo alheio.
+    Valem só para esta varredura; rodar um teste pelo nome ainda o
+    tenta.
 
     Parameters
     ----------
     configs : dict[str, Config]
-        The test configurations by name.
+        As configurações de teste pelo nome.
     """
     print("Running ALL tests defined in tests.json...")
     failures: list[str] = []
@@ -239,14 +240,14 @@ def _run_all(configs: dict[str, Config]) -> None:
 
 
 def _run_one(name: str, config: Config) -> None:
-    """Run a single test by name, even if it is marked as skip.
+    """Roda um único teste pelo nome, mesmo que marcado como skip.
 
     Parameters
     ----------
     name : str
-        Name of the test in tests.json.
+        Nome do teste em tests.json.
     config : Config
-        The entry of tests.json.
+        A entrada de tests.json.
     """
     print(f"Running specific test: {name}")
     if config.skip:
@@ -260,7 +261,7 @@ def _run_one(name: str, config: Config) -> None:
 
 
 def main() -> None:
-    """Parse the command line and run the requested tests."""
+    """Interpreta a linha de comando e roda os testes pedidos."""
     tests_root = Path(__file__).resolve().parents[1]
     configs = _load_configs(tests_root / "python/tests.json")
     options = [*configs, "all"]

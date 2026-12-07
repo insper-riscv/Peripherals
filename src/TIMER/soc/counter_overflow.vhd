@@ -34,7 +34,7 @@ begin
     -----------------------------------------------------------------------------
     -- Comparador maior ou igual
     -----------------------------------------------------------------------------
-    u_ge_counter_top : entity work.alu_ge_unsigned
+    inst_ge_counter_top : entity work.alu_ge_unsigned
         generic map (
             data_width => data_width
         )

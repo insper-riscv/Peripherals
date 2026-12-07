@@ -38,7 +38,7 @@ The memory has $\lceil fb\_line\_bytes \cdot fb\_lines / 4 \rceil$ 32-bit words.
 | `i_clk`, `i_rst` | input | System clock and synchronous reset, active at 1 |
 | `i_write`, `i_read` | input | Write and read pulses of the processor |
 | `i_address` | input | 4-bit word address |
-| `i_data_in`, `o_data_out` | input, output | Write and read data (`word_t`); the registers use the low 32 bits |
+| `i_data_in`, `o_data_out` | input, output | Write and read data (`word_st`); the registers use the low 32 bits |
 | `o_irq` | output | Level interrupt, active at 1 |
 | `i_mipi_clk` | input | Clock of the clock lane (`iMIPI_CLK`), asynchronous to `i_clk` |
 | `i_mipi_early` | input | Older bit of the pair of each lane, sampled by `mipi_ddr_in` (one bit per lane) |

@@ -153,7 +153,7 @@ begin
     crc_enable <= '1' when state = S_DATA and i_ce = '1' else '0';
     crc_clear  <= '1' when state = S_IDLE or state = S_PREAMBLE else '0';
 
-    u_crc : entity work.eth_crc32
+    inst_crc : entity work.eth_crc32
         port map (
             i_clk       => i_clk,
             i_rst       => i_rst,
@@ -166,7 +166,7 @@ begin
             o_residue_ok => open
         );
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -263,7 +263,7 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
     o_txd   <= txd_reg;
     o_tx_en <= tx_en_reg;

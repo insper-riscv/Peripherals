@@ -31,11 +31,11 @@ entity seg_display_tb is
         -- Endereço de palavra dentro da janela do periférico.
         i_address : in    std_logic_vector(7 downto 0);
         -- Dado escrito pelo core.
-        i_data_in : in    word_t;
+        i_data_in : in    word_st;
         -- Pulso de escrita do core.
         i_write   : in    std_logic;
         -- Dado lido pelo core.
-        o_rdata   : out   word_t;
+        o_rdata   : out   word_st;
         -- Clock da cadeia JTAG.
         i_tck       : in    std_logic;
         -- Dado serial vindo do hospedeiro.
@@ -67,7 +67,7 @@ architecture rtl of seg_display_tb is
 
 begin
 
-    u_dut : entity work.seg_display
+    inst_dut : entity work.seg_display
         generic map (
             digits        => digits,
             active_low    => active_low,

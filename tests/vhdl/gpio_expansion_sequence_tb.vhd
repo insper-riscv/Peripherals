@@ -25,7 +25,7 @@ architecture test of gpio_expansion_sequence_tb is
     -- Reset inicial do periférico.
     signal rst : std_logic := '1';
     -- Palavra escrita no registrador selecionado.
-    signal data_in : word_t := (others => '0');
+    signal data_in : word_st := (others => '0');
     -- Índice do registrador GPIO.
     signal address : std_logic_vector(3 downto 0) := (others => '0');
     -- Habilitação de escrita no barramento.
@@ -35,7 +35,7 @@ architecture test of gpio_expansion_sequence_tb is
 begin
     clk <= not clk after 10 ns;
 
-    u_dut : entity work.gpio
+    inst_dut : entity work.gpio
         generic map (
             pin_count => 8,
             group_count => 1,
@@ -57,7 +57,7 @@ begin
             io_gpio_pins => pins
         );
 
-    stimulus : process
+    proc_stimulus : process
         procedure write_word(index : natural; value : natural) is
         begin
             wait until falling_edge(clk);
@@ -99,5 +99,5 @@ begin
         report "GPIO expansion: forward/reverse half-steps and release PASS";
         std.env.stop;
         wait;
-    end process;
+    end process proc_stimulus;
 end architecture;

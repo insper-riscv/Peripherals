@@ -61,13 +61,13 @@ entity console is
         -- Endereço de palavra do acesso (o backend "pinos" usa os dois bits baixos).
         i_addr  : in    std_logic_vector(7 downto 0);
         -- Dado de escrita.
-        i_wdata : in    word_t;
+        i_wdata : in    word_st;
         -- Escrita ('1').
         i_we    : in    std_logic;
         -- Leitura ('1').
         i_re    : in    std_logic;
         -- Dado lido.
-        o_rdata : out   word_t;
+        o_rdata : out   word_st;
         -- Requisição de interrupção de nível do console.
         o_irq   : out   std_logic;
 
@@ -111,7 +111,7 @@ begin
     gen_jtag : if backend = "jtag" generate
     begin
 
-        u_jtag_uart : entity work.jtag_uart
+        inst_jtag_uart : entity work.jtag_uart
             generic map (
                 log2_depth => log2_depth
             )
@@ -146,7 +146,7 @@ begin
         signal uart_rx : std_logic;
     begin
 
-        u_uart : entity work.uart
+        inst_uart : entity work.uart
             generic map (
                 baud_freq     => baud_freq,
                 baud_limit    => baud_limit,

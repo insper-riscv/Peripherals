@@ -170,7 +170,7 @@ The simulated ping does not replace the test on a real network on a board.
 | `eth_speed` | `eth_speed_props.sv` | induction and bounded | The mode is the data written; the speed in use is the learned or the forced one and never 11; the query reads register 17 of the configured PHY, never in the cycle of a request of the program, and the learned speed changes only with an answer, link and resolved |
 | `eth_async_fifo` | `eth_async_fifo_props.sv` | bounded | `o_full_next` guarantees that the write of the next cycle fits, which allows writing one byte per cycle |
 
-Each proof has a cover and mutants that must make it fail. The proofs run through `formal/eth.sh`.
+Each proof has a cover and mutants that must make it fail. The proofs are in `formal/suite/eth.py`.
 
 ## 8. Synthesis and constraints
 

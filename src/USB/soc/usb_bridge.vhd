@@ -34,7 +34,7 @@ entity usb_bridge is
         -- Reset síncrono, ativo em '1'.
         i_rst      : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Endereço de palavra acessado pelo processador.
         i_address  : in    std_logic_vector(USB_ADDR_BITS - 1 downto 0);
         -- Pulso de escrita do processador.
@@ -42,7 +42,7 @@ entity usb_bridge is
         -- Pulso de leitura do processador.
         i_read     : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq      : out   std_logic;
 
@@ -106,7 +106,7 @@ begin
 
     o_otg_rst_n <= not chip_reset;
 
-    u_sync_data : entity work.synchronizer
+    inst_sync_data : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => CHIP_DATA_BITS
@@ -118,7 +118,7 @@ begin
             o_d   => data_sync
         );
 
-    u_sync_ctrl : entity work.synchronizer
+    inst_sync_ctrl : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 3
@@ -130,7 +130,7 @@ begin
             o_d   => sync_in
         );
 
-    u_regs : entity work.usb_regs
+    inst_regs : entity work.usb_regs
         generic map (
             setup_cycles    => setup_cycles,
             pulse_cycles    => pulse_cycles,
@@ -161,7 +161,7 @@ begin
             o_dack       => o_otg_dack
         );
 
-    u_master : entity work.usb_bus_master
+    inst_master : entity work.usb_bus_master
         port map (
             i_clk          => i_clk,
             i_rst          => i_rst,

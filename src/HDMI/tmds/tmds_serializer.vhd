@@ -56,7 +56,7 @@ architecture rtl of tmds_serializer is
 
 begin
 
-    p_hold : process (i_clk_pixel) is
+    proc_hold : process (i_clk_pixel) is
     begin
 
         if rising_edge(i_clk_pixel) then
@@ -64,9 +64,9 @@ begin
             toggle <= not toggle;
         end if;
 
-    end process p_hold;
+    end process proc_hold;
 
-    u_toggle_sync : entity work.synchronizer
+    inst_toggle_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -78,7 +78,7 @@ begin
             o_d    => toggle_sync
         );
 
-    p_shift : process (i_clk_x5) is
+    proc_shift : process (i_clk_x5) is
     begin
 
         if rising_edge(i_clk_x5) then
@@ -91,7 +91,7 @@ begin
             end if;
         end if;
 
-    end process p_shift;
+    end process proc_shift;
 
     o_h <= shift(0);
     o_l <= shift(1);

@@ -1,1 +1,1 @@
-"""Package PLIC of the peripheral tests."""
+"""Pacote PLIC dos testes de periféricos."""

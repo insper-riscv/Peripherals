@@ -1,4 +1,4 @@
-"""MAC transmitter: preamble, SFD, padding, FCS and interval."""
+"""Transmissor MAC: preâmbulo, SFD, preenchimento, FCS e intervalo."""
 
 import cocotb
 
@@ -21,26 +21,26 @@ MAX_LENGTH = 2048
 
 
 def make_frame(length: int, seed: int) -> bytes:
-    """Build a frame with a pseudo-random content.
+    """Monta um quadro com conteúdo pseudoaleatório.
 
     Parameters
     ----------
     length : int
-        Frame length in bytes.
+        Tamanho do quadro em bytes.
     seed : int
-        Seed of the content.
+        Semente do conteúdo.
 
     Returns
     -------
     bytes
-        The frame.
+        O quadro.
     """
     return seeded(seed).randbytes(length)
 
 
 @cocotb.test()
 async def test_long_frame(dut: Dut) -> None:
-    """A frame of 301 bytes goes out with the right FCS."""
+    """Um quadro de 301 bytes sai com o FCS correto."""
     await driver.start(dut)
     await driver.configure(dut)
     monitor = TxMonitor(dut)
@@ -55,7 +55,7 @@ async def test_long_frame(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_padding(dut: Dut) -> None:
-    """A short frame is filled with zeros up to 60 bytes."""
+    """Um quadro curto é preenchido com zeros até 60 bytes."""
     await driver.start(dut)
     await driver.configure(dut)
     monitor = TxMonitor(dut)
@@ -68,7 +68,7 @@ async def test_padding(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_back_to_back_gap(dut: Dut) -> None:
-    """Two frames in a row leave at least 96 bit times between them."""
+    """Dois quadros seguidos saem com ao menos 96 bits de intervalo."""
     await driver.start(dut)
     await driver.configure(dut)
     monitor = TxMonitor(dut)
@@ -86,7 +86,7 @@ async def test_back_to_back_gap(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_slow_clock(dut: Dut) -> None:
-    """The same frame goes out at the 10 Mbit/s clock of 2.5 MHz."""
+    """O mesmo quadro sai no relógio de 10 Mbit/s de 2,5 MHz."""
     await driver.start(dut, tx_ns=driver.MII_10_NS)
     await driver.configure(dut)
     monitor = TxMonitor(dut)
@@ -98,7 +98,7 @@ async def test_slow_clock(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_bad_start(dut: Dut) -> None:
-    """A start with length zero, or while busy, raises the error."""
+    """Um início com tamanho zero, ou ocupado, levanta o erro."""
     await driver.start(dut)
     await driver.configure(dut)
     monitor = TxMonitor(dut)
@@ -117,7 +117,7 @@ async def test_bad_start(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_largest_frame(dut: Dut) -> None:
-    """A frame that fills the 2 KiB buffer goes out whole."""
+    """Um quadro que enche o buffer de 2 KiB sai inteiro."""
     await driver.start(dut)
     await driver.configure(dut)
     monitor = TxMonitor(dut)

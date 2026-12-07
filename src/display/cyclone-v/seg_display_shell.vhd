@@ -41,11 +41,11 @@ entity seg_display_shell is
         -- Endereço do acesso.
         i_address : in    std_logic_vector(7 downto 0);
         -- Dado de escrita.
-        i_data_in : in    word_t;
+        i_data_in : in    word_st;
         -- Pulso de escrita ('1' = escreve).
         i_write   : in    std_logic;
         -- Dado lido.
-        o_rdata   : out   word_t;
+        o_rdata   : out   word_st;
         -- Segmentos dos displays, o dígito 0 nos bits 6:0 e o último nos bits mais altos (polaridade de active_low).
         o_hex     : out   std_logic_vector((7 + boolean'pos(has_dp)) * digits - 1 downto 0);
         -- Bits do ponto decimal guardados, um por dígito (zero sem has_dp).
@@ -78,7 +78,7 @@ architecture rtl of seg_display_shell is
 
 begin
 
-    u_vjtag : entity work.virtual_jtag
+    inst_vjtag : entity work.virtual_jtag
         generic map (
             instance_index      => 2,
             auto_instance_index => "NO",
@@ -95,7 +95,7 @@ begin
             o_state_uir => st_uir
         );
 
-    u_display : entity work.seg_display
+    inst_display : entity work.seg_display
         generic map (
             digits        => digits,
             active_low    => active_low,

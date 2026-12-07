@@ -183,7 +183,7 @@ begin
 
     -- Os contadores de coluna e de linha avançam a cada pixel; as coordenadas do framebuffer reiniciam na
     -- coluna (ou linha) anterior ao início da imagem; x avança uma unidade a cada scale pixels e y pelo acumulador de erro.
-    p_count : process (i_clk) is
+    proc_count : process (i_clk) is
 
         -- Coluna que o contador assume na próxima borda.
         variable next_h : natural range 0 to H_TOTAL - 1;
@@ -249,6 +249,6 @@ begin
             end if;
         end if;
 
-    end process p_count;
+    end process proc_count;
 
 end architecture rtl;

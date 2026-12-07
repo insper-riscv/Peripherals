@@ -104,7 +104,7 @@ architecture rtl of tv_color is
 
 begin
 
-    p_stage1 : process (i_clk) is
+    proc_stage1 : process (i_clk) is
 
         -- Luminância menos o preto, com piso em zero.
         variable luma_off : natural range 0 to 255;
@@ -134,14 +134,14 @@ begin
             term_bu <= resize(cb_off * to_signed(COEF_CB_B, 11), ACC_BITS);
         end if;
 
-    end process p_stage1;
+    end process proc_stage1;
 
     red   <= clamp8(term_y + term_rv);
     green <= clamp8(term_y - term_gv);
     blue  <= clamp8(term_y + term_bu);
     rgb   <= red(7 downto 3) & green(7 downto 2) & blue(7 downto 3);
 
-    p_stage2 : process (i_clk) is
+    proc_stage2 : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -164,6 +164,6 @@ begin
             end if;
         end if;
 
-    end process p_stage2;
+    end process proc_stage2;
 
 end architecture rtl;

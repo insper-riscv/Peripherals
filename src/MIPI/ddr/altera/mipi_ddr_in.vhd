@@ -46,7 +46,7 @@ architecture rtl of mipi_ddr_in is
 
 begin
 
-    u_ddio : component altddio_in
+    inst_ddio : component altddio_in
         generic map (
             width                  => width,
             invert_input_clocks    => "OFF",
@@ -61,14 +61,14 @@ begin
             dataout_l => o_q_late
         );
 
-    p_align : process (i_clk) is
+    proc_align : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
             rise_q <= rise_raw;
         end if;
 
-    end process p_align;
+    end process proc_align;
 
     o_q_early <= rise_q;
 

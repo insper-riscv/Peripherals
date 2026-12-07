@@ -106,13 +106,13 @@ architecture rtl of max10_adc_sequencer is
 
 begin
 
-    p_rest : process (pending, current) is
+    proc_rest : process (pending, current) is
     begin
 
         rest          <= pending;
         rest(current) <= '0';
 
-    end process p_rest;
+    end process proc_rest;
 
     rsp_match <= '1' when i_rsp_valid = '1' and to_integer(unsigned(i_rsp_channel)) = current else '0';
 
@@ -131,7 +131,7 @@ begin
     o_sample_channel <= i_rsp_channel;
     o_sample_data    <= i_rsp_data;
 
-    p_sequence : process (i_clk) is
+    proc_sequence : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -186,6 +186,6 @@ begin
             end if;
         end if;
 
-    end process p_sequence;
+    end process proc_sequence;
 
 end architecture rtl;

@@ -1,4 +1,7 @@
-"""Frame FIFO of the infrared receiver: order, refusal, flush."""
+"""Testa a FIFO de quadros do receptor infravermelho.
+
+Cobre ordem, recusa e esvaziamento.
+"""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -11,12 +14,12 @@ DEPTH = 8
 
 
 def clear_strobes(dut: Dut) -> None:
-    """Lower the push, pop and flush requests.
+    """Baixa os pedidos de push, pop e flush.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
     """
     dut.i_push.value = 0
     dut.i_pop.value = 0
@@ -24,12 +27,12 @@ def clear_strobes(dut: Dut) -> None:
 
 
 async def start(dut: Dut) -> None:
-    """Start the clock and reset the FIFO.
+    """Inicia o clock e reinicia a FIFO.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
     """
     dut.i_push_data.value = 0
     clear_strobes(dut)
@@ -41,20 +44,20 @@ async def start(dut: Dut) -> None:
 async def step(
     dut: Dut, push: int = 0, data: int = 0, pop: int = 0, flush: int = 0
 ) -> None:
-    """Drive one cycle of the FIFO inputs.
+    """Conduz um ciclo das entradas da FIFO.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
     push : int
-        Push request.
+        Pedido de push.
     data : int
-        Word to push.
+        Palavra a empurrar.
     pop : int
-        Pop request.
+        Pedido de pop.
     flush : int
-        Flush request.
+        Pedido de flush.
     """
     inputs = {
         "i_push": push,
@@ -70,7 +73,7 @@ async def step(
 
 @cocotb.test()
 async def test_order_and_flags(dut: Dut) -> None:
-    """Frames leave in the order they came; flags follow the level."""
+    """Verifica a saída dos quadros em ordem e os flags pelo nível."""
     await start(dut)
     check(int(dut.o_pop_data.value) == 0, "empty head is zero")
     for word in range(1, DEPTH + 1):
@@ -85,7 +88,7 @@ async def test_order_and_flags(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_refusal_when_full(dut: Dut) -> None:
-    """A push into a full FIFO is refused, even with a pop."""
+    """Verifica a recusa de um push na FIFO cheia, mesmo com pop."""
     await start(dut)
     for word in range(DEPTH):
         await step(dut, push=1, data=word + 1)
@@ -103,7 +106,7 @@ async def test_refusal_when_full(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_flush_and_wrap(dut: Dut) -> None:
-    """Flush empties the FIFO and the pointers wrap around."""
+    """Verifica que o flush esvazia a FIFO e os ponteiros circulam."""
     await start(dut)
     for word in range(5):
         await step(dut, push=1, data=word + 1)

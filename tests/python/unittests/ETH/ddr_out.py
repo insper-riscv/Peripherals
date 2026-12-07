@@ -1,4 +1,4 @@
-"""Behavioural DDR output of the pins."""
+"""Saída DDR comportamental dos pinos."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -13,7 +13,7 @@ PAIRS = ((0x01, 0x1E), (0x15, 0x0A), (0x1F, 0x00), (0x00, 0x1F))
 
 @cocotb.test()
 async def test_output_halves(dut: Dut) -> None:
-    """The rising value shows in the high half."""
+    """O valor de subida aparece na metade alta."""
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     dut.i_d_rise.value = 0
     dut.i_d_fall.value = 0

@@ -1,48 +1,50 @@
-# TV driver
+# Driver TV
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-tv-sys` and a `no_std` safe API in
-`rust/insper-riscv-tv`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_tv_new(instance)` or `Tv::instance(instance)`;
-`Tv::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/TV`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-tv-sys` e uma API segura `no_std` em `rust/insper-riscv-tv`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/TV/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_tv_new(instance)` ou `Tv::instance(instance)`; `Tv::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
-## C operations
+## 3. Integração com o SDK
 
-- `rv32_tv_enable`: Release the external receiver reset and enable its clock domain.
-- `rv32_tv_frame_interrupt`: Enable frame-ready interrupts.
-- `rv32_tv_error_interrupt`: Enable receiver-error interrupts.
-- `rv32_tv_busy`: Whether a capture is in progress.
-- `rv32_tv_ready`: Whether a completed frame is available.
-- `rv32_tv_has_error`: Whether a capture error is pending.
-- `rv32_tv_clear_events`: Acknowledge frame-ready and error flags with W1C writes.
-- `rv32_tv_frame_count`: Number of completed frames.
-- `rv32_tv_width`: Frame width (TV pixels or MIPI bytes per line).
-- `rv32_tv_height`: Frame height in lines.
-- `rv32_tv_start`: Request one capture; disabled/busy receiver state can block it.
-- `rv32_tv_word_count`: Read the immutable frame-memory capacity in 32-bit words.
-- `rv32_tv_read_words`: Read a bounded frame range while capture is idle; no invented settle delay.
-- `rv32_tv_set_decimation`: Set nonzero X/Y decimation factors while idle.
+O SDK descobre `c/driver.yaml`, associa `kind` (e `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e variante em `vendor/TV`. Para Rust, adiciona apenas o crate seguro como dependência direta do Cargo; o crate sys compila e linka a mesma implementação em C. Não edite os arquivos gerados no próprio local, pois a regeneração se recusa a sobrescrever edições manuais.
 
-External codec/sensor/transmitter setup remains board/device specific. No undocumented initialization sequence is assumed.
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com os outros handles e com os tratadores de interrupção, pois esses wrappers não oferecem nem um lock de sistema nem um despachante de interrupções.
+
+## 5. Exemplos
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/TV/example/`, com `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidades que não consome dados, portanto são exemplos de verificação de compilação e de API, e não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_tv_enable` | Libera o reset do receptor externo e habilita seu domínio de clock. |
+| `rv32_tv_frame_interrupt` | Habilita as interrupções de quadro pronto. |
+| `rv32_tv_error_interrupt` | Habilita as interrupções de erro do receptor. |
+| `rv32_tv_busy` | Indica se uma captura está em andamento. |
+| `rv32_tv_ready` | Indica se há um quadro completo disponível. |
+| `rv32_tv_has_error` | Indica se há um erro de captura pendente. |
+| `rv32_tv_clear_events` | Reconhece as flags de quadro pronto e de erro com escritas W1C. |
+| `rv32_tv_frame_count` | Número de quadros completos. |
+| `rv32_tv_width` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
+| `rv32_tv_height` | Altura do quadro em linhas. |
+| `rv32_tv_start` | Solicita uma captura; um receptor desabilitado ou ocupado pode bloqueá-la. |
+| `rv32_tv_word_count` | Lê a capacidade imutável da memória de quadro em palavras de 32 bits. |
+| `rv32_tv_read_words` | Lê uma faixa limitada do quadro com a captura ociosa; nenhum atraso de acomodação é inventado. |
+| `rv32_tv_set_decimation` | Define fatores de decimação X/Y diferentes de zero com o dispositivo ocioso. |
+
+## 7. Escopo
+
+A configuração de codec, sensor e transmissor externos continua específica de cada placa e dispositivo. Nenhuma sequência de inicialização não documentada é assumida.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

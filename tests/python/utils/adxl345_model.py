@@ -14,6 +14,7 @@ desliga. Nos três fios o escravo dirige o fio nos bytes lidos, e o
 modelo acusa conflito se o mestre ainda dirige.
 """
 
+from dataclasses import dataclass
 from typing import override
 
 from cocotb.handle import LogicObject
@@ -35,7 +36,29 @@ AXIS_BYTES = 6
 WORD_MASK = 0xFFFF
 
 
-class Adxl345Model(SpiSlave):  # pylint: disable=too-many-instance-attributes
+@dataclass
+class Transfer:
+    """Estado do quadro em andamento.
+
+    Attributes
+    ----------
+    command : int | None
+        Byte de comando do quadro, ou ``None`` antes de recebê-lo.
+    address : int
+        Endereço do próximo byte do quadro.
+    read : bool
+        Verdadeiro se o quadro é de leitura.
+    touched : bool
+        Verdadeiro se o quadro leu algum byte dos eixos.
+    """
+
+    command: int | None = None
+    address: int = 0
+    read: bool = False
+    touched: bool = False
+
+
+class Adxl345Model(SpiSlave):
     """ADXL345 com o arquivo de registradores e o pino INT1."""
 
     def __init__(
@@ -65,10 +88,7 @@ class Adxl345Model(SpiSlave):  # pylint: disable=too-many-instance-attributes
         self.regs = {REG_DEVID: DEVID_VALUE}
         self.writes: list[tuple[int, int]] = []
         self.frames: list[str] = []
-        self._command: int | None = None
-        self._address = 0
-        self._read = False
-        self._touched_data = False
+        self._xfer = Transfer()
 
     def set_axes(self, x_axis: int, y_axis: int, z_axis: int) -> None:
         """Apresente uma amostra nova e, se habilitado, levante INT1.
@@ -91,15 +111,15 @@ class Adxl345Model(SpiSlave):  # pylint: disable=too-many-instance-attributes
     @override
     def frame_start(self) -> None:
         """Comece um quadro à espera do comando."""
-        self._command = None
-        self._touched_data = False
+        self._xfer.command = None
+        self._xfer.touched = False
 
     @override
     def frame_end(self) -> None:
         """Termine o quadro e desligue INT1 se os eixos foram lidos."""
-        if self._touched_data:
+        if self._xfer.touched:
             self.int1.value = 0
-        self.frames.append("leitura" if self._read else "escrita")
+        self.frames.append("leitura" if self._xfer.read else "escrita")
 
     @override
     def load_word(self) -> int:
@@ -110,12 +130,12 @@ class Adxl345Model(SpiSlave):  # pylint: disable=too-many-instance-attributes
         int
             Byte transmitido.
         """
-        if self._command is None or not self._read:
+        if self._xfer.command is None or not self._xfer.read:
             return 0xFF
-        value = self.regs.get(self._address, 0)
-        if REG_DATAX0 <= self._address < REG_DATAX0 + AXIS_BYTES:
-            self._touched_data = True
-        self._address += 1
+        value = self.regs.get(self._xfer.address, 0)
+        if REG_DATAX0 <= self._xfer.address < REG_DATAX0 + AXIS_BYTES:
+            self._xfer.touched = True
+        self._xfer.address += 1
         return value
 
     @override
@@ -127,20 +147,21 @@ class Adxl345Model(SpiSlave):  # pylint: disable=too-many-instance-attributes
         value : int
             Byte recebido do mestre.
         """
-        if self._command is None:
-            self._command = value
-            self._read = bool(value & READ_BIT)
-            self._address = value & ADDRESS_MASK
-        elif not self._read:
-            self.regs[self._address] = value
-            self.writes.append((self._address, value))
-            self._address += 1
+        if self._xfer.command is None:
+            self._xfer.command = value
+            self._xfer.read = bool(value & READ_BIT)
+            self._xfer.address = value & ADDRESS_MASK
+        elif not self._xfer.read:
+            self.regs[self._xfer.address] = value
+            self.writes.append((self._xfer.address, value))
+            self._xfer.address += 1
 
     @override
     def _edge(self, level: int) -> None:
         """Trate uma borda e acuse conflito no fio de dados."""
         super()._edge(level)
-        if self.three_wire and self._read and self._command is not None:
-            data_phase = self._address > (self._command & ADDRESS_MASK)
+        xfer = self._xfer
+        if self.three_wire and xfer.read and xfer.command is not None:
+            data_phase = xfer.address > (xfer.command & ADDRESS_MASK)
             if data_phase and int(self.oe.value) == 1:
                 self.errors.append("o mestre dirige o fio nos bytes lidos")

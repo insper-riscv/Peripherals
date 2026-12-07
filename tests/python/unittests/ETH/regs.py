@@ -1,4 +1,4 @@
-"""Register file alone: accesses, commands and counters."""
+"""Banco de registradores isolado: acessos, comandos e contadores."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -25,12 +25,12 @@ QUIET = (
 
 
 async def start(dut: Dut) -> None:
-    """Reset the register file and quiet every input.
+    """Reinicia o banco de registradores e silencia toda entrada.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     """
     for name in QUIET:
         getattr(dut, name).value = 0
@@ -40,7 +40,7 @@ async def start(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_registers(dut: Dut) -> None:
-    """Reset values, read-back, configuration and unused reads."""
+    """Valores de reset, leitura de volta, configuração e vazias."""
     await start(dut)
     check_equal(await bus.read(dut, reg.CTRL), reg.CTRL_BROADCAST)
     await bus.write(dut, reg.CTRL, 0x5B)
@@ -66,7 +66,7 @@ async def test_registers(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_transmit_commands(dut: Dut) -> None:
-    """The buffer port, the start pulse, the refusals and the end."""
+    """A porta do buffer, o pulso de início, as recusas e o fim."""
     await start(dut)
     for index, word in enumerate((0x11, 0x22, 0x33)):
         await bus.write(dut, reg.TX_DATA, word)
@@ -94,7 +94,7 @@ async def test_transmit_commands(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_receive_port(dut: Dut) -> None:
-    """RX_DATA walks the buffer, and the commands rewind and release."""
+    """RX_DATA percorre o buffer e os comandos rebobinam e liberam."""
     await start(dut)
     bus.set_inputs(dut, i_rx_ready=1, i_rx_len=100, i_rx_ram_data=0xCAFE)
     check_equal(await bus.read(dut, reg.RX_LEN), 100)
@@ -118,7 +118,7 @@ async def test_receive_port(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_mdio_registers(dut: Dut) -> None:
-    """The command starts a transaction and a read leaves its data."""
+    """O comando inicia uma transação e uma leitura deixa seus dados."""
     await start(dut)
     await bus.write(dut, reg.MDIO_DATA, 0x6789)
     command = (1 << 10) | (0x11 << 5) | 0x13
@@ -146,7 +146,7 @@ async def test_mdio_registers(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_counters_and_interrupts(dut: Dut) -> None:
-    """Events count, a write clears them, masks gate the interrupt."""
+    """Eventos contam, uma escrita os limpa e máscaras filtram a IRQ."""
     await start(dut)
     for name, address in (
         ("i_ev_frame", reg.CNT_RX),
@@ -180,23 +180,23 @@ async def test_counters_and_interrupts(dut: Dut) -> None:
 async def count_pulses(
     dut: Dut, address: int, value: int, output: Signal
 ) -> int:
-    """Write a register and count the cycles an output stays high.
+    """Escreve um registrador e conta os ciclos de uma saída em alto.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     address : int
-        Register address to write.
+        Endereço do registrador a escrever.
     value : int
-        Value to write.
+        Valor a escrever.
     output : Signal
-        Output that pulses as a result of the write.
+        Saída que pulsa em consequência da escrita.
 
     Returns
     -------
     int
-        Number of cycles with the output high in the three cycles after.
+        Ciclos com a saída alta nos três ciclos seguintes.
     """
     dut.i_address.value = address
     dut.i_data_in.value = value

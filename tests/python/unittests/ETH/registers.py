@@ -1,4 +1,4 @@
-"""Word addresses and bit positions of the Ethernet MAC registers."""
+"""Endereços de palavra e bits dos registradores do MAC Ethernet."""
 
 CTRL = 0x00
 STATUS = 0x01

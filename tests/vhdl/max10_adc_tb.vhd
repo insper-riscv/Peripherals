@@ -37,9 +37,9 @@ entity max10_adc_tb is
         -- Endereço de palavra do registrador.
         i_address     : in    std_logic_vector(ADC_ADDR_BITS - 1 downto 0);
         -- Dado de escrita do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura para o processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção.
         o_irq         : out   std_logic;
         -- Valor de cada canal do conversor, 12 bits por canal.
@@ -84,7 +84,7 @@ begin
     o_cmd_eop     <= cmd_eop;
     o_cmd_ready   <= cmd_ready;
 
-    u_dut : entity work.max10_adc
+    inst_dut : entity work.max10_adc
         generic map (
             clk_freq  => clk_freq,
             scan_freq => scan_freq
@@ -108,7 +108,7 @@ begin
             i_rsp_data    => rsp_data
         );
 
-    u_model : entity work.max10_adc_core_model
+    inst_model : entity work.max10_adc_core_model
         generic map (
             conversion_cycles => conversion_cycles,
             rsp_late          => rsp_late

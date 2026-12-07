@@ -127,7 +127,7 @@ architecture rtl of hdmi_tmds_tx is
 
 begin
 
-    u_video : entity work.hdmi_tx
+    inst_video : entity work.hdmi_tx
         generic map (
             fb_width        => fb_width,
             fb_height       => fb_height,
@@ -172,7 +172,7 @@ begin
             o_i2c_scl_oe  => open
         );
 
-    u_rst_sync : entity work.synchronizer
+    inst_rst_sync : entity work.synchronizer
         port map (
             i_clk => i_pixel_clk,
             i_rst => '0',
@@ -182,7 +182,7 @@ begin
 
     pix_rst <= pix_rst_vec(0);
 
-    u_tmds : entity work.tmds_tx
+    inst_tmds : entity work.tmds_tx
         generic map (
             lane_invert   => lane_invert,
             device_family => device_family

@@ -45,3 +45,7 @@ A value that crosses into a clock that is not free-running is only valid after t
 ticked. Do not capture it, and do not let its source change, until the crossing is known to be
 complete; take a copy on the slow side first. Any state on the slow side that is not reset with
 the fast side needs an explicit rule for what a reset does to a transfer in flight.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

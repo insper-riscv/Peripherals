@@ -35,7 +35,7 @@ O quadro cabe na memória se $\lceil \text{src\_width} / x \rceil \le \text{fb\_
 | `i_clk`, `i_rst` | entrada | Clock do sistema e reset síncrono, ativo em 1 |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura do processador |
 | `i_address` | entrada | Endereço de palavra de 4 bits |
-| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura (`word_t`); os registradores usam os 32 bits baixos |
+| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura (`word_st`); os registradores usam os 32 bits baixos |
 | `o_irq` | saída | Interrupção em nível, ativa em 1 |
 | `i_td_clk27` | entrada | `TD_CLK27`, assíncrono em relação a `i_clk` |
 | `i_td_data` | entrada | `TD_DATA[7:0]` |

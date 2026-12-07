@@ -1,4 +1,4 @@
-"""Pulse meter of the infrared receiver: widths, filter, timeout."""
+"""Testa o medidor de pulsos do receptor: larguras, filtro e timeout."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -14,18 +14,18 @@ TOL = 4
 
 
 async def start(dut: Dut) -> list[tuple[int, int]]:
-    """Reset the meter and record its events and timeouts.
+    """Reinicia o medidor e registra seus eventos e timeouts.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
 
     Returns
     -------
     list[tuple[int, int]]
-        Filled by the monitor with (kind, width); kind 1 is a mark,
-        0 a space and 2 a timeout.
+        Preenchida pelo monitor com (tipo, largura); o tipo 1 é um
+        mark, 0 um espaço e 2 um timeout.
     """
     seen: list[tuple[int, int]] = []
     dut.i_line.value = 1
@@ -47,16 +47,16 @@ async def start(dut: Dut) -> list[tuple[int, int]]:
 
 
 async def hold(dut: Dut, level: int, cycles: int) -> None:
-    """Hold the line at a level for a number of cycles.
+    """Mantém a linha num nível por um número de ciclos.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
     level : int
-        Line value.
+        Valor da linha.
     cycles : int
-        Number of clock edges to hold it.
+        Número de bordas de clock em que o nível é mantido.
     """
     dut.i_line.value = level
     for _ in range(cycles):
@@ -66,7 +66,7 @@ async def hold(dut: Dut, level: int, cycles: int) -> None:
 
 @cocotb.test()
 async def test_widths(dut: Dut) -> None:
-    """A mark and a space are reported with their width in cycles."""
+    """Verifica mark e espaço reportados com a largura em ciclos."""
     seen = await start(dut)
     await hold(dut, 1, 40)
     await hold(dut, 0, 100)
@@ -82,7 +82,7 @@ async def test_widths(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_glitch_filter(dut: Dut) -> None:
-    """A change shorter than the filter is not an event."""
+    """Verifica que uma mudança menor que o filtro não é um evento."""
     seen = await start(dut)
     await hold(dut, 1, 30)
     await hold(dut, 0, 1)
@@ -98,7 +98,7 @@ async def test_glitch_filter(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_timeout_once(dut: Dut) -> None:
-    """A level that lasts too long raises one timeout."""
+    """Verifica que um nível longo demais levanta um único timeout."""
     seen = await start(dut)
     await hold(dut, 1, 5)
     await hold(dut, 0, 3 * TIMEOUT)

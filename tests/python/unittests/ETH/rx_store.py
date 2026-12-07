@@ -1,4 +1,4 @@
-"""Frame store alone: FIFO words in, buffer and events out."""
+"""Armazém de quadros isolado: FIFO na entrada, buffer e eventos."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -31,24 +31,24 @@ MAC_VALUE = int.from_bytes(MAC_ADDRESS, "little")
 
 
 class Store:
-    """Test bench around the store: FIFO feed, buffer and event capture.
+    """Bancada do armazém: alimentação da FIFO, buffer e eventos.
+
+    Inicia o relógio, reinicia o armazém e observa suas saídas.
+
+    Parameters
+    ----------
+    dut : Dut
+        Dispositivo sob teste.
 
     Attributes
     ----------
     memory : dict[int, int]
-        Words written to the buffer by address.
+        Palavras escritas no buffer, por endereço.
     events : dict[str, int]
-        Count of each event pulse.
+        Contagem de cada pulso de evento.
     """
 
     def __init__(self, dut: Dut) -> None:
-        """Start the clock, reset the store and watch its outputs.
-
-        Parameters
-        ----------
-        dut : Dut
-            The design under test.
-        """
         self.memory: dict[int, int] = {}
         self.events = dict.fromkeys(EVENTS, 0)
         self._dut = dut
@@ -68,7 +68,7 @@ class Store:
         cocotb.start_soon(self._watch())
 
     async def _fifo(self) -> None:
-        """Present the queue head and pop it when the store reads."""
+        """Apresenta a cabeça da fila e a retira quando o armazém lê."""
         dut = self._dut
         while True:
             dut.i_empty.value = int(not self._queue)
@@ -78,7 +78,7 @@ class Store:
                 self._queue.pop(0)
 
     async def _watch(self) -> None:
-        """Record the buffer writes and the event pulses."""
+        """Registra as escritas no buffer e os pulsos de evento."""
         dut = self._dut
         while True:
             await RisingEdge(dut.i_clk)
@@ -90,20 +90,20 @@ class Store:
                 self.events[name] += int(getattr(dut, name).value)
 
     async def release_reset(self) -> None:
-        """Hold the reset for a few cycles and release it."""
+        """Segura o reset por alguns ciclos e o libera."""
         for _ in range(3):
             await RisingEdge(self._dut.i_clk)
         self._dut.i_rst.value = 0
 
     async def send(self, frame: bytes, flags: int = 0) -> None:
-        """Queue the bytes of a frame and the final word, and wait.
+        """Enfileira os bytes de um quadro e a palavra final, e espera.
 
         Parameters
         ----------
         frame : bytes
-            Frame without FCS.
+            Quadro sem FCS.
         flags : int
-            Flags of the final word.
+            Flags da palavra final.
         """
         self._queue.extend(frame)
         self._queue.append(LAST | flags)
@@ -112,17 +112,17 @@ class Store:
         await Timer(1, unit="ns")
 
     def stored(self, length: int) -> bytes:
-        """Return the first bytes of the buffer.
+        """Devolve os primeiros bytes do buffer.
 
         Parameters
         ----------
         length : int
-            Number of bytes to return.
+            Quantidade de bytes a devolver.
 
         Returns
         -------
         bytes
-            The bytes of the buffer words, the first byte first.
+            Os bytes das palavras do buffer, o primeiro byte primeiro.
         """
         words = [self.memory.get(i, 0) for i in range((length + 3) // 4)]
         data = b"".join(word.to_bytes(4, "little") for word in words)
@@ -131,7 +131,7 @@ class Store:
 
 @cocotb.test()
 async def test_accepts_own_frame(dut: Dut) -> None:
-    """A frame for this MAC fills the buffer and becomes ready."""
+    """Um quadro para este MAC enche o buffer e fica pronto."""
     store = Store(dut)
     await store.release_reset()
     frame = make_frame(MAC_ADDRESS, 30, 1)
@@ -147,7 +147,7 @@ async def test_accepts_own_frame(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_filter(dut: Dut) -> None:
-    """Other, group and broadcast destinations follow the filter."""
+    """Destinos de outros, grupo e broadcast seguem o filtro."""
     store = Store(dut)
     await store.release_reset()
     await store.send(make_frame(OTHER, 30, 2))
@@ -170,7 +170,7 @@ async def test_filter(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_errors(dut: Dut) -> None:
-    """Flags count as errors; accept-errors delivers the frame."""
+    """Flags contam como erros; aceitar-erros entrega o quadro."""
     store = Store(dut)
     await store.release_reset()
     frame = make_frame(MAC_ADDRESS, 30, 7)
@@ -187,7 +187,7 @@ async def test_errors(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_drops(dut: Dut) -> None:
-    """A frame with the buffer busy, too long or lost is dropped."""
+    """Quadro com buffer ocupado, longo ou perdido é descartado."""
     store = Store(dut)
     await store.release_reset()
     frame = make_frame(MAC_ADDRESS, 30, 8)

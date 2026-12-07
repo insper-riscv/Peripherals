@@ -170,7 +170,7 @@ begin
     -------------------------------------------------------------------------------
     -- Decodificador de operações do barramento
     -------------------------------------------------------------------------------
-    u_operation_decoder : entity work.ps2_mouse_operation_decoder
+    inst_operation_decoder : entity work.ps2_mouse_operation_decoder
         port map (
             i_address       => i_address,
             i_write         => i_write,
@@ -185,7 +185,7 @@ begin
     -------------------------------------------------------------------------------
     -- Decodificador do protocolo do mouse
     -------------------------------------------------------------------------------
-    u_decoder : entity work.ps2_mouse_decoder
+    inst_decoder : entity work.ps2_mouse_decoder
         generic map (
             init_timeout_cycles   => init_timeout_cycles,
             packet_timeout_cycles => packet_timeout_cycles
@@ -212,7 +212,7 @@ begin
     -------------------------------------------------------------------------------
     -- Acumuladores de deslocamento, um por eixo
     -------------------------------------------------------------------------------
-    u_acc_x : entity work.ps2_axis_accumulator
+    inst_acc_x : entity work.ps2_axis_accumulator
         generic map (
             acc_width   => ACC_WIDTH,
             delta_width => DELTA_WIDTH
@@ -227,7 +227,7 @@ begin
             o_saturated => sat_dx
         );
 
-    u_acc_y : entity work.ps2_axis_accumulator
+    inst_acc_y : entity work.ps2_axis_accumulator
         generic map (
             acc_width   => ACC_WIDTH,
             delta_width => DELTA_WIDTH
@@ -245,7 +245,7 @@ begin
     -------------------------------------------------------------------------------
     -- Bits de status: ligam no evento e desligam na leitura do STATUS
     -------------------------------------------------------------------------------
-    u_new_flag : entity work.clearable_register
+    inst_new_flag : entity work.clearable_register
         generic map (
             data_width => 1
         )
@@ -257,7 +257,7 @@ begin
             o_d      => new_q
         );
 
-    u_overflow_flag : entity work.clearable_register
+    inst_overflow_flag : entity work.clearable_register
         generic map (
             data_width => 1
         )
@@ -269,7 +269,7 @@ begin
             o_d      => overflow_q
         );
 
-    u_error_flag : entity work.clearable_register
+    inst_error_flag : entity work.clearable_register
         generic map (
             data_width => 1
         )
@@ -284,7 +284,7 @@ begin
     -------------------------------------------------------------------------------
     -- Habilitação da interrupção (bit 0 do CONTROL)
     -------------------------------------------------------------------------------
-    u_irq_enable : entity work.clearable_register
+    inst_irq_enable : entity work.clearable_register
         generic map (
             data_width => 1
         )
@@ -299,7 +299,7 @@ begin
     -------------------------------------------------------------------------------
     -- Seletor do dado de leitura
     -------------------------------------------------------------------------------
-    u_read_mux : entity work.mux_8x1
+    inst_read_mux : entity work.mux_8x1
         generic map (
             data_width => data_width
         )

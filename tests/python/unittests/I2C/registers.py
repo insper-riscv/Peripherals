@@ -1,4 +1,4 @@
-"""Register map and bit positions of the I2C master, shared by tests."""
+"""Registradores e bits do mestre I2C, compartilhados pelos testes."""
 
 CTRL, DIVIDER, CMD, TX, RX, STATUS = range(6)
 

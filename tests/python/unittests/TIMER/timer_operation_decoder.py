@@ -1,4 +1,4 @@
-"""TIMER_OPERATION_DECODER: the register map of the timer."""
+"""TIMER_OPERATION_DECODER: o mapa de registradores do timer."""
 
 import cocotb
 
@@ -17,8 +17,8 @@ from tests.python.utils.check import check
 from tests.python.utils.dut import TimerDecoderDut
 
 ADDRESSES = 8
-# wr_en bits: 0 CONFIG, 1 LOAD_TIMER, 2 RESET, 3 LOAD_TOP, 4 LOAD_DUTY,
-# 5 OVF_CLR (read), 6 PRESCALER
+# Bits de wr_en: 0 CONFIG, 1 LOAD_TIMER, 2 RESET, 3 LOAD_TOP,
+# 4 LOAD_DUTY, 5 OVF_CLR (leitura), 6 PRESCALER.
 OVF_CLEAR_BIT = 5
 WRITE_BIT = {
     CONFIG: 0,
@@ -43,23 +43,23 @@ RD_SEL = {
 async def _apply(
     dut: TimerDecoderDut, address: int, write: int, read: int
 ) -> tuple[int, int, int]:
-    """Drive one bus operation and sample the decoder outputs.
+    """Executa uma operação de barramento e amostra as saídas.
 
     Parameters
     ----------
     dut : TimerDecoderDut
-        The design under test.
+        Projeto sob teste.
     address : int
-        Register address.
+        Endereço do registrador.
     write : int
-        Value of the write strobe.
+        Valor do strobe de escrita.
     read : int
-        Value of the read strobe.
+        Valor do strobe de leitura.
 
     Returns
     -------
     tuple[int, int, int]
-        The wr_en, cnt_sel and rd_sel outputs.
+        Saídas wr_en, cnt_sel e rd_sel.
     """
     await bus.drive(dut, address, write, read)
     return (
@@ -71,7 +71,7 @@ async def _apply(
 
 @cocotb.test()
 async def test_writes_raise_one_enable(dut: TimerDecoderDut) -> None:
-    """A write raises the enable of its own register."""
+    """Confira que a escrita levanta o enable do próprio registrador."""
     for address in range(ADDRESSES):
         wr_en, _, _ = await _apply(dut, address, 1, 0)
         want = 1 << WRITE_BIT[address] if address in WRITE_BIT else 0
@@ -85,7 +85,7 @@ async def test_writes_raise_one_enable(dut: TimerDecoderDut) -> None:
 async def test_only_reading_the_status_clears_it(
     dut: TimerDecoderDut,
 ) -> None:
-    """Only a read of the overflow status raises its clear enable."""
+    """Confira que só ler o estado de estouro levanta o seu clear."""
     for address in range(ADDRESSES):
         wr_en, _, _ = await _apply(dut, address, 0, 1)
         want = 1 << OVF_CLEAR_BIT if address == OVF_STATUS else 0
@@ -99,7 +99,7 @@ async def test_only_reading_the_status_clears_it(
 async def test_counter_input_selects_the_bus_only_when_loading(
     dut: TimerDecoderDut,
 ) -> None:
-    """The counter takes the bus only on a write to the load address."""
+    """Confira que o contador só pega o barramento ao carregar."""
     for address in range(ADDRESSES):
         for write in (0, 1):
             _, cnt_sel, _ = await _apply(dut, address, write, 0)
@@ -112,7 +112,7 @@ async def test_counter_input_selects_the_bus_only_when_loading(
 
 @cocotb.test()
 async def test_read_select(dut: TimerDecoderDut) -> None:
-    """Each address selects its own read source."""
+    """Confira que cada endereço seleciona a sua fonte de leitura."""
     for address in range(ADDRESSES):
         _, _, rd_sel = await _apply(dut, address, 0, 1)
         check(

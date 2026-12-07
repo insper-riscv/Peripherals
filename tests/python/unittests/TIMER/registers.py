@@ -1,4 +1,4 @@
-"""Register addresses of the TIMER, shared by its tests."""
+"""Endereços dos registradores do TIMER, compartilhados pelos testes."""
 
 (
     CONFIG,

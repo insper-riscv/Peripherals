@@ -78,7 +78,7 @@ async def test_reset_then_registered_pass_through(dut: OutDut) -> None:
     await start(dut)
     check_idle(dut)
     dut.i_rst.value = 0
-    rng = random.Random(1)  # noqa: S311
+    rng = random.Random(1)
     for _ in range(CYCLES):
         color = rng.randrange(1 << 24)
         lit, vis, hs, vs = (rng.randrange(2) for _ in range(4))

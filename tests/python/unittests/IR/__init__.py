@@ -1,1 +1,1 @@
-"""Package IR of the peripheral tests."""
+"""Pacote IR dos testes de periféricos."""

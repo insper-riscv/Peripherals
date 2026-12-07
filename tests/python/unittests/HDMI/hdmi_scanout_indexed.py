@@ -13,7 +13,7 @@ INDEXED_BITS = 8
 @cocotb.test()
 async def test_indexed_pixels_through_palette(dut: ScanoutDut) -> None:
     """Cada pixel sai pela paleta, alinhado com o controle."""
-    rng = random.Random(3)  # noqa: S311
+    rng = random.Random(3)
     pixels = [
         [rng.randrange(256) for _ in range(sb.FB_WIDTH)]
         for _ in range(sb.FB_HEIGHT)

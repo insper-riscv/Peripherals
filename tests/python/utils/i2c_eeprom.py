@@ -1,8 +1,8 @@
-"""Behavioural model of an I2C EEPROM (24Cxx family) for the tests.
+"""Modelo comportamental de uma EEPROM I2C (família 24Cxx) para testes.
 
-The model watches the resolved lines of the testbench once per system
-clock and drives the slave side of the open-drain bus, so the clock of
-the bus must be slower than the system clock by a few cycles.
+O modelo observa as linhas resolvidas do testbench uma vez por clock do
+sistema e aciona o lado escravo do barramento open-drain, então o clock
+do barramento deve ser mais lento que o do sistema por alguns ciclos.
 """
 
 from dataclasses import dataclass, field
@@ -20,18 +20,18 @@ MSB = 0x80
 
 @dataclass(frozen=True)
 class Geometry:
-    """Organisation of the array.
+    """Organização do arranjo.
 
     Attributes
     ----------
     size : int
-        Size of the array in bytes.
+        Tamanho do arranjo em bytes.
     page : int
-        Page size in bytes, a power of two.
+        Tamanho da página em bytes, uma potência de dois.
     addr_bytes : int
-        Address bytes of the protocol, 1 or 2.
+        Bytes de endereço do protocolo, 1 ou 2.
     write_cycles : int
-        System clock cycles the internal write cycle lasts.
+        Ciclos de clock do sistema que o ciclo interno de escrita dura.
     """
 
     size: int = 256
@@ -42,16 +42,16 @@ class Geometry:
 
 @dataclass
 class Counters:
-    """Events the model has seen.
+    """Eventos que o modelo viu.
 
     Attributes
     ----------
     starts : int
-        Start and repeated start conditions.
+        Condições de start e de start repetido.
     stops : int
-        Stop conditions.
+        Condições de stop.
     nacked_addresses : int
-        Address bytes answered with NACK.
+        Bytes de endereço respondidos com NACK.
     """
 
     starts: int = 0
@@ -61,7 +61,7 @@ class Counters:
 
 @dataclass
 class _Flags:
-    """Mode of the slave."""
+    """Modo do escravo."""
 
     receiving: bool = False
     sending: bool = False
@@ -71,7 +71,7 @@ class _Flags:
 
 @dataclass
 class _Byte:
-    """Progress inside the byte on the line."""
+    """Progresso dentro do byte na linha."""
 
     bit_count: int = 0
     shift: int = 0
@@ -81,7 +81,7 @@ class _Byte:
 
 @dataclass
 class _State:
-    """Protocol state of the slave."""
+    """Estado de protocolo do escravo."""
 
     pointer: int = 0
     staged: list[tuple[int, int]] = field(
@@ -95,19 +95,34 @@ class _State:
 
 
 class I2cEeprom:
-    """An EEPROM with one or two address bytes and page write.
+    """Uma EEPROM com um ou dois bytes de endereço e escrita em página.
+
+    Parameters
+    ----------
+    dut : I2cDut
+        O testbench.
+    size : int
+        Tamanho do arranjo em bytes.
+    page : int
+        Tamanho da página em bytes, uma potência de dois.
+    addr_bytes : int
+        Bytes de endereço do protocolo, 1 ou 2.
+    write_cycles : int
+        Ciclos de clock do sistema que o ciclo interno de escrita dura.
 
     Attributes
     ----------
     memory : bytearray
-        Contents of the array, erased bytes are 0xFF.
+        Conteúdo do arranjo, bytes apagados valem 0xFF.
     stretch_cycles : int
-        Cycles the slave holds SCL low after each byte, zero for none.
+        Ciclos em que o escravo segura SCL em baixo após cada byte, zero
+        para nenhum.
     fight_bit : int | None
-        When set, the slave also drives SDA low at the fall of SCL that
-        precedes this bit of the address byte, as a second master would.
+        Quando definido, o escravo também aciona SDA em baixo na descida
+        de SCL que precede este bit do byte de endereço, como um segundo
+        mestre faria.
     counts : Counters
-        Start, stop and refused address counts.
+        Contagens de start, stop e endereços recusados.
     """
 
     def __init__(
@@ -118,21 +133,6 @@ class I2cEeprom:
         addr_bytes: int = 1,
         write_cycles: int = 400,
     ) -> None:
-        """Create the model.
-
-        Parameters
-        ----------
-        dut : I2cDut
-            The testbench.
-        size : int
-            Size of the array in bytes.
-        page : int
-            Page size in bytes, a power of two.
-        addr_bytes : int
-            Address bytes of the protocol, 1 or 2.
-        write_cycles : int
-            System clock cycles the internal write cycle lasts.
-        """
         self.dut = dut
         self.geometry = Geometry(size, page, addr_bytes, write_cycles)
         self.memory = bytearray([0xFF] * size)
@@ -142,17 +142,17 @@ class I2cEeprom:
         self._s = _State()
 
     def start(self) -> None:
-        """Start the model as a background coroutine."""
+        """Inicia o modelo como uma corrotina em segundo plano."""
         cocotb.start_soon(self._run())
 
     def _next_pointer(self) -> int:
-        """Return the address after the current one inside the page."""
+        """Retorna o endereço seguinte ao atual dentro da página."""
         page = self.geometry.page
         base = self._s.pointer & ~(page - 1)
         return base | ((self._s.pointer + 1) & (page - 1))
 
     def _on_start(self) -> None:
-        """Handle a start or repeated start condition."""
+        """Trata uma condição de start ou de start repetido."""
         s = self._s
         self.counts.starts += 1
         s.f.ignoring = False
@@ -165,7 +165,7 @@ class I2cEeprom:
         s.sda_low = 0
 
     def _on_stop(self) -> None:
-        """Handle a stop condition and start the write cycle."""
+        """Trata uma condição de stop e inicia o ciclo de escrita."""
         s = self._s
         self.counts.stops += 1
         if s.f.writing and s.staged:
@@ -180,7 +180,7 @@ class I2cEeprom:
         s.sda_low = 0
 
     def _take_byte(self) -> bool:
-        """Process a complete byte received and return the ACK."""
+        """Processa um byte completo recebido e retorna o ACK."""
         s = self._s
         value = s.b.shift
         if s.b.byte_index == 0:
@@ -202,7 +202,7 @@ class I2cEeprom:
         return True
 
     def _drive_data_bit(self) -> None:
-        """Drive the next bit of the byte sent, or free the ACK bit."""
+        """Aciona o próximo bit enviado, ou libera o bit de ACK."""
         s = self._s
         if s.b.bit_count < BYTE_BITS:
             bit = (s.b.shift >> (BYTE_BITS - 1 - s.b.bit_count)) & 1
@@ -212,7 +212,7 @@ class I2cEeprom:
             s.stretch_left = self.stretch_cycles
 
     def _on_fall(self) -> None:
-        """Handle the falling edge of SCL."""
+        """Trata a borda de descida de SCL."""
         s = self._s
         if s.f.ignoring:
             s.sda_low = 0
@@ -234,7 +234,7 @@ class I2cEeprom:
             s.sda_low = 1
 
     def _on_ack_end(self) -> None:
-        """Handle the fall of SCL that ends the acknowledge bit."""
+        """Trata a descida de SCL que encerra o bit de acknowledge."""
         s = self._s
         s.sda_low = 0
         was_receiving = s.f.receiving
@@ -252,7 +252,7 @@ class I2cEeprom:
             s.f.sending = False
 
     def _load_next(self) -> None:
-        """Put the next byte to send on the line, MSB first."""
+        """Coloca na linha o próximo byte a enviar, MSB primeiro."""
         s = self._s
         s.b.shift = self.memory[s.pointer]
         s.pointer = (s.pointer + 1) % self.geometry.size
@@ -260,7 +260,7 @@ class I2cEeprom:
         s.sda_low = int((s.b.shift & MSB) == 0)
 
     def _on_rise(self, sda: int) -> None:
-        """Handle the rising edge of SCL."""
+        """Trata a borda de subida de SCL."""
         s = self._s
         if s.f.ignoring:
             return
@@ -271,12 +271,12 @@ class I2cEeprom:
         s.b.bit_count += 1
 
     def _on_scl_high(self, sda: tuple[int, int]) -> None:
-        """Detect a start or a stop while SCL stays high.
+        """Detecta um start ou um stop enquanto SCL permanece alto.
 
         Parameters
         ----------
         sda : tuple[int, int]
-            Previous and current level of SDA.
+            Nível anterior e atual de SDA.
         """
         if sda[0] and not sda[1]:
             self._on_start()
@@ -284,14 +284,14 @@ class I2cEeprom:
             self._on_stop()
 
     def _dispatch(self, scl: tuple[int, int], sda: tuple[int, int]) -> None:
-        """Run the handler of the event between two samples of the bus.
+        """Roda o tratador do evento entre duas amostras do barramento.
 
         Parameters
         ----------
         scl : tuple[int, int]
-            Previous and current level of SCL.
+            Nível anterior e atual de SCL.
         sda : tuple[int, int]
-            Previous and current level of SDA.
+            Nível anterior e atual de SDA.
         """
         if scl[0] and scl[1]:
             self._on_scl_high(sda)
@@ -301,7 +301,7 @@ class I2cEeprom:
             self._on_fall()
 
     async def _run(self) -> None:
-        """Follow the bus until the end of the simulation."""
+        """Acompanha o barramento até o fim da simulação."""
         scl_prev = 1
         sda_prev = 1
         s = self._s

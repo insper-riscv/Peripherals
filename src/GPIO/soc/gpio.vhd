@@ -52,7 +52,7 @@ entity gpio is
         i_rst : in    std_logic;
 
         -- Dado de escrita vindo do processador.
-        i_data_in : in    word_t;
+        i_data_in : in    word_st;
 
         -- Endereço de palavra dentro da janela: o grupo nos bits altos e a palavra do grupo nos 4 bits baixos.
         i_address : in    std_logic_vector(block_addr_width(group_count) - 1 downto 0);
@@ -64,7 +64,7 @@ entity gpio is
         i_read : in    std_logic;
 
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
 
         -- Requisição de interrupção, ativa em '1' enquanto algum grupo tem pendência.
         o_irq : out   std_logic;
@@ -82,7 +82,7 @@ architecture rtl of gpio is
     constant LOWS : std_logic_vector(pin_active_low'length - 1 downto 0) := pin_active_low;
 
     -- Matriz das palavras de leitura, uma por grupo.
-    type rdata_array_t is array (0 to group_count - 1) of word_t;
+    type rdata_array_t is array (0 to group_count - 1) of word_st;
 
     -- Palavras de leitura de cada grupo, zero quando o grupo não é o endereçado.
     signal group_rdata : rdata_array_t;
@@ -128,7 +128,7 @@ begin
         group_sel <= to_integer(unsigned(i_address(i_address'high downto GROUP_WORD_BITS)));
     end generate gen_sel_many;
 
-    u_pads : entity work.gpio_pads
+    inst_pads : entity work.gpio_pads
         generic map (
             pin_count => pin_count
         )
@@ -158,13 +158,13 @@ begin
         -- Habilitação do tristate de cada pino do grupo.
         signal pins_e : std_logic_vector(SIZE - 1 downto 0);
         -- Palavra de leitura do grupo.
-        signal rdata  : word_t;
+        signal rdata  : word_st;
 
     begin
 
         hit <= '1' when group_sel = g else '0';
 
-        u_group : entity work.gpio_group
+        inst_group : entity work.gpio_group
             generic map (
                 width      => SIZE,
                 dir_modes  => member_dirs(pin_dirs, group_members, FIRST, SIZE),
@@ -202,10 +202,10 @@ begin
     -----------------------------------------------------------------------------
     -- Leitura: a palavra do grupo endereçado; um endereço de grupo inexistente lê zero.
     -----------------------------------------------------------------------------
-    p_read : process (group_rdata) is
+    proc_read : process (group_rdata) is
 
         -- Acumulador do OU das palavras.
-        variable acc : word_t;
+        variable acc : word_st;
 
     begin
 
@@ -219,9 +219,9 @@ begin
 
         o_data_out <= acc;
 
-    end process p_read;
+    end process proc_read;
 
-    p_irq : process (group_irq) is
+    proc_irq : process (group_irq) is
 
         -- Acumulador do OU das interrupções.
         variable acc : std_logic;
@@ -238,7 +238,7 @@ begin
 
         o_irq <= acc;
 
-    end process p_irq;
+    end process proc_irq;
 
     -----------------------------------------------------------------------------
     -- Pinos desligados: só saída é mantida no nível inativo, o resto fica solto

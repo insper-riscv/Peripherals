@@ -1,8 +1,8 @@
-"""Shared checks of the seg_display groups (seg_display_tb), by layout.
+"""Verificações comuns dos grupos do seg_display, por layout.
 
-A layout says how many digits the display has and which digits each
-group lists, in the written order. Digit k of a group is at bits 4k+3
-to 4k of word 0 of the group; a digit that is in no group stays blank.
+Um layout diz quantos dígitos o display tem e quais dígitos cada
+grupo lista, na ordem escrita. O dígito k de um grupo fica nos bits 4k+3
+a 4k da palavra 0 do grupo; um dígito fora dos grupos fica apagado.
 """
 
 from dataclasses import dataclass
@@ -25,16 +25,16 @@ UPPER_NIBBLE = 0xF << 28
 
 @dataclass(frozen=True)
 class Layout:
-    """Digit layout of one display.
+    """Layout de dígitos de um display.
 
     Attributes
     ----------
     digits : int
-        Digits of the display.
+        Dígitos do display.
     groups : tuple[tuple[int, ...], ...]
-        Digit indices of each group, in the written order.
+        Índices dos dígitos de cada grupo, na ordem escrita.
     has_dp : bool
-        Digits have the eighth segment (the decimal point).
+        Dígitos têm o oitavo segmento (o ponto decimal).
     """
 
     digits: int
@@ -42,20 +42,20 @@ class Layout:
     has_dp: bool = False
 
     def width(self) -> int:
-        """Return the bits of o_hex per digit."""
+        """Retorna os bits de o_hex por dígito."""
         return 8 if self.has_dp else 7
 
     def blank(self) -> int:
-        """Return the pattern of a blank digit, active low."""
+        """Retorna o padrão de um dígito apagado, ativo em baixo."""
         return (1 << self.width()) - 1
 
     def listed(self) -> set[int]:
-        """Return the digits that are in some group."""
+        """Retorna os dígitos que estão em algum grupo."""
         return {d for group in self.groups for d in group}
 
 
 def segments(layout: Layout, value: int) -> int:
-    """Return the expected o_hex for a stored value."""
+    """Retorna o o_hex esperado para um valor guardado."""
     out = 0
     for n in range(layout.digits):
         pattern = PATTERNS[(value >> (4 * n)) & 0xF]
@@ -68,7 +68,7 @@ def segments(layout: Layout, value: int) -> int:
 
 
 async def check_groups(dut: Dut, layout: Layout) -> None:
-    """Each group writes and reads only its own digits."""
+    """Cada grupo escreve e lê só os próprios dígitos."""
     await start(dut)
     check_equal(int(dut.o_hex.value), segments(layout, 0), "after reset")
     stored = 0
@@ -92,7 +92,7 @@ async def check_groups(dut: Dut, layout: Layout) -> None:
 
 
 async def check_unused(dut: Dut, layout: Layout) -> None:
-    """Other words, missing groups and blank digits stay silent."""
+    """Outras palavras, grupos e dígitos apagados ficam mudos."""
     await start(dut)
     count = len(layout.groups)
     for g in range(count):
@@ -129,27 +129,27 @@ async def check_unused(dut: Dut, layout: Layout) -> None:
 
 
 def tests(layout: Layout) -> dict[str, object]:
-    """Build the cocotb tests of a layout, for a thin test module.
+    """Monta os testes cocotb de um layout, para um módulo enxuto.
 
     Parameters
     ----------
     layout : Layout
-        The digit layout the tests check.
+        O layout de dígitos que os testes conferem.
 
     Returns
     -------
     dict[str, object]
-        The tests by name, for the namespace of the test module.
+        Os testes por nome, para o espaço de nomes do módulo de teste.
     """
 
     @cocotb.test()
     async def test_groups(dut: Dut) -> None:
-        """Each group writes and reads only its own digits."""
+        """Cada grupo escreve e lê só os próprios dígitos."""
         await check_groups(dut, layout)
 
     @cocotb.test()
     async def test_unused(dut: Dut) -> None:
-        """Other words, missing groups and blank digits stay silent."""
+        """Outras palavras, grupos e dígitos apagados ficam mudos."""
         await check_unused(dut, layout)
 
     return {"test_groups": test_groups, "test_unused": test_unused}

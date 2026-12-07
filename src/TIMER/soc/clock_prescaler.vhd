@@ -51,7 +51,7 @@ begin
     ---------------------------------------------------------------------------
     -- Compara contador >= i_prescaler_in
     ---------------------------------------------------------------------------
-    u_ge : entity work.alu_ge_unsigned
+    inst_ge : entity work.alu_ge_unsigned
         generic map (
             data_width => data_width
         )
@@ -64,7 +64,7 @@ begin
     ---------------------------------------------------------------------------
     -- next_counter = counter + 1
     ---------------------------------------------------------------------------
-    u_adder : entity work.adder
+    inst_adder : entity work.adder
         generic map (
             data_width => data_width
         )
@@ -78,7 +78,7 @@ begin
     -- Registrador do contador
     -- Zera quando o tick dispara
     ---------------------------------------------------------------------------
-    u_counter : entity work.clearable_register
+    inst_counter : entity work.clearable_register
         generic map (
             data_width => data_width
         )
@@ -93,7 +93,7 @@ begin
     ---------------------------------------------------------------------------
     -- Flip-flop do tick (pulso de um ciclo)
     ---------------------------------------------------------------------------
-    u_tick_ff : entity work.flip_flop
+    inst_tick_ff : entity work.flip_flop
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,

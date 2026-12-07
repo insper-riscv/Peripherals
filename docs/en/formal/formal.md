@@ -71,7 +71,7 @@ Each entity has a cover that shows the proved situation is reachable.
 
 ## 3. Mutants
 
-Each deliberate defect of the VHDL must make a proof fail. `formal/run.sh` applies each edit with `sed` to a copy of the file and requires the `fail` verdict.
+Each deliberate defect of the VHDL must make a proof fail. `formal/run.py` applies each edit as a text substitution to a copy of the file and requires the `fail` verdict.
 
 | Entity | Mutants |
 | :--- | :--- |
@@ -152,11 +152,11 @@ A pull request from a fork always runs on the hosted runner, whatever the variab
 
 ## 6. Warnings are errors
 
-A warning from GHDL, Yosys or SymbiYosys flags code that is out of the norm or at its limit, and the cause is fixed in the code or in the proof. No option hides a warning (`formal/run.sh` has no `-Wno-*`).
+A warning from GHDL, Yosys or SymbiYosys flags code that is out of the norm or at its limit, and the cause is fixed in the code or in the proof. No option hides a warning (`formal/run.py` has no `-Wno-*`).
 
-1. After each `ghdl -a` and `ghdl --synth`, `formal/run.sh` scans the output of GHDL. After each `sby`, it scans every log of the proof. This holds for the proofs and for the mutants.
-2. The `scan_warnings` function matches the word `warning` or its plural, in any case, as a whole word. It catches `file.vhd:12:5:warning: ...` from GHDL and `Warning: ...` from Yosys and SymbiYosys. It does not catch names with an underscore (`warning_count`), because the underscore is part of the word, and it skips the Yosys summary with a count of zero (`Warnings: 0 unique messages, 0 total`).
-3. Each line found goes to `build/formal/warnings.txt` and to the standard error as `file:line:text`. At the end of the run, a non-empty `warnings.txt` fails `formal/run.sh`.
+1. After each `ghdl -a` and `ghdl --synth`, `formal/run.py` scans the output of GHDL. After each `sby`, it scans every log of the proof. This holds for the proofs and for the mutants.
+2. The scan matches the word `warning` or its plural, in any case, as a whole word. It catches `file.vhd:12:5:warning: ...` from GHDL and `Warning: ...` from Yosys and SymbiYosys. It does not catch names with an underscore (`warning_count`), because the underscore is part of the word, and it skips the Yosys summary with a count of zero (`Warnings: 0 unique messages, 0 total`).
+3. Each line found goes to `build/formal/warnings.txt` and to the standard error as `file:line:text`. At the end of the run, a non-empty `warnings.txt` fails `formal/run.py`.
 4. There is one exact exception, only for the `abc-bmc3` engine: the messages ABC itself prints when it reads the AIGER file SymbiYosys hands it, `The last N outputs are interpreted as constraints` (the assumptions and the clock of the `clk2ff` step) and `The network has no constraints`. They describe the file format of the tool, not the design, and live in the `abc_notes` variable. The messages `Treating undriven bit props.\clk like $anyseq` and `Treating a total of N undriven bits` are not accepted: the script of the engine flattens the design and purges the aliases of the clock before the AIGER file is written. Yices and bitwuzla have no exception, and any other message, in any engine, is an error.
 
 The warnings that the netlist of each proof had and how each cause was handled:

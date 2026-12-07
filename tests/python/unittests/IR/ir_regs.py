@@ -1,4 +1,4 @@
-"""Registers of the infrared receiver driven without the decoder."""
+"""Testa os registradores do receptor sem o decodificador."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -34,12 +34,12 @@ SPACE_WIDTH = 4321
 
 
 async def start(dut: Dut) -> None:
-    """Reset the registers with every decoder input idle.
+    """Reinicia os registradores com o decodificador ocioso.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
     """
     for name in (
         "i_frame_valid",
@@ -56,18 +56,18 @@ async def start(dut: Dut) -> None:
 
 
 async def push(dut: Dut, address: int, command: int, flags: int = 0) -> None:
-    """Hand one frame to the registers.
+    """Entrega um quadro aos registradores.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        O projeto sob teste.
     address : int
-        Address of the frame.
+        Endereço do quadro.
     command : int
-        Command of the frame.
+        Comando do quadro.
     flags : int
-        1 for a repeat, 2 for an extended frame.
+        1 para um repeat, 2 para um quadro estendido.
     """
     bus.set_inputs(
         dut,
@@ -81,7 +81,7 @@ async def push(dut: Dut, address: int, command: int, flags: int = 0) -> None:
 
 @cocotb.test()
 async def test_reset_and_control(dut: Dut) -> None:
-    """Reset values, control read-back and the enable outputs."""
+    """Verifica o reset, a leitura do controle e as saídas enable."""
     await start(dut)
     check(await bus.read(dut, CTRL) == CTRL_EXT_EN, "reset control")
     check(int(dut.o_enable.value) == 0 and int(dut.o_ext_en.value) == 1, "o")
@@ -95,7 +95,7 @@ async def test_reset_and_control(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_frames_status_irq(dut: Dut) -> None:
-    """Frames, status fields, overflow and the interrupt masks."""
+    """Verifica quadros, status, overflow e máscaras de IRQ."""
     await start(dut)
     await push(dut, 0x1234, 0x56, 2)
     status = await bus.read(dut, STATUS)
@@ -121,7 +121,7 @@ async def test_frames_status_irq(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_error_and_raw(dut: Dut) -> None:
-    """Sticky error and raw flags, raw widths and their masks."""
+    """Verifica os flags de erro e raw, as larguras e as máscaras."""
     await start(dut)
     await bus.pulse(dut, "i_error_f")
     status = await bus.read(dut, STATUS)

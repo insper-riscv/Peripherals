@@ -1,7 +1,7 @@
-"""JTAG_UART: the byte queues between the core and a JTAG host.
+"""JTAG_UART: as filas de bytes entre o núcleo e um host JTAG.
 
-The testbench plays the core (one pulse of we or re) and the Virtual
-JTAG instance (it drives the scan states of the chain).
+O testbench faz o papel do núcleo (um pulso de we ou re) e o da
+instância Virtual JTAG (dirige os estados de varredura da cadeia).
 """
 
 import cocotb
@@ -27,31 +27,31 @@ SETTLE_CYCLES = 4
 
 
 async def _post_edge(dut: JtagUartDut) -> None:
-    """Wait for a clock edge and let the signals settle.
+    """Espera uma borda do clock e deixa os sinais assentarem.
 
     Parameters
     ----------
     dut : JtagUartDut
-        The design under test.
+        Projeto sob teste.
     """
     await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
 
 
 async def _start(dut: JtagUartDut) -> None:
-    """Start the clock, reset the design and select the data register.
+    """Reinicia o projeto e seleciona o registrador de dados.
 
     Parameters
     ----------
     dut : JtagUartDut
-        The design under test.
+        Projeto sob teste.
     """
     for signal in (dut.i_we, dut.i_re, dut.i_tck, dut.i_tdi):
         signal.value = 0
     dut.i_addr.value = 0
     dut.i_wdata.value = 0
     dut.i_ir_in.value = 0
-    # an idle pulse leaves every scan state low
+    # Um pulso ocioso deixa todo estado de varredura em nível baixo.
     await jtag.tck(dut)
     await bus.hold_reset(dut, 4, CLK_NS)
     await _post_edge(dut)
@@ -61,16 +61,16 @@ async def _start(dut: JtagUartDut) -> None:
 async def _core_write_register(
     dut: JtagUartDut, address: int, value: int
 ) -> None:
-    """Write a word to any register from the core side.
+    """Escreve uma palavra em qualquer registrador pelo lado do núcleo.
 
     Parameters
     ----------
     dut : JtagUartDut
-        The design under test.
+        Projeto sob teste.
     address : int
-        Word address.
+        Endereço da palavra.
     value : int
-        The word.
+        Palavra a escrever.
     """
     dut.i_addr.value = address
     dut.i_wdata.value = value
@@ -80,19 +80,19 @@ async def _core_write_register(
 
 
 async def _core_read(dut: JtagUartDut, address: int) -> int:
-    """Read a register from the core side.
+    """Lê um registrador pelo lado do núcleo.
 
     Parameters
     ----------
     dut : JtagUartDut
-        The design under test.
+        Projeto sob teste.
     address : int
-        Word address.
+        Endereço da palavra.
 
     Returns
     -------
     int
-        The value sampled before the clock edge.
+        Valor amostrado antes da borda do clock.
     """
     dut.i_addr.value = address
     dut.i_re.value = 1
@@ -104,19 +104,19 @@ async def _core_read(dut: JtagUartDut, address: int) -> int:
 
 
 async def _scan(dut: JtagUartDut, command: int = 0) -> int:
-    """Run one scan of the 48-bit register.
+    """Executa uma varredura do registrador de 48 bits.
 
     Parameters
     ----------
     dut : JtagUartDut
-        The design under test.
+        Projeto sob teste.
     command : int
-        The word shifted in: the push flag and the byte.
+        Palavra deslocada para dentro: o flag de push e o byte.
 
     Returns
     -------
     int
-        The word shifted out.
+        Palavra deslocada para fora.
     """
     out = await jtag.scan(dut, command, SCAN_BITS)
     for _ in range(SETTLE_CYCLES):
@@ -125,17 +125,17 @@ async def _scan(dut: JtagUartDut, command: int = 0) -> int:
 
 
 async def _host_bytes(dut: JtagUartDut) -> list[int]:
-    """Scan until the host has seen every byte the core queued.
+    """Varre até o host ver todos os bytes enfileirados pelo núcleo.
 
     Parameters
     ----------
     dut : JtagUartDut
-        The design under test.
+        Projeto sob teste.
 
     Returns
     -------
     list[int]
-        The bytes, in the order the core wrote them.
+        Bytes, na ordem em que o núcleo os escreveu.
     """
     received: list[int] = []
     idle = 0
@@ -151,7 +151,7 @@ async def _host_bytes(dut: JtagUartDut) -> list[int]:
 
 @cocotb.test()
 async def test_status_after_reset(dut: JtagUartDut) -> None:
-    """Both queues are empty and nothing is lost."""
+    """Confira que as duas filas estão vazias e nada foi perdido."""
     await _start(dut)
     status = await _core_read(dut, STATUS)
     check(status == DEPTH, f"status {status:#x}")
@@ -161,7 +161,7 @@ async def test_status_after_reset(dut: JtagUartDut) -> None:
 
 @cocotb.test()
 async def test_core_bytes_reach_the_host_in_order(dut: JtagUartDut) -> None:
-    """Bytes written by the core come out of the scan in order."""
+    """Confira que os bytes do núcleo saem da varredura em ordem."""
     await _start(dut)
     sent = [0x48, 0x65, 0x6C, 0x6C, 0x6F, 0x21, 0x00, 0xFF, 0x7E]
     for byte in sent:
@@ -176,7 +176,7 @@ async def test_core_bytes_reach_the_host_in_order(dut: JtagUartDut) -> None:
 
 @cocotb.test()
 async def test_host_bytes_reach_the_core_in_order(dut: JtagUartDut) -> None:
-    """Bytes pushed by the host are read by the core, one at a time."""
+    """Confira que o núcleo lê os bytes do host, um por vez."""
     await _start(dut)
     sent = [0x01, 0x80, 0xA5, 0x5A]
     for byte in sent:
@@ -193,7 +193,7 @@ async def test_host_bytes_reach_the_core_in_order(dut: JtagUartDut) -> None:
 
 @cocotb.test()
 async def test_scan_without_push_delivers_nothing(dut: JtagUartDut) -> None:
-    """The byte of a command only counts when the push flag is set."""
+    """Confira que o byte do comando só conta com o flag de push."""
     await _start(dut)
     await _scan(dut, 0x55)
     for _ in range(3):
@@ -203,7 +203,7 @@ async def test_scan_without_push_delivers_nothing(dut: JtagUartDut) -> None:
 
 @cocotb.test()
 async def test_attached_flag_is_set_by_a_scan(dut: JtagUartDut) -> None:
-    """The status shows a host once one has scanned."""
+    """Confira que o estado mostra um host depois de uma varredura."""
     await _start(dut)
     check((await _core_read(dut, STATUS) >> 17) & 1 == 0, "no host yet")
     for _ in range(3):
@@ -213,7 +213,7 @@ async def test_attached_flag_is_set_by_a_scan(dut: JtagUartDut) -> None:
 
 @cocotb.test()
 async def test_full_transmit_queue_drops_and_flags(dut: JtagUartDut) -> None:
-    """A write to a full queue is lost and flagged."""
+    """Confira que a escrita em fila cheia é perdida e sinalizada."""
     await _start(dut)
     for byte in range(DEPTH):
         await _core_write_register(dut, TXDATA, byte)
@@ -233,7 +233,7 @@ async def test_full_transmit_queue_drops_and_flags(dut: JtagUartDut) -> None:
 async def test_control_register_reads_back_and_resets(
     dut: JtagUartDut,
 ) -> None:
-    """CONTROL holds the three enables and is zero after the reset."""
+    """Confira que CONTROL guarda três enables e zera no reset."""
     await _start(dut)
     check(await _core_read(dut, CONTROL) == 0, "zero after the reset")
     await _core_write_register(dut, CONTROL, 0xFFFF_FFFF)
@@ -247,7 +247,7 @@ async def test_control_register_reads_back_and_resets(
 
 @cocotb.test()
 async def test_receive_interrupt_follows_the_queue(dut: JtagUartDut) -> None:
-    """The receive interrupt is a level: up while a byte waits."""
+    """Confira que a interrupção de recepção é um nível."""
     await _start(dut)
     check(int(dut.o_irq.value) == 0)
     await _core_write_register(dut, CONTROL, RX_IRQ_ENABLE)
@@ -268,7 +268,7 @@ async def test_receive_interrupt_follows_the_queue(dut: JtagUartDut) -> None:
 async def test_transmit_empty_interrupt_follows_the_host(
     dut: JtagUartDut,
 ) -> None:
-    """The transmit-empty interrupt rises when the host drains it."""
+    """Confira que a interrupção de TX vazio sobe ao esvaziar."""
     await _start(dut)
     await _core_write_register(dut, CONTROL, TX_EMPTY_IRQ_ENABLE)
     check(int(dut.o_irq.value) == 1, "empty at the start")
@@ -283,7 +283,7 @@ async def test_transmit_empty_interrupt_follows_the_host(
 
 @cocotb.test()
 async def test_error_interrupt_until_status_read(dut: JtagUartDut) -> None:
-    """A dropped byte raises the error interrupt until STATUS read."""
+    """Confira que o byte perdido interrompe até a leitura de STATUS."""
     await _start(dut)
     await _core_write_register(dut, CONTROL, ERROR_IRQ_ENABLE)
     for byte in range(DEPTH):

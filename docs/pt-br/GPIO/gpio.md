@@ -40,7 +40,7 @@ Um vetor de números tem um campo de 8 bits por elemento, com o elemento $k$ nos
 Os quatro vetores não têm faixa declarada (o Quartus Lite recusa um generic cuja faixa depende de outro generic da lista), e a largura de cada um é conferida na elaboração; quem instancia o bloco escreve os vetores com a largura que os outros generics impõem, e um agregado `others` não serve, porque o generic não fixa a faixa. O exemplo abaixo é a partição `[[0,1,2,3],[5,6]]` de um papel com 7 pinos, todos livres e ativos em nível alto, com o pino 4 desligado.
 
 ```vhdl
-u_leds : entity work.gpio
+inst_leds : entity work.gpio
     generic map (
         pin_count      => 7,
         group_count    => 2,
@@ -59,10 +59,10 @@ A concatenação lista o último elemento primeiro, porque o elemento 0 é o cam
 | Porta | Sentido | Tipo | Função |
 | :--- | :--- | :--- | :--- |
 | `i_clk`, `i_rst` | entrada | `std_logic` | Clock e reset, ativo em 1 |
-| `i_data_in` | entrada | `word_t` | Dado de escrita |
+| `i_data_in` | entrada | `word_st` | Dado de escrita |
 | `i_address` | entrada | `std_logic_vector(block_addr_width(group_count) - 1 downto 0)` | Endereço de palavra dentro da janela |
 | `i_write`, `i_read` | entrada | `std_logic` | Pulsos de escrita e de leitura |
-| `o_data_out` | saída | `word_t` | Dado de leitura, combinacional no endereço |
+| `o_data_out` | saída | `word_st` | Dado de leitura, combinacional no endereço |
 | `o_irq` | saída | `std_logic` | Vale 1 enquanto algum grupo tem pendência |
 | `io_gpio_pins` | inout | `std_logic_vector(pin_count - 1 downto 0)` | Pinos físicos |
 

@@ -122,7 +122,7 @@ begin
     pins_raw(0) <= to_x01(io_ps2_clk);
     pins_raw(1) <= to_x01(io_ps2_dat);
 
-    u_sync : entity work.synchronizer
+    inst_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 2
@@ -133,7 +133,7 @@ begin
             o_d   => pins_sync
         );
 
-    u_filter_clk : entity work.ps2_filter
+    inst_filter_clk : entity work.ps2_filter
         generic map (
             filter_cycles => filter_cycles
         )
@@ -144,7 +144,7 @@ begin
             o_d     => clk_f
         );
 
-    u_filter_dat : entity work.ps2_filter
+    inst_filter_dat : entity work.ps2_filter
         generic map (
             filter_cycles => filter_cycles
         )
@@ -155,14 +155,14 @@ begin
             o_d     => dat_f
         );
 
-    u_drive_clk : entity work.tristate_buffer_1bit
+    inst_drive_clk : entity work.tristate_buffer_1bit
         port map (
             i_d      => '0',
             i_enable => clk_low,
             o_d      => io_ps2_clk
         );
 
-    u_drive_dat : entity work.tristate_buffer_1bit
+    inst_drive_dat : entity work.tristate_buffer_1bit
         port map (
             i_d      => '0',
             i_enable => dat_low,
@@ -172,7 +172,7 @@ begin
     fall       <= clk_prev and not clk_f;
     o_tx_ready <= '1' when state = S_IDLE and tx_busy = '0' else '0';
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -313,6 +313,6 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
 end architecture rtl;

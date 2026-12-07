@@ -1,6 +1,6 @@
-"""Segment patterns of the hexadecimal digits on the DE0-CV display."""
+"""Padrões de segmentos dos dígitos hex no display da DE0-CV."""
 
-# segments g..a of each hexadecimal digit, low level lit (the DE0-CV)
+# Segmentos g..a de cada dígito hex, acesos em nível baixo (DE0-CV).
 PATTERNS = (
     0b1000000,
     0b1111001,

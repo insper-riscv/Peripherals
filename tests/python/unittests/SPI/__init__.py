@@ -1,1 +1,1 @@
-"""Package unittests of the generic SPI master."""
+"""Pacote de testes unitários do mestre SPI genérico."""

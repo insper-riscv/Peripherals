@@ -1,4 +1,4 @@
-"""Pulse crossing: one pulse out for each pulse in."""
+"""Travessia de pulso: um pulso na saída para cada pulso na entrada."""
 
 import cocotb
 from cocotb.triggers import RisingEdge
@@ -15,21 +15,21 @@ RESET_EDGES = 4
 
 
 async def count_outputs(dut: Dut, edges: int, widths: list[int]) -> int:
-    """Count the pulses at the destination and record their widths.
+    """Conta os pulsos no destino e registra suas larguras.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     edges : int
-        Destination clock edges to watch.
+        Bordas do relógio de destino a observar.
     widths : list[int]
-        Receives the width in cycles of each pulse seen.
+        Recebe a largura em ciclos de cada pulso visto.
 
     Returns
     -------
     int
-        Number of pulses seen.
+        Quantidade de pulsos vistos.
     """
     pulses = 0
     run = 0
@@ -46,7 +46,7 @@ async def count_outputs(dut: Dut, edges: int, widths: list[int]) -> int:
 
 @cocotb.test()
 async def test_every_pulse_arrives(dut: Dut) -> None:
-    """Twelve spaced pulses give twelve one-cycle pulses."""
+    """Doze pulsos espaçados dão doze pulsos de um ciclo."""
     start_clocks((dut.i_src_clk, SOURCE_NS), (dut.i_dst_clk, DESTINATION_NS))
     dut.i_pulse.value = 0
     await hold(dut.i_dst_clk, [dut.i_src_rst, dut.i_dst_rst], RESET_EDGES)

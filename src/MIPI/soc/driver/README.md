@@ -1,49 +1,51 @@
-# MIPI driver
+# Driver MIPI
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-mipi-sys` and a `no_std` safe API in
-`rust/insper-riscv-mipi`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_mipi_new(instance)` or `Mipi::instance(instance)`;
-`Mipi::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/MIPI`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-mipi-sys` e uma API segura `no_std` em `rust/insper-riscv-mipi`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/MIPI/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_mipi_new(instance)` ou `Mipi::instance(instance)`; `Mipi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com a Plataforma
 
-- `rv32_mipi_enable`: Release the external receiver reset and enable its clock domain.
-- `rv32_mipi_frame_interrupt`: Enable frame-ready interrupts.
-- `rv32_mipi_error_interrupt`: Enable receiver-error interrupts.
-- `rv32_mipi_busy`: Whether a capture is in progress.
-- `rv32_mipi_ready`: Whether a completed frame is available.
-- `rv32_mipi_has_error`: Whether a capture error is pending.
-- `rv32_mipi_clear_events`: Acknowledge frame-ready and error flags with W1C writes.
-- `rv32_mipi_frame_count`: Number of completed frames.
-- `rv32_mipi_width`: Frame width (TV pixels or MIPI bytes per line).
-- `rv32_mipi_height`: Frame height in lines.
-- `rv32_mipi_start`: Request one capture; disabled/busy receiver state can block it.
-- `rv32_mipi_word_count`: Read the immutable frame-memory capacity in 32-bit words.
-- `rv32_mipi_read_words`: Read a bounded frame range while capture is idle; no invented settle delay.
-- `rv32_mipi_configure`: Choose a validated long-packet data type and a nonzero line step while idle.
-- `rv32_mipi_clear_error_counts`: Clear saturating ECC/CRC/drop counters with a zero write.
+O SDK descobre `c/driver.yaml`, associa `kind` (e o `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e de variante em `vendor/MIPI`. Para Rust, adiciona só o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no lugar, porque a regeneração se recusa a sobrescrever edições manuais.
 
-External codec/sensor/transmitter setup remains board/device specific. No undocumented initialization sequence is assumed.
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e depois usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com outros handles e com tratadores de interrupção, porque esses wrappers não oferecem um lock global do sistema nem um despachante de interrupções.
+
+## 5. Projetos de Exemplo
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/MIPI/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidade sem consumir dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_mipi_enable` | Libera o reset do receptor externo e habilita o seu domínio de clock. |
+| `rv32_mipi_frame_interrupt` | Habilita as interrupções de quadro pronto. |
+| `rv32_mipi_error_interrupt` | Habilita as interrupções de erro do receptor. |
+| `rv32_mipi_busy` | Indica se uma captura está em andamento. |
+| `rv32_mipi_ready` | Indica se há um quadro completo disponível. |
+| `rv32_mipi_has_error` | Indica se há um erro de captura pendente. |
+| `rv32_mipi_clear_events` | Confirma os flags de quadro pronto e de erro com escritas W1C. |
+| `rv32_mipi_frame_count` | Número de quadros completos. |
+| `rv32_mipi_width` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
+| `rv32_mipi_height` | Altura do quadro em linhas. |
+| `rv32_mipi_start` | Solicita uma captura; estado desabilitado ou ocupado do receptor pode bloqueá-la. |
+| `rv32_mipi_word_count` | Lê a capacidade imutável da memória de quadro, em palavras de 32 bits. |
+| `rv32_mipi_read_words` | Lê uma faixa limitada do quadro com a captura ociosa; sem atraso de acomodação inventado. |
+| `rv32_mipi_configure` | Escolhe um tipo de dado de pacote longo validado e um passo de linha diferente de zero, com a captura ociosa. |
+| `rv32_mipi_clear_error_counts` | Limpa os contadores saturantes de ECC, CRC e descarte com uma escrita de zero. |
+
+## 7. Configuração do Dispositivo
+
+A configuração de codec, sensor e transmissor externos continua específica da placa e do dispositivo, e nenhuma sequência de inicialização não documentada é assumida.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

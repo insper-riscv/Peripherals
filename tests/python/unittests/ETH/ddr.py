@@ -1,4 +1,4 @@
-"""Behavioural DDR input of the pins."""
+"""Entrada DDR comportamental dos pinos."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -14,14 +14,14 @@ SAMPLES = 24
 
 
 async def drive_pin(dut: Dut, values: list[int]) -> None:
-    """Change the pin a quarter period before every clock edge.
+    """Muda o pino um quarto de período antes de cada borda do relógio.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     values : list[int]
-        One value per clock edge, rising and falling in turn.
+        Um valor por borda do relógio, de subida e de descida em turnos.
     """
     await Timer(CLOCK_NS - QUARTER_NS, unit="ns")
     for value in values:
@@ -31,7 +31,7 @@ async def drive_pin(dut: Dut, values: list[int]) -> None:
 
 @cocotb.test()
 async def test_input_pairs(dut: Dut) -> None:
-    """Each rising edge delivers the pair sampled before it."""
+    """Cada borda de subida entrega o par amostrado antes dela."""
     dut.i_d.value = 0
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     values = [(index * 7 + 3) & WIDTH_MASK for index in range(SAMPLES)]
@@ -54,7 +54,7 @@ async def test_input_pairs(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_input_changes_on_rising_edge(dut: Dut) -> None:
-    """The outputs hold their value for a whole clock period."""
+    """As saídas mantêm o valor por um período inteiro do relógio."""
     dut.i_d.value = 0
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     cocotb.start_soon(drive_pin(dut, [1, 2, 3, 4, 5, 6, 7, 8]))

@@ -1,57 +1,59 @@
-# SD driver
+# Driver SD
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-sd-sys` and a `no_std` safe API in
-`rust/insper-riscv-sd`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_sd_new(instance)` or `Sd::instance(instance)`;
-`Sd::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/SD`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-sd-sys` e uma API segura `no_std` em `rust/insper-riscv-sd`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/SD/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_sd_new(instance)` ou `Sd::instance(instance)`; `Sd::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
-## C operations
+## 3. Integração com o SDK
 
-- `rv32_sd_command_busy`: Read the current command/data engine state.
-- `rv32_sd_data_busy`: Read the current command/data engine state.
-- `rv32_sd_command_done`: Read the current command/data engine state.
-- `rv32_sd_data_done`: Read the current command/data engine state.
-- `rv32_sd_card_busy`: Read the current command/data engine state.
-- `rv32_sd_errors`: Read sticky command and data error flags.
-- `rv32_sd_clear_events`: Clear only CMD_DONE and DATA_DONE flags (W1C).
-- `rv32_sd_clear_errors`: Clear only defined command/data error flags (W1C).
-- `rv32_sd_clock_enable`: Configure this SD controller option; card negotiation is separate.
-- `rv32_sd_wide_bus`: Configure this SD controller option; card negotiation is separate.
-- `rv32_sd_command_interrupt`: Configure this SD controller option; card negotiation is separate.
-- `rv32_sd_data_interrupt`: Configure this SD controller option; card negotiation is separate.
-- `rv32_sd_error_interrupt`: Configure this SD controller option; card negotiation is separate.
-- `rv32_sd_abort`: Abort the command/data engine and release the lines.
-- `rv32_sd_set_divider`: Set the SD clock divider for the current negotiation stage.
-- `rv32_sd_set_timeout`: Set a validated hardware wait limit in SD clocks.
-- `rv32_sd_command`: Submit one typed command; no filesystem/card-protocol assumptions are hidden.
-- `rv32_sd_response0`: Read this word of the last response.
-- `rv32_sd_response1`: Read this word of the last response.
-- `rv32_sd_response2`: Read this word of the last response.
-- `rv32_sd_response3`: Read this word of the last response.
-- `rv32_sd_read_buffer`: Access a bounded range of the 128-word block buffer while the engine is idle.
-- `rv32_sd_write_buffer`: Access a bounded range of the 128-word block buffer while the engine is idle.
+O SDK descobre `c/driver.yaml`, associa `kind` (e `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e variante em `vendor/SD`. Para Rust, adiciona apenas o crate seguro como dependência direta do Cargo; o crate sys compila e linka a mesma implementação em C. Não edite os arquivos gerados no próprio local, pois a regeneração se recusa a sobrescrever edições manuais.
 
-This is a controller driver, not an SD-card initialization sequence or filesystem.
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com os outros handles e com os tratadores de interrupção, pois esses wrappers não oferecem nem um lock de sistema nem um despachante de interrupções.
+
+## 5. Exemplos
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/SD/example/`, com `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidades que não consome dados, portanto são exemplos de verificação de compilação e de API, e não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_sd_command_busy` | Lê o estado atual do motor de comando e dados. |
+| `rv32_sd_data_busy` | Lê o estado atual do motor de comando e dados. |
+| `rv32_sd_command_done` | Lê o estado atual do motor de comando e dados. |
+| `rv32_sd_data_done` | Lê o estado atual do motor de comando e dados. |
+| `rv32_sd_card_busy` | Lê o estado atual do motor de comando e dados. |
+| `rv32_sd_errors` | Lê as flags persistentes de erro de comando e de dados. |
+| `rv32_sd_clear_events` | Limpa somente as flags CMD_DONE e DATA_DONE (W1C). |
+| `rv32_sd_clear_errors` | Limpa somente as flags de erro de comando e de dados definidas (W1C). |
+| `rv32_sd_clock_enable` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `rv32_sd_wide_bus` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `rv32_sd_command_interrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `rv32_sd_data_interrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `rv32_sd_error_interrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `rv32_sd_abort` | Aborta o motor de comando e dados e libera as linhas. |
+| `rv32_sd_set_divider` | Define o divisor do clock SD para a etapa de negociação atual. |
+| `rv32_sd_set_timeout` | Define um limite de espera do hardware, validado, em clocks SD. |
+| `rv32_sd_command` | Envia um comando tipado; nenhuma suposição de sistema de arquivos ou de protocolo de cartão fica oculta. |
+| `rv32_sd_response0` | Lê esta palavra da última resposta. |
+| `rv32_sd_response1` | Lê esta palavra da última resposta. |
+| `rv32_sd_response2` | Lê esta palavra da última resposta. |
+| `rv32_sd_response3` | Lê esta palavra da última resposta. |
+| `rv32_sd_read_buffer` | Acessa uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso. |
+| `rv32_sd_write_buffer` | Acessa uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso. |
+
+## 7. Escopo
+
+Este é um driver de controlador, e não uma sequência de inicialização de cartão SD nem um sistema de arquivos.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

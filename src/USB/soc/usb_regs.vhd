@@ -36,7 +36,7 @@ entity usb_regs is
         -- Reset síncrono, ativo em '1'.
         i_rst      : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Endereço de palavra acessado pelo processador.
         i_address  : in    std_logic_vector(USB_ADDR_BITS - 1 downto 0);
         -- Pulso de escrita do processador.
@@ -44,7 +44,7 @@ entity usb_regs is
         -- Pulso de leitura do processador.
         i_read     : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq      : out   std_logic;
 
@@ -126,7 +126,7 @@ begin
     o_dack       <= dack;
     o_irq        <= '1' when (int_level and irq_mask) /= "00" else '0';
 
-    process (i_clk) is
+    proc_regs : process (i_clk) is
     begin
         if rising_edge(i_clk) then
             if i_rst = '1' then
@@ -162,9 +162,9 @@ begin
                 end if;
             end if;
         end if;
-    end process;
+    end process proc_regs;
 
-    process (all) is
+    proc_read : process (all) is
     begin
         o_data_out <= (others => '0');
         if i_read = '1' then
@@ -189,6 +189,6 @@ begin
                     null;
             end case;
         end if;
-    end process;
+    end process proc_read;
 
 end architecture rtl;

@@ -1,4 +1,4 @@
-"""Receiver at 1000 Mbit/s: a byte per cycle in, bytes and flags out."""
+"""Receptor a 1000 Mbit/s: um byte por ciclo, saem bytes e flags."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -24,17 +24,17 @@ IDLE_PINS = ("i_rxd", "i_rx_dv", "i_rx_er", "i_full", "i_full_next")
 
 
 async def begin(dut: Dut) -> list[int]:
-    """Start the clock and the collector and reset the receiver.
+    """Inicia o relógio e o coletor e reinicia o receptor.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
 
     Returns
     -------
     list[int]
-        The list that receives the words written to the FIFO.
+        A lista que recebe as palavras escritas na FIFO.
     """
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     words: list[int] = []
@@ -48,18 +48,18 @@ async def begin(dut: Dut) -> list[int]:
 async def receive(
     dut: Dut, words: list[int], data: bytes, error_at: int | None = None
 ) -> None:
-    """Reset, present one frame a byte per cycle and collect the words.
+    """Reinicia, apresenta um quadro byte a byte e coleta as palavras.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     words : list[int]
-        Receives the words written to the FIFO.
+        Recebe as palavras escritas na FIFO.
     data : bytes
-        Bytes of the wire, from the preamble to the FCS.
+        Bytes do fio, do preâmbulo ao FCS.
     error_at : int | None
-        Index of the byte with RX_ER.
+        Índice do byte com RX_ER.
     """
     await reset_edges(dut, 3)
     words.clear()
@@ -77,7 +77,7 @@ async def receive(
 
 @cocotb.test()
 async def test_good_frame(dut: Dut) -> None:
-    """Frames of several sizes arrive without the FCS."""
+    """Quadros de vários tamanhos chegam sem o FCS."""
     words = await begin(dut)
     for length in (60, 61, 64, 100, 1514):
         frame = seeded(length).randbytes(length)
@@ -88,7 +88,7 @@ async def test_good_frame(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_bad_fcs(dut: Dut) -> None:
-    """A corrupt FCS sets the CRC flag and nothing else."""
+    """Um FCS corrompido liga a flag de CRC e nada mais."""
     words = await begin(dut)
     frame = seeded(2).randbytes(70)
     await receive(dut, words, wire_bytes(frame, bad_fcs=True))
@@ -97,7 +97,7 @@ async def test_bad_fcs(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_phy_error_and_runt(dut: Dut) -> None:
-    """RX_ER sets the PHY flag, and a short frame sets the runt flag."""
+    """RX_ER liga a flag de PHY e um quadro curto liga a de runt."""
     words = await begin(dut)
     frame = seeded(3).randbytes(70)
     await receive(dut, words, wire_bytes(frame), error_at=20)

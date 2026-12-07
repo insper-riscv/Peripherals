@@ -84,7 +84,7 @@ begin
     o_active     <= '1' when filt = ACTIVE_LEVEL else '0';
 
     -- Filtro de ruído, contador de largura e geração dos eventos.
-    p_meter : process (i_clk) is
+    proc_meter : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -130,6 +130,6 @@ begin
             end if;
         end if;
 
-    end process p_meter;
+    end process proc_meter;
 
 end architecture rtl;

@@ -1,1 +1,1 @@
-"""Package of the ADC tests (MAX 10 and eight-channel controllers)."""
+"""Pacote dos testes do ADC (MAX 10 e controladores de oito canais)."""

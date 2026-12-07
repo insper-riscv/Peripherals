@@ -83,9 +83,9 @@ entity audio is
         -- Endereço de palavra do registrador.
         i_address     : in    std_logic_vector(3 downto 0);
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura devolvido ao processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção de nível.
         o_irq         : out   std_logic;
         -- Clock mestre do codec (AUD_XCK).
@@ -296,7 +296,7 @@ begin
     -- Clocks
     -- -------------------------------------------------------------------------
 
-    u_xck : entity work.audio_xck_gen
+    inst_xck : entity work.audio_xck_gen
         port map (
             i_clk    => i_clk,
             i_rst    => i_rst,
@@ -311,7 +311,7 @@ begin
 
     g_master : if master generate
 
-        u_frame_clocks : entity work.audio_frame_clocks
+        inst_frame_clocks : entity work.audio_frame_clocks
             port map (
                 i_clk       => i_clk,
                 i_rst       => i_rst,
@@ -349,7 +349,7 @@ begin
 
     end generate g_slave;
 
-    u_input_sync : entity work.synchronizer
+    inst_input_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 4
@@ -373,7 +373,7 @@ begin
 
     g_tone : if has_tone generate
 
-        u_tone : entity work.audio_tone
+        inst_tone : entity work.audio_tone
             port map (
                 i_clk     => i_clk,
                 i_rst     => i_rst,
@@ -400,7 +400,7 @@ begin
     tx_pop       <= tx_load and not tone_sel;
     tx_push      <= '1' when i_write = '1' and i_address = ADDR_TX_DATA else '0';
 
-    u_tx_fifo : entity work.uart_fifo
+    inst_tx_fifo : entity work.uart_fifo
         generic map (
             data_width => 32,
             depth      => tx_fifo_depth
@@ -419,7 +419,7 @@ begin
             o_level         => tx_level
         );
 
-    u_tx : entity work.audio_i2s_tx
+    inst_tx : entity work.audio_i2s_tx
         port map (
             i_clk        => i_clk,
             i_rst        => i_rst,
@@ -442,7 +442,7 @@ begin
     rx_push  <= rx_valid and ((not rx_right and rx_space) or (rx_right and rx_frame_ok));
     rx_pop   <= '1' when i_read = '1' and i_address = ADDR_RX_DATA else '0';
 
-    u_rx : entity work.audio_i2s_rx
+    inst_rx : entity work.audio_i2s_rx
         port map (
             i_clk       => i_clk,
             i_rst       => i_rst,
@@ -456,7 +456,7 @@ begin
             o_word      => rx_word
         );
 
-    u_rx_fifo : entity work.uart_fifo
+    inst_rx_fifo : entity work.uart_fifo
         generic map (
             data_width => 32,
             depth      => rx_fifo_depth
@@ -485,7 +485,7 @@ begin
              (rx_irq_en and to_sl(rx_level >= to_integer(unsigned(rx_thr)))) or
              (err_irq_en and (tx_underflow_flag or rx_overflow_flag or tx_dropped_flag));
 
-    p_registers : process (i_clk) is
+    proc_registers : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -592,9 +592,9 @@ begin
             end if;
         end if;
 
-    end process p_registers;
+    end process proc_registers;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, tx_en, rx_en, tx_irq_en, rx_irq_en, err_irq_en, clk_en, tone_en, word_sel,
                           tx_full, rx_empty, tx_empty, rx_full, tx_underflow_flag, rx_overflow_flag,
                           tx_dropped_flag, tx_level, rx_level, rx_head, tx_thr, rx_thr, xck_step, xck_mod,
@@ -602,7 +602,7 @@ begin
                          ) is
 
         -- Valor montado para o registrador selecionado.
-        variable value : word_t;
+        variable value : word_st;
 
     begin
 
@@ -687,6 +687,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

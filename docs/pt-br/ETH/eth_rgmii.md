@@ -172,7 +172,7 @@ O ping simulado não substitui o teste em rede real em uma placa.
 | `eth_speed` | `eth_speed_props.sv` | indução e limitada | O modo é o dado escrito; a velocidade em uso é a aprendida ou a forçada e nunca vale 11; a consulta lê o registrador 17 do PHY configurado, nunca no ciclo de um pedido do programa, e só muda a velocidade aprendida com resposta, enlace e resolvido |
 | `eth_async_fifo` | `eth_async_fifo_props.sv` | limitada | `o_full_next` garante que a escrita do ciclo seguinte cabe, o que permite escrever um byte por ciclo |
 
-Cada prova tem um cover e mutantes que precisam fazê-la falhar. As provas rodam por `formal/eth.sh`.
+Cada prova tem um cover e mutantes que precisam fazê-la falhar. As provas estão em `formal/suite/eth.py`.
 
 ## 8. Síntese e restrições
 

@@ -42,7 +42,7 @@ architecture rtl of sd_block_buffer is
 
 begin
 
-    p_memory : process (i_clk) is
+    proc_memory : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -53,6 +53,6 @@ begin
             o_read_data <= memory(to_integer(unsigned(i_read_address)));
         end if;
 
-    end process p_memory;
+    end process proc_memory;
 
 end architecture rtl;

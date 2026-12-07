@@ -126,11 +126,11 @@ uint16_t usb_host_chip_id(uint16_t id_code) {
 | :--- | :--- | ---: | :--- |
 | `i_clk` | input | 1 | Module clock |
 | `i_rst` | input | 1 | Synchronous reset, active at `'1'` |
-| `i_data_in` | input | `word_t` | Write data |
+| `i_data_in` | input | `word_st` | Write data |
 | `i_address` | input | 4 | Word address |
 | `i_write` | input | 1 | Write pulse |
 | `i_read` | input | 1 | Read pulse |
-| `o_data_out` | output | `word_t` | Read data, zero without `i_read` |
+| `o_data_out` | output | `word_st` | Read data, zero without `i_read` |
 | `o_irq` | output | 1 | Level interrupt |
 | `o_otg_cs_n` | output | 1 | `OTG_CS_N` |
 | `o_otg_rd_n` | output | 1 | `OTG_RD_N` |

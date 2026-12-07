@@ -1,39 +1,39 @@
-# KEYBOARD driver
+# Driver KEYBOARD
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-keyboard-sys` and a `no_std` safe API in
-`rust/insper-riscv-keyboard`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_keyboard_new(instance)` or `Keyboard::instance(instance)`;
-`Keyboard::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/KEYBOARD`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-keyboard-sys` e uma API segura `no_std` em `rust/insper-riscv-keyboard`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/KEYBOARD/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_keyboard_new(instance)` ou `Keyboard::instance(instance)`; `Keyboard::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com a Plataforma
 
-- `rv32_keyboard_try_read`: Pop one set-2 scan-code byte; None means no queued byte.
-- `rv32_keyboard_try_command`: Send a keyboard command only when the transmitter is ready.
-- `rv32_keyboard_queue_level`: Queued scan-code bytes.
-- `rv32_keyboard_ready`: Whether a scan-code byte is available.
-- `rv32_keyboard_receive_interrupt`: Enable scan-code receive interrupts.
-- `rv32_keyboard_error_interrupt`: Enable framing and overflow interrupts.
-- `rv32_keyboard_clear_errors`: Clear only receive overflow, receive error and dropped command.
+O SDK descobre `c/driver.yaml`, associa `kind` (e o `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e de variante em `vendor/KEYBOARD`. Para Rust, adiciona só o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no lugar, porque a regeneração se recusa a sobrescrever edições manuais.
+
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e depois usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com outros handles e com tratadores de interrupção, porque esses wrappers não oferecem um lock global do sistema nem um despachante de interrupções.
+
+## 5. Projetos de Exemplo
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/KEYBOARD/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidade sem consumir dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_keyboard_try_read` | Retira um byte de scan code do conjunto 2; None indica que não há byte na fila. |
+| `rv32_keyboard_try_command` | Envia um comando ao teclado somente quando o transmissor está pronto. |
+| `rv32_keyboard_queue_level` | Bytes de scan code enfileirados. |
+| `rv32_keyboard_ready` | Indica se há um byte de scan code disponível. |
+| `rv32_keyboard_receive_interrupt` | Habilita as interrupções de recepção de scan code. |
+| `rv32_keyboard_error_interrupt` | Habilita as interrupções de enquadramento e de overflow. |
+| `rv32_keyboard_clear_errors` | Limpa somente o overflow de recepção, o erro de recepção e o comando descartado. |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

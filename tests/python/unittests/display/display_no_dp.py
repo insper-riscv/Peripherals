@@ -1,7 +1,7 @@
-"""The default display (has_dp false) is unchanged.
+"""O display padrão (has_dp falso) não muda.
 
-o_hex keeps 7 bits per digit, word 1 of a group reads zero and ignores
-writes, and o_dp stays zero.
+o_hex mantém 7 bits por dígito, a palavra 1 de um grupo lê zero e ignora
+escritas, e o_dp fica em zero.
 """
 
 import cocotb
@@ -20,7 +20,7 @@ DIGITS = 6
 
 @cocotb.test()
 async def test_without_dp_the_display_is_unchanged(dut: Dut) -> None:
-    """Seven bits per digit; the point word is silent."""
+    """Sete bits por dígito; a palavra do ponto fica muda."""
     await start(dut)
     check_equal(len(dut.o_hex), 7 * DIGITS, "o_hex width")
     await core_write(dut, 0x543210)

@@ -43,9 +43,9 @@ entity wifi_regs is
         -- Endereço de palavra dentro do bloco.
         i_address      : in    std_logic_vector(CTRL_ADDR_WIDTH - 1 downto 0);
         -- Dado de escrita vindo do processador.
-        i_data_in      : in    word_t;
+        i_data_in      : in    word_st;
         -- Dado de leitura para o processador.
-        o_data_out     : out   word_t;
+        o_data_out     : out   word_st;
         -- Requisição de interrupção de nível, ativa em '1'.
         o_irq          : out   std_logic;
         -- Pino ACK do módulo, assíncrono.
@@ -90,7 +90,7 @@ architecture rtl of wifi_regs is
 
 begin
 
-    u_ack_sync : entity work.synchronizer
+    inst_ack_sync : entity work.synchronizer
         generic map (
             stages     => 2,
             data_width => 1
@@ -113,7 +113,7 @@ begin
     o_irq         <= (rise_irq and rise_flag) or (fall_irq and fall_flag);
 
     -- Leitura combinacional dos registradores.
-    p_read : process (all) is
+    proc_read : process (all) is
     begin
 
         o_data_out <= (others => '0');
@@ -135,9 +135,9 @@ begin
                 null;
         end case;
 
-    end process p_read;
+    end process proc_read;
 
-    p_write : process (i_clk) is
+    proc_write : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -190,6 +190,6 @@ begin
             end if;
         end if;
 
-    end process p_write;
+    end process proc_write;
 
 end architecture rtl;

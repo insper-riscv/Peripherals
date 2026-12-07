@@ -100,7 +100,7 @@ begin
 
     speed <= learned when mode = MODE_AUTO else forced;
 
-    p_fsm : process (i_clk) is
+    proc_fsm : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -152,7 +152,7 @@ begin
             end if;
         end if;
 
-    end process p_fsm;
+    end process proc_fsm;
 
     o_mdio_start    <= '1' when state = S_REQUEST and i_sw_start = '0' else '0';
     o_mdio_phy_addr <= std_logic_vector(to_unsigned(phy_addr, 5));

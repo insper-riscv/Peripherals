@@ -1,4 +1,4 @@
-"""The scan clock of a Virtual JTAG instance, from the testbench."""
+"""O clock de varredura de uma instância Virtual JTAG, no testbench."""
 
 from cocotb.triggers import Timer
 
@@ -8,16 +8,16 @@ HALF_TCK_NS = 40
 
 
 async def tck(dut: JtagDut, state: str = "", ir: int | None = None) -> None:
-    """Give one TCK pulse in a scan state.
+    """Dá um pulso de TCK em um estado de varredura.
 
     Parameters
     ----------
     dut : JtagDut
-        The design under test.
+        O projeto sob teste.
     state : str
-        One of cdr, sdr, udr, or empty for none.
+        Um entre cdr, sdr, udr, ou vazio para nenhum.
     ir : int | None
-        An instruction to load through the update-IR state.
+        Uma instrução a carregar pelo estado update-IR.
     """
     if ir is not None:
         dut.i_ir_in.value = ir
@@ -37,21 +37,21 @@ async def tck(dut: JtagDut, state: str = "", ir: int | None = None) -> None:
 
 
 async def scan(dut: JtagScanDut, word: int, bits: int) -> int:
-    """Shift a data register once, from capture to update.
+    """Desloca um registrador de dados, da captura à atualização.
 
     Parameters
     ----------
     dut : JtagScanDut
-        The design under test.
+        O projeto sob teste.
     word : int
-        The bits shifted in, the least significant first.
+        Os bits deslocados para dentro, o menos significativo primeiro.
     bits : int
-        Length of the register in bits.
+        Comprimento do registrador em bits.
 
     Returns
     -------
     int
-        The bits shifted out, the first in the least significant.
+        Os bits deslocados para fora, o primeiro no menos significativo.
     """
     await tck(dut, "cdr")
     out = 0

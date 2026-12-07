@@ -62,7 +62,7 @@ begin
     o_clk0 <= to_x01(clk);
     o_dat0 <= to_x01(dat);
 
-    u_dut : entity work.ps2_keyboard
+    inst_dut : entity work.ps2_keyboard
         generic map (
             data_width     => data_width,
             rx_fifo_depth  => rx_fifo_depth,

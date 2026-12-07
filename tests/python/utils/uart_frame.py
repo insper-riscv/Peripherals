@@ -1,7 +1,7 @@
-"""Serial frames of the UART with parity and one or two stop bits.
+"""Quadros seriais da UART com paridade e um ou dois bits de parada.
 
-The tests use ``BAUD_FREQ=1`` and ``BAUD_LIMIT=0``, so every serial bit
-lasts sixteen clock cycles.
+Os testes usam ``BAUD_FREQ=1`` e ``BAUD_LIMIT=0``, então cada bit serial
+dura dezesseis ciclos de clock.
 """
 
 from dataclasses import dataclass
@@ -23,14 +23,14 @@ IDLE_POLL_LIMIT = BIT_CYCLES * 14
 
 @dataclass(frozen=True)
 class Format:
-    """Format of a serial frame.
+    """Formato de um quadro serial.
 
     Attributes
     ----------
     parity : str
-        ``"none"``, ``"even"`` or ``"odd"``.
+        ``"none"``, ``"even"`` ou ``"odd"``.
     stop_bits : int
-        Number of stop bits, one or two.
+        Número de bits de parada, um ou dois.
     """
 
     parity: str = "none"
@@ -38,31 +38,31 @@ class Format:
 
     @property
     def control(self) -> int:
-        """Bits 5:3 of CONTROL (stop, parity odd, parity enable)."""
+        """Bits 5:3 de CONTROL (parada, paridade ímpar e ativa)."""
         value = 0
         if self.parity != "none":
             value |= 1 << 3
         if self.parity == "odd":
             value |= 1 << 4
-        if self.stop_bits == 2:  # noqa: PLR2004
+        if self.stop_bits == 2:
             value |= 1 << 5
         return value
 
 
 def parity_bit(value: int, parity: str) -> int:
-    """Return the parity bit that a byte asks for.
+    """Retorna o bit de paridade que um byte pede.
 
     Parameters
     ----------
     value : int
-        Data byte.
+        Byte de dados.
     parity : str
-        ``"even"`` or ``"odd"``.
+        ``"even"`` ou ``"odd"``.
 
     Returns
     -------
     int
-        Bit that makes the number of ones even or odd.
+        Bit que torna par ou ímpar o número de uns.
     """
     ones = value.bit_count() & 1
     return ones ^ (1 if parity == "odd" else 0)
@@ -76,20 +76,20 @@ async def send_frame(
     bad_parity: bool = False,
     bad_stop: bool = False,
 ) -> None:
-    """Send a frame by the serial input, with the faults asked for.
+    """Envia um quadro pela entrada serial, com as falhas pedidas.
 
     Parameters
     ----------
     dut : UartDut
         UART exercitada pelo teste.
     value : int
-        Byte sent.
+        Byte enviado.
     fmt : Format
-        Format of the frame.
+        Formato do quadro.
     bad_parity : bool
-        Invert the parity bit.
+        Inverte o bit de paridade.
     bad_stop : bool
-        Send the first stop bit at zero.
+        Envia o primeiro bit de parada em zero.
     """
     bits = [0] + [(value >> bit) & 1 for bit in range(DATA_BITS)]
     if fmt.parity != "none":
@@ -104,19 +104,19 @@ async def send_frame(
 
 
 async def receive_frame(dut: UartDut, fmt: Format) -> int:
-    """Decode one frame from the serial output and check its format.
+    """Decodifica um quadro da saída serial e confere seu formato.
 
     Parameters
     ----------
     dut : UartDut
         UART exercitada pelo teste.
     fmt : Format
-        Format the frame must have.
+        Formato que o quadro deve ter.
 
     Returns
     -------
     int
-        Data byte observed.
+        Byte de dados observado.
     """
     await with_timeout(FallingEdge(dut.o_uart_tx), FRAME_TIMEOUT_US, "us")
     await bus.cycles(dut, BIT_CYCLES // 2)
@@ -138,7 +138,7 @@ async def receive_frame(dut: UartDut, fmt: Format) -> int:
 
 
 async def reset_idle(dut: UartDut) -> None:
-    """Leave the serial line idle and reset the UART.
+    """Deixa a linha serial ociosa e reinicia a UART.
 
     Parameters
     ----------
@@ -150,7 +150,7 @@ async def reset_idle(dut: UartDut) -> None:
 
 
 async def wait_tx_idle(dut: UartDut) -> None:
-    """Wait until the queue and the transmitter are idle.
+    """Espera até que a fila e o transmissor fiquem ociosos.
 
     Parameters
     ----------
@@ -160,7 +160,7 @@ async def wait_tx_idle(dut: UartDut) -> None:
     Raises
     ------
     AssertionError
-        If the transmitter does not become idle within the limit.
+        Se o transmissor não ficar ocioso dentro do limite.
     """
     for _ in range(IDLE_POLL_LIMIT):
         if await bus.read(dut, STATUS) & TX_IDLE:

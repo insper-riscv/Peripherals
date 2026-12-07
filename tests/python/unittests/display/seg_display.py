@@ -1,12 +1,12 @@
-"""The display register.
+"""O registrador do display.
 
-The seven-segment pattern of each digit, the core's access to it, and
-the host's access through the Virtual JTAG instance (a 25-bit register
-selected by instruction 1, and the 2-bit failure flag selected by
-instruction 2).
+O padrão de sete segmentos de cada dígito, o acesso do core a ele e
+o acesso do host pela instância Virtual JTAG (um registrador de 25
+bits selecionado pela instrução 1, e a flag de falha de 2 bits
+selecionada pela instrução 2).
 
-The testbench plays the core (one pulse of we or re) and the instance
-(it drives the JTAG states).
+O testbench faz o papel do core (um pulso de we ou re) e da instância
+(ele aciona os estados do JTAG).
 
 """
 
@@ -21,7 +21,7 @@ from tests.python.utils import jtag
 
 
 def expected_hex(value: int) -> int:
-    """Return the segment pattern expected for a value."""
+    """Retorna o padrão de segmentos esperado para um valor."""
     out = 0
     for n in range(6):
         out |= PATTERNS[(value >> (4 * n)) & 0xF] << (7 * n)
@@ -29,13 +29,13 @@ def expected_hex(value: int) -> int:
 
 
 async def post_edge(dut: Dut):
-    """Wait for a clock edge and let the signals settle."""
+    """Espera uma borda de clock e deixa os sinais assentarem."""
     await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
 
 
 async def reset_pulse(dut: Dut):
-    """Pulse the hardware reset for one clock."""
+    """Pulsa o reset de hardware por um clock."""
     dut.i_rst.value = 1
     await post_edge(dut)
     dut.i_rst.value = 0
@@ -43,7 +43,7 @@ async def reset_pulse(dut: Dut):
 
 
 async def start(dut: Dut):
-    """Start the clock and reset the DUT."""
+    """Inicia o clock e reseta o DUT."""
     for sig in (
         dut.i_write,
         dut.i_state_cdr,
@@ -67,7 +67,7 @@ async def start(dut: Dut):
 
 
 async def core_write(dut: Dut, value: int, addr: int = 0):
-    """Write a value from the core side."""
+    """Escreve um valor pelo lado do core."""
     dut.i_address.value = addr
     dut.i_data_in.value = value
     dut.i_write.value = 1
@@ -77,7 +77,7 @@ async def core_write(dut: Dut, value: int, addr: int = 0):
 
 
 async def core_read(dut: Dut, addr: int = 0):
-    """Read a value from the core side."""
+    """Lê um valor pelo lado do core."""
     dut.i_address.value = addr
     await Timer(1, unit="ns")
     value = int(dut.o_rdata.value)
@@ -86,9 +86,9 @@ async def core_read(dut: Dut, addr: int = 0):
 
 
 async def scan(dut: Dut, value: int | None = None):
-    """One scan of the 25-bit register.
+    """Faz uma varredura do registrador de 25 bits.
 
-    Writes `value` if given, returns the value read at the start.
+    Escreve `value` se informado e retorna o valor lido no início.
 
     """
     word = 0 if value is None else (1 << 24) | value
@@ -97,13 +97,13 @@ async def scan(dut: Dut, value: int | None = None):
 
 
 async def scan_fail(dut: Dut, value: int | None = None):
-    """One scan of the 2-bit failure register (instruction 2).
+    """Faz uma varredura do registrador de falha de 2 bits.
 
-    Writes `value` if given, returns the flag read.
+    Escreve `value` se informado e retorna a flag lida.
 
     """
     await jtag.tck(dut, ir=2)
-    word = 0 if value is None else 2 | int(value)
+    word = 0 if value is None else 2 | value
     out = await jtag.scan(dut, word, 2)
     await jtag.tck(dut, ir=1)
     return out & 1
@@ -111,7 +111,7 @@ async def scan_fail(dut: Dut, value: int | None = None):
 
 @cocotb.test()
 async def test_every_digit_pattern(dut: Dut):
-    """Check that every digit pattern."""
+    """Confere o padrão de cada dígito."""
     await start(dut)
     for digit in range(16):
         await core_write(dut, digit * 0x111111)
@@ -124,7 +124,7 @@ async def test_every_digit_pattern(dut: Dut):
 
 @cocotb.test()
 async def test_each_digit_is_its_own_position(dut: Dut):
-    """Check that each digit is its own position."""
+    """Confere que cada dígito ocupa a própria posição."""
     await start(dut)
     await core_write(dut, 0x123456)
     check_equal(int(dut.o_hex.value), expected_hex(0x123456))
@@ -133,7 +133,7 @@ async def test_each_digit_is_its_own_position(dut: Dut):
 
 @cocotb.test()
 async def test_core_write_and_read_back(dut: Dut):
-    """Check that core write and read back."""
+    """Confere a escrita e a leitura de volta pelo core."""
     await start(dut)
     check_equal(await core_read(dut), 0)
     await core_write(dut, 0xFFABCDEF)
@@ -149,7 +149,7 @@ async def test_core_write_and_read_back(dut: Dut):
 
 @cocotb.test()
 async def test_host_write_and_read(dut: Dut):
-    """Check that host write and read."""
+    """Confere a escrita e a leitura pelo host."""
     await start(dut)
     check_equal(await scan(dut, 0x00000F), 0)
     for _ in range(6):
@@ -166,7 +166,7 @@ async def test_host_write_and_read(dut: Dut):
 
 @cocotb.test()
 async def test_host_sees_the_core_write(dut: Dut):
-    """Check that host sees the core write."""
+    """Confere que o host vê a escrita do core."""
     await start(dut)
     await core_write(dut, 0x5A5A5A)
     check_equal(await scan(dut), 0x5A5A5A)
@@ -176,9 +176,9 @@ async def test_host_sees_the_core_write(dut: Dut):
 async def test_the_value_survives_a_program_reset_not_the_hardware_reset(
     dut: Dut,
 ):
-    """Check that the value survives a program reset.
+    """Confere que o valor sobrevive ao reset do programa.
 
-    It does not survive the hardware reset.
+    Ele não sobrevive ao reset de hardware.
 
     """
     await start(dut)
@@ -196,7 +196,7 @@ async def test_the_value_survives_a_program_reset_not_the_hardware_reset(
 
 @cocotb.test()
 async def test_a_thousand_writes_read_back_without_a_difference(dut: Dut):
-    """Check that a thousand writes read back without a difference."""
+    """Confere que mil escritas são lidas de volta sem diferença."""
     await start(dut)
     rng = Prng(7)
     for i in range(1000):
@@ -216,9 +216,9 @@ async def test_a_thousand_writes_read_back_without_a_difference(dut: Dut):
 async def test_failure_flag_starts_clear_and_the_host_sets_and_clears_it(
     dut: Dut,
 ):
-    """Check that the failure flag starts clear.
+    """Confere que a flag de falha começa limpa.
 
-    The host sets it and clears it.
+    O host a levanta e a apaga.
 
     """
     await start(dut)
@@ -240,9 +240,9 @@ async def test_failure_flag_starts_clear_and_the_host_sets_and_clears_it(
 async def test_failure_flag_is_independent_of_the_value_and_the_reset(
     dut: Dut,
 ):
-    """Check that the failure flag is independent of the value.
+    """Confere que a flag de falha independe do valor.
 
-    It is also independent of the reset.
+    Ela também independe do reset.
 
     """
     await start(dut)

@@ -99,7 +99,7 @@ begin
     o_ms_clk <= to_x01(ms_clk);
     o_ms_dat <= to_x01(ms_dat);
 
-    u_keyboard : entity work.ps2_keyboard
+    inst_keyboard : entity work.ps2_keyboard
         generic map (
             data_width     => data_width,
             rx_fifo_depth  => rx_fifo_depth,
@@ -120,7 +120,7 @@ begin
             io_ps2_dat => kb_dat
         );
 
-    u_mouse : entity work.ps2_mouse_top
+    inst_mouse : entity work.ps2_mouse_top
         generic map (
             data_width            => data_width,
             filter_cycles         => 4,

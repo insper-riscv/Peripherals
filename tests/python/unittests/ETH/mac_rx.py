@@ -1,4 +1,4 @@
-"""Receiver alone: nibbles in, bytes and flags out."""
+"""Receptor isolado: nibbles na entrada, bytes e flags na saída."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -22,14 +22,14 @@ GAP = 40
 
 
 async def collect(dut: Dut, words: list[int]) -> None:
-    """Record every word the receiver writes to the FIFO.
+    """Registra cada palavra que o receptor escreve na FIFO.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     words : list[int]
-        Receives the words in order.
+        Recebe as palavras em ordem.
     """
     while True:
         await RisingEdge(dut.i_clk)
@@ -43,23 +43,23 @@ async def receive(
     error_at: int | None = None,
     full: int = 0,
 ) -> list[int]:
-    """Present one frame and return the words written.
+    """Apresenta um quadro e devolve as palavras escritas.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     nibbles : list[int]
-        Nibbles of the frame.
+        Nibbles do quadro.
     error_at : int | None
-        Index of the nibble with RX_ER.
+        Índice do nibble com RX_ER.
     full : int
-        Value of the FIFO full input.
+        Valor da entrada de FIFO cheia.
 
     Returns
     -------
     list[int]
-        The words written.
+        As palavras escritas.
     """
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     words: list[int] = []
@@ -74,17 +74,17 @@ async def receive(
 
 
 def split(words: list[int]) -> tuple[bytes, int]:
-    """Separate the bytes of a frame from the flags of the final word.
+    """Separa os bytes de um quadro das flags da palavra final.
 
     Parameters
     ----------
     words : list[int]
-        Words written to the FIFO.
+        Palavras escritas na FIFO.
 
     Returns
     -------
     tuple[bytes, int]
-        The frame bytes and the flags.
+        Os bytes do quadro e as flags.
     """
     data = bytes(word & 0xFF for word in words[:-1])
     return data, words[-1] & 0x3F
@@ -92,7 +92,7 @@ def split(words: list[int]) -> tuple[bytes, int]:
 
 @cocotb.test()
 async def test_good_frame(dut: Dut) -> None:
-    """The frame arrives without its FCS and with no flag set."""
+    """O quadro chega sem o FCS e sem nenhuma flag ligada."""
     frame = seeded(1).randbytes(70)
     words = await receive(dut, wire_nibbles(frame))
     check_equal(words[-1] & LAST, LAST)
@@ -102,7 +102,7 @@ async def test_good_frame(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_bad_fcs(dut: Dut) -> None:
-    """A corrupt FCS sets the CRC flag and nothing else."""
+    """Um FCS corrompido liga a flag de CRC e nada mais."""
     frame = seeded(2).randbytes(70)
     words = await receive(dut, wire_nibbles(frame, bad_fcs=True))
     check_equal(split(words), (frame, FLAG_CRC))
@@ -110,7 +110,7 @@ async def test_bad_fcs(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_phy_error(dut: Dut) -> None:
-    """RX_ER inside the frame sets the PHY flag."""
+    """RX_ER dentro do quadro liga a flag de PHY."""
     frame = seeded(3).randbytes(70)
     words = await receive(dut, wire_nibbles(frame), error_at=30)
     check_equal(split(words)[1], FLAG_PHY)
@@ -118,7 +118,7 @@ async def test_phy_error(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_alignment_and_runt(dut: Dut) -> None:
-    """An odd nibble count sets the alignment flag, a runt its flag."""
+    """Nibbles ímpares ligam a flag de alinhamento; runt, a sua."""
     frame = seeded(4).randbytes(70)
     words = await receive(dut, wire_nibbles(frame)[:-1])
     check_equal(split(words)[1] & FLAG_ALIGN, FLAG_ALIGN)
@@ -130,7 +130,7 @@ async def test_alignment_and_runt(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_fifo_full(dut: Dut) -> None:
-    """With the FIFO full the bytes are lost, and the flag says so."""
+    """Com a FIFO cheia os bytes se perdem e a flag indica isso."""
     frame = seeded(6).randbytes(70)
     words = await receive(dut, wire_nibbles(frame), full=1)
     check_equal(words, [])

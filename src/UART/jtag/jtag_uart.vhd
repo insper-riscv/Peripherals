@@ -68,13 +68,13 @@ entity jtag_uart is
         -- Endereço do acesso.
         i_addr  : in    std_logic_vector(7 downto 0);
         -- Dado de escrita.
-        i_wdata : in    word_t;
+        i_wdata : in    word_st;
         -- Escrita ('1') ou leitura ('0').
         i_we    : in    std_logic;
         -- Leitura ('1').
         i_re    : in    std_logic;
         -- Dado lido.
-        o_rdata : out   word_t;
+        o_rdata : out   word_st;
         -- Requisição de interrupção de nível (recepção, transmissão vazia ou byte descartado).
         o_irq   : out   std_logic;
 
@@ -182,7 +182,7 @@ begin
                   or (lost and err_irq_enable);
 
     -- Leva o toggle de comando do domínio de tck ao de clk (dois estágios).
-    u_sync_cmd : entity work.synchronizer
+    inst_sync_cmd : entity work.synchronizer
         generic map (
             stages => 2, data_width => 1
         )
@@ -193,7 +193,7 @@ begin
         );
 
     -- Leva o toggle de conclusão do domínio de clk ao de tck (dois estágios).
-    u_sync_done : entity work.synchronizer
+    inst_sync_done : entity work.synchronizer
         generic map (
             stages => 2, data_width => 1
         )
@@ -209,7 +209,7 @@ begin
     o_tdo    <= sr(0) when ir = "01" else bypass;
 
     -- os registradores lidos pelo core
-    p_read_regs : process (i_addr, rx_mem, rx_r, rx_level, tx_level, lost, attached,
+    proc_read_regs : process (i_addr, rx_mem, rx_r, rx_level, tx_level, lost, attached,
                            rx_irq_enable, tx_irq_enable, err_irq_enable) is
 
         -- Lugares livres na fila de transmissão.
@@ -248,9 +248,9 @@ begin
 
         end case;
 
-    end process p_read_regs;
+    end process proc_read_regs;
 
-    p_core_clock : process (i_clk) is
+    proc_core_clock : process (i_clk) is
 
         -- Quantidade de bytes retirados da fila de transmissão.
         variable n      : natural range 0 to 4;
@@ -341,9 +341,9 @@ begin
             end if;
         end if;
 
-    end process p_core_clock;
+    end process proc_core_clock;
 
-    p_tck_ir : process (i_tck) is
+    proc_tck_ir : process (i_tck) is
     begin
 
         if rising_edge(i_tck) then
@@ -383,6 +383,6 @@ begin
             end if;
         end if;
 
-    end process p_tck_ir;
+    end process proc_tck_ir;
 
 end architecture rtl;

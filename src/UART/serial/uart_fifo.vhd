@@ -95,7 +95,7 @@ begin
 
     o_pop_data <= memory(read_pointer) when count > 0 else (others => '0');
 
-    p_storage : process (i_rst, i_clk) is
+    proc_storage : process (i_rst, i_clk) is
     begin
 
         if i_rst = '1' then
@@ -119,6 +119,6 @@ begin
             end if;
         end if;
 
-    end process p_storage;
+    end process proc_storage;
 
 end architecture rtl;

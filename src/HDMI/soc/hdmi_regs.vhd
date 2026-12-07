@@ -133,7 +133,7 @@ begin
     o_irq       <= to_sl((irq_pend and irq_en) /= (IRQ_BITS - 1 downto 0 => '0'));
 
     -- Leitura combinacional dos registradores do HDMI.
-    p_read : process (hit, space_idx, i_int_active, i_seq_busy, i_seq_done, i_seq_nack, irq_en, irq_pend,
+    proc_read : process (hit, space_idx, i_int_active, i_seq_busy, i_seq_done, i_seq_nack, irq_en, irq_pend,
                       i_seq_sent, i_seq_nacks) is
     begin
 
@@ -166,14 +166,14 @@ begin
             end case;
         end if;
 
-    end process p_read;
+    end process proc_read;
 
     -- Bits de pendência que a escrita atual limpa.
     clear_mask <= i_data_in(IRQ_BITS - 1 downto 0)
                   when (i_write = '1' and hit = '1' and space_idx = ADDR_HDMI_IRQ_PEND)
                   else (others => '0');
 
-    p_write : process (i_clk) is
+    proc_write : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -204,6 +204,6 @@ begin
             end if;
         end if;
 
-    end process p_write;
+    end process proc_write;
 
 end architecture rtl;

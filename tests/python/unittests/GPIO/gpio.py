@@ -1,4 +1,4 @@
-"""GPIO (8 bits, through gpio_tb): direction, output, pins, IRQ."""
+"""GPIO (8 bits, via gpio_tb): direção, saída, pinos e IRQ."""
 
 import cocotb
 
@@ -25,12 +25,12 @@ HIGH_LEVEL_PIN = 0b0000_0100
 
 
 async def setup(dut: GpioDut) -> None:
-    """Release the pins and reset the design.
+    """Solta os pinos e reseta o projeto.
 
     Parameters
     ----------
     dut : GpioDut
-        The design under test.
+        O projeto sob teste.
     """
     dut.i_pin_drive.value = 0
     dut.i_pin_drive_en.value = 0
@@ -39,7 +39,7 @@ async def setup(dut: GpioDut) -> None:
 
 @cocotb.test()
 async def test_reset_state(dut: GpioDut) -> None:
-    """Every register is zero after the reset."""
+    """Todo registrador é zero após o reset."""
     await setup(dut)
     registers = (
         DIR,
@@ -58,7 +58,7 @@ async def test_reset_state(dut: GpioDut) -> None:
 
 @cocotb.test()
 async def test_registers_read_back_what_was_written(dut: GpioDut) -> None:
-    """Each register answers at its own address."""
+    """Cada registrador responde no próprio endereço."""
     await setup(dut)
     values = {
         DIR: 0xF0,
@@ -78,7 +78,7 @@ async def test_registers_read_back_what_was_written(dut: GpioDut) -> None:
 async def test_pins_follow_the_output_where_the_direction_says_output(
     dut: GpioDut,
 ) -> None:
-    """Output pins are driven and input pins are released."""
+    """Os pinos de saída são acionados e os de entrada ficam soltos."""
     await setup(dut)
     await bus.write(dut, OUT_LOAD, 0b10100101)
     await bus.write(dut, DIR, 0b00001111)
@@ -94,7 +94,7 @@ async def test_pins_follow_the_output_where_the_direction_says_output(
 async def test_set_clear_toggle_touch_only_the_bits_written_as_one(
     dut: GpioDut,
 ) -> None:
-    """Set, clear and toggle act only on the bits written as one."""
+    """Set, clear e toggle atuam só nos bits escritos como um."""
     await setup(dut)
     await bus.write(dut, OUT_LOAD, 0xA5)
     await bus.write(dut, OUT_SET, 0x0F)
@@ -109,7 +109,7 @@ async def test_set_clear_toggle_touch_only_the_bits_written_as_one(
 
 @cocotb.test()
 async def test_pins_read_is_the_synchronized_input(dut: GpioDut) -> None:
-    """The pins register returns the synchronized input."""
+    """O registrador de pinos devolve a entrada sincronizada."""
     await setup(dut)
     dut.i_pin_drive.value = PINS_FIRST
     dut.i_pin_drive_en.value = ALL_PINS
@@ -123,18 +123,18 @@ async def test_pins_read_is_the_synchronized_input(dut: GpioDut) -> None:
 async def _edge(
     dut: GpioDut, before: int, after: int, enable: dict[int, int]
 ) -> None:
-    """Configure the interrupt registers and move the pins once.
+    """Configura os registradores de interrupção e move os pinos.
 
     Parameters
     ----------
     dut : GpioDut
-        The design under test.
+        O projeto sob teste.
     before : int
-        Pin levels before the edge.
+        Níveis dos pinos antes da borda.
     after : int
-        Pin levels after the edge.
+        Níveis dos pinos após a borda.
     enable : dict[int, int]
-        Registers to write, by address, before the pins move.
+        Registradores a escrever, por endereço, antes de mover os pinos.
     """
     dut.i_pin_drive_en.value = ALL_PINS
     dut.i_pin_drive.value = before
@@ -149,7 +149,7 @@ async def _edge(
 async def test_rising_edge_interrupt_is_cleared_by_reading_the_status(
     dut: GpioDut,
 ) -> None:
-    """A rising edge is pending until the status is read."""
+    """Uma borda de subida fica pendente até a leitura do status."""
     await setup(dut)
     await _edge(dut, 0b000, 0b100, {IRQ_MASK: ALL_PINS, RISE_MASK: ALL_PINS})
     check(int(dut.o_irq.value) == 1)
@@ -161,7 +161,7 @@ async def test_rising_edge_interrupt_is_cleared_by_reading_the_status(
 
 @cocotb.test()
 async def test_falling_edge_interrupt(dut: GpioDut) -> None:
-    """A falling edge raises the interrupt when it is enabled."""
+    """Uma borda de descida levanta a interrupção quando habilitada."""
     await setup(dut)
     await _edge(dut, 0b010, 0b000, {IRQ_MASK: ALL_PINS, FALL_MASK: ALL_PINS})
     check(int(dut.o_irq.value) == 1)
@@ -172,7 +172,7 @@ async def test_falling_edge_interrupt(dut: GpioDut) -> None:
 async def test_an_edge_that_is_not_enabled_raises_nothing(
     dut: GpioDut,
 ) -> None:
-    """A rising edge with only the falling edge enabled is ignored."""
+    """Uma borda de subida com só a de descida habilitada é ignorada."""
     await setup(dut)
     await _edge(dut, 0b000, 0b100, {IRQ_MASK: ALL_PINS, FALL_MASK: ALL_PINS})
     check(int(dut.o_irq.value) == 0)
@@ -181,7 +181,7 @@ async def test_an_edge_that_is_not_enabled_raises_nothing(
 
 @cocotb.test()
 async def test_masked_pin_raises_nothing(dut: GpioDut) -> None:
-    """Only the unmasked pin reports an edge."""
+    """Só o pino sem máscara informa uma borda."""
     await setup(dut)
     await _edge(dut, 0b000, 0b110, {IRQ_MASK: 0b010, RISE_MASK: ALL_PINS})
     pending = await bus.read(dut, IRQ_STAT)
@@ -192,7 +192,7 @@ async def test_masked_pin_raises_nothing(dut: GpioDut) -> None:
 async def test_level_mode_is_per_pin_and_o_irq_is_a_level(
     dut: GpioDut,
 ) -> None:
-    """A pin in level mode keeps the interrupt up while it holds."""
+    """Um pino em modo nível mantém a interrupção enquanto vale."""
     await setup(dut)
     for address in UNMAPPED:
         check(await bus.read(dut, address) == 0, f"address {address}")

@@ -50,7 +50,7 @@ O meio período do MDC vale $\lceil f_{clk} / (2 f_{mdc}) \rceil$ ciclos do sist
 | `i_clk`, `i_rst` | entrada | Clock do sistema e reset síncrono ativo em `'1'` |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura do barramento |
 | `i_address` | entrada | Endereço de palavra, 6 bits |
-| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura, `word_t`; os registradores usam os 32 bits baixos |
+| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura, `word_st`; os registradores usam os 32 bits baixos |
 | `o_irq` | saída | Interrupção em nível, ativa em `'1'` |
 | `i_mii_rx_clk` | entrada | `ENETn_RX_CLK` |
 | `i_mii_rxd`, `i_mii_rx_dv`, `i_mii_rx_er` | entrada | `ENETn_RX_DATA[3:0]`, `ENETn_RX_DV`, `ENETn_RX_ER` |
@@ -285,7 +285,7 @@ As provas usam o SymbiYosys sobre a netlist que o GHDL sintetiza do VHDL.
 | `eth_async_fifo` | `eth_async_fifo_props.sv` | limitada, 30 passos, clocks livres | A ocupação nunca passa da profundidade nem fica negativa; sem `o_full` ainda há espaço e sem `o_empty` ainda há palavra; os ponteiros são Gray dos binários e mudam um bit por borda |
 | `eth_regs` | `eth_regs_props.sv` | indução | Controle, máscara, pendências, endereço MAC, comprimento, ponteiro e estado do transmissor seguem um modelo ideal; a interrupção é pendência e habilitação; o pulso de início exige transmissor livre e comprimento diferente de zero |
 
-Cada prova tem um cover e mutantes que precisam fazê-la falhar. As provas rodam por `formal/eth.sh`, chamado por `formal/run.sh`.
+Cada prova tem um cover e mutantes que precisam fazê-la falhar. As provas estão em `formal/suite/eth.py`, que o `formal/run.py` executa.
 
 ---
 

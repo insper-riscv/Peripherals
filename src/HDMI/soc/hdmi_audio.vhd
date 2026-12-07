@@ -64,9 +64,9 @@ entity hdmi_audio is
         -- Endereço de palavra do registrador.
         i_address  : in    std_logic_vector(3 downto 0);
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Dado de leitura devolvido ao processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Requisição de interrupção de nível.
         o_irq      : out   std_logic;
         -- Clock mestre do transmissor (HDMI_MCLK).
@@ -100,7 +100,7 @@ begin
         report "hdmi_audio: word_bits must be 16 or 24"
         severity failure;
 
-    u_audio : entity work.audio
+    inst_audio : entity work.audio
         generic map (
             clk_freq      => clk_freq,
             xck_freq      => MCLK_FREQ,

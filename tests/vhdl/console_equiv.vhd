@@ -42,7 +42,7 @@ entity console_equiv is
         -- Endereço de palavra do acesso.
         i_addr      : in    std_logic_vector(7 downto 0);
         -- Dado de escrita.
-        i_wdata     : in    word_t;
+        i_wdata     : in    word_st;
         -- Escrita ('1').
         i_we        : in    std_logic;
         -- Leitura ('1').
@@ -50,9 +50,9 @@ entity console_equiv is
         -- Linha serial de recepção.
         i_rx        : in    std_logic;
         -- Dado lido do console.
-        o_rdata_dut : out   word_t;
+        o_rdata_dut : out   word_st;
         -- Dado lido da referência.
-        o_rdata_ref : out   word_t;
+        o_rdata_ref : out   word_st;
         -- Interrupção do console.
         o_irq_dut   : out   std_logic;
         -- Interrupção da referência.
@@ -77,7 +77,7 @@ architecture rtl of console_equiv is
 
 begin
 
-    u_dut : entity work.console
+    inst_dut : entity work.console
         generic map (
             backend       => backend,
             baud_freq     => baud_freq,
@@ -114,7 +114,7 @@ begin
     begin
         ref_rx <= not i_rx when rx_invert else i_rx;
 
-        u_ref : entity work.uart
+        inst_ref : entity work.uart
             generic map (
                 baud_freq     => baud_freq,
                 baud_limit    => baud_limit,
@@ -142,7 +142,7 @@ begin
     gen_jtag : if backend = "jtag" generate
     begin
 
-        u_ref : entity work.jtag_uart
+        inst_ref : entity work.jtag_uart
             generic map (
                 log2_depth => log2_depth
             )

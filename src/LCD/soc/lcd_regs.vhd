@@ -135,7 +135,7 @@ begin
     o_lcd_blon    <= lcd_blon;
     o_irq         <= irq_enable and i_fifo_empty and not i_init_busy;
 
-    p_registers : process (i_clk) is
+    proc_registers : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -186,9 +186,9 @@ begin
             end if;
         end if;
 
-    end process p_registers;
+    end process proc_registers;
 
-    p_readback : process (
+    proc_readback : process (
                           i_address, i_fifo_full, i_fifo_empty, i_fifo_level, i_phy_busy, i_init_busy,
                           irq_enable, poll_enable, lcd_on, lcd_blon, dropped, timed_out, delay_reg, delay_long
                          ) is
@@ -236,6 +236,6 @@ begin
 
         o_data_out <= value;
 
-    end process p_readback;
+    end process proc_readback;
 
 end architecture rtl;

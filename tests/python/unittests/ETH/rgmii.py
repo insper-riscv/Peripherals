@@ -1,4 +1,4 @@
-"""RGMII layer: GMII bytes to the pins and back, at the three speeds."""
+"""Camada RGMII: bytes GMII para os pinos e de volta, 3 velocidades."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -23,21 +23,21 @@ FRAME_BYTES = 70
 
 
 async def start(dut: Dut, speed: int, delayed_txc: bool) -> RgmiiPhy:
-    """Start the clocks and the PHY model of the layer.
+    """Inicia os relógios e o modelo de PHY da camada.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     delayed_txc : bool
-        TXC comes from a clock shifted by 90 degrees.
+        TXC vem de um relógio deslocado de 90 graus.
 
     Returns
     -------
     RgmiiPhy
-        The PHY model.
+        O modelo de PHY.
     """
     cocotb.start_soon(Clock(dut.i_tx_clk, TX_CLOCK_NS, unit="ns").start())
     if delayed_txc:
@@ -56,26 +56,26 @@ async def start(dut: Dut, speed: int, delayed_txc: bool) -> RgmiiPhy:
 
 
 async def shifted(dut: Dut) -> None:
-    """Run the clock of TXC a quarter period after the clock of the MAC.
+    """Roda o relógio de TXC um quarto de período após o relógio do MAC.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     """
     await Timer(CLOCK_DELAY_NS, unit="ns")
     await Clock(dut.i_tx_clk_dly, TX_CLOCK_NS, unit="ns").start()
 
 
 async def mac_model(dut: Dut, units: list[int]) -> None:
-    """Play the transmitter: a new unit at each enable, then idle.
+    """Faz o papel do transmissor: nova unidade a cada enable.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     units : list[int]
-        Bytes (1000 Mbit/s) or nibbles to send, one per enable.
+        Bytes (1000 Mbit/s) ou nibbles a enviar, um por habilitação.
     """
     index = 0
     sent = 0
@@ -93,21 +93,21 @@ async def mac_model(dut: Dut, units: list[int]) -> None:
 
 
 def units_of(data: bytes, speed: int) -> list[int]:
-    """Split the wire bytes into the units the transmitter sends.
+    """Divide os bytes do fio nas unidades que o transmissor envia.
 
     Parameters
     ----------
     data : bytes
-        Bytes of the wire.
+        Bytes do fio.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
 
     Returns
     -------
     list[int]
-        The bytes at 1000 Mbit/s, else the nibbles, low first.
+        Os bytes a 1000 Mbit/s, senão os nibbles, o baixo primeiro.
     """
-    if speed == 1000:  # noqa: PLR2004 - the gigabit speed
+    if speed == 1000:
         return list(data)
     return [
         part
@@ -117,16 +117,16 @@ def units_of(data: bytes, speed: int) -> list[int]:
 
 
 async def run_tx(dut: Dut, speed: int, *, delayed_txc: bool) -> None:
-    """Send one frame through the layer and check the PHY side.
+    """Envia um quadro pela camada e confere o lado do PHY.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     delayed_txc : bool
-        TXC comes from a clock shifted by 90 degrees.
+        TXC vem de um relógio deslocado de 90 graus.
     """
     phy = await start(dut, speed, delayed_txc)
     frame = seeded(speed).randbytes(FRAME_BYTES)
@@ -155,31 +155,31 @@ async def run_tx(dut: Dut, speed: int, *, delayed_txc: bool) -> None:
 
 @cocotb.test()
 async def test_tx_1000(dut: Dut) -> None:
-    """At 1000 Mbit/s a byte leaves in two nibbles."""
+    """A 1000 Mbit/s um byte sai em dois nibbles."""
     await run_tx(dut, 1000, delayed_txc=True)
 
 
 @cocotb.test()
 async def test_tx_100(dut: Dut) -> None:
-    """At 100 Mbit/s TXC is 25 MHz with half of the cycle high."""
+    """A 100 Mbit/s TXC é de 25 MHz com metade do ciclo em alto."""
     await run_tx(dut, 100, delayed_txc=True)
 
 
 @cocotb.test()
 async def test_tx_10(dut: Dut) -> None:
-    """At 10 Mbit/s TXC is 2.5 MHz with half of the cycle high."""
+    """A 10 Mbit/s TXC é de 2,5 MHz com metade do ciclo em alto."""
     await run_tx(dut, 10, delayed_txc=True)
 
 
 async def collect_rx(dut: Dut, rows: list[tuple[int, int, int]]) -> None:
-    """Record RXD, RX_DV and RX_ER of the GMII at each RXC edge.
+    """Registra RXD, RX_DV e RX_ER da GMII em cada borda de RXC.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     rows : list[tuple[int, int, int]]
-        Receives one row per edge where RX_DV or RX_ER is high.
+        Recebe uma linha por borda em que RX_DV ou RX_ER está alto.
     """
     while True:
         await RisingEdge(dut.i_rgmii_rxc)
@@ -190,26 +190,26 @@ async def collect_rx(dut: Dut, rows: list[tuple[int, int, int]]) -> None:
 
 
 async def run_rx(dut: Dut, speed: int, error_at: int | None) -> None:
-    """Send a frame from the PHY and check what the GMII shows.
+    """Envia um quadro do PHY e confere o que a GMII mostra.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     speed : int
-        Link speed in Mbit/s.
+        Velocidade do enlace em Mbit/s.
     error_at : int | None
-        Index of the cycle that carries RX_ER, if any.
+        Índice do ciclo que leva RX_ER, se houver.
     """
     phy = await start(dut, speed, delayed_txc=True)
-    phy.fall_noise = speed != 1000  # noqa: PLR2004 - the gigabit speed
+    phy.fall_noise = speed != 1000
     rows: list[tuple[int, int, int]] = []
     cocotb.start_soon(collect_rx(dut, rows))
     data = wire_bytes(seeded(speed).randbytes(FRAME_BYTES))
     phy.send(data, error_at=error_at)
     await phy.drain()
     units = units_of(data, speed)
-    mask = 0xFF if speed == 1000 else NIBBLE_MASK  # noqa: PLR2004
+    mask = 0xFF if speed == 1000 else NIBBLE_MASK
     check_equal([row[0] & mask for row in rows], units)
     check_equal({row[1] for row in rows}, {1})
     errors = [index for index, row in enumerate(rows) if row[2]]
@@ -218,23 +218,23 @@ async def run_rx(dut: Dut, speed: int, error_at: int | None) -> None:
 
 @cocotb.test()
 async def test_rx_1000(dut: Dut) -> None:
-    """At 1000 Mbit/s a pair of nibbles is one GMII byte."""
+    """A 1000 Mbit/s um par de nibbles é um byte GMII."""
     await run_rx(dut, 1000, None)
 
 
 @cocotb.test()
 async def test_rx_100(dut: Dut) -> None:
-    """At 100 Mbit/s the other edge is ignored."""
+    """A 100 Mbit/s a outra borda é ignorada."""
     await run_rx(dut, 100, None)
 
 
 @cocotb.test()
 async def test_rx_10(dut: Dut) -> None:
-    """At 10 Mbit/s the other edge is ignored."""
+    """A 10 Mbit/s a outra borda é ignorada."""
     await run_rx(dut, 10, None)
 
 
 @cocotb.test()
 async def test_rx_error(dut: Dut) -> None:
-    """RX_ER is the xor of RX_CTL on the two edges."""
+    """RX_ER é o xor de RX_CTL nas duas bordas."""
     await run_rx(dut, 1000, 20)

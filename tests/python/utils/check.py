@@ -1,39 +1,39 @@
-"""Check helper for the cocotb tests."""
+"""Auxiliar de verificação para os testes cocotb."""
 
 
 def check(condition: bool, message: str = "") -> None:
-    """Fail the running test if a condition does not hold.
+    """Falha o teste em execução se a condição não valer.
 
     Parameters
     ----------
     condition : bool
-        The condition that must hold.
+        A condição que deve valer.
     message : str
-        Text of the failure.
+        Texto da falha.
 
     Raises
     ------
     AssertionError
-        If the condition is false.
+        Se a condição for falsa.
     """
     if not condition:
         raise AssertionError(message)
 
 
 def check_equal(got: int, want: int) -> None:
-    """Fail the running test if two values differ.
+    """Falha o teste em execução se dois valores diferirem.
 
     Parameters
     ----------
     got : int
-        The value the design produced.
+        O valor que o projeto produziu.
     want : int
-        The value the test expects.
+        O valor que o teste espera.
 
     Raises
     ------
     AssertionError
-        If the values differ.
+        Se os valores diferirem.
     """
     if got != want:
         raise AssertionError(f"got {got:#x}, want {want:#x}")

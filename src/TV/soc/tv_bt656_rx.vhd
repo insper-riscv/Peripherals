@@ -155,7 +155,7 @@ begin
 
     o_field <= field_reg;
 
-    p_stream : process (i_clk) is
+    proc_stream : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -261,7 +261,7 @@ begin
             end if;
         end if;
 
-    end process p_stream;
+    end process proc_stream;
 
     o_present <= '1' when silence < present_cycles else '0';
 
