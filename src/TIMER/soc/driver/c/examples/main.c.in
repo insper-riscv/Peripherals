@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-#include "rv32_drivers.h"
-
 #include <stdio.h>
 
-int main(void)
-{
+#include "rv32_drivers.h"
+
+int main(void) {
     rv32_timer_t timer = rv32_timer_platform_new();
 
     if (!rv32_timer_valid(timer)) {

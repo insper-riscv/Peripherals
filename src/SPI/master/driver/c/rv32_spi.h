@@ -35,7 +35,7 @@ uint8_t rv32_spi_receive_level(rv32_spi_t device);
 uint8_t rv32_spi_transmit_level(rv32_spi_t device);
 
 /* Pop one received word, or return no data. */
-bool rv32_spi_try_read(rv32_spi_t device, uint32_t *value);
+bool rv32_spi_try_read(rv32_spi_t device, uint32_t* value);
 
 /* Queue one word without waiting. */
 bool rv32_spi_try_write(rv32_spi_t device, uint32_t value);
@@ -62,7 +62,8 @@ void rv32_spi_done_interrupt(rv32_spi_t device, bool enabled);
 void rv32_spi_error_interrupt(rv32_spi_t device, bool enabled);
 
 /* Configure mode and width while idle; preserve chip select and IRQ masks. */
-bool rv32_spi_configure(rv32_spi_t device, uint8_t mode, uint8_t bits, bool lsb_first);
+bool rv32_spi_configure(rv32_spi_t device, uint8_t mode, uint8_t bits,
+                        bool lsb_first);
 
 /* Select a numbered chip-select line while idle. */
 bool rv32_spi_select(rv32_spi_t device, size_t index, bool asserted);

@@ -53,12 +53,15 @@ bool rv32_mipi_start(rv32_mipi_t device);
 /* Read the immutable frame-memory capacity in 32-bit words. */
 size_t rv32_mipi_word_count(rv32_mipi_t device);
 
-/* Read a bounded frame range while capture is idle; no invented settle delay. */
-bool rv32_mipi_read_words(rv32_mipi_t device, size_t first, uint32_t *words,
+/* Read a bounded frame range while capture is idle; no invented settle delay.
+ */
+bool rv32_mipi_read_words(rv32_mipi_t device, size_t first, uint32_t* words,
                           size_t count);
 
-/* Choose a validated long-packet data type and a nonzero line step while idle. */
-bool rv32_mipi_configure(rv32_mipi_t device, uint8_t data_type, uint8_t line_step);
+/* Choose a validated long-packet data type and a nonzero line step while idle.
+ */
+bool rv32_mipi_configure(rv32_mipi_t device, uint8_t data_type,
+                         uint8_t line_step);
 
 /* Clear saturating ECC/CRC/drop counters with a zero write. */
 void rv32_mipi_clear_error_counts(rv32_mipi_t device);

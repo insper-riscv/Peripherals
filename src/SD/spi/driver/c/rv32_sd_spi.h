@@ -33,7 +33,7 @@ uint8_t rv32_sd_spi_receive_level(rv32_sd_spi_t device);
 uint8_t rv32_sd_spi_transmit_level(rv32_sd_spi_t device);
 
 /* Pop one received word, or return no data. */
-bool rv32_sd_spi_try_read(rv32_sd_spi_t device, uint8_t *value);
+bool rv32_sd_spi_try_read(rv32_sd_spi_t device, uint8_t* value);
 
 /* Queue one word without waiting. */
 bool rv32_sd_spi_try_write(rv32_sd_spi_t device, uint8_t value);

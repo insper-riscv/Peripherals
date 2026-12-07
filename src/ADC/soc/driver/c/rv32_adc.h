@@ -43,7 +43,8 @@ void rv32_adc_clear_events(rv32_adc_t device);
 /* Read a numbered channel; MAX10 VALID/OVERRUN are consumed by this read. */
 uint32_t rv32_adc_read_channel(rv32_adc_t device, size_t index);
 
-/* Select MAX10 scan channels while idle; external converters always scan all eight. */
+/* Select MAX10 scan channels while idle; external converters always scan all
+ * eight. */
 bool rv32_adc_set_mask(rv32_adc_t device, uint32_t mask);
 
 /* Set the MAX10 continuous-scan period while idle. */

@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-#include "rv32_drivers.h"
-
 #include <stdio.h>
 
-static bool wait_pin(rv32_gpio_t gpio, size_t pin, bool expected)
-{
+#include "rv32_drivers.h"
+
+static bool wait_pin(rv32_gpio_t gpio, size_t pin, bool expected) {
     for (size_t attempt = 0; attempt < 2048; ++attempt) {
         bool level = false;
 
@@ -20,8 +19,7 @@ static bool wait_pin(rv32_gpio_t gpio, size_t pin, bool expected)
     return false;
 }
 
-int main(void)
-{
+int main(void) {
     rv32_gpio_t gpio = rv32_gpio_platform_new(RV32_GPIO_DEFAULT_INSTANCE);
 
     if (!rv32_gpio_valid(gpio)) {

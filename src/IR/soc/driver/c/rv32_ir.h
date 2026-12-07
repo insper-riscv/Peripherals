@@ -42,7 +42,7 @@ bool rv32_ir_ready(rv32_ir_t device);
 void rv32_ir_clear_events(rv32_ir_t device);
 
 /* Pop one packed NEC frame; None means the FIFO is empty. */
-bool rv32_ir_try_read(rv32_ir_t device, uint32_t *value);
+bool rv32_ir_try_read(rv32_ir_t device, uint32_t* value);
 
 /* Duration of the most recent infrared mark. */
 uint32_t rv32_ir_raw_mark_cycles(rv32_ir_t device);

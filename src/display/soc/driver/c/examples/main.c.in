@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-#include "rv32_drivers.h"
-
 #include <stdio.h>
 
-int main(void)
-{
+#include "rv32_drivers.h"
+
+int main(void) {
     rv32_display_t display = rv32_display_platform_new();
     uint8_t digit = 0;
 

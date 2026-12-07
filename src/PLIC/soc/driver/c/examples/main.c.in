@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-#include "rv32_drivers.h"
-
 #include <stdio.h>
 
-int main(void)
-{
+#include "rv32_drivers.h"
+
+int main(void) {
     rv32_plic_t plic = rv32_plic_platform_new();
-    size_t source = @SOURCE@;
+    size_t source = @SOURCE @;
 
     if (!rv32_plic_valid(plic)) {
         return 1;
@@ -24,7 +23,8 @@ int main(void)
         return 4;
     }
 
-    /* Observe pending without consuming it. Claim/complete needs an IRQ source. */
+    /* Observe pending without consuming it. Claim/complete needs an IRQ source.
+     */
     (void)rv32_plic_pending(plic, source);
 
     if (!rv32_plic_enable(plic, source, false)) {

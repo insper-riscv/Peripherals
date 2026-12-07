@@ -100,15 +100,16 @@ uint16_t rv32_eth_mdio_data(rv32_eth_t device);
 /* Set the six octets in wire order, without host-endian casts. */
 void rv32_eth_set_mac(rv32_eth_t device, const uint8_t address[6]);
 
-/* Queue one frame; hardware supplies padding/FCS and does not wait for completion. */
-bool rv32_eth_send(rv32_eth_t device, const uint8_t *frame, size_t length);
+/* Queue one frame; hardware supplies padding/FCS and does not wait for
+ * completion. */
+bool rv32_eth_send(rv32_eth_t device, const uint8_t* frame, size_t length);
 
 /* Copy and release a ready frame; a short destination leaves it pending. */
-bool rv32_eth_receive(rv32_eth_t device, uint8_t *frame, size_t capacity,
-                      size_t *length);
+bool rv32_eth_receive(rv32_eth_t device, uint8_t* frame, size_t capacity,
+                      size_t* length);
 
 /* Start one Clause-22 MDIO transaction without polling indefinitely. */
-bool rv32_eth_mdio_start(rv32_eth_t device, uint8_t phy, uint8_t reg, bool writing,
-                         uint16_t value);
+bool rv32_eth_mdio_start(rv32_eth_t device, uint8_t phy, uint8_t reg,
+                         bool writing, uint16_t value);
 
 #endif

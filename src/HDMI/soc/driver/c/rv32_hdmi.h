@@ -19,7 +19,8 @@ rv32_hdmi_t rv32_hdmi_new(size_t instance);
 bool rv32_hdmi_valid(rv32_hdmi_t device);
 size_t rv32_hdmi_instance_count(void);
 
-/* Enable the framebuffer display; mode timing comes from the hardware profile. */
+/* Enable the framebuffer display; mode timing comes from the hardware profile.
+ */
 void rv32_hdmi_enable(rv32_hdmi_t device, bool enabled);
 
 /* Current synchronized vertical-sync level. */
@@ -46,15 +47,17 @@ uint8_t rv32_hdmi_channel_bits(rv32_hdmi_t device);
 /* Whether this hardware provides an indexed palette. */
 bool rv32_hdmi_indexed(rv32_hdmi_t device);
 
-/* Frame capacity checked against both immutable geometry and the platform window. */
+/* Frame capacity checked against both immutable geometry and the platform
+ * window. */
 size_t rv32_hdmi_word_count(rv32_hdmi_t device);
 
-/* Write one numbered framebuffer word; never read back write-only framebuffer memory.
+/* Write one numbered framebuffer word; never read back write-only framebuffer
+ * memory.
  */
 bool rv32_hdmi_write_word(rv32_hdmi_t device, size_t index, uint32_t value);
 
-/* Write a palette entry using eight-bit RGB components scaled to the hardware channel
- * width. */
+/* Write a palette entry using eight-bit RGB components scaled to the hardware
+ * channel width. */
 bool rv32_hdmi_palette_write(rv32_hdmi_t device, uint8_t index, uint8_t red,
                              uint8_t green, uint8_t blue);
 
@@ -88,8 +91,8 @@ void rv32_hdmi_transmitter_irq_enable(rv32_hdmi_t device, bool enabled);
 /* Clear only frame and transmitter edge interrupt events. */
 void rv32_hdmi_clear_events(rv32_hdmi_t device);
 
-/* Restart the platform-provided table; direct TMDS has no external transmitter to
- * initialize. */
+/* Restart the platform-provided table; direct TMDS has no external transmitter
+ * to initialize. */
 bool rv32_hdmi_restart_initialization(rv32_hdmi_t device);
 
 #endif

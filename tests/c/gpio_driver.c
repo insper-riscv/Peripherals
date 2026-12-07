@@ -2,13 +2,13 @@
  * MMIO em RAM valida endereços, índices e máscaras. RAM não emula efeitos
  * como SET/CLEAR/TOGGLE ou read-to-clear; esses efeitos são testados no RTL.
  */
-#include "rv32_gpio.h"
-
 #include <assert.h>
 #include <stdint.h>
 
-static void test_register_compatibility(rv32_gpio_t gpio, volatile uint32_t *words)
-{
+#include "rv32_gpio.h"
+
+static void test_register_compatibility(rv32_gpio_t gpio,
+                                        volatile uint32_t* words) {
     rv32_gpio_direction(gpio, 0xa5);
     assert(words[0] == 0xa5);
     assert(rv32_gpio_get_direction(gpio) == 0xa5);
@@ -38,8 +38,7 @@ static void test_register_compatibility(rv32_gpio_t gpio, volatile uint32_t *wor
     assert(words[8] == 5);
 }
 
-static void test_pin_access(rv32_gpio_t gpio, volatile uint32_t *words)
-{
+static void test_pin_access(rv32_gpio_t gpio, volatile uint32_t* words) {
     words[0] = 2;
     assert(rv32_gpio_pin_direction(gpio, 0, RV32_GPIO_OUTPUT_PIN));
     assert(words[0] == 3);
@@ -70,8 +69,7 @@ static void test_pin_access(rv32_gpio_t gpio, volatile uint32_t *words)
     assert(!rv32_gpio_irq_contains(UINT32_MAX, 32));
 }
 
-static void test_pin_interrupts(rv32_gpio_t gpio, volatile uint32_t *words)
-{
+static void test_pin_interrupts(rv32_gpio_t gpio, volatile uint32_t* words) {
     rv32_gpio_irq_configure(gpio, 2, 2, 2, 2);
 
     assert(rv32_gpio_pin_irq_configure(gpio, 0, RV32_GPIO_IRQ_BOTH_EDGES));
@@ -98,16 +96,17 @@ static void test_pin_interrupts(rv32_gpio_t gpio, volatile uint32_t *words)
     assert(!rv32_gpio_pin_irq_configure(gpio, 0, (rv32_gpio_irq_mode_t)99));
 }
 
-int main(void)
-{
+int main(void) {
     volatile uint32_t words[11] = {0};
     rv32_gpio_t gpio = rv32_gpio_new((uintptr_t)words, 32);
     rv32_gpio_t narrow = rv32_gpio_new((uintptr_t)words, 4);
     rv32_gpio_t invalid = rv32_gpio_new(0, 4);
 
     /* Source-tree placeholders never dereference address zero. */
-    assert(!rv32_gpio_valid(rv32_gpio_platform_new(RV32_GPIO_DEFAULT_INSTANCE)));
-    assert(!rv32_gpio_valid(rv32_gpio_platform_new(RV32_GPIO_SWITCHES_INSTANCE)));
+    assert(
+        !rv32_gpio_valid(rv32_gpio_platform_new(RV32_GPIO_DEFAULT_INSTANCE)));
+    assert(
+        !rv32_gpio_valid(rv32_gpio_platform_new(RV32_GPIO_SWITCHES_INSTANCE)));
     assert(!rv32_gpio_valid(rv32_gpio_platform_new(RV32_GPIO_KEYS_INSTANCE)));
     assert(!rv32_gpio_valid(rv32_gpio_platform_new((rv32_gpio_instance_t)99)));
 

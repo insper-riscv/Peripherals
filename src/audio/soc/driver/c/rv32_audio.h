@@ -48,7 +48,7 @@ bool rv32_audio_rx_ready(rv32_audio_t device);
 bool rv32_audio_try_write(rv32_audio_t device, int32_t value);
 
 /* Pop one sign-extended sample from the recording queue. */
-bool rv32_audio_try_read(rv32_audio_t device, int32_t *value);
+bool rv32_audio_try_read(rv32_audio_t device, int32_t* value);
 
 /* Clear only playback underflow, recording overflow and dropped write. */
 void rv32_audio_clear_errors(rv32_audio_t device);

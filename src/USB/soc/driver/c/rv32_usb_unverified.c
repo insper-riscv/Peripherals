@@ -11,10 +11,10 @@
  */
 #include "rv32_usb.h"
 
-rv32_usb_profile_t rv32_usb_profile_unverified(void)
-{
+rv32_usb_profile_t rv32_usb_profile_unverified(void) {
     rv32_usb_profile_t profile = {
-        /* NAO CONFIRMADO: bit do HPI_STATUS "mailbox com mensagem para o host". */
+        /* NAO CONFIRMADO: bit do HPI_STATUS "mailbox com mensagem para o host".
+         */
         .mailbox_in_flag = 0x0001,
         /* NAO CONFIRMADO: area de parametros do LCP no chip. */
         .param_address = 0x0144,

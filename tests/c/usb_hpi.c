@@ -1,24 +1,26 @@
 /* SPDX-License-Identifier: Apache-2.0
- * Teste do driver USB no computador, contra um MODELO escrito junto com o driver.
+ * Teste do driver USB no computador, contra um MODELO escrito junto com o
+ * driver.
  *
  * SUPOSICAO: o modelo do CY7C67200 abaixo (portas HPI, ponteiro com
- * autoincremento, mailbox, flag de mailbox no bit 0 do status, comandos do BIOS)
- * reflete o que o autor lembra do chip, sem datasheet. Passar neste teste prova
- * que o driver e coerente com o modelo e com a ponte do RTL (usb_regs.vhd), NAO
- * que o chip real se comporta assim. O modelo da ponte segue o RTL (secao 2 do
- * doc da ponte): leitura de porta so pede o acesso e o dado fica em RDATA; pedido
- * com BUSY ligado e descartado e liga ERROR.
+ * autoincremento, mailbox, flag de mailbox no bit 0 do status, comandos do
+ * BIOS) reflete o que o autor lembra do chip, sem datasheet. Passar neste teste
+ * prova que o driver e coerente com o modelo e com a ponte do RTL
+ * (usb_regs.vhd), NAO que o chip real se comporta assim. O modelo da ponte
+ * segue o RTL (secao 2 do doc da ponte): leitura de porta so pede o acesso e o
+ * dado fica em RDATA; pedido com BUSY ligado e descartado e liga ERROR.
  */
-#include "rv32_usb.h"
-
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "rv32_usb.h"
+
 #define BASE 0x40000000u
 #define MEM_WORDS 0x8000
 
-/* Perfil que o modelo implementa (os mesmos valores de rv32_usb_unverified.c). */
+/* Perfil que o modelo implementa (os mesmos valores de rv32_usb_unverified.c).
+ */
 static const rv32_usb_profile_t MODEL_PROFILE = {
     .mailbox_in_flag = 0x0001,
     .param_address = 0x0144,
@@ -56,16 +58,14 @@ static struct {
     unsigned last_status_flags;
 } m;
 
-static void model_reset(void)
-{
+static void model_reset(void) {
     memset(&m, 0, sizeof(m));
     m.ctrl = 1;
     m.busy_per_access = 2;
 }
 
-static void bios_command(uint16_t cmd)
-{
-    const uint16_t *p = &m.mem[MODEL_PROFILE.param_address / 2];
+static void bios_command(uint16_t cmd) {
+    const uint16_t* p = &m.mem[MODEL_PROFILE.param_address / 2];
 
     if (m.bios_silent) {
         return;
@@ -90,50 +90,48 @@ static void bios_command(uint16_t cmd)
     }
 }
 
-static uint16_t chip_read(unsigned port)
-{
+static uint16_t chip_read(unsigned port) {
     switch (port) {
-    case RV32_USB_PORT_DATA: {
-        uint16_t v = m.mem[(m.ptr / 2u) % MEM_WORDS];
+        case RV32_USB_PORT_DATA: {
+            uint16_t v = m.mem[(m.ptr / 2u) % MEM_WORDS];
 
-        m.ptr = (uint16_t)(m.ptr + 2u);
+            m.ptr = (uint16_t)(m.ptr + 2u);
 
-        return v;
-    }
-    case RV32_USB_PORT_MAILBOX: {
-        uint16_t v = m.mbx_reply;
+            return v;
+        }
+        case RV32_USB_PORT_MAILBOX: {
+            uint16_t v = m.mbx_reply;
 
-        m.mbx_full = false;
+            m.mbx_full = false;
 
-        return v;
-    }
-    case RV32_USB_PORT_ADDRESS:
-        return m.ptr;
-    default:
-        return (m.mbx_full && m.mbx_delay_left == 0) ? 0x0001u : 0u;
+            return v;
+        }
+        case RV32_USB_PORT_ADDRESS:
+            return m.ptr;
+        default:
+            return (m.mbx_full && m.mbx_delay_left == 0) ? 0x0001u : 0u;
     }
 }
 
-static void chip_write(unsigned port, uint16_t value)
-{
+static void chip_write(unsigned port, uint16_t value) {
     switch (port) {
-    case RV32_USB_PORT_DATA:
-        m.mem[(m.ptr / 2u) % MEM_WORDS] = m.corrupt_writes ? (uint16_t)(value ^ 1u) : value;
-        m.ptr = (uint16_t)(m.ptr + 2u);
-        break;
-    case RV32_USB_PORT_MAILBOX:
-        bios_command(value);
-        break;
-    case RV32_USB_PORT_ADDRESS:
-        m.ptr = value;
-        break;
-    default:
-        break;
+        case RV32_USB_PORT_DATA:
+            m.mem[(m.ptr / 2u) % MEM_WORDS] =
+                m.corrupt_writes ? (uint16_t)(value ^ 1u) : value;
+            m.ptr = (uint16_t)(m.ptr + 2u);
+            break;
+        case RV32_USB_PORT_MAILBOX:
+            bios_command(value);
+            break;
+        case RV32_USB_PORT_ADDRESS:
+            m.ptr = value;
+            break;
+        default:
+            break;
     }
 }
 
-uint32_t rv32_usb_hook_read(uintptr_t address)
-{
+uint32_t rv32_usb_hook_read(uintptr_t address) {
     unsigned word = (unsigned)((address - BASE) / 4u);
 
     if (word <= 3) {
@@ -152,33 +150,32 @@ uint32_t rv32_usb_hook_read(uintptr_t address)
     }
 
     switch (word) {
-    case 4:
-        return m.busy_left > 0 ? 0xBAD0u : m.rdata;
-    case 5:
-        return m.ctrl;
-    case 6: {
-        uint32_t status = (m.busy_left > 0 ? RV32_USB_BRIDGE_BUSY : 0u) |
-                          (m.error ? RV32_USB_BRIDGE_ERROR : 0u);
+        case 4:
+            return m.busy_left > 0 ? 0xBAD0u : m.rdata;
+        case 5:
+            return m.ctrl;
+        case 6: {
+            uint32_t status = (m.busy_left > 0 ? RV32_USB_BRIDGE_BUSY : 0u) |
+                              (m.error ? RV32_USB_BRIDGE_ERROR : 0u);
 
-        if (m.busy_left > 0) {
-            m.busy_left--;
+            if (m.busy_left > 0) {
+                m.busy_left--;
+            }
+
+            if (m.mbx_delay_left > 0) {
+                m.mbx_delay_left--;
+            }
+
+            return status;
         }
-
-        if (m.mbx_delay_left > 0) {
-            m.mbx_delay_left--;
-        }
-
-        return status;
-    }
-    case 7:
-        return m.irq_mask;
-    default:
-        return m.timing;
+        case 7:
+            return m.irq_mask;
+        default:
+            return m.timing;
     }
 }
 
-void rv32_usb_hook_write(uintptr_t address, uint32_t value)
-{
+void rv32_usb_hook_write(uintptr_t address, uint32_t value) {
     unsigned word = (unsigned)((address - BASE) / 4u);
 
     if (word <= 3) {
@@ -217,15 +214,13 @@ void rv32_usb_hook_write(uintptr_t address, uint32_t value)
 static unsigned reset_log[4];
 static unsigned reset_calls;
 
-static void fake_delay(void *context, uint32_t microseconds)
-{
+static void fake_delay(void* context, uint32_t microseconds) {
     (void)context;
     assert(reset_calls < 4);
     reset_log[reset_calls++] = (unsigned)(m.ctrl | (microseconds << 4));
 }
 
-static rv32_usb_t make(void)
-{
+static rv32_usb_t make(void) {
     model_reset();
 
     rv32_usb_t usb = rv32_usb_new(BASE, 64);
@@ -235,8 +230,7 @@ static rv32_usb_t make(void)
     return usb;
 }
 
-static void test_handle(void)
-{
+static void test_handle(void) {
     assert(!rv32_usb_valid(rv32_usb_new(0, 8)));
     assert(!rv32_usb_valid(rv32_usb_new(3, 8)));
     assert(!rv32_usb_valid(rv32_usb_new(BASE, 0)));
@@ -249,8 +243,7 @@ static void test_handle(void)
            RV32_USB_E_INVALID);
 }
 
-static void test_smoke(void)
-{
+static void test_smoke(void) {
     rv32_usb_t usb = make();
     uint16_t status = 0xffff;
     uint16_t word = 0;
@@ -263,8 +256,7 @@ static void test_smoke(void)
     assert(rv32_usb_smoke(usb, 0x21, &status, &word) == RV32_USB_E_INVALID);
 }
 
-static void test_words_autoincrement(void)
-{
+static void test_words_autoincrement(void) {
     rv32_usb_t usb = make();
     const uint16_t src[5] = {0xA001, 0xA002, 0xA003, 0xA004, 0xA005};
     uint16_t dst[5] = {0};
@@ -283,20 +275,22 @@ static void test_words_autoincrement(void)
     assert(m.discarded == 0);
 }
 
-static void test_bridge_errors(void)
-{
+static void test_bridge_errors(void) {
     rv32_usb_t usb = make();
     uint16_t v = 0;
 
     /* BUSY dura mais que o orcamento: tempo esgotado, sem pedido descartado. */
     m.busy_per_access = 1000;
-    assert(rv32_usb_port_write(usb, RV32_USB_PORT_ADDRESS, 0) == RV32_USB_E_BUSY_TIMEOUT);
-    assert(rv32_usb_port_read(usb, RV32_USB_PORT_DATA, &v) == RV32_USB_E_BUSY_TIMEOUT);
+    assert(rv32_usb_port_write(usb, RV32_USB_PORT_ADDRESS, 0) ==
+           RV32_USB_E_BUSY_TIMEOUT);
+    assert(rv32_usb_port_read(usb, RV32_USB_PORT_DATA, &v) ==
+           RV32_USB_E_BUSY_TIMEOUT);
 
     /* ERROR depois do acesso vira E_BRIDGE e e limpo. */
     usb = make();
     m.force_error_next = true;
-    assert(rv32_usb_port_write(usb, RV32_USB_PORT_ADDRESS, 0) == RV32_USB_E_BRIDGE);
+    assert(rv32_usb_port_write(usb, RV32_USB_PORT_ADDRESS, 0) ==
+           RV32_USB_E_BRIDGE);
     assert(!m.error);
     assert(rv32_usb_port_write(usb, RV32_USB_PORT_ADDRESS, 0) == RV32_USB_OK);
 
@@ -305,8 +299,7 @@ static void test_bridge_errors(void)
     assert(rv32_usb_port_read(usb, RV32_USB_PORT_STATUS, &v) == RV32_USB_OK);
 }
 
-static void test_registers(void)
-{
+static void test_registers(void) {
     rv32_usb_t usb = make();
 
     assert(rv32_usb_set_timing(usb, 2, 6, 4));
@@ -327,8 +320,7 @@ static void test_registers(void)
     assert(rv32_usb_chip_reset(usb, NULL, NULL, 1, 1) == RV32_USB_E_INVALID);
 }
 
-static void test_load_and_lcp(void)
-{
+static void test_load_and_lcp(void) {
     rv32_usb_t usb = make();
     const rv32_usb_profile_t p = rv32_usb_profile_unverified();
     const uint16_t code[3] = {0x1111, 0x2222, 0x3333};
@@ -363,7 +355,8 @@ static void test_load_and_lcp(void)
     assert(rv32_usb_run_code(usb, &p, 0x0400, true) == RV32_USB_E_NAK);
     m.bios_nak = false;
     m.bios_silent = true;
-    assert(rv32_usb_run_code(usb, &p, 0x0400, true) == RV32_USB_E_MAILBOX_TIMEOUT);
+    assert(rv32_usb_run_code(usb, &p, 0x0400, true) ==
+           RV32_USB_E_MAILBOX_TIMEOUT);
     m.bios_silent = false;
 
     /* Perfil vazio: nada e inventado, tudo recusa. */
@@ -375,8 +368,7 @@ static void test_load_and_lcp(void)
     assert(m.discarded == 0);
 }
 
-int main(void)
-{
+int main(void) {
     test_handle();
     test_smoke();
     test_words_autoincrement();

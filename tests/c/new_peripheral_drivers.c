@@ -8,22 +8,22 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "rv32_spi.h"
-#include "rv32_sd_spi.h"
+#include "rv32_adc.h"
+#include "rv32_adxl345.h"
+#include "rv32_audio.h"
+#include "rv32_eth.h"
+#include "rv32_hdmi.h"
 #include "rv32_i2c.h"
 #include "rv32_ir.h"
-#include "rv32_lcd.h"
 #include "rv32_keyboard.h"
-#include "rv32_mouse.h"
-#include "rv32_audio.h"
-#include "rv32_adxl345.h"
-#include "rv32_adc.h"
-#include "rv32_eth.h"
-#include "rv32_tv.h"
+#include "rv32_lcd.h"
 #include "rv32_mipi.h"
+#include "rv32_mouse.h"
 #include "rv32_sd.h"
+#include "rv32_sd_spi.h"
+#include "rv32_spi.h"
+#include "rv32_tv.h"
 #include "rv32_video.h"
-#include "rv32_hdmi.h"
 #include "rv32_wifi.h"
 
 enum {
@@ -60,8 +60,7 @@ static size_t writes;
 static uintptr_t last_address;
 static uint32_t last_value;
 
-static size_t slot_of(uintptr_t address)
-{
+static size_t slot_of(uintptr_t address) {
     assert(address >= 0x10000000u);
 
     size_t slot = (address - 0x10000000u) / 0x100000u;
@@ -71,8 +70,7 @@ static size_t slot_of(uintptr_t address)
     return slot;
 }
 
-static size_t word_of(uintptr_t address)
-{
+static size_t word_of(uintptr_t address) {
     assert(address % 4u == 0);
 
     size_t word = (address & 0xFFFFFu) / 4u;
@@ -87,8 +85,7 @@ void rv32_mmio_write32(uintptr_t address, uint32_t value);
 void rv32_mmio_write8(uintptr_t address, uint8_t value);
 void rv32_mmio_write16(uintptr_t address, uint16_t value);
 
-uint32_t rv32_mmio_read32(uintptr_t address)
-{
+uint32_t rv32_mmio_read32(uintptr_t address) {
     size_t slot = slot_of(address);
     size_t word = word_of(address);
     uint32_t value = registers[slot][word];
@@ -107,7 +104,8 @@ uint32_t rv32_mmio_read32(uintptr_t address)
         registers[slot][word] &= ~0x3000u;
     }
 
-    if ((slot == SLOT_KEYBOARD && word == 0) || (slot == SLOT_IR && word == 2)) {
+    if ((slot == SLOT_KEYBOARD && word == 0) ||
+        (slot == SLOT_IR && word == 2)) {
         registers[slot][1] &= ~1u;
     }
 
@@ -135,8 +133,7 @@ uint32_t rv32_mmio_read32(uintptr_t address)
     return value;
 }
 
-void rv32_mmio_write32(uintptr_t address, uint32_t value)
-{
+void rv32_mmio_write32(uintptr_t address, uint32_t value) {
     size_t slot = slot_of(address);
     size_t word = word_of(address);
 
@@ -150,7 +147,8 @@ void rv32_mmio_write32(uintptr_t address, uint32_t value)
         registers[slot][word] &= ~(value & 0x2Cu);
     } else if (slot == SLOT_I2C && word == 5) {
         registers[slot][word] &= ~(value & 0x3Cu);
-    } else if ((slot == SLOT_ADC && word == 9) || (slot == SLOT_MAX10 && word == 3)) {
+    } else if ((slot == SLOT_ADC && word == 9) ||
+               (slot == SLOT_MAX10 && word == 3)) {
         registers[slot][word] &= ~(value & (slot == SLOT_ADC ? 2u : 6u));
     } else if (slot == SLOT_SD && word == 11) {
         sd_buffer[registers[slot][12]] = value;
@@ -173,22 +171,19 @@ void rv32_mmio_write32(uintptr_t address, uint32_t value)
     }
 }
 
-void rv32_mmio_write8(uintptr_t address, uint8_t value)
-{
+void rv32_mmio_write8(uintptr_t address, uint8_t value) {
     (void)address;
     (void)value;
     assert(false); /* These APIs never invent partial writes. */
 }
 
-void rv32_mmio_write16(uintptr_t address, uint16_t value)
-{
+void rv32_mmio_write16(uintptr_t address, uint16_t value) {
     (void)address;
     (void)value;
     assert(false);
 }
 
-static void constructors(void)
-{
+static void constructors(void) {
     assert(rv32_spi_valid(rv32_spi_new(0)));
     assert(!rv32_spi_valid(rv32_spi_new(SIZE_MAX)));
     assert(rv32_sd_spi_valid(rv32_sd_spi_new(0)));
@@ -226,8 +221,7 @@ static void constructors(void)
     assert(reads == 0 && writes == 0);
 }
 
-static void serial_queues(void)
-{
+static void serial_queues(void) {
     rv32_spi_t spi = rv32_spi_new(0);
     uint32_t value = 99;
 
@@ -271,14 +265,13 @@ static void serial_queues(void)
     assert(last_value == 0xFF);
 }
 
-static void i2c_commands(void)
-{
+static void i2c_commands(void) {
     rv32_i2c_t i2c = rv32_i2c_new(0);
 
     assert(!rv32_i2c_start_write(i2c, 0xA0));
     rv32_i2c_enable(i2c, true);
     assert(!rv32_i2c_command(i2c, 13, 0)); /* READ and WRITE together. */
-    assert(!rv32_i2c_write_byte(i2c, 1)); /* No open transaction. */
+    assert(!rv32_i2c_write_byte(i2c, 1));  /* No open transaction. */
     assert(!rv32_i2c_set_divider(i2c, 1));
     assert(rv32_i2c_set_divider(i2c, 99));
     assert(rv32_i2c_start_write(i2c, 0xA0));
@@ -294,8 +287,7 @@ static void i2c_commands(void)
     assert(registers[SLOT_I2C][5] == 3);
 }
 
-static void samples_and_events(void)
-{
+static void samples_and_events(void) {
     rv32_adc_t external = rv32_adc_new(0);
     rv32_adc_t max10 = rv32_adc_new(1);
 
@@ -341,8 +333,7 @@ static void samples_and_events(void)
     assert((registers[SLOT_ADXL345][4] & 12u) == 12u);
 }
 
-static void frame_and_block_buffers(void)
-{
+static void frame_and_block_buffers(void) {
     rv32_sd_t sd = rv32_sd_new(0);
     uint32_t words[2] = {0x12345678, 0};
 
@@ -374,8 +365,7 @@ static void frame_and_block_buffers(void)
     assert(!rv32_mipi_configure(mipi, 0x2A, 1));
 }
 
-static void framebuffer_and_output(void)
-{
+static void framebuffer_and_output(void) {
     rv32_video_t video = rv32_video_new(0);
     rv32_hdmi_t hdmi = rv32_hdmi_new(0);
 
@@ -425,8 +415,7 @@ static void framebuffer_and_output(void)
     assert(registers[SLOT_WIFI][16] == 0xA5);
 }
 
-static void ethernet_frames(void)
-{
+static void ethernet_frames(void) {
     rv32_eth_t eth = rv32_eth_new(0);
     const uint8_t mac[6] = {2, 3, 4, 5, 6, 7};
     const uint8_t send[5] = {1, 2, 3, 4, 5};
@@ -455,8 +444,7 @@ static void ethernet_frames(void)
     assert(registers[SLOT_ETH][12] == (3u | (16u << 5) | (1u << 10)));
 }
 
-int main(void)
-{
+int main(void) {
     constructors();
     serial_queues();
     i2c_commands();

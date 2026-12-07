@@ -60,33 +60,30 @@ static constexpr uint32_t UART_LINE_ERRORS =
 /* Limiar de RTS: RTS fica inativo com este número de bytes na fila de RX. */
 static constexpr uint32_t RTS_THRESHOLD_BYTES = 8;
 
-static volatile uint32_t *const uart = (volatile uint32_t *)UART_BASE;
+static volatile uint32_t* const uart = (volatile uint32_t*)UART_BASE;
 
 /* Contadores dos erros de linha vistos desde o início. */
 static uint32_t frame_errors;
 static uint32_t parity_errors;
 
 /* Configura 8E1 com controle de fluxo e limpa as flags de erro. */
-static void uart_init(void)
-{
-    uart[UART_CONTROL] = UART_CONTROL_PARITY_ENABLE
-        | UART_CONTROL_FLOW_ENABLE
-        | (RTS_THRESHOLD_BYTES << UART_CONTROL_RTS_THRESHOLD_SHIFT);
+static void uart_init(void) {
+    uart[UART_CONTROL] =
+        UART_CONTROL_PARITY_ENABLE | UART_CONTROL_FLOW_ENABLE |
+        (RTS_THRESHOLD_BYTES << UART_CONTROL_RTS_THRESHOLD_SHIFT);
     uart[UART_STATUS] = UART_LINE_ERRORS;
 }
 
 /* Enfileira um byte; com CTS inativo ele espera na fila de TX. */
-static void uart_put(uint8_t byte)
-{
+static void uart_put(uint8_t byte) {
     while ((uart[UART_STATUS] & UART_STATUS_TX_READY) == 0) {
     }
     uart[UART_TX_DATA] = byte;
 }
 
 /* Envia uma cadeia e espera o último bit sair pelo pino. */
-static void uart_write(const char *text)
-{
-    for (const char *p = text; *p != '\0'; ++p) {
+static void uart_write(const char* text) {
+    for (const char* p = text; *p != '\0'; ++p) {
         uart_put((uint8_t)*p);
     }
     while ((uart[UART_STATUS] & UART_STATUS_TX_IDLE) == 0) {
@@ -94,8 +91,7 @@ static void uart_write(const char *text)
 }
 
 /* Lê um byte da fila de RX; devolve falso se ela está vazia. */
-static bool uart_get(uint8_t *byte)
-{
+static bool uart_get(uint8_t* byte) {
     uint32_t status = uart[UART_STATUS];
 
     if ((status & UART_STATUS_RX_VALID) == 0) {
@@ -114,8 +110,7 @@ static bool uart_get(uint8_t *byte)
     return true;
 }
 
-int main(void)
-{
+int main(void) {
     uint8_t byte;
 
     uart_init();

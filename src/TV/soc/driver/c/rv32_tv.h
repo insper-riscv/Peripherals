@@ -53,8 +53,10 @@ bool rv32_tv_start(rv32_tv_t device);
 /* Read the immutable frame-memory capacity in 32-bit words. */
 size_t rv32_tv_word_count(rv32_tv_t device);
 
-/* Read a bounded frame range while capture is idle; no invented settle delay. */
-bool rv32_tv_read_words(rv32_tv_t device, size_t first, uint32_t *words, size_t count);
+/* Read a bounded frame range while capture is idle; no invented settle delay.
+ */
+bool rv32_tv_read_words(rv32_tv_t device, size_t first, uint32_t* words,
+                        size_t count);
 
 /* Set nonzero X/Y decimation factors while idle. */
 bool rv32_tv_set_decimation(rv32_tv_t device, uint8_t x, uint8_t y);

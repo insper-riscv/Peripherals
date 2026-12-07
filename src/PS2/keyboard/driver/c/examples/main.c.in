@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <stdio.h>
+
 #include "rv32_keyboard.h"
 
-int main(void)
-{
+int main(void) {
     rv32_keyboard_t device = rv32_keyboard_new(0);
 
     if (!rv32_keyboard_valid(device)) {

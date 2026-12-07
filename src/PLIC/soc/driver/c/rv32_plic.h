@@ -13,7 +13,8 @@ typedef struct {
 } rv32_plic_t;
 
 /* Source IDs are 1..source_count; zero is reserved. Priority bits are 1..32. */
-rv32_plic_t rv32_plic_new(uintptr_t base, size_t source_count, size_t priority_bits);
+rv32_plic_t rv32_plic_new(uintptr_t base, size_t source_count,
+                          size_t priority_bits);
 bool rv32_plic_valid(rv32_plic_t plic);
 bool rv32_plic_set_priority(rv32_plic_t plic, size_t source, uint32_t priority);
 bool rv32_plic_set_threshold(rv32_plic_t plic, uint32_t threshold);

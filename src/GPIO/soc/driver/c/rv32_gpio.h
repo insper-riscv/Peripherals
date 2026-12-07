@@ -46,10 +46,7 @@ rv32_gpio_t rv32_gpio_platform_group_new(size_t group);
 size_t rv32_gpio_group_count(void);
 bool rv32_gpio_valid(rv32_gpio_t gpio);
 
-typedef enum {
-    RV32_GPIO_INPUT,
-    RV32_GPIO_OUTPUT_PIN
-} rv32_gpio_direction_t;
+typedef enum { RV32_GPIO_INPUT, RV32_GPIO_OUTPUT_PIN } rv32_gpio_direction_t;
 
 typedef enum {
     RV32_GPIO_IRQ_DISABLED,
@@ -68,7 +65,7 @@ bool rv32_gpio_pin_direction(rv32_gpio_t gpio, size_t pin,
                              rv32_gpio_direction_t direction);
 bool rv32_gpio_pin_write(rv32_gpio_t gpio, size_t pin, bool high);
 bool rv32_gpio_pin_toggle(rv32_gpio_t gpio, size_t pin);
-bool rv32_gpio_pin_read(rv32_gpio_t gpio, size_t pin, bool *high);
+bool rv32_gpio_pin_read(rv32_gpio_t gpio, size_t pin, bool* high);
 bool rv32_gpio_pin_irq_configure(rv32_gpio_t gpio, size_t pin,
                                  rv32_gpio_irq_mode_t mode);
 bool rv32_gpio_irq_contains(uint32_t snapshot, size_t pin);
@@ -80,18 +77,21 @@ uint32_t rv32_gpio_get_direction(rv32_gpio_t gpio);
 /* Substitui a palavra de saída; a direção não é alterada. */
 void rv32_gpio_write(rv32_gpio_t gpio, uint32_t value);
 uint32_t rv32_gpio_read_output(rv32_gpio_t gpio);
-/* Operações de máscara em uma única escrita, sem leitura/modificação/escrita. */
+/* Operações de máscara em uma única escrita, sem leitura/modificação/escrita.
+ */
 void rv32_gpio_set(rv32_gpio_t gpio, uint32_t mask);
 void rv32_gpio_clear(rv32_gpio_t gpio, uint32_t mask);
 void rv32_gpio_toggle(rv32_gpio_t gpio, uint32_t mask);
-/* Lê o valor sincronizado dos pinos, inclusive quando configurados como saída. */
-uint32_t rv32_gpio_read(rv32_gpio_t gpio);
-/* Configura as máscaras completas. Em level, rising indica alto e falling baixo.
- * Desabilita a máscara global durante a configuração e a restaura ao final.
- * Não limpa eventos pendentes; o chamador serializa configurações concorrentes.
+/* Lê o valor sincronizado dos pinos, inclusive quando configurados como saída.
  */
-void rv32_gpio_irq_configure(rv32_gpio_t gpio, uint32_t enabled, uint32_t rising,
-                             uint32_t falling, uint32_t level);
+uint32_t rv32_gpio_read(rv32_gpio_t gpio);
+/* Configura as máscaras completas. Em level, rising indica alto e falling
+ * baixo. Desabilita a máscara global durante a configuração e a restaura ao
+ * final. Não limpa eventos pendentes; o chamador serializa configurações
+ * concorrentes.
+ */
+void rv32_gpio_irq_configure(rv32_gpio_t gpio, uint32_t enabled,
+                             uint32_t rising, uint32_t falling, uint32_t level);
 void rv32_gpio_irq_enable(rv32_gpio_t gpio, uint32_t mask);
 /* Retorna e limpa TODOS os eventos pendentes dessa instância em uma leitura.
  * Não há leitura sem efeito colateral nem escrita W1C no RTL atual.

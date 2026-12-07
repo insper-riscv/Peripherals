@@ -65,7 +65,8 @@ void rv32_sd_set_divider(rv32_sd_t device, uint16_t value);
 /* Set a validated hardware wait limit in SD clocks. */
 bool rv32_sd_set_timeout(rv32_sd_t device, uint32_t clocks);
 
-/* Submit one typed command; no filesystem/card-protocol assumptions are hidden. */
+/* Submit one typed command; no filesystem/card-protocol assumptions are hidden.
+ */
 bool rv32_sd_command(rv32_sd_t device, uint8_t index, uint32_t argument,
                      uint8_t response, bool wait_busy, uint8_t data_direction);
 
@@ -81,11 +82,14 @@ uint32_t rv32_sd_response2(rv32_sd_t device);
 /* Read this word of the last response. */
 uint32_t rv32_sd_response3(rv32_sd_t device);
 
-/* Access a bounded range of the 128-word block buffer while the engine is idle. */
-bool rv32_sd_read_buffer(rv32_sd_t device, size_t first, uint32_t *words, size_t count);
+/* Access a bounded range of the 128-word block buffer while the engine is idle.
+ */
+bool rv32_sd_read_buffer(rv32_sd_t device, size_t first, uint32_t* words,
+                         size_t count);
 
-/* Access a bounded range of the 128-word block buffer while the engine is idle. */
-bool rv32_sd_write_buffer(rv32_sd_t device, size_t first, const uint32_t *words,
+/* Access a bounded range of the 128-word block buffer while the engine is idle.
+ */
+bool rv32_sd_write_buffer(rv32_sd_t device, size_t first, const uint32_t* words,
                           size_t count);
 
 #endif

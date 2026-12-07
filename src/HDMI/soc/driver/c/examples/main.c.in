@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <stdio.h>
+
 #include "rv32_hdmi.h"
 
-int main(void)
-{
+int main(void) {
     rv32_hdmi_t device = rv32_hdmi_new(0);
 
     if (!rv32_hdmi_valid(device)) {

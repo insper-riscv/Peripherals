@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <stdio.h>
+
 #include "rv32_video.h"
 
-int main(void)
-{
+int main(void) {
     rv32_video_t device = rv32_video_new(0);
 
     if (!rv32_video_valid(device)) {

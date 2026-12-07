@@ -45,7 +45,7 @@ void rv32_wifi_reset_pulse(rv32_wifi_t device);
 bool rv32_wifi_spi_busy(rv32_wifi_t device);
 
 /* Pop one SPI transport byte. */
-bool rv32_wifi_spi_try_read(rv32_wifi_t device, uint8_t *value);
+bool rv32_wifi_spi_try_read(rv32_wifi_t device, uint8_t* value);
 
 /* Queue one SPI transport byte. */
 bool rv32_wifi_spi_try_write(rv32_wifi_t device, uint8_t value);
@@ -57,7 +57,7 @@ void rv32_wifi_spi_set_divider(rv32_wifi_t device, uint16_t value);
 bool rv32_wifi_spi_select(rv32_wifi_t device, bool selected);
 
 /* Pop one UART transport byte. */
-bool rv32_wifi_uart_try_read(rv32_wifi_t device, uint8_t *value);
+bool rv32_wifi_uart_try_read(rv32_wifi_t device, uint8_t* value);
 
 /* Queue one UART transport byte. */
 bool rv32_wifi_uart_try_write(rv32_wifi_t device, uint8_t value);

@@ -18,7 +18,7 @@ bool rv32_keyboard_valid(rv32_keyboard_t device);
 size_t rv32_keyboard_instance_count(void);
 
 /* Pop one set-2 scan-code byte; None means no queued byte. */
-bool rv32_keyboard_try_read(rv32_keyboard_t device, uint8_t *value);
+bool rv32_keyboard_try_read(rv32_keyboard_t device, uint8_t* value);
 
 /* Send a keyboard command only when the transmitter is ready. */
 bool rv32_keyboard_try_command(rv32_keyboard_t device, uint8_t value);

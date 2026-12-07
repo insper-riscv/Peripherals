@@ -25,8 +25,10 @@ bool rv32_display_valid(rv32_display_t display);
 /* Digit zero is the least-significant nibble; values are 0..15.
  * Digit update uses RMW and must be serialized against other writers/host.
  */
-bool rv32_display_write_digit(rv32_display_t display, size_t digit, uint8_t value);
-bool rv32_display_read_digit(rv32_display_t display, size_t digit, uint8_t *value);
+bool rv32_display_write_digit(rv32_display_t display, size_t digit,
+                              uint8_t value);
+bool rv32_display_read_digit(rv32_display_t display, size_t digit,
+                             uint8_t* value);
 void rv32_display_write(rv32_display_t display, uint32_t value);
 uint32_t rv32_display_read(rv32_display_t display);
 

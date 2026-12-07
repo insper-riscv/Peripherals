@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <stdio.h>
+
 #include "rv32_sd.h"
 
-int main(void)
-{
+int main(void) {
     rv32_sd_t device = rv32_sd_new(0);
 
     if (!rv32_sd_valid(device)) {

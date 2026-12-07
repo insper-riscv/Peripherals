@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <stdio.h>
+
 #include "rv32_mipi.h"
 
-int main(void)
-{
+int main(void) {
     rv32_mipi_t device = rv32_mipi_new(0);
 
     if (!rv32_mipi_valid(device)) {

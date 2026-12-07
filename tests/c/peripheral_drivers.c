@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0
  * RAM-backed MMIO tests. Device side effects require the separate RTL tests.
  */
+#include <assert.h>
+
 #include "rv32_clint.h"
 #include "rv32_display.h"
 #include "rv32_flash.h"
@@ -8,10 +10,7 @@
 #include "rv32_timer.h"
 #include "rv32_uart.h"
 
-#include <assert.h>
-
-static void test_timer(void)
-{
+static void test_timer(void) {
     volatile uint32_t words[8] = {0};
     rv32_timer_t timer = rv32_timer_new((uintptr_t)words);
 
@@ -45,8 +44,7 @@ static void test_timer(void)
     assert(rv32_timer_pwm_read(timer));
 }
 
-static void test_clint(void)
-{
+static void test_clint(void) {
     static volatile uint32_t words[0xc000 / 4];
     rv32_clint_t clint = rv32_clint_new((uintptr_t)words);
 
@@ -66,8 +64,7 @@ static void test_clint(void)
     assert(!rv32_clint_software_irq_pending(clint));
 }
 
-static void test_plic(void)
-{
+static void test_plic(void) {
     static volatile uint32_t words[0x200008 / 4];
     rv32_plic_t plic = rv32_plic_new((uintptr_t)words, 1023, 32);
     rv32_plic_t narrow = rv32_plic_new((uintptr_t)words, 6, 3);
@@ -103,8 +100,7 @@ static void test_plic(void)
     assert(!rv32_plic_complete(plic, 0));
 }
 
-static void test_uart(void)
-{
+static void test_uart(void) {
     volatile uint32_t words[4] = {0};
     rv32_uart_t serial = rv32_uart_new((uintptr_t)words, RV32_UART_SERIAL, 16);
     rv32_uart_t jtag = rv32_uart_new((uintptr_t)words, RV32_UART_JTAG, 8);
@@ -113,9 +109,10 @@ static void test_uart(void)
 
     assert(rv32_uart_valid(serial));
     assert(!rv32_uart_valid(rv32_uart_new(0, RV32_UART_JTAG, 64)));
-    assert(!rv32_uart_valid(rv32_uart_new((uintptr_t)words, RV32_UART_JTAG, 0)));
     assert(
-        !rv32_uart_valid(rv32_uart_new((uintptr_t)words, (rv32_uart_backend_t)9, 8)));
+        !rv32_uart_valid(rv32_uart_new((uintptr_t)words, RV32_UART_JTAG, 0)));
+    assert(!rv32_uart_valid(
+        rv32_uart_new((uintptr_t)words, (rv32_uart_backend_t)9, 8)));
     assert(!rv32_uart_try_write(serial, 'A'));
     assert(words[0] == 0);
     assert(!rv32_uart_try_read(serial, &byte));
@@ -153,8 +150,7 @@ static void test_uart(void)
     assert(words[3] == 5);
 }
 
-static void test_display(void)
-{
+static void test_display(void) {
     volatile uint32_t word = 0;
     rv32_display_t display = rv32_display_new((uintptr_t)&word, 8);
     rv32_display_t narrow = rv32_display_new((uintptr_t)&word, 3);
@@ -186,8 +182,7 @@ static void test_display(void)
     assert(word == 0xfff);
 }
 
-static void test_flash(void)
-{
+static void test_flash(void) {
     volatile uint32_t words[7] = {0};
     rv32_flash_t flash = rv32_flash_new((uintptr_t)words, 256);
 
@@ -221,8 +216,7 @@ static void test_flash(void)
     assert(words[6] == 1);
 }
 
-int main(void)
-{
+int main(void) {
     test_timer();
     test_clint();
     test_plic();
