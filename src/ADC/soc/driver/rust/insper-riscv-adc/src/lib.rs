@@ -1,17 +1,25 @@
-//! Platform-selected ADC; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! ADC selecionado pela plataforma; a aplicação não precisa de endereços MMIO.
+//!
+//! A configuração deve ser serializada com os tratadores de interrupção e com os demais usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_adc_sys as sys;
 
+/// Erros devolvidos pelo driver do ADC.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe na plataforma selecionada.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de polling expirou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,14 +38,21 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Handle de um conversor analógico-digital da plataforma.
 #[derive(Debug)]
 pub struct Adc {
+    /// Handle C validado pelo construtor, com a base MMIO, o backend e o número de canais.
     inner: sys::Rv32Adc,
+    /// Marca o tipo como não `Send` nem `Sync`, pois o hardware é compartilhado.
     _single_thread: PhantomData<*mut ()>,
 }
 
 impl Adc {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] quando a plataforma não tem nenhum ADC.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -51,7 +66,11 @@ impl Adc {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice, que começa em zero; nunca um endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] quando `index` não existe no mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -62,8 +81,12 @@ impl Adc {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
+        // SAFETY: a função C só consulta o mapa de plataforma gerado e devolve um handle por
+        // valor; um índice inexistente produz um handle inválido, sem acessar o hardware.
         let inner = unsafe { sys::Rv32AdcNew(index) };
 
+        // SAFETY: `inner` acabou de ser produzido por `Rv32AdcNew`, que é o handle que
+        // `Rv32AdcValid` espera inspecionar.
         if !unsafe { sys::Rv32AdcValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -74,7 +97,7 @@ impl Adc {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -85,10 +108,12 @@ impl Adc {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
+        // SAFETY: a função C só devolve uma constante do mapa de plataforma gerado e não
+        // acessa o hardware.
         unsafe { sys::Rv32AdcInstanceCount() }
     }
 
-    /// Number of channels of this converter backend.
+    /// Número de canais do backend deste conversor.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -102,7 +127,7 @@ impl Adc {
         self.inner.channels as usize
     }
 
-    /// Whether a conversion sweep is active.
+    /// Indica se uma varredura de conversão está ativa.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -113,10 +138,12 @@ impl Adc {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
+        // SAFETY: `self.inner` veio do construtor validado, com a base MMIO do conversor, e
+        // `&mut self` serializa a leitura do registrador de status feita por este handle.
         unsafe { sys::Rv32AdcBusy(self.inner) }
     }
 
-    /// Whether a sweep completed since acknowledgement.
+    /// Indica se uma varredura terminou desde o último reconhecimento.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -127,10 +154,12 @@ impl Adc {
     /// # }
     /// ```
     pub fn done(&mut self) -> bool {
+        // SAFETY: `self.inner` veio do construtor validado, com a base MMIO do conversor, e
+        // `&mut self` serializa a leitura do registrador de status feita por este handle.
         unsafe { sys::Rv32AdcDone(self.inner) }
     }
 
-    /// Enable or stop continuous sweeps; an active conversion completes normally.
+    /// Habilita ou interrompe as varreduras contínuas; uma conversão ativa termina normalmente.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -141,10 +170,12 @@ impl Adc {
     /// # }
     /// ```
     pub fn continuous(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de controle feita por este handle.
         unsafe { sys::Rv32AdcContinuous(self.inner, enabled) };
     }
 
-    /// Enable the backend-specific sweep-done interrupt.
+    /// Habilita a interrupção de fim de varredura, que depende do backend.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -155,10 +186,16 @@ impl Adc {
     /// # }
     /// ```
     pub fn enable_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de habilitação de interrupção feita por este handle.
         unsafe { sys::Rv32AdcEnableInterrupt(self.inner, enabled) };
     }
 
-    /// Start one sweep without waiting; busy hardware can block the request.
+    /// Inicia uma varredura sem esperar; hardware ocupado pode bloquear o pedido.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] quando o hardware não aceita o início da varredura.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -169,6 +206,8 @@ impl Adc {
     /// # }
     /// ```
     pub fn start(&mut self) -> Result<(), Error> {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
+        // no registrador de controle feita por este handle.
         if unsafe { sys::Rv32AdcStart(self.inner) } {
             Ok(())
         } else {
@@ -176,7 +215,7 @@ impl Adc {
         }
     }
 
-    /// Acknowledge only backend-defined W1C completion/error flags.
+    /// Reconhece apenas as flags de conclusão e de erro W1C definidas pelo backend.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -187,10 +226,16 @@ impl Adc {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
+        // no registrador de status feita por este handle.
         unsafe { sys::Rv32AdcClearEvents(self.inner) };
     }
 
-    /// Validate a logical channel once and borrow its originating converter.
+    /// Valida um canal lógico uma única vez e empresta o conversor de origem.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] quando `index` não é menor que [`Adc::channel_count`].
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -206,7 +251,13 @@ impl Adc {
         Channel::new(self, index)
     }
 
-    /// Select MAX10 scan channels while idle; external converters always scan all eight.
+    /// Seleciona os canais de varredura do MAX10 enquanto ocioso; conversores externos
+    /// sempre varrem os oito.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unsupported`] quando o backend não é o MAX10 e [`Error::WouldBlock`]
+    /// quando o hardware não está ocioso.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -222,6 +273,8 @@ impl Adc {
             return Err(Error::Unsupported);
         }
 
+        // SAFETY: `self.inner` veio do construtor validado, o backend é o MAX10 (verificado
+        // acima) e `mask` foi validada por `ChannelMask::new` dentro da faixa de 18 bits.
         if unsafe { sys::Rv32AdcSetMask(self.inner, mask.value()) } {
             Ok(())
         } else {
@@ -229,13 +282,19 @@ impl Adc {
         }
     }
 
-    /// Set the MAX10 continuous-scan period while idle.
+    /// Define o período da varredura contínua do MAX10 enquanto ocioso.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unsupported`] quando o backend não é o MAX10 e [`Error::WouldBlock`]
+    /// quando o hardware não está ocioso.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
     /// # fn example() -> Result<(), Error> {
     /// let mut device = Adc::new()?;
-    /// let _result = device.set_period(core::num::NonZeroU32::new(50_000).unwrap());
+    /// let cycles = core::num::NonZeroU32::new(50_000).ok_or(Error::OutOfRange)?;
+    /// let _result = device.set_period(cycles);
     /// # Ok(())
     /// # }
     /// ```
@@ -244,6 +303,8 @@ impl Adc {
             return Err(Error::Unsupported);
         }
 
+        // SAFETY: `self.inner` veio do construtor validado, o backend é o MAX10 (verificado
+        // acima) e `NonZeroU32` garante que o período passado ao C nunca é zero.
         if unsafe { sys::Rv32AdcSetPeriod(self.inner, cycles.get()) } {
             Ok(())
         } else {
@@ -251,7 +312,12 @@ impl Adc {
         }
     }
 
-    /// Set the external ADC serial divider while idle; unavailable on MAX10.
+    /// Define o divisor serial do ADC externo enquanto ocioso; indisponível no MAX10.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unsupported`] quando o backend é o MAX10 e [`Error::WouldBlock`]
+    /// quando o hardware não está ocioso.
     ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
@@ -266,6 +332,8 @@ impl Adc {
             return Err(Error::Unsupported);
         }
 
+        // SAFETY: `self.inner` veio do construtor validado e o backend é o conversor serial
+        // externo (verificado acima), o único que possui o registrador de divisor.
         if unsafe { sys::Rv32AdcSetSerialDivider(self.inner, divider) } {
             Ok(())
         } else {
@@ -274,14 +342,21 @@ impl Adc {
     }
 }
 
-/// A validated channel tied to its converter.
+/// Um canal validado, preso ao seu conversor.
 pub struct Channel<'a> {
+    /// Conversor emprestado de forma exclusiva enquanto o canal existir.
     device: &'a mut Adc,
+    /// Índice do canal, já validado contra o número de canais do conversor.
     index: usize,
 }
 
 impl<'a> Channel<'a> {
-    /// Validate a zero-based converter channel.
+    /// Valida um canal do conversor, com índice que começa em zero.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] quando `index` não é menor que [`Adc::channel_count`].
+    ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Channel, Error};
     /// # fn example() -> Result<(), Error> {
@@ -299,7 +374,8 @@ impl<'a> Channel<'a> {
         Ok(Self { device, index })
     }
 
-    /// Read one sample, consuming MAX10 freshness flags exactly once.
+    /// Lê uma amostra, consumindo exatamente uma vez as flags de frescor do MAX10.
+    ///
     /// ```no_run
     /// use insper_riscv_adc::{Adc, Error};
     /// # fn example() -> Result<(), Error> {
@@ -311,20 +387,25 @@ impl<'a> Channel<'a> {
     /// # }
     /// ```
     pub fn read(&mut self) -> Sample {
+        // SAFETY: o handle do conversor veio do construtor validado, `self.index` foi
+        // validado em `Channel::new` contra o número de canais e o empréstimo exclusivo de
+        // `self.device` serializa a leitura, que consome as flags de frescor.
         Sample::new(unsafe { sys::Rv32AdcReadChannel(self.device.inner, self.index) })
     }
 }
 
-/// One raw ADC sample and the freshness flags returned with it.
+/// Uma amostra bruta do ADC com as flags de frescor devolvidas junto com ela.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sample(u32);
 
 impl Sample {
+    /// Envolve a palavra bruta devolvida pelo driver em C.
     fn new(raw: u32) -> Self {
         Self(raw)
     }
 
-    /// The 12-bit conversion value; voltage conversion needs board calibration.
+    /// O valor de conversão de 12 bits; converter para tensão exige calibração da placa.
+    ///
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_adc::Error> {
     /// let mut adc = insper_riscv_adc::Adc::new()?;
@@ -337,7 +418,8 @@ impl Sample {
         (self.0 & 4095) as u16
     }
 
-    /// Whether this backend reported a valid sample.
+    /// Indica se o backend reportou uma amostra válida.
+    ///
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_adc::Error> {
     /// let mut adc = insper_riscv_adc::Adc::new()?;
@@ -349,7 +431,8 @@ impl Sample {
         self.0 & 4096 != 0
     }
 
-    /// Whether MAX10 replaced an unread result.
+    /// Indica se o MAX10 substituiu um resultado ainda não lido.
+    ///
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_adc::Error> {
     /// let mut adc = insper_riscv_adc::Adc::new()?;
@@ -362,7 +445,8 @@ impl Sample {
     }
 }
 
-/// A value validated once before configuring hardware.
+/// Um valor validado uma única vez antes de configurar o hardware.
+///
 /// ```compile_fail
 /// let _ = insper_riscv_adc::ChannelMask(0);
 /// ```
@@ -370,10 +454,18 @@ impl Sample {
 pub struct ChannelMask(u32);
 
 impl ChannelMask {
-    /// Validate the supported inclusive range.
+    /// Valida a faixa inclusiva suportada.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] quando `value` excede 262143, o maior valor de 18 bits.
+    ///
     /// ```
-    /// let value = insper_riscv_adc::ChannelMask::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_adc::Error> {
+    /// let value = insper_riscv_adc::ChannelMask::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn new(value: u32) -> Result<Self, Error> {
         if value <= 262143 {
@@ -383,10 +475,14 @@ impl ChannelMask {
         }
     }
 
-    /// Return the validated numeric value.
+    /// Devolve o valor numérico já validado.
+    ///
     /// ```
-    /// let value = insper_riscv_adc::ChannelMask::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_adc::Error> {
+    /// let value = insper_riscv_adc::ChannelMask::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn value(self) -> u32 {
         self.0
@@ -417,18 +513,25 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
+        // SAFETY: `usize::MAX` não existe no mapa de plataforma, então a função C só devolve
+        // um handle inválido, sem acessar o hardware; a base é ajustada logo abaixo.
         let mut inner = unsafe { sys::Rv32AdcNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.backend = 0;
         inner.channels = 8;
+        // SAFETY: `inner` é um handle por valor com a base apontando para `registers`, que
+        // vive até o fim do teste.
         assert!(unsafe { sys::Rv32AdcValid(inner) });
         let mut device = Adc {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.busy());
+        // SAFETY: o índice 9 está dentro dos 64 registradores de `registers`, que é uma
+        // matriz alinhada de `u32` válida para escrita.
         unsafe { registers.as_mut_ptr().add(9).write_volatile(u32::MAX) };
         assert!(device.busy());
+        // SAFETY: mesmo índice 9, ainda dentro de `registers`.
         unsafe { registers.as_mut_ptr().add(9).write_volatile(0) };
         assert!(!device.busy());
     }

@@ -1,17 +1,25 @@
-//! Platform-selected ETH; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! ETH selecionado pela plataforma; a aplicação não precisa de endereços MMIO.
+//!
+//! A configuração deve ser serializada com os tratadores de interrupção e com os demais usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_eth_sys as sys;
 
+/// Erros devolvidos pelo driver do Ethernet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe na plataforma selecionada.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de polling expirou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,14 +38,21 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Handle de um MAC Ethernet da plataforma.
 #[derive(Debug)]
 pub struct Ethernet {
+    /// Handle C validado pelo construtor, com a base MMIO e o tamanho dos buffers de TX e RX.
     inner: sys::Rv32Eth,
+    /// Marca o tipo como não `Send` nem `Sync`, pois o hardware é compartilhado.
     _single_thread: PhantomData<*mut ()>,
 }
 
 impl Ethernet {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] quando a plataforma não tem nenhum MAC Ethernet.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -51,7 +66,11 @@ impl Ethernet {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice, que começa em zero; nunca um endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] quando `index` não existe no mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -62,8 +81,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
+        // SAFETY: a função C só consulta o mapa de plataforma gerado e devolve um handle por
+        // valor; um índice inexistente produz um handle inválido, sem acessar o hardware.
         let inner = unsafe { sys::Rv32EthNew(index) };
 
+        // SAFETY: `inner` acabou de ser produzido por `Rv32EthNew`, que é o handle que
+        // `Rv32EthValid` espera inspecionar.
         if !unsafe { sys::Rv32EthValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -74,7 +97,7 @@ impl Ethernet {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -85,10 +108,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
+        // SAFETY: a função C só devolve uma constante do mapa de plataforma gerado e não
+        // acessa o hardware.
         unsafe { sys::Rv32EthInstanceCount() }
     }
 
-    /// Control this MAC option while serializing configuration changes.
+    /// Controla esta opção do MAC; as mudanças de configuração devem ser serializadas.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -99,10 +124,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn enable_receive(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de controle feita por este handle.
         unsafe { sys::Rv32EthEnableReceive(self.inner, enabled) };
     }
 
-    /// Control this MAC option while serializing configuration changes.
+    /// Controla esta opção do MAC; as mudanças de configuração devem ser serializadas.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -113,10 +140,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn promiscuous(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de controle feita por este handle.
         unsafe { sys::Rv32EthPromiscuous(self.inner, enabled) };
     }
 
-    /// Control this MAC option while serializing configuration changes.
+    /// Controla esta opção do MAC; as mudanças de configuração devem ser serializadas.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -127,10 +156,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn broadcast(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de controle feita por este handle.
         unsafe { sys::Rv32EthBroadcast(self.inner, enabled) };
     }
 
-    /// Control this MAC option while serializing configuration changes.
+    /// Controla esta opção do MAC; as mudanças de configuração devem ser serializadas.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -141,10 +172,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn multicast(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de controle feita por este handle.
         unsafe { sys::Rv32EthMulticast(self.inner, enabled) };
     }
 
-    /// Control this MAC option while serializing configuration changes.
+    /// Controla esta opção do MAC; as mudanças de configuração devem ser serializadas.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -155,10 +188,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn accept_errors(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de controle feita por este handle.
         unsafe { sys::Rv32EthAcceptErrors(self.inner, enabled) };
     }
 
-    /// Control this MAC option while serializing configuration changes.
+    /// Controla esta opção do MAC; as mudanças de configuração devem ser serializadas.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -169,10 +204,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn hold_phy_reset(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de controle feita por este handle.
         unsafe { sys::Rv32EthHoldPhyReset(self.inner, enabled) };
     }
 
-    /// Request a MAC reset; hardware clears registers and queues.
+    /// Solicita o reinício do MAC; o hardware limpa os registradores e as filas.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -183,10 +220,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn reset(&mut self) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
+        // no registrador de controle que dispara o reinício.
         unsafe { sys::Rv32EthReset(self.inner) };
     }
 
-    /// Read the current hardware state without clearing events.
+    /// Lê o estado atual do hardware sem limpar eventos.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -197,10 +236,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn tx_busy(&mut self) -> bool {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do registrador de status
+        // não limpa eventos; `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthTxBusy(self.inner) }
     }
 
-    /// Read the current hardware state without clearing events.
+    /// Lê o estado atual do hardware sem limpar eventos.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -211,10 +252,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn rx_ready(&mut self) -> bool {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do registrador de status
+        // não limpa eventos; `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthRxReady(self.inner) }
     }
 
-    /// Read the current hardware state without clearing events.
+    /// Lê o estado atual do hardware sem limpar eventos.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -225,10 +268,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_busy(&mut self) -> bool {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do registrador de status
+        // não limpa eventos; `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthMdioBusy(self.inner) }
     }
 
-    /// Read the current hardware state without clearing events.
+    /// Lê o estado atual do hardware sem limpar eventos.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -239,10 +284,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn phy_interrupt(&mut self) -> bool {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do registrador de status
+        // não limpa eventos; `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthPhyInterrupt(self.inner) }
     }
 
-    /// Read the current hardware state without clearing events.
+    /// Lê o estado atual do hardware sem limpar eventos.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -253,10 +300,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_no_ack(&mut self) -> bool {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do registrador de status
+        // não limpa eventos; `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthMdioNoAck(self.inner) }
     }
 
-    /// Acknowledge RX/TX/error/MDIO events; PHY level is not W1C.
+    /// Reconhece os eventos de RX, TX, erro e MDIO; o nível do PHY não é W1C.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -267,10 +316,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
+        // W1C no registrador de status feita por este handle.
         unsafe { sys::Rv32EthClearEvents(self.inner) };
     }
 
-    /// Enable this Ethernet interrupt source.
+    /// Habilita esta fonte de interrupção do Ethernet.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -281,10 +332,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn receive_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de habilitação de interrupção feita por este handle.
         unsafe { sys::Rv32EthReceiveInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this Ethernet interrupt source.
+    /// Habilita esta fonte de interrupção do Ethernet.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -295,10 +348,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn transmit_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de habilitação de interrupção feita por este handle.
         unsafe { sys::Rv32EthTransmitInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this Ethernet interrupt source.
+    /// Habilita esta fonte de interrupção do Ethernet.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -309,10 +364,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de habilitação de interrupção feita por este handle.
         unsafe { sys::Rv32EthErrorInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this Ethernet interrupt source.
+    /// Habilita esta fonte de interrupção do Ethernet.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -323,10 +380,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de habilitação de interrupção feita por este handle.
         unsafe { sys::Rv32EthMdioInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this Ethernet interrupt source.
+    /// Habilita esta fonte de interrupção do Ethernet.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -337,10 +396,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn phy_irq_enable(&mut self, enabled: bool) {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a
+        // modificação do registrador de habilitação de interrupção feita por este handle.
         unsafe { sys::Rv32EthPhyIrqEnable(self.inner, enabled) };
     }
 
-    /// Read this hardware frame counter without clearing it.
+    /// Lê este contador de quadros do hardware sem zerá-lo.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -351,10 +412,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn transmitted_frames(&mut self) -> u32 {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do contador não o zera;
+        // `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthTransmittedFrames(self.inner) }
     }
 
-    /// Read this hardware frame counter without clearing it.
+    /// Lê este contador de quadros do hardware sem zerá-lo.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -365,10 +428,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn received_frames(&mut self) -> u32 {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do contador não o zera;
+        // `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthReceivedFrames(self.inner) }
     }
 
-    /// Read this hardware frame counter without clearing it.
+    /// Lê este contador de quadros do hardware sem zerá-lo.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -379,10 +444,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn crc_errors(&mut self) -> u32 {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do contador não o zera;
+        // `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthCrcErrors(self.inner) }
     }
 
-    /// Read this hardware frame counter without clearing it.
+    /// Lê este contador de quadros do hardware sem zerá-lo.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -393,10 +460,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn phy_errors(&mut self) -> u32 {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do contador não o zera;
+        // `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthPhyErrors(self.inner) }
     }
 
-    /// Read this hardware frame counter without clearing it.
+    /// Lê este contador de quadros do hardware sem zerá-lo.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -407,10 +476,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn dropped_frames(&mut self) -> u32 {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do contador não o zera;
+        // `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthDroppedFrames(self.inner) }
     }
 
-    /// Read this hardware frame counter without clearing it.
+    /// Lê este contador de quadros do hardware sem zerá-lo.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -421,10 +492,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn filtered_frames(&mut self) -> u32 {
+        // SAFETY: `self.inner` veio do construtor validado e a leitura do contador não o zera;
+        // `&mut self` serializa o acesso deste handle.
         unsafe { sys::Rv32EthFilteredFrames(self.inner) }
     }
 
-    /// Length of the ready frame, excluding FCS.
+    /// Comprimento do quadro pronto, sem o FCS.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -435,10 +508,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn receive_length(&mut self) -> u32 {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a leitura do
+        // registrador de comprimento feita por este handle.
         unsafe { sys::Rv32EthReceiveLength(self.inner) }
     }
 
-    /// Result of the last completed MDIO read.
+    /// Resultado da última leitura MDIO concluída.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -449,10 +524,12 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_data(&mut self) -> u16 {
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a leitura do
+        // registrador de dados MDIO feita por este handle.
         unsafe { sys::Rv32EthMdioData(self.inner) }
     }
 
-    /// Set the six octets in wire order, without host-endian casts.
+    /// Define os seis octetos na ordem do fio, sem conversões dependentes do endianness do host.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -463,10 +540,17 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn set_mac(&mut self, address: [u8; 6]) {
+        // SAFETY: `self.inner` veio do construtor validado e `address` é uma matriz de exatamente
+        // seis bytes, o que a função C lê, válida durante toda a chamada.
         unsafe { sys::Rv32EthSetMac(self.inner, address.as_ptr()) };
     }
 
-    /// Queue one frame; hardware supplies padding/FCS and does not wait for completion.
+    /// Enfileira um quadro; o hardware completa o preenchimento e o FCS e não espera a conclusão.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] quando o quadro é vazio ou maior que o buffer de TX e
+    /// [`Error::WouldBlock`] quando o hardware não aceita o quadro agora.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -481,6 +565,8 @@ impl Ethernet {
             return Err(Error::OutOfRange);
         }
 
+        // SAFETY: `self.inner` veio do construtor validado, `frame` é um slice válido para
+        // leitura de `frame.len()` bytes e o tamanho foi limitado ao buffer de TX acima.
         if unsafe { sys::Rv32EthSend(self.inner, frame.as_ptr(), frame.len()) } {
             Ok(())
         } else {
@@ -488,7 +574,12 @@ impl Ethernet {
         }
     }
 
-    /// Copy and release a ready frame; a short destination leaves it pending.
+    /// Copia e libera um quadro pronto; um destino curto o deixa pendente.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] quando o quadro pronto não cabe em `frame` ou excede o
+    /// buffer de RX e [`Error::WouldBlock`] quando o hardware não entrega o quadro agora.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -512,6 +603,8 @@ impl Ethernet {
 
         let mut length = 0;
 
+        // SAFETY: `self.inner` veio do construtor validado, `frame` é um slice válido para
+        // escrita de `frame.len()` bytes e `length` é uma variável local válida para escrita.
         if unsafe { sys::Rv32EthReceive(self.inner, frame.as_mut_ptr(), frame.len(), &mut length) }
         {
             Ok(Some(length))
@@ -520,7 +613,11 @@ impl Ethernet {
         }
     }
 
-    /// Start one Clause-22 MDIO transaction without polling indefinitely.
+    /// Inicia uma transação MDIO da Cláusula 22 sem esperar indefinidamente.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] quando o controlador MDIO está ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
@@ -538,6 +635,8 @@ impl Ethernet {
         register: PhyRegister,
         write: Option<u16>,
     ) -> Result<(), Error> {
+        // SAFETY: `self.inner` veio do construtor validado e `phy` e `register` foram validados
+        // nos construtores `PhyAddress::new` e `PhyRegister::new` dentro da faixa de 0 a 31.
         if unsafe {
             sys::Rv32EthMdioStart(
                 self.inner,
@@ -554,7 +653,8 @@ impl Ethernet {
     }
 }
 
-/// A value validated once before configuring hardware.
+/// Um valor validado uma única vez antes de configurar o hardware.
+///
 /// ```compile_fail
 /// let _ = insper_riscv_eth::PhyAddress(0);
 /// ```
@@ -562,10 +662,18 @@ impl Ethernet {
 pub struct PhyAddress(u8);
 
 impl PhyAddress {
-    /// Validate the supported inclusive range.
+    /// Valida a faixa inclusiva suportada.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] quando `value` excede 31.
+    ///
     /// ```
-    /// let value = insper_riscv_eth::PhyAddress::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_eth::Error> {
+    /// let value = insper_riscv_eth::PhyAddress::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn new(value: u8) -> Result<Self, Error> {
         if value <= 31 {
@@ -575,17 +683,22 @@ impl PhyAddress {
         }
     }
 
-    /// Return the validated numeric value.
+    /// Devolve o valor numérico já validado.
+    ///
     /// ```
-    /// let value = insper_riscv_eth::PhyAddress::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_eth::Error> {
+    /// let value = insper_riscv_eth::PhyAddress::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn value(self) -> u8 {
         self.0
     }
 }
 
-/// A value validated once before configuring hardware.
+/// Um valor validado uma única vez antes de configurar o hardware.
+///
 /// ```compile_fail
 /// let _ = insper_riscv_eth::PhyRegister(0);
 /// ```
@@ -593,10 +706,18 @@ impl PhyAddress {
 pub struct PhyRegister(u8);
 
 impl PhyRegister {
-    /// Validate the supported inclusive range.
+    /// Valida a faixa inclusiva suportada.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] quando `value` excede 31.
+    ///
     /// ```
-    /// let value = insper_riscv_eth::PhyRegister::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_eth::Error> {
+    /// let value = insper_riscv_eth::PhyRegister::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn new(value: u8) -> Result<Self, Error> {
         if value <= 31 {
@@ -606,10 +727,14 @@ impl PhyRegister {
         }
     }
 
-    /// Return the validated numeric value.
+    /// Devolve o valor numérico já validado.
+    ///
     /// ```
-    /// let value = insper_riscv_eth::PhyRegister::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_eth::Error> {
+    /// let value = insper_riscv_eth::PhyRegister::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn value(self) -> u8 {
         self.0
@@ -643,18 +768,25 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
+        // SAFETY: `usize::MAX` não existe no mapa de plataforma, então a função C só devolve
+        // um handle inválido, sem acessar o hardware; a base é ajustada logo abaixo.
         let mut inner = unsafe { sys::Rv32EthNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.tx_words = 512;
         inner.rx_words = 512;
+        // SAFETY: `inner` é um handle por valor com a base apontando para `registers`, que
+        // vive até o fim do teste.
         assert!(unsafe { sys::Rv32EthValid(inner) });
         let mut device = Ethernet {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.tx_busy());
+        // SAFETY: o índice 1 está dentro dos 64 registradores de `registers`, que é uma
+        // matriz alinhada de `u32` válida para escrita.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(u32::MAX) };
         assert!(device.tx_busy());
+        // SAFETY: mesmo índice 1, ainda dentro de `registers`.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(0) };
         assert!(!device.tx_busy());
     }
