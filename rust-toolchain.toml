@@ -1,6 +1,6 @@
-# Compilador fixado conforme o guia de Rust da organização (seção 5).
+# Canal do compilador conforme o guia de Rust da organização (seção 5).
 [toolchain]
-channel = "1.100.1"
+channel = "stable"
 components = ["clippy", "rustfmt"]
 targets = ["riscv32i-unknown-none-elf", "riscv32im-unknown-none-elf"]
 profile = "minimal"

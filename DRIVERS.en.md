@@ -67,7 +67,7 @@ existing driver regressions and side-effect-aware bus models (W1C, consuming
 reads, write-only buffers, bounds, byte packing and busy paths).
 `bash tests/c/check-rust-drivers.sh` checks formatting, native tests,
 compile-fail/no-run documentation, Clippy and RV32I/RV32IM builds.
-The compiler pinned in `rust-toolchain.toml` (with Clippy, rustfmt and the RV32I and
+The `stable` channel declared in `rust-toolchain.toml` (with Clippy, rustfmt and the RV32I and
 RV32IM targets) runs every check, and the MSRV declared by the crates is Rust 1.85.
 The SDK has additional generation/ownership and complete-project build tests.
 
