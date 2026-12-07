@@ -59,7 +59,7 @@ A board with an RS-232 port, such as the DE2-115 (DB9 connector behind the ZT323
 | `ConsoleJtag` entity test | `tests/python/tests.json` | The console with `jtag` passes the same entity tests as the `jtag_uart` |
 | `ConsolePins` and `ConsolePinsInverted` entity tests | `tests/python/unittests/UART/console_pins.py` | Reset, 8N1 transmit frame, receive frame, interrupt, with normal and inverted polarity |
 | `console` formal | `formal/console_props.sv` and `tests/vhdl/console_equiv.vhd` | Miter: the console output equals that of the chosen block, with the polarity as an explicit inversion (bounded in cycles) |
-| Mutants | `formal/run.sh` | Swapped polarity, address bits and strobe are caught by the proof |
+| Mutants | `formal/suite/mutants_uart_console.py` | Swapped polarity, address bits and strobe are caught by the proof |
 
 The two blocks keep their own proofs (`uart`, `uart_fifo` and `jtag_uart`), which the console does not repeat.
 

@@ -59,7 +59,7 @@ Uma placa com porta RS-232, como a DE2-115 (conector DB9 atrás do transceptor Z
 | Entidade `ConsoleJtag` | `tests/python/tests.json` | O console com `jtag` passa os mesmos testes de entidade do `jtag_uart` |
 | Entidade `ConsolePins` e `ConsolePinsInverted` | `tests/python/unittests/UART/console_pins.py` | Reset, quadro 8N1 de transmissão, quadro de recepção, interrupção, com a polaridade normal e invertida |
 | Formal `console` | `formal/console_props.sv` e `tests/vhdl/console_equiv.vhd` | Miter: a saída do console é igual à do bloco escolhido, com a polaridade como inversão explícita (limitada em ciclos) |
-| Mutantes | `formal/run.sh` | Inversão de polaridade, bits de endereço e estrobe trocados são pegos pela prova |
+| Mutantes | `formal/suite/mutants_uart_console.py` | Inversão de polaridade, bits de endereço e estrobe trocados são pegos pela prova |
 
 Os dois blocos continuam com as suas próprias provas (`uart`, `uart_fifo` e `jtag_uart`), que o console não repete.
 

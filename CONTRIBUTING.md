@@ -149,7 +149,7 @@ O projeto segue a prática de *Design for Reuse* descrita no *Reuse Methodology 
 
 ## 6. Normas Python
 
-O código Python (runner e testes em `tests/python/`) segue o [guia de Python da organização](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/python.md), que define o estilo (PEP 8), as docstrings (PEP 257 e NumPy), a tipagem, as ferramentas e os comandos de verificação. O `CONTRIBUTING.md` do repositório não repete essas regras.
+O código Python (runner e testes em `tests/python/` e o fluxo formal em `formal/`) segue o [guia de Python da organização](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/python.md), que define o estilo (PEP 8), as docstrings (PEP 257 e NumPy), a tipagem, as ferramentas e os comandos de verificação. O `CONTRIBUTING.md` do repositório não repete essas regras.
 
 Os scripts Bash (`.sh`) seguem o [guia de Bash da organização](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/bash.md).
 

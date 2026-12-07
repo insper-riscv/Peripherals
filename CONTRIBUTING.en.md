@@ -149,7 +149,7 @@ The project follows the *Design for Reuse* practice described in the *Reuse Meth
 
 ## 6. Python Standards
 
-The Python code (runner and tests in `tests/python/`) follows the [organization Python guide](https://github.com/insper-riscv/.github/blob/main/contributing/en/python.md), which defines the style (PEP 8), docstrings (PEP 257 and NumPy), typing, tools, and verification commands. The repository `CONTRIBUTING.en.md` does not repeat those rules.
+The Python code (runner and tests in `tests/python/` and the formal flow in `formal/`) follows the [organization Python guide](https://github.com/insper-riscv/.github/blob/main/contributing/en/python.md), which defines the style (PEP 8), docstrings (PEP 257 and NumPy), typing, tools, and verification commands. The repository `CONTRIBUTING.en.md` does not repeat those rules.
 
 Bash scripts (`.sh`) follow the [organization Bash guide](https://github.com/insper-riscv/.github/blob/main/contributing/en/bash.md).
 
