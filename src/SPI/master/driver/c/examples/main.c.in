@@ -4,13 +4,13 @@
 #include "rv32_spi.h"
 
 int main(void) {
-    rv32_spi_t device = rv32_spi_new(0);
+    Rv32Spi device = Rv32SpiNew(0);
 
-    if (!rv32_spi_valid(device)) {
+    if (!Rv32SpiValid(device)) {
         return 1;
     }
 
-    (void)rv32_spi_busy(device);
+    (void)Rv32SpiBusy(device);
     puts("SPI example: PASS");
 
     return 0;

@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-
 
 ## 2. Construção
 
-Construa com `rv32_mouse_new(instance)` ou `Mouse::instance(instance)`; `Mouse::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32MouseNew(instance)` ou `Mouse::instance(instance)`; `Mouse::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com a Plataforma
 
@@ -26,12 +26,12 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_mouse_read_status_clear` | Lê o status do mouse uma vez; limpa os flags NEW, OVERFLOW e ERROR. |
-| `rv32_mouse_take_dx` | Consome o deslocamento X acumulado, com sinal. |
-| `rv32_mouse_take_dy` | Consome o deslocamento Y acumulado, com sinal. |
-| `rv32_mouse_buttons` | Lê os bits dos botões esquerdo, direito e do meio sem limpar o movimento. |
-| `rv32_mouse_enable_interrupt` | Habilita as interrupções de novo pacote; a leitura do status limpa a causa. |
-| `rv32_mouse_reinitialize` | Reinicia a inicialização preservando a habilitação de interrupção. |
+| `Rv32MouseReadStatusClear` | Lê o status do mouse uma vez; limpa os flags NEW, OVERFLOW e ERROR. |
+| `Rv32MouseTakeDx` | Consome o deslocamento X acumulado, com sinal. |
+| `Rv32MouseTakeDy` | Consome o deslocamento Y acumulado, com sinal. |
+| `Rv32MouseButtons` | Lê os bits dos botões esquerdo, direito e do meio sem limpar o movimento. |
+| `Rv32MouseEnableInterrupt` | Habilita as interrupções de novo pacote; a leitura do status limpa a causa. |
+| `Rv32MouseReinitialize` | Reinicia a inicialização preservando a habilitação de interrupção. |
 
 ---
 

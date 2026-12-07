@@ -4,13 +4,13 @@
 #include "rv32_sd.h"
 
 int main(void) {
-    rv32_sd_t device = rv32_sd_new(0);
+    Rv32Sd device = Rv32SdNew(0);
 
-    if (!rv32_sd_valid(device)) {
+    if (!Rv32SdValid(device)) {
         return 1;
     }
 
-    (void)rv32_sd_command_busy(device);
+    (void)Rv32SdCommandBusy(device);
     puts("SD example: PASS");
 
     return 0;

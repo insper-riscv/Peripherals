@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-
 
 ## 2. Construção
 
-Construa com `rv32_keyboard_new(instance)` ou `Keyboard::instance(instance)`; `Keyboard::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32KeyboardNew(instance)` ou `Keyboard::instance(instance)`; `Keyboard::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com a Plataforma
 
@@ -26,13 +26,13 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_keyboard_try_read` | Retira um byte de scan code do conjunto 2; None indica que não há byte na fila. |
-| `rv32_keyboard_try_command` | Envia um comando ao teclado somente quando o transmissor está pronto. |
-| `rv32_keyboard_queue_level` | Bytes de scan code enfileirados. |
-| `rv32_keyboard_ready` | Indica se há um byte de scan code disponível. |
-| `rv32_keyboard_receive_interrupt` | Habilita as interrupções de recepção de scan code. |
-| `rv32_keyboard_error_interrupt` | Habilita as interrupções de enquadramento e de overflow. |
-| `rv32_keyboard_clear_errors` | Limpa somente o overflow de recepção, o erro de recepção e o comando descartado. |
+| `Rv32KeyboardTryRead` | Retira um byte de scan code do conjunto 2; None indica que não há byte na fila. |
+| `Rv32KeyboardTryCommand` | Envia um comando ao teclado somente quando o transmissor está pronto. |
+| `Rv32KeyboardQueueLevel` | Bytes de scan code enfileirados. |
+| `Rv32KeyboardReady` | Indica se há um byte de scan code disponível. |
+| `Rv32KeyboardReceiveInterrupt` | Habilita as interrupções de recepção de scan code. |
+| `Rv32KeyboardErrorInterrupt` | Habilita as interrupções de enquadramento e de overflow. |
+| `Rv32KeyboardClearErrors` | Limpa somente o overflow de recepção, o erro de recepção e o comando descartado. |
 
 ---
 

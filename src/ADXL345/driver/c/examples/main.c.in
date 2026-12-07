@@ -4,13 +4,13 @@
 #include "rv32_adxl345.h"
 
 int main(void) {
-    rv32_adxl345_t device = rv32_adxl345_new(0);
+    Rv32Adxl345 device = Rv32Adxl345New(0);
 
-    if (!rv32_adxl345_valid(device)) {
+    if (!Rv32Adxl345Valid(device)) {
         return 1;
     }
 
-    (void)rv32_adxl345_device_id(device);
+    (void)Rv32Adxl345DeviceId(device);
     puts("ADXL345 example: PASS");
 
     return 0;

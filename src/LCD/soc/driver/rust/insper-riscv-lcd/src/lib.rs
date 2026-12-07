@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Lcd {
-    inner: sys::rv32_lcd_t,
+    inner: sys::Rv32Lcd,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Lcd {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_lcd_new(index) };
+        let inner = unsafe { sys::Rv32LcdNew(index) };
 
-        if !unsafe { sys::rv32_lcd_valid(inner) } {
+        if !unsafe { sys::Rv32LcdValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_lcd_instance_count() }
+        unsafe { sys::Rv32LcdInstanceCount() }
     }
 
     /// Whether initialization or a queued LCD operation is active.
@@ -99,7 +99,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_lcd_busy(self.inner) }
+        unsafe { sys::Rv32LcdBusy(self.inner) }
     }
 
     /// Whether the hardware initialization is active.
@@ -113,7 +113,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn initializing(&mut self) -> bool {
-        unsafe { sys::rv32_lcd_initializing(self.inner) }
+        unsafe { sys::Rv32LcdInitializing(self.inner) }
     }
 
     /// Queued commands and data bytes.
@@ -127,7 +127,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn queue_level(&mut self) -> u8 {
-        unsafe { sys::rv32_lcd_queue_level(self.inner) }
+        unsafe { sys::Rv32LcdQueueLevel(self.inner) }
     }
 
     /// Enable queue-empty interrupts.
@@ -141,7 +141,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn empty_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_lcd_empty_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32LcdEmptyInterrupt(self.inner, enabled) };
     }
 
     /// Use the LCD busy line when this backend provides it.
@@ -155,7 +155,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn busy_polling(&mut self, enabled: bool) {
-        unsafe { sys::rv32_lcd_busy_polling(self.inner, enabled) };
+        unsafe { sys::Rv32LcdBusyPolling(self.inner, enabled) };
     }
 
     /// Control the LCD power output.
@@ -169,7 +169,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn power(&mut self, enabled: bool) {
-        unsafe { sys::rv32_lcd_power(self.inner, enabled) };
+        unsafe { sys::Rv32LcdPower(self.inner, enabled) };
     }
 
     /// Control the LCD backlight output.
@@ -183,7 +183,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn backlight(&mut self, enabled: bool) {
-        unsafe { sys::rv32_lcd_backlight(self.inner, enabled) };
+        unsafe { sys::Rv32LcdBacklight(self.inner, enabled) };
     }
 
     /// Clear only dropped-write and timeout flags (W1C).
@@ -197,7 +197,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
-        unsafe { sys::rv32_lcd_clear_errors(self.inner) };
+        unsafe { sys::Rv32LcdClearErrors(self.inner) };
     }
 
     /// Queue a controller command without waiting.
@@ -211,7 +211,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn try_command(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_lcd_try_command(self.inner, value) } {
+        if unsafe { sys::Rv32LcdTryCommand(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -229,7 +229,7 @@ impl Lcd {
     /// # }
     /// ```
     pub fn try_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_lcd_try_write(self.inner, value) } {
+        if unsafe { sys::Rv32LcdTryWrite(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -262,7 +262,7 @@ impl Lcd {
     /// ```
     pub fn set_cursor(&mut self, position: Cursor) -> Result<(), Error> {
         if unsafe {
-            sys::rv32_lcd_cursor(self.inner, position.row as usize, position.column as usize)
+            sys::Rv32LcdCursor(self.inner, position.row as usize, position.column as usize)
         } {
             Ok(())
         } else {
@@ -321,10 +321,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_lcd_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32LcdNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_lcd_valid(inner) });
+        assert!(unsafe { sys::Rv32LcdValid(inner) });
         let mut device = Lcd {
             inner,
             _single_thread: PhantomData,

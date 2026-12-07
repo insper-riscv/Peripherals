@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Tv {
-    inner: sys::rv32_tv_t,
+    inner: sys::Rv32Tv,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Tv {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_tv_new(index) };
+        let inner = unsafe { sys::Rv32TvNew(index) };
 
-        if !unsafe { sys::rv32_tv_valid(inner) } {
+        if !unsafe { sys::Rv32TvValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_tv_instance_count() }
+        unsafe { sys::Rv32TvInstanceCount() }
     }
 
     /// Release the external receiver reset and enable its clock domain.
@@ -99,7 +99,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_tv_enable(self.inner, enabled) };
+        unsafe { sys::Rv32TvEnable(self.inner, enabled) };
     }
 
     /// Enable frame-ready interrupts.
@@ -113,7 +113,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_tv_frame_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32TvFrameInterrupt(self.inner, enabled) };
     }
 
     /// Enable receiver-error interrupts.
@@ -127,7 +127,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_tv_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32TvErrorInterrupt(self.inner, enabled) };
     }
 
     /// Whether a capture is in progress.
@@ -141,7 +141,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_tv_busy(self.inner) }
+        unsafe { sys::Rv32TvBusy(self.inner) }
     }
 
     /// Whether a completed frame is available.
@@ -155,7 +155,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn ready(&mut self) -> bool {
-        unsafe { sys::rv32_tv_ready(self.inner) }
+        unsafe { sys::Rv32TvReady(self.inner) }
     }
 
     /// Whether a capture error is pending.
@@ -169,7 +169,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn has_error(&mut self) -> bool {
-        unsafe { sys::rv32_tv_has_error(self.inner) }
+        unsafe { sys::Rv32TvHasError(self.inner) }
     }
 
     /// Acknowledge frame-ready and error flags with W1C writes.
@@ -183,7 +183,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_tv_clear_events(self.inner) };
+        unsafe { sys::Rv32TvClearEvents(self.inner) };
     }
 
     /// Number of completed frames.
@@ -197,7 +197,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn frame_count(&mut self) -> u32 {
-        unsafe { sys::rv32_tv_frame_count(self.inner) }
+        unsafe { sys::Rv32TvFrameCount(self.inner) }
     }
 
     /// Frame width (TV pixels or MIPI bytes per line).
@@ -211,7 +211,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn width(&mut self) -> u16 {
-        unsafe { sys::rv32_tv_width(self.inner) }
+        unsafe { sys::Rv32TvWidth(self.inner) }
     }
 
     /// Frame height in lines.
@@ -225,7 +225,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn height(&mut self) -> u16 {
-        unsafe { sys::rv32_tv_height(self.inner) }
+        unsafe { sys::Rv32TvHeight(self.inner) }
     }
 
     /// Request one capture; disabled/busy receiver state can block it.
@@ -239,7 +239,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn start(&mut self) -> Result<(), Error> {
-        if unsafe { sys::rv32_tv_start(self.inner) } {
+        if unsafe { sys::Rv32TvStart(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -257,7 +257,7 @@ impl Tv {
     /// # }
     /// ```
     pub fn word_count(&mut self) -> usize {
-        unsafe { sys::rv32_tv_word_count(self.inner) }
+        unsafe { sys::Rv32TvWordCount(self.inner) }
     }
 
     /// Read a bounded frame range while capture is idle; no invented settle delay.
@@ -278,7 +278,7 @@ impl Tv {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::rv32_tv_read_words(self.inner, first, words.as_mut_ptr(), words.len()) } {
+        if unsafe { sys::Rv32TvReadWords(self.inner, first, words.as_mut_ptr(), words.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -301,7 +301,7 @@ impl Tv {
         x: core::num::NonZeroU8,
         y: core::num::NonZeroU8,
     ) -> Result<(), Error> {
-        if unsafe { sys::rv32_tv_set_decimation(self.inner, x.get(), y.get()) } {
+        if unsafe { sys::Rv32TvSetDecimation(self.inner, x.get(), y.get()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -333,10 +333,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_tv_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32TvNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_tv_valid(inner) });
+        assert!(unsafe { sys::Rv32TvValid(inner) });
         let mut device = Tv {
             inner,
             _single_thread: PhantomData,

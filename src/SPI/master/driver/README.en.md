@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-spi-sys
 
 ## 2. Construction
 
-Construct with `rv32_spi_new(instance)` or `Spi::instance(instance)`; `Spi::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32SpiNew(instance)` or `Spi::instance(instance)`; `Spi::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK Integration
 
@@ -26,22 +26,22 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_spi_busy` | Whether queued or active transfers are still pending. |
-| `rv32_spi_tx_ready` | Whether the transmit queue accepts another word. |
-| `rv32_spi_rx_ready` | Whether the receive queue contains data. |
-| `rv32_spi_receive_level` | Receive queue occupancy. |
-| `rv32_spi_transmit_level` | Transmit queue occupancy. |
-| `rv32_spi_try_read` | Pop one received word, or return no data. |
-| `rv32_spi_try_write` | Queue one word without waiting. |
-| `rv32_spi_try_listen` | Clock a word while releasing MOSI. |
-| `rv32_spi_clear_events` | Clear only DONE, RX_OVERRUN and TX_DROPPED (W1C). |
-| `rv32_spi_set_divider` | Set the hardware half-clock divider. |
-| `rv32_spi_receive_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_spi_empty_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_spi_done_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_spi_error_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_spi_configure` | Configure mode and width while idle; preserve chip select and IRQ masks. |
-| `rv32_spi_select` | Select a numbered chip-select line while idle. |
+| `Rv32SpiBusy` | Whether queued or active transfers are still pending. |
+| `Rv32SpiTxReady` | Whether the transmit queue accepts another word. |
+| `Rv32SpiRxReady` | Whether the receive queue contains data. |
+| `Rv32SpiReceiveLevel` | Receive queue occupancy. |
+| `Rv32SpiTransmitLevel` | Transmit queue occupancy. |
+| `Rv32SpiTryRead` | Pop one received word, or return no data. |
+| `Rv32SpiTryWrite` | Queue one word without waiting. |
+| `Rv32SpiTryListen` | Clock a word while releasing MOSI. |
+| `Rv32SpiClearEvents` | Clear only DONE, RX_OVERRUN and TX_DROPPED (W1C). |
+| `Rv32SpiSetDivider` | Set the hardware half-clock divider. |
+| `Rv32SpiReceiveInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SpiEmptyInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SpiDoneInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SpiErrorInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SpiConfigure` | Configure mode and width while idle; preserve chip select and IRQ masks. |
+| `Rv32SpiSelect` | Select a numbered chip-select line while idle. |
 
 ## 7. Scope
 

@@ -6,51 +6,51 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with rv32_lcd_new; fields are driver implementation state. */
+/* Construct with Rv32LcdNew; fields are driver implementation state. */
 typedef struct {
     uintptr_t base;
-} rv32_lcd_t;
+} Rv32Lcd;
 
 /* Instance is a zero-based platform instance, never an MMIO address.
  * Construction performs no MMIO and does not reset or enable hardware. */
-rv32_lcd_t rv32_lcd_new(size_t instance);
-bool rv32_lcd_valid(rv32_lcd_t device);
-size_t rv32_lcd_instance_count(void);
+Rv32Lcd Rv32LcdNew(size_t instance);
+bool Rv32LcdValid(Rv32Lcd device);
+size_t Rv32LcdInstanceCount(void);
 
 /* Whether initialization or a queued LCD operation is active. */
-bool rv32_lcd_busy(rv32_lcd_t device);
+bool Rv32LcdBusy(Rv32Lcd device);
 
 /* Whether the hardware initialization is active. */
-bool rv32_lcd_initializing(rv32_lcd_t device);
+bool Rv32LcdInitializing(Rv32Lcd device);
 
 /* Queued commands and data bytes. */
-uint8_t rv32_lcd_queue_level(rv32_lcd_t device);
+uint8_t Rv32LcdQueueLevel(Rv32Lcd device);
 
 /* Enable queue-empty interrupts. */
-void rv32_lcd_empty_interrupt(rv32_lcd_t device, bool enabled);
+void Rv32LcdEmptyInterrupt(Rv32Lcd device, bool enabled);
 
 /* Use the LCD busy line when this backend provides it. */
-void rv32_lcd_busy_polling(rv32_lcd_t device, bool enabled);
+void Rv32LcdBusyPolling(Rv32Lcd device, bool enabled);
 
 /* Control the LCD power output. */
-void rv32_lcd_power(rv32_lcd_t device, bool enabled);
+void Rv32LcdPower(Rv32Lcd device, bool enabled);
 
 /* Control the LCD backlight output. */
-void rv32_lcd_backlight(rv32_lcd_t device, bool enabled);
+void Rv32LcdBacklight(Rv32Lcd device, bool enabled);
 
 /* Clear only dropped-write and timeout flags (W1C). */
-void rv32_lcd_clear_errors(rv32_lcd_t device);
+void Rv32LcdClearErrors(Rv32Lcd device);
 
 /* Queue a controller command without waiting. */
-bool rv32_lcd_try_command(rv32_lcd_t device, uint8_t value);
+bool Rv32LcdTryCommand(Rv32Lcd device, uint8_t value);
 
 /* Queue one character without waiting. */
-bool rv32_lcd_try_write(rv32_lcd_t device, uint8_t value);
+bool Rv32LcdTryWrite(Rv32Lcd device, uint8_t value);
 
 /* Queue clear-display; hardware supplies the required execution delay. */
-bool rv32_lcd_clear(rv32_lcd_t device);
+bool Rv32LcdClear(Rv32Lcd device);
 
 /* Queue a position validated for the 16-by-2 display. */
-bool rv32_lcd_cursor(rv32_lcd_t device, size_t row, size_t column);
+bool Rv32LcdCursor(Rv32Lcd device, size_t row, size_t column);
 
 #endif

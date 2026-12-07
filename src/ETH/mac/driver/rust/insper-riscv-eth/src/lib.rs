@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Ethernet {
-    inner: sys::rv32_eth_t,
+    inner: sys::Rv32Eth,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_eth_new(index) };
+        let inner = unsafe { sys::Rv32EthNew(index) };
 
-        if !unsafe { sys::rv32_eth_valid(inner) } {
+        if !unsafe { sys::Rv32EthValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_eth_instance_count() }
+        unsafe { sys::Rv32EthInstanceCount() }
     }
 
     /// Control this MAC option while serializing configuration changes.
@@ -99,7 +99,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn enable_receive(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_enable_receive(self.inner, enabled) };
+        unsafe { sys::Rv32EthEnableReceive(self.inner, enabled) };
     }
 
     /// Control this MAC option while serializing configuration changes.
@@ -113,7 +113,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn promiscuous(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_promiscuous(self.inner, enabled) };
+        unsafe { sys::Rv32EthPromiscuous(self.inner, enabled) };
     }
 
     /// Control this MAC option while serializing configuration changes.
@@ -127,7 +127,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn broadcast(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_broadcast(self.inner, enabled) };
+        unsafe { sys::Rv32EthBroadcast(self.inner, enabled) };
     }
 
     /// Control this MAC option while serializing configuration changes.
@@ -141,7 +141,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn multicast(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_multicast(self.inner, enabled) };
+        unsafe { sys::Rv32EthMulticast(self.inner, enabled) };
     }
 
     /// Control this MAC option while serializing configuration changes.
@@ -155,7 +155,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn accept_errors(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_accept_errors(self.inner, enabled) };
+        unsafe { sys::Rv32EthAcceptErrors(self.inner, enabled) };
     }
 
     /// Control this MAC option while serializing configuration changes.
@@ -169,7 +169,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn hold_phy_reset(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_hold_phy_reset(self.inner, enabled) };
+        unsafe { sys::Rv32EthHoldPhyReset(self.inner, enabled) };
     }
 
     /// Request a MAC reset; hardware clears registers and queues.
@@ -183,7 +183,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn reset(&mut self) {
-        unsafe { sys::rv32_eth_reset(self.inner) };
+        unsafe { sys::Rv32EthReset(self.inner) };
     }
 
     /// Read the current hardware state without clearing events.
@@ -197,7 +197,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn tx_busy(&mut self) -> bool {
-        unsafe { sys::rv32_eth_tx_busy(self.inner) }
+        unsafe { sys::Rv32EthTxBusy(self.inner) }
     }
 
     /// Read the current hardware state without clearing events.
@@ -211,7 +211,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn rx_ready(&mut self) -> bool {
-        unsafe { sys::rv32_eth_rx_ready(self.inner) }
+        unsafe { sys::Rv32EthRxReady(self.inner) }
     }
 
     /// Read the current hardware state without clearing events.
@@ -225,7 +225,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_busy(&mut self) -> bool {
-        unsafe { sys::rv32_eth_mdio_busy(self.inner) }
+        unsafe { sys::Rv32EthMdioBusy(self.inner) }
     }
 
     /// Read the current hardware state without clearing events.
@@ -239,7 +239,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn phy_interrupt(&mut self) -> bool {
-        unsafe { sys::rv32_eth_phy_interrupt(self.inner) }
+        unsafe { sys::Rv32EthPhyInterrupt(self.inner) }
     }
 
     /// Read the current hardware state without clearing events.
@@ -253,7 +253,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_no_ack(&mut self) -> bool {
-        unsafe { sys::rv32_eth_mdio_no_ack(self.inner) }
+        unsafe { sys::Rv32EthMdioNoAck(self.inner) }
     }
 
     /// Acknowledge RX/TX/error/MDIO events; PHY level is not W1C.
@@ -267,7 +267,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_eth_clear_events(self.inner) };
+        unsafe { sys::Rv32EthClearEvents(self.inner) };
     }
 
     /// Enable this Ethernet interrupt source.
@@ -281,7 +281,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn receive_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_receive_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32EthReceiveInterrupt(self.inner, enabled) };
     }
 
     /// Enable this Ethernet interrupt source.
@@ -295,7 +295,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn transmit_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_transmit_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32EthTransmitInterrupt(self.inner, enabled) };
     }
 
     /// Enable this Ethernet interrupt source.
@@ -309,7 +309,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32EthErrorInterrupt(self.inner, enabled) };
     }
 
     /// Enable this Ethernet interrupt source.
@@ -323,7 +323,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_mdio_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32EthMdioInterrupt(self.inner, enabled) };
     }
 
     /// Enable this Ethernet interrupt source.
@@ -337,7 +337,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn phy_irq_enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_eth_phy_irq_enable(self.inner, enabled) };
+        unsafe { sys::Rv32EthPhyIrqEnable(self.inner, enabled) };
     }
 
     /// Read this hardware frame counter without clearing it.
@@ -351,7 +351,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn transmitted_frames(&mut self) -> u32 {
-        unsafe { sys::rv32_eth_transmitted_frames(self.inner) }
+        unsafe { sys::Rv32EthTransmittedFrames(self.inner) }
     }
 
     /// Read this hardware frame counter without clearing it.
@@ -365,7 +365,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn received_frames(&mut self) -> u32 {
-        unsafe { sys::rv32_eth_received_frames(self.inner) }
+        unsafe { sys::Rv32EthReceivedFrames(self.inner) }
     }
 
     /// Read this hardware frame counter without clearing it.
@@ -379,7 +379,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn crc_errors(&mut self) -> u32 {
-        unsafe { sys::rv32_eth_crc_errors(self.inner) }
+        unsafe { sys::Rv32EthCrcErrors(self.inner) }
     }
 
     /// Read this hardware frame counter without clearing it.
@@ -393,7 +393,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn phy_errors(&mut self) -> u32 {
-        unsafe { sys::rv32_eth_phy_errors(self.inner) }
+        unsafe { sys::Rv32EthPhyErrors(self.inner) }
     }
 
     /// Read this hardware frame counter without clearing it.
@@ -407,7 +407,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn dropped_frames(&mut self) -> u32 {
-        unsafe { sys::rv32_eth_dropped_frames(self.inner) }
+        unsafe { sys::Rv32EthDroppedFrames(self.inner) }
     }
 
     /// Read this hardware frame counter without clearing it.
@@ -421,7 +421,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn filtered_frames(&mut self) -> u32 {
-        unsafe { sys::rv32_eth_filtered_frames(self.inner) }
+        unsafe { sys::Rv32EthFilteredFrames(self.inner) }
     }
 
     /// Length of the ready frame, excluding FCS.
@@ -435,7 +435,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn receive_length(&mut self) -> u32 {
-        unsafe { sys::rv32_eth_receive_length(self.inner) }
+        unsafe { sys::Rv32EthReceiveLength(self.inner) }
     }
 
     /// Result of the last completed MDIO read.
@@ -449,7 +449,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn mdio_data(&mut self) -> u16 {
-        unsafe { sys::rv32_eth_mdio_data(self.inner) }
+        unsafe { sys::Rv32EthMdioData(self.inner) }
     }
 
     /// Set the six octets in wire order, without host-endian casts.
@@ -463,7 +463,7 @@ impl Ethernet {
     /// # }
     /// ```
     pub fn set_mac(&mut self, address: [u8; 6]) {
-        unsafe { sys::rv32_eth_set_mac(self.inner, address.as_ptr()) };
+        unsafe { sys::Rv32EthSetMac(self.inner, address.as_ptr()) };
     }
 
     /// Queue one frame; hardware supplies padding/FCS and does not wait for completion.
@@ -481,7 +481,7 @@ impl Ethernet {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::rv32_eth_send(self.inner, frame.as_ptr(), frame.len()) } {
+        if unsafe { sys::Rv32EthSend(self.inner, frame.as_ptr(), frame.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -513,7 +513,7 @@ impl Ethernet {
         let mut length = 0;
 
         if unsafe {
-            sys::rv32_eth_receive(self.inner, frame.as_mut_ptr(), frame.len(), &mut length)
+            sys::Rv32EthReceive(self.inner, frame.as_mut_ptr(), frame.len(), &mut length)
         } {
             Ok(Some(length))
         } else {
@@ -540,7 +540,7 @@ impl Ethernet {
         write: Option<u16>,
     ) -> Result<(), Error> {
         if unsafe {
-            sys::rv32_eth_mdio_start(
+            sys::Rv32EthMdioStart(
                 self.inner,
                 phy.value(),
                 register.value(),
@@ -644,11 +644,11 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_eth_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32EthNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.tx_words = 512;
         inner.rx_words = 512;
-        assert!(unsafe { sys::rv32_eth_valid(inner) });
+        assert!(unsafe { sys::Rv32EthValid(inner) });
         let mut device = Ethernet {
             inner,
             _single_thread: PhantomData,

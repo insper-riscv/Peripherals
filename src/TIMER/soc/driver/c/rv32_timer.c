@@ -3,12 +3,12 @@
 
 #include <rv32_timer_platform.h>
 
-static volatile uint32_t* timer_reg(rv32_timer_t timer, uintptr_t offset) {
+static volatile uint32_t* TimerReg(Rv32Timer timer, uintptr_t offset) {
     return (volatile uint32_t*)(timer.base + offset);
 }
 
-rv32_timer_t rv32_timer_new(uintptr_t base) {
-    rv32_timer_t timer = {0};
+Rv32Timer Rv32TimerNew(uintptr_t base) {
+    Rv32Timer timer = {0};
 
     if (base != 0 && base % 4 == 0 && base <= UINTPTR_MAX - 28) {
         timer.base = base;
@@ -17,80 +17,80 @@ rv32_timer_t rv32_timer_new(uintptr_t base) {
     return timer;
 }
 
-bool rv32_timer_valid(rv32_timer_t timer) { return timer.base != 0; }
+bool Rv32TimerValid(Rv32Timer timer) { return timer.base != 0; }
 
-static void configure_bit(rv32_timer_t timer, uint32_t bit, bool enabled) {
-    if (!rv32_timer_valid(timer)) {
+static void ConfigureBit(Rv32Timer timer, uint32_t bit, bool enabled) {
+    if (!Rv32TimerValid(timer)) {
         return;
     }
 
-    uint32_t value = *timer_reg(timer, 0x00);
+    uint32_t value = *TimerReg(timer, 0x00);
 
-    *timer_reg(timer, 0x00) = enabled ? value | bit : value & ~bit;
+    *TimerReg(timer, 0x00) = enabled ? value | bit : value & ~bit;
 }
 
-void rv32_timer_start(rv32_timer_t timer) { configure_bit(timer, 1, true); }
+void Rv32TimerStart(Rv32Timer timer) { ConfigureBit(timer, 1, true); }
 
-void rv32_timer_stop(rv32_timer_t timer) { configure_bit(timer, 1, false); }
+void Rv32TimerStop(Rv32Timer timer) { ConfigureBit(timer, 1, false); }
 
-void rv32_timer_one_shot(rv32_timer_t timer, bool enabled) {
-    configure_bit(timer, 2, enabled);
+void Rv32TimerOneShot(Rv32Timer timer, bool enabled) {
+    ConfigureBit(timer, 2, enabled);
 }
 
-void rv32_timer_irq_enable(rv32_timer_t timer, bool enabled) {
-    configure_bit(timer, 8, enabled);
+void Rv32TimerIrqEnable(Rv32Timer timer, bool enabled) {
+    ConfigureBit(timer, 8, enabled);
 }
 
-void rv32_timer_pwm_enable(rv32_timer_t timer, bool enabled) {
-    configure_bit(timer, 4, enabled);
+void Rv32TimerPwmEnable(Rv32Timer timer, bool enabled) {
+    ConfigureBit(timer, 4, enabled);
 }
 
-void rv32_timer_set_top(rv32_timer_t timer, uint32_t top) {
-    if (rv32_timer_valid(timer)) {
-        *timer_reg(timer, 0x0c) = top;
+void Rv32TimerSetTop(Rv32Timer timer, uint32_t top) {
+    if (Rv32TimerValid(timer)) {
+        *TimerReg(timer, 0x0c) = top;
     }
 }
 
-void rv32_timer_set_duty(rv32_timer_t timer, uint32_t duty) {
-    if (rv32_timer_valid(timer)) {
-        *timer_reg(timer, 0x10) = duty;
+void Rv32TimerSetDuty(Rv32Timer timer, uint32_t duty) {
+    if (Rv32TimerValid(timer)) {
+        *TimerReg(timer, 0x10) = duty;
     }
 }
 
-bool rv32_timer_set_divider(rv32_timer_t timer, uint32_t cycles) {
-    if (!rv32_timer_valid(timer) || cycles == 0) {
+bool Rv32TimerSetDivider(Rv32Timer timer, uint32_t cycles) {
+    if (!Rv32TimerValid(timer) || cycles == 0) {
         return false;
     }
 
-    *timer_reg(timer, 0x1c) = cycles - 1;
+    *TimerReg(timer, 0x1c) = cycles - 1;
 
     return true;
 }
 
-void rv32_timer_load(rv32_timer_t timer, uint32_t ticks) {
-    if (rv32_timer_valid(timer)) {
-        *timer_reg(timer, 0x04) = ticks;
+void Rv32TimerLoad(Rv32Timer timer, uint32_t ticks) {
+    if (Rv32TimerValid(timer)) {
+        *TimerReg(timer, 0x04) = ticks;
     }
 }
 
-void rv32_timer_reset(rv32_timer_t timer) {
-    if (rv32_timer_valid(timer)) {
-        *timer_reg(timer, 0x08) = 0;
+void Rv32TimerReset(Rv32Timer timer) {
+    if (Rv32TimerValid(timer)) {
+        *TimerReg(timer, 0x08) = 0;
     }
 }
 
-uint32_t rv32_timer_count(rv32_timer_t timer) {
-    return rv32_timer_valid(timer) ? *timer_reg(timer, 0x04) : 0;
+uint32_t Rv32TimerCount(Rv32Timer timer) {
+    return Rv32TimerValid(timer) ? *TimerReg(timer, 0x04) : 0;
 }
 
-bool rv32_timer_overflow_read_clear(rv32_timer_t timer) {
-    return rv32_timer_valid(timer) && (*timer_reg(timer, 0x14) & 1) != 0;
+bool Rv32TimerOverflowReadClear(Rv32Timer timer) {
+    return Rv32TimerValid(timer) && (*TimerReg(timer, 0x14) & 1) != 0;
 }
 
-bool rv32_timer_pwm_read(rv32_timer_t timer) {
-    return rv32_timer_valid(timer) && (*timer_reg(timer, 0x18) & 1) != 0;
+bool Rv32TimerPwmRead(Rv32Timer timer) {
+    return Rv32TimerValid(timer) && (*TimerReg(timer, 0x18) & 1) != 0;
 }
 
-rv32_timer_t rv32_timer_platform_new(void) {
-    return rv32_timer_new(RV32_TIMER_DEFAULT_BASE);
+Rv32Timer Rv32TimerPlatformNew(void) {
+    return Rv32TimerNew(RV32_TIMER_DEFAULT_BASE);
 }

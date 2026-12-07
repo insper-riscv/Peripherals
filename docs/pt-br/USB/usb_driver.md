@@ -24,7 +24,7 @@ O datasheet e o guia de programação do CY7C67200 não estão em `Docs`. O manu
 | C1 | Protocolo HPI conhecido, sem fonte local | Os quatro endereços do chip são dado, mailbox, endereço e estado (a nomenclatura vem do doc da ponte, e o manual não a traz); escrever em ADDRESS posiciona o ponteiro e cada acesso a DATA o avança; a memória é de palavras de 16 bits |
 | C2 | Valor lembrado de memória, não confirmado | Bit do mailbox no status da HPI, endereço da área de parâmetros do LCP, códigos de aceite e recusa do BIOS, códigos dos comandos de saltar, chamar, ler e escrever registrador de controle, disposição dos parâmetros e dos resultados, tempos de reset e de boot |
 
-Nada de C2 é usado sem o chamador pedir. Os campos de `rv32_usb_profile_t` valem zero por padrão, e um código de comando zero faz a função devolver `RV32_USB_E_INVALID`. Quem tiver o datasheet monta o próprio perfil. `rv32_usb_profile_unverified()` devolve os valores lembrados para uso de laboratório e fica em arquivo separado para poder ser removido.
+Nada de C2 é usado sem o chamador pedir. Os campos de `Rv32UsbProfile` valem zero por padrão, e um código de comando zero faz a função devolver `kRv32UsbEInvalid`. Quem tiver o datasheet monta o próprio perfil. `Rv32UsbProfileUnverified()` devolve os valores lembrados para uso de laboratório e fica em arquivo separado para poder ser removido.
 
 ## 3. API
 
@@ -32,35 +32,35 @@ Nada de C2 é usado sem o chamador pedir. Os campos de `rv32_usb_profile_t` vale
 
 | Função | Efeito |
 | :--- | :--- |
-| `rv32_usb_new(base, poll_budget)` | Handle, sem escrita no hardware; base nula, desalinhada ou orçamento zero geram handle inválido |
-| `rv32_usb_port_write(usb, porta, valor)` | Espera a ponte livre, escreve 16 bits na porta, espera concluir e confere `ERROR` |
-| `rv32_usb_port_read(usb, porta, &valor)` | Pede a leitura, espera `BUSY` cair e devolve `RDATA`, como o doc da ponte manda |
-| `rv32_usb_chip_hold_reset`, `rv32_usb_chip_reset` | `CTRL.CHIP_RESET`; o pulso recebe um callback de atraso e os dois tempos do chamador |
-| `rv32_usb_set_timing`, `rv32_usb_irq_mask` | `TIMING` (preparação, pulso, recuperação) e `IRQ_MASK` |
+| `Rv32UsbNew(base, poll_budget)` | Handle, sem escrita no hardware; base nula, desalinhada ou orçamento zero geram handle inválido |
+| `Rv32UsbPortWrite(usb, porta, valor)` | Espera a ponte livre, escreve 16 bits na porta, espera concluir e confere `ERROR` |
+| `Rv32UsbPortRead(usb, porta, &valor)` | Pede a leitura, espera `BUSY` cair e devolve `RDATA`, como o doc da ponte manda |
+| `Rv32UsbChipHoldReset`, `Rv32UsbChipReset` | `CTRL.CHIP_RESET`; o pulso recebe um callback de atraso e os dois tempos do chamador |
+| `Rv32UsbSetTiming`, `Rv32UsbIrqMask` | `TIMING` (preparação, pulso, recuperação) e `IRQ_MASK` |
 
-Toda espera é limitada por `poll_budget` leituras do `STATUS`, sem tempo embutido. Um `ERROR` antigo é limpo na entrada de um acesso, e um `ERROR` surgido durante o acesso vira `RV32_USB_E_BRIDGE`.
+Toda espera é limitada por `poll_budget` leituras do `STATUS`, sem tempo embutido. Um `ERROR` antigo é limpo na entrada de um acesso, e um `ERROR` surgido durante o acesso vira `kRv32UsbEBridge`.
 
 ### 3.2. HPI e carga de código
 
 | Função | Efeito |
 | :--- | :--- |
-| `rv32_usb_hpi_read_words`, `rv32_usb_hpi_write_words` | Posicionam ADDRESS e acessam DATA em sequência, com endereço de byte par |
-| `rv32_usb_hpi_status`, `rv32_usb_hpi_mailbox_send`, `rv32_usb_hpi_mailbox_receive` | Porta de estado e mailbox; o recebimento espera a flag do perfil |
-| `rv32_usb_load_code` | Escreve a imagem em palavras de 16 bits e relê para conferir |
-| `rv32_usb_lcp_run`, `rv32_usb_run_code`, `rv32_usb_call_code`, `rv32_usb_read_ctrl_reg`, `rv32_usb_write_ctrl_reg` | Comandos do BIOS pelo perfil: parâmetros na área do LCP, comando no mailbox, resposta comparada com aceite e recusa |
-| `rv32_usb_smoke` | Lê o estado da HPI e uma palavra do chip |
+| `Rv32UsbHpiReadWords`, `Rv32UsbHpiWriteWords` | Posicionam ADDRESS e acessam DATA em sequência, com endereço de byte par |
+| `Rv32UsbHpiStatus`, `Rv32UsbHpiMailboxSend`, `Rv32UsbHpiMailboxReceive` | Porta de estado e mailbox; o recebimento espera a flag do perfil |
+| `Rv32UsbLoadCode` | Escreve a imagem em palavras de 16 bits e relê para conferir |
+| `Rv32UsbLcpRun`, `Rv32UsbRunCode`, `Rv32UsbCallCode`, `Rv32UsbReadCtrlReg`, `Rv32UsbWriteCtrlReg` | Comandos do BIOS pelo perfil: parâmetros na área do LCP, comando no mailbox, resposta comparada com aceite e recusa |
+| `Rv32UsbSmoke` | Lê o estado da HPI e uma palavra do chip |
 
 A API usa palavras de 16 bits e não bytes, de modo que o driver não assume ordem de bytes da imagem.
 
 ## 4. Uso
 
 ```c
-rv32_usb_t usb = rv32_usb_platform_new(RV32_USB_DEFAULT_INSTANCE);
+Rv32Usb usb = Rv32UsbPlatformNew(kRv32UsbDefaultInstance);
 uint16_t status, word;
 
-rv32_usb_chip_hold_reset(usb, false);
+Rv32UsbChipHoldReset(usb, false);
 /* espera de boot: tempo do datasheet, a cargo do chamador */
-if (rv32_usb_smoke(usb, ENDERECO_DO_REGISTRADOR, &status, &word) != RV32_USB_OK) {
+if (Rv32UsbSmoke(usb, ENDERECO_DO_REGISTRADOR, &status, &word) != kRv32UsbOk) {
     /* falha da ponte ou do chip */
 }
 ```

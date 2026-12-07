@@ -5,67 +5,66 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t instance_bases[] = RV32_MOUSE_BASES;
-static const size_t instance_count = RV32_MOUSE_INSTANCE_COUNT;
+static const uintptr_t kInstanceBases[] = RV32_MOUSE_BASES;
+static const size_t kInstanceCount = RV32_MOUSE_INSTANCE_COUNT;
 
-bool rv32_mouse_valid(rv32_mouse_t device) {
+bool Rv32MouseValid(Rv32Mouse device) {
     return device.base != 0 && device.base % 4 == 0 &&
            device.base <= UINTPTR_MAX - 19;
 }
 
-size_t rv32_mouse_instance_count(void) { return instance_count; }
+size_t Rv32MouseInstanceCount(void) { return kInstanceCount; }
 
-rv32_mouse_t rv32_mouse_new(size_t instance) {
-    rv32_mouse_t device = {0};
+Rv32Mouse Rv32MouseNew(size_t instance) {
+    Rv32Mouse device = {0};
 
-    if (instance < instance_count) {
-        device.base = instance_bases[instance];
+    if (instance < kInstanceCount) {
+        device.base = kInstanceBases[instance];
     }
 
-    if (!rv32_mouse_valid(device)) {
+    if (!Rv32MouseValid(device)) {
         device.base = 0;
     }
 
     return device;
 }
 
-static uint32_t read_reg(rv32_mouse_t device, size_t word) {
-    return rv32_mouse_valid(device) ? rv32_mmio_read32(device.base + word * 4u)
-                                    : 0;
+static uint32_t ReadReg(Rv32Mouse device, size_t word) {
+    return Rv32MouseValid(device) ? Rv32MmioRead32(device.base + word * 4u) : 0;
 }
 
-static void write_reg(rv32_mouse_t device, size_t word, uint32_t value) {
-    if (rv32_mouse_valid(device)) {
-        rv32_mmio_write32(device.base + word * 4u, value);
+static void WriteReg(Rv32Mouse device, size_t word, uint32_t value) {
+    if (Rv32MouseValid(device)) {
+        Rv32MmioWrite32(device.base + word * 4u, value);
     }
 }
 
-static void update_reg(rv32_mouse_t device, size_t word, uint32_t mask,
-                       uint32_t value) {
-    write_reg(device, word, (read_reg(device, word) & ~mask) | (value & mask));
+static void UpdateReg(Rv32Mouse device, size_t word, uint32_t mask,
+                      uint32_t value) {
+    WriteReg(device, word, (ReadReg(device, word) & ~mask) | (value & mask));
 }
 
-uint32_t rv32_mouse_read_status_clear(rv32_mouse_t device) {
-    return (uint32_t)read_reg(device, 0);
+uint32_t Rv32MouseReadStatusClear(Rv32Mouse device) {
+    return (uint32_t)ReadReg(device, 0);
 }
 
-int32_t rv32_mouse_take_dx(rv32_mouse_t device) {
-    return (int32_t)read_reg(device, 1);
+int32_t Rv32MouseTakeDx(Rv32Mouse device) {
+    return (int32_t)ReadReg(device, 1);
 }
 
-int32_t rv32_mouse_take_dy(rv32_mouse_t device) {
-    return (int32_t)read_reg(device, 2);
+int32_t Rv32MouseTakeDy(Rv32Mouse device) {
+    return (int32_t)ReadReg(device, 2);
 }
 
-uint8_t rv32_mouse_buttons(rv32_mouse_t device) {
-    return (uint8_t)(read_reg(device, 3) & UINT32_C(7));
+uint8_t Rv32MouseButtons(Rv32Mouse device) {
+    return (uint8_t)(ReadReg(device, 3) & UINT32_C(7));
 }
 
-void rv32_mouse_enable_interrupt(rv32_mouse_t device, bool enabled) {
-    update_reg(device, 4, UINT32_C(1), enabled ? UINT32_C(1) : 0);
+void Rv32MouseEnableInterrupt(Rv32Mouse device, bool enabled) {
+    UpdateReg(device, 4, UINT32_C(1), enabled ? UINT32_C(1) : 0);
 }
 
-void rv32_mouse_reinitialize(rv32_mouse_t device) {
-    write_reg(device, 4,
-              (read_reg(device, 4) & UINT32_C(1)) | (UINT32_C(1) << 1));
+void Rv32MouseReinitialize(Rv32Mouse device) {
+    WriteReg(device, 4,
+             (ReadReg(device, 4) & UINT32_C(1)) | (UINT32_C(1) << 1));
 }

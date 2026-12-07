@@ -7,91 +7,88 @@
 
 /* Deslocamentos em bytes. O decodificador RTL recebe endereços de palavra. */
 enum {
-    RV32_GPIO_DIRECTION = 0x00,
-    RV32_GPIO_OUTPUT = 0x04,
-    RV32_GPIO_SET = 0x08,
-    RV32_GPIO_CLEAR = 0x0c,
-    RV32_GPIO_TOGGLE = 0x10,
-    RV32_GPIO_IRQ_ENABLE = 0x14,
-    RV32_GPIO_IRQ_RISING = 0x18,
-    RV32_GPIO_IRQ_FALLING = 0x1c,
-    RV32_GPIO_IRQ_STATUS = 0x20,
-    RV32_GPIO_PINS = 0x24,
-    RV32_GPIO_IRQ_LEVEL = 0x28
+    kRv32GpioDirection = 0x00,
+    kRv32GpioOutput = 0x04,
+    kRv32GpioSet = 0x08,
+    kRv32GpioClear = 0x0c,
+    kRv32GpioToggle = 0x10,
+    kRv32GpioIrqEnable = 0x14,
+    kRv32GpioIrqRising = 0x18,
+    kRv32GpioIrqFalling = 0x1c,
+    kRv32GpioIrqStatus = 0x20,
+    kRv32GpioPins = 0x24,
+    kRv32GpioIrqLevel = 0x28
 };
 
-static volatile uint32_t* reg_at(rv32_gpio_t gpio, uintptr_t offset) {
+static volatile uint32_t* RegAt(Rv32Gpio gpio, uintptr_t offset) {
     return (volatile uint32_t*)(gpio.base + offset);
 }
 
-void rv32_gpio_direction(rv32_gpio_t gpio, uint32_t outputs) {
-    if (rv32_gpio_valid(gpio)) {
-        *reg_at(gpio, RV32_GPIO_DIRECTION) = outputs;
+void Rv32GpioSetDirection(Rv32Gpio gpio, uint32_t outputs) {
+    if (Rv32GpioValid(gpio)) {
+        *RegAt(gpio, kRv32GpioDirection) = outputs;
     }
 }
 
-uint32_t rv32_gpio_get_direction(rv32_gpio_t gpio) {
-    return rv32_gpio_valid(gpio) ? *reg_at(gpio, RV32_GPIO_DIRECTION) : 0;
+uint32_t Rv32GpioGetDirection(Rv32Gpio gpio) {
+    return Rv32GpioValid(gpio) ? *RegAt(gpio, kRv32GpioDirection) : 0;
 }
 
-void rv32_gpio_write(rv32_gpio_t gpio, uint32_t value) {
-    if (rv32_gpio_valid(gpio)) {
-        *reg_at(gpio, RV32_GPIO_OUTPUT) = value;
+void Rv32GpioWrite(Rv32Gpio gpio, uint32_t value) {
+    if (Rv32GpioValid(gpio)) {
+        *RegAt(gpio, kRv32GpioOutput) = value;
     }
 }
 
-uint32_t rv32_gpio_read_output(rv32_gpio_t gpio) {
-    return rv32_gpio_valid(gpio) ? *reg_at(gpio, RV32_GPIO_OUTPUT) : 0;
+uint32_t Rv32GpioReadOutput(Rv32Gpio gpio) {
+    return Rv32GpioValid(gpio) ? *RegAt(gpio, kRv32GpioOutput) : 0;
 }
 
-void rv32_gpio_set(rv32_gpio_t gpio, uint32_t mask) {
-    if (rv32_gpio_valid(gpio)) {
-        *reg_at(gpio, RV32_GPIO_SET) = mask;
+void Rv32GpioSet(Rv32Gpio gpio, uint32_t mask) {
+    if (Rv32GpioValid(gpio)) {
+        *RegAt(gpio, kRv32GpioSet) = mask;
     }
 }
 
-void rv32_gpio_clear(rv32_gpio_t gpio, uint32_t mask) {
-    if (rv32_gpio_valid(gpio)) {
-        *reg_at(gpio, RV32_GPIO_CLEAR) = mask;
+void Rv32GpioClear(Rv32Gpio gpio, uint32_t mask) {
+    if (Rv32GpioValid(gpio)) {
+        *RegAt(gpio, kRv32GpioClear) = mask;
     }
 }
 
-void rv32_gpio_toggle(rv32_gpio_t gpio, uint32_t mask) {
-    if (rv32_gpio_valid(gpio)) {
-        *reg_at(gpio, RV32_GPIO_TOGGLE) = mask;
+void Rv32GpioToggle(Rv32Gpio gpio, uint32_t mask) {
+    if (Rv32GpioValid(gpio)) {
+        *RegAt(gpio, kRv32GpioToggle) = mask;
     }
 }
 
-uint32_t rv32_gpio_read(rv32_gpio_t gpio) {
-    return *reg_at(gpio, RV32_GPIO_PINS);
-}
+uint32_t Rv32GpioRead(Rv32Gpio gpio) { return *RegAt(gpio, kRv32GpioPins); }
 
-void rv32_gpio_irq_enable(rv32_gpio_t gpio, uint32_t mask) {
-    if (rv32_gpio_valid(gpio)) {
-        *reg_at(gpio, RV32_GPIO_IRQ_ENABLE) = mask;
+void Rv32GpioIrqEnable(Rv32Gpio gpio, uint32_t mask) {
+    if (Rv32GpioValid(gpio)) {
+        *RegAt(gpio, kRv32GpioIrqEnable) = mask;
     }
 }
 
-void rv32_gpio_irq_configure(rv32_gpio_t gpio, uint32_t enabled,
-                             uint32_t rising, uint32_t falling,
-                             uint32_t level) {
-    if (!rv32_gpio_valid(gpio)) {
+void Rv32GpioIrqConfigure(Rv32Gpio gpio, uint32_t enabled, uint32_t rising,
+                          uint32_t falling, uint32_t level) {
+    if (!Rv32GpioValid(gpio)) {
         return;
     }
 
-    rv32_gpio_irq_enable(gpio, 0);
-    *reg_at(gpio, RV32_GPIO_IRQ_RISING) = rising;
-    *reg_at(gpio, RV32_GPIO_IRQ_FALLING) = falling;
-    *reg_at(gpio, RV32_GPIO_IRQ_LEVEL) = level;
-    rv32_gpio_irq_enable(gpio, enabled);
+    Rv32GpioIrqEnable(gpio, 0);
+    *RegAt(gpio, kRv32GpioIrqRising) = rising;
+    *RegAt(gpio, kRv32GpioIrqFalling) = falling;
+    *RegAt(gpio, kRv32GpioIrqLevel) = level;
+    Rv32GpioIrqEnable(gpio, enabled);
 }
 
-uint32_t rv32_gpio_irq_read_clear(rv32_gpio_t gpio) {
-    return *reg_at(gpio, RV32_GPIO_IRQ_STATUS);
+uint32_t Rv32GpioIrqReadClear(Rv32Gpio gpio) {
+    return *RegAt(gpio, kRv32GpioIrqStatus);
 }
 
-rv32_gpio_t rv32_gpio_new(uintptr_t base, size_t pin_count) {
-    rv32_gpio_t gpio = {0};
+Rv32Gpio Rv32GpioNew(uintptr_t base, size_t pin_count) {
+    Rv32Gpio gpio = {0};
 
     if (base != 0 && base % 4 == 0 && base <= UINTPTR_MAX - 40 &&
         pin_count > 0 && pin_count <= 32) {
@@ -102,144 +99,142 @@ rv32_gpio_t rv32_gpio_new(uintptr_t base, size_t pin_count) {
     return gpio;
 }
 
-rv32_gpio_t rv32_gpio_group_new(uintptr_t base, size_t group,
-                                size_t pin_count) {
+Rv32Gpio Rv32GpioGroupNew(uintptr_t base, size_t group, size_t pin_count) {
     if (base == 0 || group > (UINTPTR_MAX - base) / RV32_GPIO_GROUP_BYTES) {
-        return rv32_gpio_new(0, 0);
+        return Rv32GpioNew(0, 0);
     }
 
-    return rv32_gpio_new(base + group * RV32_GPIO_GROUP_BYTES, pin_count);
+    return Rv32GpioNew(base + group * RV32_GPIO_GROUP_BYTES, pin_count);
 }
 
-bool rv32_gpio_valid(rv32_gpio_t gpio) {
+bool Rv32GpioValid(Rv32Gpio gpio) {
     return gpio.base != 0 && gpio.pin_count > 0 && gpio.pin_count <= 32;
 }
 
-static bool valid_pin(rv32_gpio_t gpio, size_t pin) {
-    return rv32_gpio_valid(gpio) && pin < gpio.pin_count;
+static bool ValidPin(Rv32Gpio gpio, size_t pin) {
+    return Rv32GpioValid(gpio) && pin < gpio.pin_count;
 }
 
-bool rv32_gpio_pin_direction(rv32_gpio_t gpio, size_t pin,
-                             rv32_gpio_direction_t direction) {
-    if (!valid_pin(gpio, pin) ||
-        (direction != RV32_GPIO_INPUT && direction != RV32_GPIO_OUTPUT_PIN)) {
+bool Rv32GpioPinDirection(Rv32Gpio gpio, size_t pin,
+                          Rv32GpioDirection direction) {
+    if (!ValidPin(gpio, pin) ||
+        (direction != kRv32GpioInput && direction != kRv32GpioOutputPin)) {
         return false;
     }
 
     uint32_t mask = UINT32_C(1) << pin;
-    uint32_t value = rv32_gpio_get_direction(gpio);
+    uint32_t value = Rv32GpioGetDirection(gpio);
 
-    value = direction == RV32_GPIO_OUTPUT_PIN ? value | mask : value & ~mask;
-    rv32_gpio_direction(gpio, value);
+    value = direction == kRv32GpioOutputPin ? value | mask : value & ~mask;
+    Rv32GpioSetDirection(gpio, value);
 
     return true;
 }
 
-bool rv32_gpio_pin_write(rv32_gpio_t gpio, size_t pin, bool high) {
-    if (!valid_pin(gpio, pin)) {
+bool Rv32GpioPinWrite(Rv32Gpio gpio, size_t pin, bool high) {
+    if (!ValidPin(gpio, pin)) {
         return false;
     }
 
     uint32_t mask = UINT32_C(1) << pin;
 
     if (high) {
-        rv32_gpio_set(gpio, mask);
+        Rv32GpioSet(gpio, mask);
     } else {
-        rv32_gpio_clear(gpio, mask);
+        Rv32GpioClear(gpio, mask);
     }
 
     return true;
 }
 
-bool rv32_gpio_pin_toggle(rv32_gpio_t gpio, size_t pin) {
-    if (!valid_pin(gpio, pin)) {
+bool Rv32GpioPinToggle(Rv32Gpio gpio, size_t pin) {
+    if (!ValidPin(gpio, pin)) {
         return false;
     }
 
-    rv32_gpio_toggle(gpio, UINT32_C(1) << pin);
+    Rv32GpioToggle(gpio, UINT32_C(1) << pin);
 
     return true;
 }
 
-bool rv32_gpio_pin_read(rv32_gpio_t gpio, size_t pin, bool* high) {
-    if (!valid_pin(gpio, pin) || high == NULL) {
+bool Rv32GpioPinRead(Rv32Gpio gpio, size_t pin, bool* high) {
+    if (!ValidPin(gpio, pin) || high == NULL) {
         return false;
     }
 
-    *high = (rv32_gpio_read(gpio) & (UINT32_C(1) << pin)) != 0;
+    *high = (Rv32GpioRead(gpio) & (UINT32_C(1) << pin)) != 0;
 
     return true;
 }
 
-bool rv32_gpio_irq_contains(uint32_t snapshot, size_t pin) {
+bool Rv32GpioIrqContains(uint32_t snapshot, size_t pin) {
     return pin < 32 && (snapshot & (UINT32_C(1) << pin)) != 0;
 }
 
-bool rv32_gpio_pin_irq_configure(rv32_gpio_t gpio, size_t pin,
-                                 rv32_gpio_irq_mode_t mode) {
-    if (!valid_pin(gpio, pin) || mode < RV32_GPIO_IRQ_DISABLED ||
-        mode > RV32_GPIO_IRQ_LOW_LEVEL) {
+bool Rv32GpioPinIrqConfigure(Rv32Gpio gpio, size_t pin, Rv32GpioIrqMode mode) {
+    if (!ValidPin(gpio, pin) || mode < kRv32GpioIrqDisabled ||
+        mode > kRv32GpioIrqLowLevel) {
         return false;
     }
 
     uint32_t bit = UINT32_C(1) << pin;
-    uint32_t enabled = *reg_at(gpio, RV32_GPIO_IRQ_ENABLE) & ~bit;
-    uint32_t rising = *reg_at(gpio, RV32_GPIO_IRQ_RISING) & ~bit;
-    uint32_t falling = *reg_at(gpio, RV32_GPIO_IRQ_FALLING) & ~bit;
-    uint32_t level = *reg_at(gpio, RV32_GPIO_IRQ_LEVEL) & ~bit;
+    uint32_t enabled = *RegAt(gpio, kRv32GpioIrqEnable) & ~bit;
+    uint32_t rising = *RegAt(gpio, kRv32GpioIrqRising) & ~bit;
+    uint32_t falling = *RegAt(gpio, kRv32GpioIrqFalling) & ~bit;
+    uint32_t level = *RegAt(gpio, kRv32GpioIrqLevel) & ~bit;
 
-    if (mode != RV32_GPIO_IRQ_DISABLED) {
+    if (mode != kRv32GpioIrqDisabled) {
         enabled |= bit;
     }
 
-    if (mode == RV32_GPIO_IRQ_RISING_EDGE || mode == RV32_GPIO_IRQ_BOTH_EDGES ||
-        mode == RV32_GPIO_IRQ_HIGH_LEVEL) {
+    if (mode == kRv32GpioIrqRisingEdge || mode == kRv32GpioIrqBothEdges ||
+        mode == kRv32GpioIrqHighLevel) {
         rising |= bit;
     }
 
-    if (mode == RV32_GPIO_IRQ_FALLING_EDGE ||
-        mode == RV32_GPIO_IRQ_BOTH_EDGES || mode == RV32_GPIO_IRQ_LOW_LEVEL) {
+    if (mode == kRv32GpioIrqFallingEdge || mode == kRv32GpioIrqBothEdges ||
+        mode == kRv32GpioIrqLowLevel) {
         falling |= bit;
     }
 
-    if (mode == RV32_GPIO_IRQ_HIGH_LEVEL || mode == RV32_GPIO_IRQ_LOW_LEVEL) {
+    if (mode == kRv32GpioIrqHighLevel || mode == kRv32GpioIrqLowLevel) {
         level |= bit;
     }
 
-    rv32_gpio_irq_enable(gpio, enabled & ~bit);
-    *reg_at(gpio, RV32_GPIO_IRQ_RISING) = rising;
-    *reg_at(gpio, RV32_GPIO_IRQ_FALLING) = falling;
-    *reg_at(gpio, RV32_GPIO_IRQ_LEVEL) = level;
-    rv32_gpio_irq_enable(gpio, enabled);
+    Rv32GpioIrqEnable(gpio, enabled & ~bit);
+    *RegAt(gpio, kRv32GpioIrqRising) = rising;
+    *RegAt(gpio, kRv32GpioIrqFalling) = falling;
+    *RegAt(gpio, kRv32GpioIrqLevel) = level;
+    Rv32GpioIrqEnable(gpio, enabled);
 
     return true;
 }
 
-rv32_gpio_t rv32_gpio_platform_new(rv32_gpio_instance_t instance) {
+Rv32Gpio Rv32GpioPlatformNew(Rv32GpioInstance instance) {
     switch (instance) {
-        case RV32_GPIO_DEFAULT_INSTANCE:
-            return rv32_gpio_new(RV32_GPIO_DEFAULT_BASE,
-                                 RV32_GPIO_DEFAULT_PIN_COUNT);
-        case RV32_GPIO_SWITCHES_INSTANCE:
-            return rv32_gpio_new(RV32_GPIO_SWITCHES_BASE,
-                                 RV32_GPIO_SWITCHES_PIN_COUNT);
-        case RV32_GPIO_KEYS_INSTANCE:
-            return rv32_gpio_new(RV32_GPIO_KEYS_BASE, RV32_GPIO_KEYS_PIN_COUNT);
+        case kRv32GpioDefaultInstance:
+            return Rv32GpioNew(RV32_GPIO_DEFAULT_BASE,
+                               RV32_GPIO_DEFAULT_PIN_COUNT);
+        case kRv32GpioSwitchesInstance:
+            return Rv32GpioNew(RV32_GPIO_SWITCHES_BASE,
+                               RV32_GPIO_SWITCHES_PIN_COUNT);
+        case kRv32GpioKeysInstance:
+            return Rv32GpioNew(RV32_GPIO_KEYS_BASE, RV32_GPIO_KEYS_PIN_COUNT);
         default:
-            return rv32_gpio_new(0, 0);
+            return Rv32GpioNew(0, 0);
     }
 }
 
-size_t rv32_gpio_group_count(void) { return RV32_GPIO_GROUP_COUNT; }
+size_t Rv32GpioGroupCount(void) { return RV32_GPIO_GROUP_COUNT; }
 
-rv32_gpio_t rv32_gpio_platform_group_new(size_t group) {
+Rv32Gpio Rv32GpioPlatformGroupNew(size_t group) {
     static const uintptr_t bases[] = RV32_GPIO_GROUP_BASES;
     static const size_t widths[] = RV32_GPIO_GROUP_WIDTHS;
     const size_t count = RV32_GPIO_GROUP_COUNT;
 
     if (group >= count) {
-        return rv32_gpio_new(0, 0);
+        return Rv32GpioNew(0, 0);
     }
 
-    return rv32_gpio_new(bases[group], widths[group]);
+    return Rv32GpioNew(bases[group], widths[group]);
 }

@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-mouse-s
 
 ## 2. Construction
 
-Construct with `rv32_mouse_new(instance)` or `Mouse::instance(instance)`; `Mouse::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32MouseNew(instance)` or `Mouse::instance(instance)`; `Mouse::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. Platform Integration
 
@@ -26,12 +26,12 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_mouse_read_status_clear` | Read mouse status once; clears NEW, OVERFLOW and ERROR flags. |
-| `rv32_mouse_take_dx` | Consume the accumulated signed X displacement. |
-| `rv32_mouse_take_dy` | Consume the accumulated signed Y displacement. |
-| `rv32_mouse_buttons` | Read left/right/middle button bits without clearing motion. |
-| `rv32_mouse_enable_interrupt` | Enable new-packet interrupts; reading status clears the cause. |
-| `rv32_mouse_reinitialize` | Restart initialization while preserving the interrupt enable. |
+| `Rv32MouseReadStatusClear` | Read mouse status once; clears NEW, OVERFLOW and ERROR flags. |
+| `Rv32MouseTakeDx` | Consume the accumulated signed X displacement. |
+| `Rv32MouseTakeDy` | Consume the accumulated signed Y displacement. |
+| `Rv32MouseButtons` | Read left/right/middle button bits without clearing motion. |
+| `Rv32MouseEnableInterrupt` | Enable new-packet interrupts; reading status clears the cause. |
+| `Rv32MouseReinitialize` | Restart initialization while preserving the interrupt enable. |
 
 ---
 

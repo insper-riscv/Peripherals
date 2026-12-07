@@ -156,17 +156,17 @@ Os testes de entidade cobrem as partições `solo`, `pairs`, explícita (`[[0,1,
 
 ## 6. Driver C23
 
-Crie cada instância com `rv32_gpio_new(base, quantidade_de_pinos)`. O construtor
+Crie cada instância com `Rv32GpioNew(base, quantidade_de_pinos)`. O construtor
 não aloca memória nem escreve no hardware. Argumentos inválidos geram um handle
-inválido, verificável por `rv32_gpio_valid`. Não inicialize a struct diretamente.
+inválido, verificável por `Rv32GpioValid`. Não inicialize a struct diretamente.
 A quantidade de pinos vem da instância RTL, não do tamanho da janela MMIO.
 
 ```c
-rv32_gpio_t gpio = rv32_gpio_new(RV32_GPIO_SWITCHES_BASE, 10);
+Rv32Gpio gpio = Rv32GpioNew(RV32_GPIO_SWITCHES_BASE, 10);
 
-rv32_gpio_pin_direction(gpio, 3, RV32_GPIO_OUTPUT_PIN);
-rv32_gpio_pin_write(gpio, 3, true);
-rv32_gpio_pin_toggle(gpio, 3);
+Rv32GpioPinDirection(gpio, 3, kRv32GpioOutputPin);
+Rv32GpioPinWrite(gpio, 3, true);
+Rv32GpioPinToggle(gpio, 3);
 ```
 
 Os pinos usam índices `size_t` a partir de zero. O driver valida o índice e gera
@@ -175,13 +175,13 @@ Set/clear/toggle usam os registradores atômicos do hardware. Direção e config
 de IRQ preservam os outros bits, mas exigem serialização entre chamadores.
 A API anterior de máscaras completas continua disponível para operações em grupo.
 
-No bloco com vários grupos, cada grupo tem o seu arquivo de registradores de 64 bytes, e `rv32_gpio_group_new(base, grupo, pinos_do_grupo)` devolve o handle do grupo `grupo`. O índice de pino do handle é a posição do pino na lista do grupo. O mesmo vale para o display, com `rv32_display_group_new(base, grupo, digitos_do_grupo)`.
+No bloco com vários grupos, cada grupo tem o seu arquivo de registradores de 64 bytes, e `Rv32GpioGroupNew(base, grupo, pinos_do_grupo)` devolve o handle do grupo `grupo`. O índice de pino do handle é a posição do pino na lista do grupo. O mesmo vale para o display, com `Rv32DisplayGroupNew(base, grupo, digitos_do_grupo)`.
 
 A leitura de pino retorna o valor sincronizado disponível naquele momento. Ela
 não espera propagação. Um teste que escreve e verifica o pino deve fazer polling
 com limite de tentativas; não use um `settle()` arbitrário em toda operação.
 A leitura de IRQ limpa TODOS os eventos da instância. Use
-`rv32_gpio_irq_contains(snapshot, pin)` para interpretar a captura sem máscaras
+`Rv32GpioIrqContains(snapshot, pin)` para interpretar a captura sem máscaras
 na aplicação; uma condição de nível persistente pode gerar outro evento.
 
 O SDK copia os fontes para `vendor/GPIO` e gera os endereços-base com o resolvedor

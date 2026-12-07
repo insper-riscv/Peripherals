@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-sd-spi-
 
 ## 2. Construction
 
-Construct with `rv32_sd_spi_new(instance)` or `SdSpi::instance(instance)`; `SdSpi::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32SdSpiNew(instance)` or `SdSpi::instance(instance)`; `SdSpi::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK Integration
 
@@ -26,20 +26,20 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_sd_spi_busy` | Whether queued or active transfers are still pending. |
-| `rv32_sd_spi_tx_ready` | Whether the transmit queue accepts another word. |
-| `rv32_sd_spi_rx_ready` | Whether the receive queue contains data. |
-| `rv32_sd_spi_receive_level` | Receive queue occupancy. |
-| `rv32_sd_spi_transmit_level` | Transmit queue occupancy. |
-| `rv32_sd_spi_try_read` | Pop one received word, or return no data. |
-| `rv32_sd_spi_try_write` | Queue one word without waiting. |
-| `rv32_sd_spi_clear_events` | Clear only DONE, RX_OVERRUN and TX_DROPPED (W1C). |
-| `rv32_sd_spi_set_divider` | Set the hardware half-clock divider. |
-| `rv32_sd_spi_receive_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_sd_spi_empty_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_sd_spi_done_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_sd_spi_error_interrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `rv32_sd_spi_select` | Assert the SD chip-select line; wait for idle before changing it. |
+| `Rv32SdSpiBusy` | Whether queued or active transfers are still pending. |
+| `Rv32SdSpiTxReady` | Whether the transmit queue accepts another word. |
+| `Rv32SdSpiRxReady` | Whether the receive queue contains data. |
+| `Rv32SdSpiReceiveLevel` | Receive queue occupancy. |
+| `Rv32SdSpiTransmitLevel` | Transmit queue occupancy. |
+| `Rv32SdSpiTryRead` | Pop one received word, or return no data. |
+| `Rv32SdSpiTryWrite` | Queue one word without waiting. |
+| `Rv32SdSpiClearEvents` | Clear only DONE, RX_OVERRUN and TX_DROPPED (W1C). |
+| `Rv32SdSpiSetDivider` | Set the hardware half-clock divider. |
+| `Rv32SdSpiReceiveInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SdSpiEmptyInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SdSpiDoneInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SdSpiErrorInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
+| `Rv32SdSpiSelect` | Assert the SD chip-select line; wait for idle before changing it. |
 
 ## 7. Scope
 

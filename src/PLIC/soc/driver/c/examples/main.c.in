@@ -4,30 +4,30 @@
 #include "rv32_drivers.h"
 
 int main(void) {
-    rv32_plic_t plic = rv32_plic_platform_new();
+    Rv32Plic plic = Rv32PlicPlatformNew();
     size_t source = @SOURCE @;
 
-    if (!rv32_plic_valid(plic)) {
+    if (!Rv32PlicValid(plic)) {
         return 1;
     }
 
-    if (!rv32_plic_set_priority(plic, source, 1)) {
+    if (!Rv32PlicSetPriority(plic, source, 1)) {
         return 2;
     }
 
-    if (!rv32_plic_set_threshold(plic, 0)) {
+    if (!Rv32PlicSetThreshold(plic, 0)) {
         return 3;
     }
 
-    if (!rv32_plic_enable(plic, source, true)) {
+    if (!Rv32PlicEnable(plic, source, true)) {
         return 4;
     }
 
     /* Observe pending without consuming it. Claim/complete needs an IRQ source.
      */
-    (void)rv32_plic_pending(plic, source);
+    (void)Rv32PlicPending(plic, source);
 
-    if (!rv32_plic_enable(plic, source, false)) {
+    if (!Rv32PlicEnable(plic, source, false)) {
         return 5;
     }
 

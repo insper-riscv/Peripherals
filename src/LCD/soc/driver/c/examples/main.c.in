@@ -4,13 +4,13 @@
 #include "rv32_lcd.h"
 
 int main(void) {
-    rv32_lcd_t device = rv32_lcd_new(0);
+    Rv32Lcd device = Rv32LcdNew(0);
 
-    if (!rv32_lcd_valid(device)) {
+    if (!Rv32LcdValid(device)) {
         return 1;
     }
 
-    (void)rv32_lcd_busy(device);
+    (void)Rv32LcdBusy(device);
     puts("LCD example: PASS");
 
     return 0;

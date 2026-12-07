@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Mipi {
-    inner: sys::rv32_mipi_t,
+    inner: sys::Rv32Mipi,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Mipi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_mipi_new(index) };
+        let inner = unsafe { sys::Rv32MipiNew(index) };
 
-        if !unsafe { sys::rv32_mipi_valid(inner) } {
+        if !unsafe { sys::Rv32MipiValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_mipi_instance_count() }
+        unsafe { sys::Rv32MipiInstanceCount() }
     }
 
     /// Release the external receiver reset and enable its clock domain.
@@ -99,7 +99,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_mipi_enable(self.inner, enabled) };
+        unsafe { sys::Rv32MipiEnable(self.inner, enabled) };
     }
 
     /// Enable frame-ready interrupts.
@@ -113,7 +113,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_mipi_frame_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32MipiFrameInterrupt(self.inner, enabled) };
     }
 
     /// Enable receiver-error interrupts.
@@ -127,7 +127,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_mipi_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32MipiErrorInterrupt(self.inner, enabled) };
     }
 
     /// Whether a capture is in progress.
@@ -141,7 +141,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_mipi_busy(self.inner) }
+        unsafe { sys::Rv32MipiBusy(self.inner) }
     }
 
     /// Whether a completed frame is available.
@@ -155,7 +155,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn ready(&mut self) -> bool {
-        unsafe { sys::rv32_mipi_ready(self.inner) }
+        unsafe { sys::Rv32MipiReady(self.inner) }
     }
 
     /// Whether a capture error is pending.
@@ -169,7 +169,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn has_error(&mut self) -> bool {
-        unsafe { sys::rv32_mipi_has_error(self.inner) }
+        unsafe { sys::Rv32MipiHasError(self.inner) }
     }
 
     /// Acknowledge frame-ready and error flags with W1C writes.
@@ -183,7 +183,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_mipi_clear_events(self.inner) };
+        unsafe { sys::Rv32MipiClearEvents(self.inner) };
     }
 
     /// Number of completed frames.
@@ -197,7 +197,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn frame_count(&mut self) -> u32 {
-        unsafe { sys::rv32_mipi_frame_count(self.inner) }
+        unsafe { sys::Rv32MipiFrameCount(self.inner) }
     }
 
     /// Frame width (TV pixels or MIPI bytes per line).
@@ -211,7 +211,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn width(&mut self) -> u16 {
-        unsafe { sys::rv32_mipi_width(self.inner) }
+        unsafe { sys::Rv32MipiWidth(self.inner) }
     }
 
     /// Frame height in lines.
@@ -225,7 +225,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn height(&mut self) -> u16 {
-        unsafe { sys::rv32_mipi_height(self.inner) }
+        unsafe { sys::Rv32MipiHeight(self.inner) }
     }
 
     /// Request one capture; disabled/busy receiver state can block it.
@@ -239,7 +239,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn start(&mut self) -> Result<(), Error> {
-        if unsafe { sys::rv32_mipi_start(self.inner) } {
+        if unsafe { sys::Rv32MipiStart(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -257,7 +257,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn word_count(&mut self) -> usize {
-        unsafe { sys::rv32_mipi_word_count(self.inner) }
+        unsafe { sys::Rv32MipiWordCount(self.inner) }
     }
 
     /// Read a bounded frame range while capture is idle; no invented settle delay.
@@ -278,7 +278,7 @@ impl Mipi {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::rv32_mipi_read_words(self.inner, first, words.as_mut_ptr(), words.len()) }
+        if unsafe { sys::Rv32MipiReadWords(self.inner, first, words.as_mut_ptr(), words.len()) }
         {
             Ok(())
         } else {
@@ -301,7 +301,7 @@ impl Mipi {
         data_type: DataType,
         line_step: core::num::NonZeroU8,
     ) -> Result<(), Error> {
-        if unsafe { sys::rv32_mipi_configure(self.inner, data_type.value(), line_step.get()) } {
+        if unsafe { sys::Rv32MipiConfigure(self.inner, data_type.value(), line_step.get()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -319,7 +319,7 @@ impl Mipi {
     /// # }
     /// ```
     pub fn clear_error_counts(&mut self) {
-        unsafe { sys::rv32_mipi_clear_error_counts(self.inner) };
+        unsafe { sys::Rv32MipiClearErrorCounts(self.inner) };
     }
 }
 
@@ -381,10 +381,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_mipi_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32MipiNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_mipi_valid(inner) });
+        assert!(unsafe { sys::Rv32MipiValid(inner) });
         let mut device = Mipi {
             inner,
             _single_thread: PhantomData,

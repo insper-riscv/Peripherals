@@ -3,12 +3,12 @@
 
 #include <rv32_display_platform.h>
 
-static volatile uint32_t* display_reg(rv32_display_t display) {
+static volatile uint32_t* DisplayReg(Rv32Display display) {
     return (volatile uint32_t*)display.base;
 }
 
-rv32_display_t rv32_display_new(uintptr_t base, size_t digit_count) {
-    rv32_display_t display = {0};
+Rv32Display Rv32DisplayNew(uintptr_t base, size_t digit_count) {
+    Rv32Display display = {0};
 
     if (base != 0 && base % 4 == 0 && digit_count > 0 && digit_count <= 8) {
         display.base = base;
@@ -18,61 +18,58 @@ rv32_display_t rv32_display_new(uintptr_t base, size_t digit_count) {
     return display;
 }
 
-rv32_display_t rv32_display_group_new(uintptr_t base, size_t group,
-                                      size_t digit_count) {
+Rv32Display Rv32DisplayGroupNew(uintptr_t base, size_t group,
+                                size_t digit_count) {
     if (base == 0 || group > (UINTPTR_MAX - base) / RV32_DISPLAY_GROUP_BYTES) {
-        return rv32_display_new(0, 0);
+        return Rv32DisplayNew(0, 0);
     }
 
-    return rv32_display_new(base + group * RV32_DISPLAY_GROUP_BYTES,
-                            digit_count);
+    return Rv32DisplayNew(base + group * RV32_DISPLAY_GROUP_BYTES, digit_count);
 }
 
-bool rv32_display_valid(rv32_display_t display) {
+bool Rv32DisplayValid(Rv32Display display) {
     return display.base != 0 && display.digit_count > 0;
 }
 
-void rv32_display_write(rv32_display_t display, uint32_t value) {
-    if (rv32_display_valid(display)) {
+void Rv32DisplayWrite(Rv32Display display, uint32_t value) {
+    if (Rv32DisplayValid(display)) {
         uint32_t mask = UINT32_MAX >> (32 - 4 * display.digit_count);
 
-        *display_reg(display) = value & mask;
+        *DisplayReg(display) = value & mask;
     }
 }
 
-uint32_t rv32_display_read(rv32_display_t display) {
-    return rv32_display_valid(display) ? *display_reg(display) : 0;
+uint32_t Rv32DisplayRead(Rv32Display display) {
+    return Rv32DisplayValid(display) ? *DisplayReg(display) : 0;
 }
 
-bool rv32_display_write_digit(rv32_display_t display, size_t digit,
-                              uint8_t value) {
-    if (!rv32_display_valid(display) || digit >= display.digit_count ||
+bool Rv32DisplayWriteDigit(Rv32Display display, size_t digit, uint8_t value) {
+    if (!Rv32DisplayValid(display) || digit >= display.digit_count ||
         value > 15) {
         return false;
     }
 
     size_t shift = 4 * digit;
-    uint32_t word = rv32_display_read(display);
+    uint32_t word = Rv32DisplayRead(display);
     uint32_t mask = UINT32_C(15) << shift;
 
-    rv32_display_write(display, (word & ~mask) | ((uint32_t)value << shift));
+    Rv32DisplayWrite(display, (word & ~mask) | ((uint32_t)value << shift));
 
     return true;
 }
 
-bool rv32_display_read_digit(rv32_display_t display, size_t digit,
-                             uint8_t* value) {
-    if (!rv32_display_valid(display) || digit >= display.digit_count ||
+bool Rv32DisplayReadDigit(Rv32Display display, size_t digit, uint8_t* value) {
+    if (!Rv32DisplayValid(display) || digit >= display.digit_count ||
         value == NULL) {
         return false;
     }
 
-    *value = (uint8_t)((rv32_display_read(display) >> (4 * digit)) & 15);
+    *value = (uint8_t)((Rv32DisplayRead(display) >> (4 * digit)) & 15);
 
     return true;
 }
 
-rv32_display_t rv32_display_platform_new(void) {
-    return rv32_display_new(RV32_DISPLAY_DEFAULT_BASE,
-                            RV32_DISPLAY_DEFAULT_DIGIT_COUNT);
+Rv32Display Rv32DisplayPlatformNew(void) {
+    return Rv32DisplayNew(RV32_DISPLAY_DEFAULT_BASE,
+                          RV32_DISPLAY_DEFAULT_DIGIT_COUNT);
 }

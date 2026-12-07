@@ -4,15 +4,15 @@
 #include "rv32_keyboard.h"
 
 int main(void) {
-    rv32_keyboard_t device = rv32_keyboard_new(0);
+    Rv32Keyboard device = Rv32KeyboardNew(0);
 
-    if (!rv32_keyboard_valid(device)) {
+    if (!Rv32KeyboardValid(device)) {
         return 1;
     }
 
     uint8_t code = 0;
 
-    (void)rv32_keyboard_try_read(device, &code);
+    (void)Rv32KeyboardTryRead(device, &code);
     puts("KEYBOARD example: PASS");
 
     return 0;

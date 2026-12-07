@@ -6,36 +6,36 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with rv32_keyboard_new; fields are driver implementation state. */
+/* Construct with Rv32KeyboardNew; fields are driver implementation state. */
 typedef struct {
     uintptr_t base;
-} rv32_keyboard_t;
+} Rv32Keyboard;
 
 /* Instance is a zero-based platform instance, never an MMIO address.
  * Construction performs no MMIO and does not reset or enable hardware. */
-rv32_keyboard_t rv32_keyboard_new(size_t instance);
-bool rv32_keyboard_valid(rv32_keyboard_t device);
-size_t rv32_keyboard_instance_count(void);
+Rv32Keyboard Rv32KeyboardNew(size_t instance);
+bool Rv32KeyboardValid(Rv32Keyboard device);
+size_t Rv32KeyboardInstanceCount(void);
 
 /* Pop one set-2 scan-code byte; None means no queued byte. */
-bool rv32_keyboard_try_read(rv32_keyboard_t device, uint8_t* value);
+bool Rv32KeyboardTryRead(Rv32Keyboard device, uint8_t* value);
 
 /* Send a keyboard command only when the transmitter is ready. */
-bool rv32_keyboard_try_command(rv32_keyboard_t device, uint8_t value);
+bool Rv32KeyboardTryCommand(Rv32Keyboard device, uint8_t value);
 
 /* Queued scan-code bytes. */
-uint8_t rv32_keyboard_queue_level(rv32_keyboard_t device);
+uint8_t Rv32KeyboardQueueLevel(Rv32Keyboard device);
 
 /* Whether a scan-code byte is available. */
-bool rv32_keyboard_ready(rv32_keyboard_t device);
+bool Rv32KeyboardReady(Rv32Keyboard device);
 
 /* Enable scan-code receive interrupts. */
-void rv32_keyboard_receive_interrupt(rv32_keyboard_t device, bool enabled);
+void Rv32KeyboardReceiveInterrupt(Rv32Keyboard device, bool enabled);
 
 /* Enable framing and overflow interrupts. */
-void rv32_keyboard_error_interrupt(rv32_keyboard_t device, bool enabled);
+void Rv32KeyboardErrorInterrupt(Rv32Keyboard device, bool enabled);
 
 /* Clear only receive overflow, receive error and dropped command. */
-void rv32_keyboard_clear_errors(rv32_keyboard_t device);
+void Rv32KeyboardClearErrors(Rv32Keyboard device);
 
 #endif

@@ -3,11 +3,11 @@
 
 #include "rv32_drivers.h"
 
-static bool wait_pin(rv32_gpio_t gpio, size_t pin, bool expected) {
+static bool wait_pin(Rv32Gpio gpio, size_t pin, bool expected) {
     for (size_t attempt = 0; attempt < 2048; ++attempt) {
         bool level = false;
 
-        if (!rv32_gpio_pin_read(gpio, pin, &level)) {
+        if (!Rv32GpioPinRead(gpio, pin, &level)) {
             return false;
         }
 
@@ -20,17 +20,17 @@ static bool wait_pin(rv32_gpio_t gpio, size_t pin, bool expected) {
 }
 
 int main(void) {
-    rv32_gpio_t gpio = rv32_gpio_platform_new(RV32_GPIO_DEFAULT_INSTANCE);
+    Rv32Gpio gpio = Rv32GpioPlatformNew(kRv32GpioDefaultInstance);
 
-    if (!rv32_gpio_valid(gpio)) {
+    if (!Rv32GpioValid(gpio)) {
         return 1;
     }
 
-    if (!rv32_gpio_pin_direction(gpio, 0, RV32_GPIO_OUTPUT_PIN)) {
+    if (!Rv32GpioPinDirection(gpio, 0, kRv32GpioOutputPin)) {
         return 2;
     }
 
-    if (!rv32_gpio_pin_write(gpio, 0, true)) {
+    if (!Rv32GpioPinWrite(gpio, 0, true)) {
         return 3;
     }
 
@@ -38,7 +38,7 @@ int main(void) {
         return 4;
     }
 
-    if (!rv32_gpio_pin_toggle(gpio, 0)) {
+    if (!Rv32GpioPinToggle(gpio, 0)) {
         return 5;
     }
 
@@ -46,7 +46,7 @@ int main(void) {
         return 6;
     }
 
-    (void)rv32_gpio_pin_direction(gpio, 0, RV32_GPIO_INPUT);
+    (void)Rv32GpioPinDirection(gpio, 0, kRv32GpioInput);
 
     puts("GPIO example: PASS");
 

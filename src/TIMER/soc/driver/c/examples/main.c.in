@@ -4,27 +4,27 @@
 #include "rv32_drivers.h"
 
 int main(void) {
-    rv32_timer_t timer = rv32_timer_platform_new();
+    Rv32Timer timer = Rv32TimerPlatformNew();
 
-    if (!rv32_timer_valid(timer)) {
+    if (!Rv32TimerValid(timer)) {
         return 1;
     }
 
-    rv32_timer_stop(timer);
-    rv32_timer_one_shot(timer, true);
-    rv32_timer_set_top(timer, 100);
+    Rv32TimerStop(timer);
+    Rv32TimerOneShot(timer, true);
+    Rv32TimerSetTop(timer, 100);
 
-    if (!rv32_timer_set_divider(timer, 1)) {
+    if (!Rv32TimerSetDivider(timer, 1)) {
         return 2;
     }
 
-    rv32_timer_load(timer, 0);
-    (void)rv32_timer_overflow_read_clear(timer);
-    rv32_timer_start(timer);
+    Rv32TimerLoad(timer, 0);
+    (void)Rv32TimerOverflowReadClear(timer);
+    Rv32TimerStart(timer);
 
     for (size_t attempt = 0; attempt < 4096; ++attempt) {
-        if (rv32_timer_overflow_read_clear(timer)) {
-            rv32_timer_stop(timer);
+        if (Rv32TimerOverflowReadClear(timer)) {
+            Rv32TimerStop(timer);
 
             puts("TIMER example: PASS");
 
@@ -32,7 +32,7 @@ int main(void) {
         }
     }
 
-    rv32_timer_stop(timer);
+    Rv32TimerStop(timer);
 
     return 3;
 }

@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Video {
-    inner: sys::rv32_video_t,
+    inner: sys::Rv32Video,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Video {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_video_new(index) };
+        let inner = unsafe { sys::Rv32VideoNew(index) };
 
-        if !unsafe { sys::rv32_video_valid(inner) } {
+        if !unsafe { sys::Rv32VideoValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Video {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_video_instance_count() }
+        unsafe { sys::Rv32VideoInstanceCount() }
     }
 
     /// Enable the framebuffer display; mode timing comes from the hardware profile.
@@ -99,7 +99,7 @@ impl Video {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_video_enable(self.inner, enabled) };
+        unsafe { sys::Rv32VideoEnable(self.inner, enabled) };
     }
 
     /// Current synchronized vertical-sync level.
@@ -113,7 +113,7 @@ impl Video {
     /// # }
     /// ```
     pub fn vertical_sync(&mut self) -> bool {
-        unsafe { sys::rv32_video_vertical_sync(self.inner) }
+        unsafe { sys::Rv32VideoVerticalSync(self.inner) }
     }
 
     /// Current synchronized vertical-blank interval.
@@ -127,7 +127,7 @@ impl Video {
     /// # }
     /// ```
     pub fn vertical_blank(&mut self) -> bool {
-        unsafe { sys::rv32_video_vertical_blank(self.inner) }
+        unsafe { sys::Rv32VideoVerticalBlank(self.inner) }
     }
 
     /// Frame counter increments at the start of vertical blanking.
@@ -141,7 +141,7 @@ impl Video {
     /// # }
     /// ```
     pub fn frame_count(&mut self) -> u32 {
-        unsafe { sys::rv32_video_frame_count(self.inner) }
+        unsafe { sys::Rv32VideoFrameCount(self.inner) }
     }
 
     /// Immutable framebuffer width.
@@ -155,7 +155,7 @@ impl Video {
     /// # }
     /// ```
     pub fn width(&mut self) -> u16 {
-        unsafe { sys::rv32_video_width(self.inner) }
+        unsafe { sys::Rv32VideoWidth(self.inner) }
     }
 
     /// Immutable framebuffer height.
@@ -169,7 +169,7 @@ impl Video {
     /// # }
     /// ```
     pub fn height(&mut self) -> u16 {
-        unsafe { sys::rv32_video_height(self.inner) }
+        unsafe { sys::Rv32VideoHeight(self.inner) }
     }
 
     /// Framebuffer storage bits per pixel.
@@ -183,7 +183,7 @@ impl Video {
     /// # }
     /// ```
     pub fn pixel_bits(&mut self) -> u8 {
-        unsafe { sys::rv32_video_pixel_bits(self.inner) }
+        unsafe { sys::Rv32VideoPixelBits(self.inner) }
     }
 
     /// Stored bits per color channel.
@@ -197,7 +197,7 @@ impl Video {
     /// # }
     /// ```
     pub fn channel_bits(&mut self) -> u8 {
-        unsafe { sys::rv32_video_channel_bits(self.inner) }
+        unsafe { sys::Rv32VideoChannelBits(self.inner) }
     }
 
     /// Whether this hardware provides an indexed palette.
@@ -211,7 +211,7 @@ impl Video {
     /// # }
     /// ```
     pub fn indexed(&mut self) -> bool {
-        unsafe { sys::rv32_video_indexed(self.inner) }
+        unsafe { sys::Rv32VideoIndexed(self.inner) }
     }
 
     /// Frame capacity checked against both immutable geometry and the platform window.
@@ -225,7 +225,7 @@ impl Video {
     /// # }
     /// ```
     pub fn word_count(&mut self) -> usize {
-        unsafe { sys::rv32_video_word_count(self.inner) }
+        unsafe { sys::Rv32VideoWordCount(self.inner) }
     }
 
     /// Validate one framebuffer position once and borrow its display.
@@ -293,7 +293,7 @@ impl<'a> FramebufferWord<'a> {
     /// # }
     /// ```
     pub fn write(&mut self, pixels: u32) {
-        unsafe { sys::rv32_video_write_word(self.device.inner, self.index, pixels) };
+        unsafe { sys::Rv32VideoWriteWord(self.device.inner, self.index, pixels) };
     }
 }
 
@@ -328,7 +328,7 @@ impl<'a> Palette<'a> {
     /// # }
     /// ```
     pub fn set(&mut self, index: u8, red: u8, green: u8, blue: u8) {
-        unsafe { sys::rv32_video_palette_write(self.device.inner, index, red, green, blue) };
+        unsafe { sys::Rv32VideoPaletteWrite(self.device.inner, index, red, green, blue) };
     }
 }
 
@@ -359,11 +359,11 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_video_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32VideoNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.framebuffer_offset = 131072;
         inner.window_bytes = 262144;
-        assert!(unsafe { sys::rv32_video_valid(inner) });
+        assert!(unsafe { sys::Rv32VideoValid(inner) });
         let mut device = Video {
             inner,
             _single_thread: PhantomData,

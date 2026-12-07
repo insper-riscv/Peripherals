@@ -4,15 +4,15 @@
 #include "rv32_drivers.h"
 
 int main(void) {
-    rv32_flash_t flash = rv32_flash_platform_new();
+    Rv32Flash flash = Rv32FlashPlatformNew();
 
-    if (!rv32_flash_valid(flash)) {
+    if (!Rv32FlashValid(flash)) {
         return 1;
     }
 
     /* Read-only demonstration: no write-enable, erase or program command. */
-    bool busy = rv32_flash_busy(flash);
-    bool refused = rv32_flash_refused(flash);
+    bool busy = Rv32FlashBusy(flash);
+    bool refused = Rv32FlashRefused(flash);
 
     printf("FLASH status: busy=%u, refused=%u\n", (unsigned)busy,
            (unsigned)refused);

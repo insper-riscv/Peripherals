@@ -4,13 +4,13 @@
 #include "rv32_hdmi.h"
 
 int main(void) {
-    rv32_hdmi_t device = rv32_hdmi_new(0);
+    Rv32Hdmi device = Rv32HdmiNew(0);
 
-    if (!rv32_hdmi_valid(device)) {
+    if (!Rv32HdmiValid(device)) {
         return 1;
     }
 
-    (void)rv32_hdmi_frame_count(device);
+    (void)Rv32HdmiFrameCount(device);
     puts("HDMI example: PASS");
 
     return 0;

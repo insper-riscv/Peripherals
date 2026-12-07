@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-i2c-sys
 
 ## 2. Construction
 
-Construct with `rv32_i2c_new(instance)` or `I2c::instance(instance)`; `I2c::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32I2cNew(instance)` or `I2c::instance(instance)`; `I2c::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. Platform Integration
 
@@ -26,26 +26,26 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_i2c_enable` | Enable the I2C controller. |
-| `rv32_i2c_done_interrupt` | Enable command completion interrupts. |
-| `rv32_i2c_error_interrupt` | Enable NACK/arbitration/rejection interrupts. |
-| `rv32_i2c_abort` | Abort and release the bus; preserve interrupt enables. |
-| `rv32_i2c_busy` | Whether a command is executing. |
-| `rv32_i2c_bus_active` | Whether a transaction remains open. |
-| `rv32_i2c_done` | Whether the last command completed. |
-| `rv32_i2c_nack` | Whether the slave failed to acknowledge. |
-| `rv32_i2c_arbitration_lost` | Whether arbitration was lost. |
-| `rv32_i2c_rejected` | Whether hardware rejected a command. |
-| `rv32_i2c_clear_events` | Clear only sticky completion/error flags (W1C). |
-| `rv32_i2c_set_divider` | Configure a validated I2C clock divider. |
-| `rv32_i2c_command` | Submit one valid bus action without waiting. |
-| `rv32_i2c_start_write` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `rv32_i2c_write_byte` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `rv32_i2c_write_stop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `rv32_i2c_read_ack` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `rv32_i2c_read_stop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `rv32_i2c_stop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `rv32_i2c_received_byte` | Read the byte from the last completed read command. |
+| `Rv32I2cEnable` | Enable the I2C controller. |
+| `Rv32I2cDoneInterrupt` | Enable command completion interrupts. |
+| `Rv32I2cErrorInterrupt` | Enable NACK/arbitration/rejection interrupts. |
+| `Rv32I2cAbort` | Abort and release the bus; preserve interrupt enables. |
+| `Rv32I2cBusy` | Whether a command is executing. |
+| `Rv32I2cBusActive` | Whether a transaction remains open. |
+| `Rv32I2cDone` | Whether the last command completed. |
+| `Rv32I2cNack` | Whether the slave failed to acknowledge. |
+| `Rv32I2cArbitrationLost` | Whether arbitration was lost. |
+| `Rv32I2cRejected` | Whether hardware rejected a command. |
+| `Rv32I2cClearEvents` | Clear only sticky completion/error flags (W1C). |
+| `Rv32I2cSetDivider` | Configure a validated I2C clock divider. |
+| `Rv32I2cCommand` | Submit one valid bus action without waiting. |
+| `Rv32I2cStartWrite` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
+| `Rv32I2cWriteByte` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
+| `Rv32I2cWriteStop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
+| `Rv32I2cReadAck` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
+| `Rv32I2cReadStop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
+| `Rv32I2cStop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
+| `Rv32I2cReceivedByte` | Read the byte from the last completed read command. |
 
 ---
 

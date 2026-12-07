@@ -8,7 +8,7 @@ O crate Rust seguro `insper-riscv-usb` encapsula a ponte HPI em C. `Usb::new()` 
 
 ## 2. API C
 
-A fábrica de instâncias em C é `rv32_usb_instance_new(index)`. `rv32_usb_profile_new()` inicializa todos os campos sem supor um BIOS de chip específico. O crate seguro não usa valores padrão de registradores do BIOS não verificados e não implementa a enumeração de host USB.
+A fábrica de instâncias em C é `Rv32UsbInstanceNew(index)`. `Rv32UsbProfileNew()` inicializa todos os campos sem supor um BIOS de chip específico. O crate seguro não usa valores padrão de registradores do BIOS não verificados e não implementa a enumeração de host USB.
 
 ## 3. Exemplos
 

@@ -4,13 +4,13 @@
 #include "rv32_mipi.h"
 
 int main(void) {
-    rv32_mipi_t device = rv32_mipi_new(0);
+    Rv32Mipi device = Rv32MipiNew(0);
 
-    if (!rv32_mipi_valid(device)) {
+    if (!Rv32MipiValid(device)) {
         return 1;
     }
 
-    (void)rv32_mipi_frame_count(device);
+    (void)Rv32MipiFrameCount(device);
     puts("MIPI example: PASS");
 
     return 0;

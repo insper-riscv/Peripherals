@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-tv-sys`
 
 ## 2. Construction
 
-Construct with `rv32_tv_new(instance)` or `Tv::instance(instance)`; `Tv::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32TvNew(instance)` or `Tv::instance(instance)`; `Tv::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK Integration
 
@@ -26,20 +26,20 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_tv_enable` | Release the external receiver reset and enable its clock domain. |
-| `rv32_tv_frame_interrupt` | Enable frame-ready interrupts. |
-| `rv32_tv_error_interrupt` | Enable receiver-error interrupts. |
-| `rv32_tv_busy` | Whether a capture is in progress. |
-| `rv32_tv_ready` | Whether a completed frame is available. |
-| `rv32_tv_has_error` | Whether a capture error is pending. |
-| `rv32_tv_clear_events` | Acknowledge frame-ready and error flags with W1C writes. |
-| `rv32_tv_frame_count` | Number of completed frames. |
-| `rv32_tv_width` | Frame width (TV pixels or MIPI bytes per line). |
-| `rv32_tv_height` | Frame height in lines. |
-| `rv32_tv_start` | Request one capture; disabled/busy receiver state can block it. |
-| `rv32_tv_word_count` | Read the immutable frame-memory capacity in 32-bit words. |
-| `rv32_tv_read_words` | Read a bounded frame range while capture is idle; no invented settle delay. |
-| `rv32_tv_set_decimation` | Set nonzero X/Y decimation factors while idle. |
+| `Rv32TvEnable` | Release the external receiver reset and enable its clock domain. |
+| `Rv32TvFrameInterrupt` | Enable frame-ready interrupts. |
+| `Rv32TvErrorInterrupt` | Enable receiver-error interrupts. |
+| `Rv32TvBusy` | Whether a capture is in progress. |
+| `Rv32TvReady` | Whether a completed frame is available. |
+| `Rv32TvHasError` | Whether a capture error is pending. |
+| `Rv32TvClearEvents` | Acknowledge frame-ready and error flags with W1C writes. |
+| `Rv32TvFrameCount` | Number of completed frames. |
+| `Rv32TvWidth` | Frame width (TV pixels or MIPI bytes per line). |
+| `Rv32TvHeight` | Frame height in lines. |
+| `Rv32TvStart` | Request one capture; disabled/busy receiver state can block it. |
+| `Rv32TvWordCount` | Read the immutable frame-memory capacity in 32-bit words. |
+| `Rv32TvReadWords` | Read a bounded frame range while capture is idle; no invented settle delay. |
+| `Rv32TvSetDecimation` | Set nonzero X/Y decimation factors while idle. |
 
 ## 7. Scope
 

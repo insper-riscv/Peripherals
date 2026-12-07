@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Hdmi {
-    inner: sys::rv32_hdmi_t,
+    inner: sys::Rv32Hdmi,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_hdmi_new(index) };
+        let inner = unsafe { sys::Rv32HdmiNew(index) };
 
-        if !unsafe { sys::rv32_hdmi_valid(inner) } {
+        if !unsafe { sys::Rv32HdmiValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_hdmi_instance_count() }
+        unsafe { sys::Rv32HdmiInstanceCount() }
     }
 
     /// Enable the framebuffer display; mode timing comes from the hardware profile.
@@ -99,7 +99,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_hdmi_enable(self.inner, enabled) };
+        unsafe { sys::Rv32HdmiEnable(self.inner, enabled) };
     }
 
     /// Current synchronized vertical-sync level.
@@ -113,7 +113,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn vertical_sync(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_vertical_sync(self.inner) }
+        unsafe { sys::Rv32HdmiVerticalSync(self.inner) }
     }
 
     /// Current synchronized vertical-blank interval.
@@ -127,7 +127,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn vertical_blank(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_vertical_blank(self.inner) }
+        unsafe { sys::Rv32HdmiVerticalBlank(self.inner) }
     }
 
     /// Frame counter increments at the start of vertical blanking.
@@ -141,7 +141,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn frame_count(&mut self) -> u32 {
-        unsafe { sys::rv32_hdmi_frame_count(self.inner) }
+        unsafe { sys::Rv32HdmiFrameCount(self.inner) }
     }
 
     /// Immutable framebuffer width.
@@ -155,7 +155,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn width(&mut self) -> u16 {
-        unsafe { sys::rv32_hdmi_width(self.inner) }
+        unsafe { sys::Rv32HdmiWidth(self.inner) }
     }
 
     /// Immutable framebuffer height.
@@ -169,7 +169,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn height(&mut self) -> u16 {
-        unsafe { sys::rv32_hdmi_height(self.inner) }
+        unsafe { sys::Rv32HdmiHeight(self.inner) }
     }
 
     /// Framebuffer storage bits per pixel.
@@ -183,7 +183,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn pixel_bits(&mut self) -> u8 {
-        unsafe { sys::rv32_hdmi_pixel_bits(self.inner) }
+        unsafe { sys::Rv32HdmiPixelBits(self.inner) }
     }
 
     /// Stored bits per color channel.
@@ -197,7 +197,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn channel_bits(&mut self) -> u8 {
-        unsafe { sys::rv32_hdmi_channel_bits(self.inner) }
+        unsafe { sys::Rv32HdmiChannelBits(self.inner) }
     }
 
     /// Whether this hardware provides an indexed palette.
@@ -211,7 +211,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn indexed(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_indexed(self.inner) }
+        unsafe { sys::Rv32HdmiIndexed(self.inner) }
     }
 
     /// Frame capacity checked against both immutable geometry and the platform window.
@@ -225,7 +225,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn word_count(&mut self) -> usize {
-        unsafe { sys::rv32_hdmi_word_count(self.inner) }
+        unsafe { sys::Rv32HdmiWordCount(self.inner) }
     }
 
     /// Validate one framebuffer position once and borrow its display.
@@ -269,7 +269,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn mode(&mut self) -> u32 {
-        unsafe { sys::rv32_hdmi_mode(self.inner) }
+        unsafe { sys::Rv32HdmiMode(self.inner) }
     }
 
     /// Read the declared mode clock; this is not a measured FPGA clock.
@@ -283,7 +283,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn pixel_clock_khz(&mut self) -> u32 {
-        unsafe { sys::rv32_hdmi_pixel_clock_khz(self.inner) }
+        unsafe { sys::Rv32HdmiPixelClockKhz(self.inner) }
     }
 
     /// External transmitter interrupt, or HPD for direct TMDS.
@@ -297,7 +297,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn transmitter_interrupt(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_transmitter_interrupt(self.inner) }
+        unsafe { sys::Rv32HdmiTransmitterInterrupt(self.inner) }
     }
 
     /// Whether the transmitter initialization sequencer is active.
@@ -311,7 +311,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn initializing(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_initializing(self.inner) }
+        unsafe { sys::Rv32HdmiInitializing(self.inner) }
     }
 
     /// Whether the initialization table completed.
@@ -325,7 +325,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn initialized(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_initialized(self.inner) }
+        unsafe { sys::Rv32HdmiInitialized(self.inner) }
     }
 
     /// Whether a transmitter table write was not acknowledged.
@@ -339,7 +339,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn initialization_nack(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_initialization_nack(self.inner) }
+        unsafe { sys::Rv32HdmiInitializationNack(self.inner) }
     }
 
     /// Whether this hardware includes a transmitter initialization sequencer.
@@ -353,7 +353,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn has_initialization(&mut self) -> bool {
-        unsafe { sys::rv32_hdmi_has_initialization(self.inner) }
+        unsafe { sys::Rv32HdmiHasInitialization(self.inner) }
     }
 
     /// Enable end-of-frame interrupts.
@@ -367,7 +367,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_hdmi_frame_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32HdmiFrameInterrupt(self.inner, enabled) };
     }
 
     /// Enable external interrupt or hot-plug edge interrupts.
@@ -381,7 +381,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn transmitter_irq_enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_hdmi_transmitter_irq_enable(self.inner, enabled) };
+        unsafe { sys::Rv32HdmiTransmitterIrqEnable(self.inner, enabled) };
     }
 
     /// Clear only frame and transmitter edge interrupt events.
@@ -395,7 +395,7 @@ impl Hdmi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_hdmi_clear_events(self.inner) };
+        unsafe { sys::Rv32HdmiClearEvents(self.inner) };
     }
 
     /// Restart the platform-provided table; direct TMDS has no external transmitter to initialize.
@@ -413,7 +413,7 @@ impl Hdmi {
             return Err(Error::Unsupported);
         }
 
-        if unsafe { sys::rv32_hdmi_restart_initialization(self.inner) } {
+        if unsafe { sys::Rv32HdmiRestartInitialization(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -455,7 +455,7 @@ impl<'a> FramebufferWord<'a> {
     /// # }
     /// ```
     pub fn write(&mut self, pixels: u32) {
-        unsafe { sys::rv32_hdmi_write_word(self.device.inner, self.index, pixels) };
+        unsafe { sys::Rv32HdmiWriteWord(self.device.inner, self.index, pixels) };
     }
 }
 
@@ -490,7 +490,7 @@ impl<'a> Palette<'a> {
     /// # }
     /// ```
     pub fn set(&mut self, index: u8, red: u8, green: u8, blue: u8) {
-        unsafe { sys::rv32_hdmi_palette_write(self.device.inner, index, red, green, blue) };
+        unsafe { sys::Rv32HdmiPaletteWrite(self.device.inner, index, red, green, blue) };
     }
 }
 
@@ -521,11 +521,11 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_hdmi_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32HdmiNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.framebuffer_offset = 131072;
         inner.window_bytes = 262144;
-        assert!(unsafe { sys::rv32_hdmi_valid(inner) });
+        assert!(unsafe { sys::Rv32HdmiValid(inner) });
         let mut device = Hdmi {
             inner,
             _single_thread: PhantomData,

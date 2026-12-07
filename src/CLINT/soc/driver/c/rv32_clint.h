@@ -8,18 +8,18 @@
 
 typedef struct {
     uintptr_t base;
-} rv32_clint_t;
+} Rv32Clint;
 
-rv32_clint_t rv32_clint_new(uintptr_t base);
-bool rv32_clint_valid(rv32_clint_t clint);
+Rv32Clint Rv32ClintNew(uintptr_t base);
+bool Rv32ClintValid(Rv32Clint clint);
 /* Coherent RV32 high/low/high read of the live 64-bit counter. */
-uint64_t rv32_clint_time(rv32_clint_t clint);
+uint64_t Rv32ClintTime(Rv32Clint clint);
 /* Safe RV32 low=all-ones/high/low update, without spurious deadlines. */
-void rv32_clint_set_deadline(rv32_clint_t clint, uint64_t deadline);
-void rv32_clint_software_irq(rv32_clint_t clint, bool pending);
-bool rv32_clint_software_irq_pending(rv32_clint_t clint);
+void Rv32ClintSetDeadline(Rv32Clint clint, uint64_t deadline);
+void Rv32ClintSoftwareIrq(Rv32Clint clint, bool pending);
+bool Rv32ClintSoftwareIrqPending(Rv32Clint clint);
 
 /* Generated platform constructor: no application addresses or widths. */
-rv32_clint_t rv32_clint_platform_new(void);
+Rv32Clint Rv32ClintPlatformNew(void);
 
 #endif

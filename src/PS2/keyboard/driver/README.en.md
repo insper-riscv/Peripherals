@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-keyboar
 
 ## 2. Construction
 
-Construct with `rv32_keyboard_new(instance)` or `Keyboard::instance(instance)`; `Keyboard::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32KeyboardNew(instance)` or `Keyboard::instance(instance)`; `Keyboard::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. Platform Integration
 
@@ -26,13 +26,13 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_keyboard_try_read` | Pop one set-2 scan-code byte; None means no queued byte. |
-| `rv32_keyboard_try_command` | Send a keyboard command only when the transmitter is ready. |
-| `rv32_keyboard_queue_level` | Queued scan-code bytes. |
-| `rv32_keyboard_ready` | Whether a scan-code byte is available. |
-| `rv32_keyboard_receive_interrupt` | Enable scan-code receive interrupts. |
-| `rv32_keyboard_error_interrupt` | Enable framing and overflow interrupts. |
-| `rv32_keyboard_clear_errors` | Clear only receive overflow, receive error and dropped command. |
+| `Rv32KeyboardTryRead` | Pop one set-2 scan-code byte; None means no queued byte. |
+| `Rv32KeyboardTryCommand` | Send a keyboard command only when the transmitter is ready. |
+| `Rv32KeyboardQueueLevel` | Queued scan-code bytes. |
+| `Rv32KeyboardReady` | Whether a scan-code byte is available. |
+| `Rv32KeyboardReceiveInterrupt` | Enable scan-code receive interrupts. |
+| `Rv32KeyboardErrorInterrupt` | Enable framing and overflow interrupts. |
+| `Rv32KeyboardClearErrors` | Clear only receive overflow, receive error and dropped command. |
 
 ---
 

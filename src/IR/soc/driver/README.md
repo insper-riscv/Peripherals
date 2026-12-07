@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-
 
 ## 2. Construção
 
-Construa com `rv32_ir_new(instance)` ou `Ir::instance(instance)`; `Ir::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32IrNew(instance)` ou `Ir::instance(instance)`; `Ir::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com a Plataforma
 
@@ -26,17 +26,17 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_ir_enable` | Habilita a recepção sem descartar os quadros pendentes. |
-| `rv32_ir_frame_interrupt` | Habilita as interrupções de quadro disponível. |
-| `rv32_ir_error_interrupt` | Habilita as interrupções de quadro malformado e de overflow. |
-| `rv32_ir_extended_addresses` | Aceita endereços NEC estendidos de 16 bits. |
-| `rv32_ir_raw_interrupt` | Habilita as interrupções de medição de temporização bruta. |
-| `rv32_ir_flush` | Descarta os quadros enfileirados sem alterar as habilitações. |
-| `rv32_ir_ready` | Indica se há um quadro NEC completo na fila. |
-| `rv32_ir_clear_events` | Limpa os flags de erro de quadro, de overflow e de nova medição bruta (W1C). |
-| `rv32_ir_try_read` | Retira um quadro NEC empacotado; None indica que a FIFO está vazia. |
-| `rv32_ir_raw_mark_cycles` | Duração da marca infravermelha mais recente. |
-| `rv32_ir_raw_space_cycles` | Duração do espaço infravermelho mais recente. |
+| `Rv32IrEnable` | Habilita a recepção sem descartar os quadros pendentes. |
+| `Rv32IrFrameInterrupt` | Habilita as interrupções de quadro disponível. |
+| `Rv32IrErrorInterrupt` | Habilita as interrupções de quadro malformado e de overflow. |
+| `Rv32IrExtendedAddresses` | Aceita endereços NEC estendidos de 16 bits. |
+| `Rv32IrRawInterrupt` | Habilita as interrupções de medição de temporização bruta. |
+| `Rv32IrFlush` | Descarta os quadros enfileirados sem alterar as habilitações. |
+| `Rv32IrReady` | Indica se há um quadro NEC completo na fila. |
+| `Rv32IrClearEvents` | Limpa os flags de erro de quadro, de overflow e de nova medição bruta (W1C). |
+| `Rv32IrTryRead` | Retira um quadro NEC empacotado; None indica que a FIFO está vazia. |
+| `Rv32IrRawMarkCycles` | Duração da marca infravermelha mais recente. |
+| `Rv32IrRawSpaceCycles` | Duração do espaço infravermelho mais recente. |
 
 ---
 

@@ -6,13 +6,13 @@
  * escreveu o driver sobre o BIOS do EZ-OTG (comandos LCP e flag do mailbox).
  * Cada um DEVE ser conferido no datasheet antes de ser tratado como correto;
  * qualquer codigo do chip que dependa deles esta marcado [C2] no header.
- * Quem tiver o datasheet pode montar o proprio rv32_usb_profile_t e ignorar
- * este arquivo (basta nao chamar rv32_usb_profile_unverified).
+ * Quem tiver o datasheet pode montar o proprio Rv32UsbProfile e ignorar
+ * este arquivo (basta nao chamar Rv32UsbProfileUnverified).
  */
 #include "rv32_usb.h"
 
-rv32_usb_profile_t rv32_usb_profile_unverified(void) {
-    rv32_usb_profile_t profile = {
+Rv32UsbProfile Rv32UsbProfileUnverified(void) {
+    Rv32UsbProfile profile = {
         /* NAO CONFIRMADO: bit do HPI_STATUS "mailbox com mensagem para o host".
          */
         .mailbox_in_flag = 0x0001,

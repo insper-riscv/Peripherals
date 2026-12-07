@@ -6,75 +6,75 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with rv32_i2c_new; fields are driver implementation state. */
+/* Construct with Rv32I2cNew; fields are driver implementation state. */
 typedef struct {
     uintptr_t base;
-} rv32_i2c_t;
+} Rv32I2c;
 
 /* Instance is a zero-based platform instance, never an MMIO address.
  * Construction performs no MMIO and does not reset or enable hardware. */
-rv32_i2c_t rv32_i2c_new(size_t instance);
-bool rv32_i2c_valid(rv32_i2c_t device);
-size_t rv32_i2c_instance_count(void);
+Rv32I2c Rv32I2cNew(size_t instance);
+bool Rv32I2cValid(Rv32I2c device);
+size_t Rv32I2cInstanceCount(void);
 
 /* Enable the I2C controller. */
-void rv32_i2c_enable(rv32_i2c_t device, bool enabled);
+void Rv32I2cEnable(Rv32I2c device, bool enabled);
 
 /* Enable command completion interrupts. */
-void rv32_i2c_done_interrupt(rv32_i2c_t device, bool enabled);
+void Rv32I2cDoneInterrupt(Rv32I2c device, bool enabled);
 
 /* Enable NACK/arbitration/rejection interrupts. */
-void rv32_i2c_error_interrupt(rv32_i2c_t device, bool enabled);
+void Rv32I2cErrorInterrupt(Rv32I2c device, bool enabled);
 
 /* Abort and release the bus; preserve interrupt enables. */
-void rv32_i2c_abort(rv32_i2c_t device);
+void Rv32I2cAbort(Rv32I2c device);
 
 /* Whether a command is executing. */
-bool rv32_i2c_busy(rv32_i2c_t device);
+bool Rv32I2cBusy(Rv32I2c device);
 
 /* Whether a transaction remains open. */
-bool rv32_i2c_bus_active(rv32_i2c_t device);
+bool Rv32I2cBusActive(Rv32I2c device);
 
 /* Whether the last command completed. */
-bool rv32_i2c_done(rv32_i2c_t device);
+bool Rv32I2cDone(Rv32I2c device);
 
 /* Whether the slave failed to acknowledge. */
-bool rv32_i2c_nack(rv32_i2c_t device);
+bool Rv32I2cNack(Rv32I2c device);
 
 /* Whether arbitration was lost. */
-bool rv32_i2c_arbitration_lost(rv32_i2c_t device);
+bool Rv32I2cArbitrationLost(Rv32I2c device);
 
 /* Whether hardware rejected a command. */
-bool rv32_i2c_rejected(rv32_i2c_t device);
+bool Rv32I2cRejected(Rv32I2c device);
 
 /* Clear only sticky completion/error flags (W1C). */
-void rv32_i2c_clear_events(rv32_i2c_t device);
+void Rv32I2cClearEvents(Rv32I2c device);
 
 /* Configure a validated I2C clock divider. */
-bool rv32_i2c_set_divider(rv32_i2c_t device, uint16_t divider);
+bool Rv32I2cSetDivider(Rv32I2c device, uint16_t divider);
 
 /* Submit one valid bus action without waiting. */
-bool rv32_i2c_command(rv32_i2c_t device, uint8_t actions, uint8_t value);
+bool Rv32I2cCommand(Rv32I2c device, uint8_t actions, uint8_t value);
 
 /* Queue this I2C bus action; disabled/busy/closed-bus state can block it. */
-bool rv32_i2c_start_write(rv32_i2c_t device, uint8_t value);
+bool Rv32I2cStartWrite(Rv32I2c device, uint8_t value);
 
 /* Queue this I2C bus action; disabled/busy/closed-bus state can block it. */
-bool rv32_i2c_write_byte(rv32_i2c_t device, uint8_t value);
+bool Rv32I2cWriteByte(Rv32I2c device, uint8_t value);
 
 /* Queue this I2C bus action; disabled/busy/closed-bus state can block it. */
-bool rv32_i2c_write_stop(rv32_i2c_t device, uint8_t value);
+bool Rv32I2cWriteStop(Rv32I2c device, uint8_t value);
 
 /* Queue this I2C bus action; disabled/busy/closed-bus state can block it. */
-bool rv32_i2c_read_ack(rv32_i2c_t device);
+bool Rv32I2cReadAck(Rv32I2c device);
 
 /* Queue this I2C bus action; disabled/busy/closed-bus state can block it. */
-bool rv32_i2c_read_stop(rv32_i2c_t device);
+bool Rv32I2cReadStop(Rv32I2c device);
 
 /* Queue this I2C bus action; disabled/busy/closed-bus state can block it. */
-bool rv32_i2c_stop(rv32_i2c_t device);
+bool Rv32I2cStop(Rv32I2c device);
 
 /* Read the byte from the last completed read command. */
-uint8_t rv32_i2c_received_byte(rv32_i2c_t device);
+uint8_t Rv32I2cReceivedByte(Rv32I2c device);
 
 #endif

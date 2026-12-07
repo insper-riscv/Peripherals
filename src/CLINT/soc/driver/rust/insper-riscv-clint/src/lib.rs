@@ -21,7 +21,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Clint {
-    inner: sys::rv32_clint_t,
+    inner: sys::Rv32Clint,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -36,8 +36,8 @@ impl Clint {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_clint_platform_new() };
-        if !unsafe { sys::rv32_clint_valid(inner) } {
+        let inner = unsafe { sys::Rv32ClintPlatformNew() };
+        if !unsafe { sys::Rv32ClintValid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -55,7 +55,7 @@ impl Clint {
     /// # }
     /// ```
     pub fn time(&mut self) -> u64 {
-        unsafe { sys::rv32_clint_time(self.inner) }
+        unsafe { sys::Rv32ClintTime(self.inner) }
     }
     /// Update the deadline without transient spurious RV32 timer interrupts.
     /// ```no_run
@@ -67,7 +67,7 @@ impl Clint {
     /// # }
     /// ```
     pub fn set_deadline(&mut self, ticks: u64) {
-        unsafe { sys::rv32_clint_set_deadline(self.inner, ticks) };
+        unsafe { sys::Rv32ClintSetDeadline(self.inner, ticks) };
     }
     /// Set or clear the software interrupt source.
     /// ```no_run
@@ -79,7 +79,7 @@ impl Clint {
     /// # }
     /// ```
     pub fn set_software_interrupt(&mut self, pending: bool) {
-        unsafe { sys::rv32_clint_software_irq(self.inner, pending) };
+        unsafe { sys::Rv32ClintSoftwareIrq(self.inner, pending) };
     }
     /// Read the software interrupt source state.
     /// ```no_run
@@ -91,7 +91,7 @@ impl Clint {
     /// # }
     /// ```
     pub fn software_interrupt_pending(&mut self) -> bool {
-        unsafe { sys::rv32_clint_software_irq_pending(self.inner) }
+        unsafe { sys::Rv32ClintSoftwareIrqPending(self.inner) }
     }
 }
 
@@ -108,7 +108,7 @@ mod tests {
         extern crate std;
         let mut words = std::vec![0_u32; 0xc000 / 4];
         let mut clint = Clint {
-            inner: unsafe { sys::rv32_clint_new(words.as_mut_ptr() as usize) },
+            inner: unsafe { sys::Rv32ClintNew(words.as_mut_ptr() as usize) },
             _single_thread: PhantomData,
         };
         words[0xbff8 / 4] = 0x12345678;

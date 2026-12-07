@@ -5,138 +5,131 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t instance_bases[] = RV32_I2C_BASES;
-static const size_t instance_count = RV32_I2C_INSTANCE_COUNT;
+static const uintptr_t kInstanceBases[] = RV32_I2C_BASES;
+static const size_t kInstanceCount = RV32_I2C_INSTANCE_COUNT;
 
-bool rv32_i2c_valid(rv32_i2c_t device) {
+bool Rv32I2cValid(Rv32I2c device) {
     return device.base != 0 && device.base % 4 == 0 &&
            device.base <= UINTPTR_MAX - 23;
 }
 
-size_t rv32_i2c_instance_count(void) { return instance_count; }
+size_t Rv32I2cInstanceCount(void) { return kInstanceCount; }
 
-rv32_i2c_t rv32_i2c_new(size_t instance) {
-    rv32_i2c_t device = {0};
+Rv32I2c Rv32I2cNew(size_t instance) {
+    Rv32I2c device = {0};
 
-    if (instance < instance_count) {
-        device.base = instance_bases[instance];
+    if (instance < kInstanceCount) {
+        device.base = kInstanceBases[instance];
     }
 
-    if (!rv32_i2c_valid(device)) {
+    if (!Rv32I2cValid(device)) {
         device.base = 0;
     }
 
     return device;
 }
 
-static uint32_t read_reg(rv32_i2c_t device, size_t word) {
-    return rv32_i2c_valid(device) ? rv32_mmio_read32(device.base + word * 4u)
-                                  : 0;
+static uint32_t ReadReg(Rv32I2c device, size_t word) {
+    return Rv32I2cValid(device) ? Rv32MmioRead32(device.base + word * 4u) : 0;
 }
 
-static void write_reg(rv32_i2c_t device, size_t word, uint32_t value) {
-    if (rv32_i2c_valid(device)) {
-        rv32_mmio_write32(device.base + word * 4u, value);
+static void WriteReg(Rv32I2c device, size_t word, uint32_t value) {
+    if (Rv32I2cValid(device)) {
+        Rv32MmioWrite32(device.base + word * 4u, value);
     }
 }
 
-static void update_reg(rv32_i2c_t device, size_t word, uint32_t mask,
-                       uint32_t value) {
-    write_reg(device, word, (read_reg(device, word) & ~mask) | (value & mask));
+static void UpdateReg(Rv32I2c device, size_t word, uint32_t mask,
+                      uint32_t value) {
+    WriteReg(device, word, (ReadReg(device, word) & ~mask) | (value & mask));
 }
 
-void rv32_i2c_enable(rv32_i2c_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(1), enabled ? UINT32_C(1) : 0);
+void Rv32I2cEnable(Rv32I2c device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(1), enabled ? UINT32_C(1) : 0);
 }
 
-void rv32_i2c_done_interrupt(rv32_i2c_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(2), enabled ? UINT32_C(2) : 0);
+void Rv32I2cDoneInterrupt(Rv32I2c device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(2), enabled ? UINT32_C(2) : 0);
 }
 
-void rv32_i2c_error_interrupt(rv32_i2c_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(4), enabled ? UINT32_C(4) : 0);
+void Rv32I2cErrorInterrupt(Rv32I2c device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(4), enabled ? UINT32_C(4) : 0);
 }
 
-void rv32_i2c_abort(rv32_i2c_t device) {
-    write_reg(device, 0,
-              (read_reg(device, 0) & UINT32_C(7)) | (UINT32_C(1) << 3));
+void Rv32I2cAbort(Rv32I2c device) {
+    WriteReg(device, 0,
+             (ReadReg(device, 0) & UINT32_C(7)) | (UINT32_C(1) << 3));
 }
 
-bool rv32_i2c_busy(rv32_i2c_t device) {
-    return (read_reg(device, 5) & (UINT32_C(1) << 0)) != 0;
+bool Rv32I2cBusy(Rv32I2c device) {
+    return (ReadReg(device, 5) & (UINT32_C(1) << 0)) != 0;
 }
 
-bool rv32_i2c_bus_active(rv32_i2c_t device) {
-    return (read_reg(device, 5) & (UINT32_C(1) << 1)) != 0;
+bool Rv32I2cBusActive(Rv32I2c device) {
+    return (ReadReg(device, 5) & (UINT32_C(1) << 1)) != 0;
 }
 
-bool rv32_i2c_done(rv32_i2c_t device) {
-    return (read_reg(device, 5) & (UINT32_C(1) << 2)) != 0;
+bool Rv32I2cDone(Rv32I2c device) {
+    return (ReadReg(device, 5) & (UINT32_C(1) << 2)) != 0;
 }
 
-bool rv32_i2c_nack(rv32_i2c_t device) {
-    return (read_reg(device, 5) & (UINT32_C(1) << 3)) != 0;
+bool Rv32I2cNack(Rv32I2c device) {
+    return (ReadReg(device, 5) & (UINT32_C(1) << 3)) != 0;
 }
 
-bool rv32_i2c_arbitration_lost(rv32_i2c_t device) {
-    return (read_reg(device, 5) & (UINT32_C(1) << 4)) != 0;
+bool Rv32I2cArbitrationLost(Rv32I2c device) {
+    return (ReadReg(device, 5) & (UINT32_C(1) << 4)) != 0;
 }
 
-bool rv32_i2c_rejected(rv32_i2c_t device) {
-    return (read_reg(device, 5) & (UINT32_C(1) << 5)) != 0;
+bool Rv32I2cRejected(Rv32I2c device) {
+    return (ReadReg(device, 5) & (UINT32_C(1) << 5)) != 0;
 }
 
-void rv32_i2c_clear_events(rv32_i2c_t device) {
-    write_reg(device, 5, UINT32_C(60));
-}
+void Rv32I2cClearEvents(Rv32I2c device) { WriteReg(device, 5, UINT32_C(60)); }
 
-bool rv32_i2c_set_divider(rv32_i2c_t device, uint16_t divider) {
-    if (divider < 2 || !rv32_i2c_valid(device)) {
+bool Rv32I2cSetDivider(Rv32I2c device, uint16_t divider) {
+    if (divider < 2 || !Rv32I2cValid(device)) {
         return false;
     }
 
-    write_reg(device, 1, divider);
+    WriteReg(device, 1, divider);
 
     return true;
 }
 
-bool rv32_i2c_command(rv32_i2c_t device, uint8_t actions, uint8_t value) {
-    if (!rv32_i2c_valid(device) || (read_reg(device, 0) & 1u) == 0 ||
-        rv32_i2c_busy(device) || (actions & 0x0Fu) == 0 ||
+bool Rv32I2cCommand(Rv32I2c device, uint8_t actions, uint8_t value) {
+    if (!Rv32I2cValid(device) || (ReadReg(device, 0) & 1u) == 0 ||
+        Rv32I2cBusy(device) || (actions & 0x0Fu) == 0 ||
         (actions & 0xE0u) != 0 || (actions & 0x0Cu) == 0x0Cu ||
-        ((actions & 1u) == 0 && !rv32_i2c_bus_active(device))) {
+        ((actions & 1u) == 0 && !Rv32I2cBusActive(device))) {
         return false;
     }
 
-    write_reg(device, 5, 60);
-    write_reg(device, 3, value);
-    write_reg(device, 2, actions);
+    WriteReg(device, 5, 60);
+    WriteReg(device, 3, value);
+    WriteReg(device, 2, actions);
 
     return true;
 }
 
-bool rv32_i2c_start_write(rv32_i2c_t device, uint8_t value) {
-    return rv32_i2c_command(device, 9, value);
+bool Rv32I2cStartWrite(Rv32I2c device, uint8_t value) {
+    return Rv32I2cCommand(device, 9, value);
 }
 
-bool rv32_i2c_write_byte(rv32_i2c_t device, uint8_t value) {
-    return rv32_i2c_command(device, 8, value);
+bool Rv32I2cWriteByte(Rv32I2c device, uint8_t value) {
+    return Rv32I2cCommand(device, 8, value);
 }
 
-bool rv32_i2c_write_stop(rv32_i2c_t device, uint8_t value) {
-    return rv32_i2c_command(device, 10, value);
+bool Rv32I2cWriteStop(Rv32I2c device, uint8_t value) {
+    return Rv32I2cCommand(device, 10, value);
 }
 
-bool rv32_i2c_read_ack(rv32_i2c_t device) {
-    return rv32_i2c_command(device, 4, 0);
-}
+bool Rv32I2cReadAck(Rv32I2c device) { return Rv32I2cCommand(device, 4, 0); }
 
-bool rv32_i2c_read_stop(rv32_i2c_t device) {
-    return rv32_i2c_command(device, 22, 0);
-}
+bool Rv32I2cReadStop(Rv32I2c device) { return Rv32I2cCommand(device, 22, 0); }
 
-bool rv32_i2c_stop(rv32_i2c_t device) { return rv32_i2c_command(device, 2, 0); }
+bool Rv32I2cStop(Rv32I2c device) { return Rv32I2cCommand(device, 2, 0); }
 
-uint8_t rv32_i2c_received_byte(rv32_i2c_t device) {
-    return (uint8_t)read_reg(device, 4);
+uint8_t Rv32I2cReceivedByte(Rv32I2c device) {
+    return (uint8_t)ReadReg(device, 4);
 }

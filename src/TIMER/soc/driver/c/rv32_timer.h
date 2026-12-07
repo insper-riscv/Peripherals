@@ -8,28 +8,28 @@
 
 typedef struct {
     uintptr_t base;
-} rv32_timer_t;
+} Rv32Timer;
 
-rv32_timer_t rv32_timer_new(uintptr_t base);
-bool rv32_timer_valid(rv32_timer_t timer);
+Rv32Timer Rv32TimerNew(uintptr_t base);
+bool Rv32TimerValid(Rv32Timer timer);
 /* Configuration must be serialized against other writers. */
-void rv32_timer_start(rv32_timer_t timer);
-void rv32_timer_stop(rv32_timer_t timer);
-void rv32_timer_one_shot(rv32_timer_t timer, bool enabled);
-void rv32_timer_irq_enable(rv32_timer_t timer, bool enabled);
-void rv32_timer_pwm_enable(rv32_timer_t timer, bool enabled);
-void rv32_timer_set_top(rv32_timer_t timer, uint32_t top);
-void rv32_timer_set_duty(rv32_timer_t timer, uint32_t duty);
+void Rv32TimerStart(Rv32Timer timer);
+void Rv32TimerStop(Rv32Timer timer);
+void Rv32TimerOneShot(Rv32Timer timer, bool enabled);
+void Rv32TimerIrqEnable(Rv32Timer timer, bool enabled);
+void Rv32TimerPwmEnable(Rv32Timer timer, bool enabled);
+void Rv32TimerSetTop(Rv32Timer timer, uint32_t top);
+void Rv32TimerSetDuty(Rv32Timer timer, uint32_t duty);
 /* The hardware divider is prescaler + 1; zero cycles is rejected. */
-bool rv32_timer_set_divider(rv32_timer_t timer, uint32_t cycles);
-void rv32_timer_load(rv32_timer_t timer, uint32_t ticks);
-void rv32_timer_reset(rv32_timer_t timer);
-uint32_t rv32_timer_count(rv32_timer_t timer);
+bool Rv32TimerSetDivider(Rv32Timer timer, uint32_t cycles);
+void Rv32TimerLoad(Rv32Timer timer, uint32_t ticks);
+void Rv32TimerReset(Rv32Timer timer);
+uint32_t Rv32TimerCount(Rv32Timer timer);
 /* Read-to-clear: consumes the overflow event. */
-bool rv32_timer_overflow_read_clear(rv32_timer_t timer);
-bool rv32_timer_pwm_read(rv32_timer_t timer);
+bool Rv32TimerOverflowReadClear(Rv32Timer timer);
+bool Rv32TimerPwmRead(Rv32Timer timer);
 
 /* Generated platform constructor: no application addresses or widths. */
-rv32_timer_t rv32_timer_platform_new(void);
+Rv32Timer Rv32TimerPlatformNew(void);
 
 #endif

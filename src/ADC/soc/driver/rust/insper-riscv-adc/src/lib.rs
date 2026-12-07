@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Adc {
-    inner: sys::rv32_adc_t,
+    inner: sys::Rv32Adc,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Adc {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_adc_new(index) };
+        let inner = unsafe { sys::Rv32AdcNew(index) };
 
-        if !unsafe { sys::rv32_adc_valid(inner) } {
+        if !unsafe { sys::Rv32AdcValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Adc {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_adc_instance_count() }
+        unsafe { sys::Rv32AdcInstanceCount() }
     }
 
     /// Number of channels of this converter backend.
@@ -113,7 +113,7 @@ impl Adc {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_adc_busy(self.inner) }
+        unsafe { sys::Rv32AdcBusy(self.inner) }
     }
 
     /// Whether a sweep completed since acknowledgement.
@@ -127,7 +127,7 @@ impl Adc {
     /// # }
     /// ```
     pub fn done(&mut self) -> bool {
-        unsafe { sys::rv32_adc_done(self.inner) }
+        unsafe { sys::Rv32AdcDone(self.inner) }
     }
 
     /// Enable or stop continuous sweeps; an active conversion completes normally.
@@ -141,7 +141,7 @@ impl Adc {
     /// # }
     /// ```
     pub fn continuous(&mut self, enabled: bool) {
-        unsafe { sys::rv32_adc_continuous(self.inner, enabled) };
+        unsafe { sys::Rv32AdcContinuous(self.inner, enabled) };
     }
 
     /// Enable the backend-specific sweep-done interrupt.
@@ -155,7 +155,7 @@ impl Adc {
     /// # }
     /// ```
     pub fn enable_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_adc_enable_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32AdcEnableInterrupt(self.inner, enabled) };
     }
 
     /// Start one sweep without waiting; busy hardware can block the request.
@@ -169,7 +169,7 @@ impl Adc {
     /// # }
     /// ```
     pub fn start(&mut self) -> Result<(), Error> {
-        if unsafe { sys::rv32_adc_start(self.inner) } {
+        if unsafe { sys::Rv32AdcStart(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -187,7 +187,7 @@ impl Adc {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_adc_clear_events(self.inner) };
+        unsafe { sys::Rv32AdcClearEvents(self.inner) };
     }
 
     /// Validate a logical channel once and borrow its originating converter.
@@ -222,7 +222,7 @@ impl Adc {
             return Err(Error::Unsupported);
         }
 
-        if unsafe { sys::rv32_adc_set_mask(self.inner, mask.value()) } {
+        if unsafe { sys::Rv32AdcSetMask(self.inner, mask.value()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -244,7 +244,7 @@ impl Adc {
             return Err(Error::Unsupported);
         }
 
-        if unsafe { sys::rv32_adc_set_period(self.inner, cycles.get()) } {
+        if unsafe { sys::Rv32AdcSetPeriod(self.inner, cycles.get()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -266,7 +266,7 @@ impl Adc {
             return Err(Error::Unsupported);
         }
 
-        if unsafe { sys::rv32_adc_set_serial_divider(self.inner, divider) } {
+        if unsafe { sys::Rv32AdcSetSerialDivider(self.inner, divider) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -311,7 +311,7 @@ impl<'a> Channel<'a> {
     /// # }
     /// ```
     pub fn read(&mut self) -> Sample {
-        Sample::new(unsafe { sys::rv32_adc_read_channel(self.device.inner, self.index) })
+        Sample::new(unsafe { sys::Rv32AdcReadChannel(self.device.inner, self.index) })
     }
 }
 
@@ -417,11 +417,11 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_adc_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32AdcNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
         inner.backend = 0;
         inner.channels = 8;
-        assert!(unsafe { sys::rv32_adc_valid(inner) });
+        assert!(unsafe { sys::Rv32AdcValid(inner) });
         let mut device = Adc {
             inner,
             _single_thread: PhantomData,

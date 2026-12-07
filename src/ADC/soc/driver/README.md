@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-ad
 
 ## 2. Construção
 
-Construa com `rv32_adc_new(instance)` ou `Adc::instance(instance)`; `Adc::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32AdcNew(instance)` ou `Adc::instance(instance)`; `Adc::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,18 +26,18 @@ Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_adc_channel_count` | Número de canais deste backend de conversor. |
-| `rv32_adc_busy` | Indica se uma varredura de conversão está ativa. |
-| `rv32_adc_done` | Indica se uma varredura terminou desde o último reconhecimento. |
-| `rv32_adc_continuous` | Habilita ou interrompe as varreduras contínuas; uma conversão ativa termina normalmente. |
-| `rv32_adc_enable_interrupt` | Habilita a interrupção de fim de varredura específica do backend. |
-| `rv32_adc_start` | Inicia uma varredura sem esperar; hardware ocupado pode bloquear a requisição. |
-| `rv32_adc_clear_events` | Reconhece apenas os flags W1C de conclusão e erro definidos pelo backend. |
-| `rv32_adc_read_channel` | Lê um canal numerado; uma leitura no MAX10 consome os flags VALID e OVERRUN. |
+| `Rv32AdcChannelCount` | Número de canais deste backend de conversor. |
+| `Rv32AdcBusy` | Indica se uma varredura de conversão está ativa. |
+| `Rv32AdcDone` | Indica se uma varredura terminou desde o último reconhecimento. |
+| `Rv32AdcContinuous` | Habilita ou interrompe as varreduras contínuas; uma conversão ativa termina normalmente. |
+| `Rv32AdcEnableInterrupt` | Habilita a interrupção de fim de varredura específica do backend. |
+| `Rv32AdcStart` | Inicia uma varredura sem esperar; hardware ocupado pode bloquear a requisição. |
+| `Rv32AdcClearEvents` | Reconhece apenas os flags W1C de conclusão e erro definidos pelo backend. |
+| `Rv32AdcReadChannel` | Lê um canal numerado; uma leitura no MAX10 consome os flags VALID e OVERRUN. |
 | `rv32_adc_channel` | Valida um canal lógico uma vez e empresta o conversor de origem. |
-| `rv32_adc_set_mask` | Seleciona os canais de varredura do MAX10 em repouso; conversores externos sempre varrem os oito. |
-| `rv32_adc_set_period` | Define o período da varredura contínua do MAX10 em repouso. |
-| `rv32_adc_set_serial_divider` | Define o divisor serial do ADC externo em repouso; indisponível no MAX10. |
+| `Rv32AdcSetMask` | Seleciona os canais de varredura do MAX10 em repouso; conversores externos sempre varrem os oito. |
+| `Rv32AdcSetPeriod` | Define o período da varredura contínua do MAX10 em repouso. |
+| `Rv32AdcSetSerialDivider` | Define o divisor serial do ADC externo em repouso; indisponível no MAX10. |
 
 ---
 

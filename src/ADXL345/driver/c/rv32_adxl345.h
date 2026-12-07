@@ -6,66 +6,66 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with rv32_adxl345_new; fields are driver implementation state. */
+/* Construct with Rv32Adxl345New; fields are driver implementation state. */
 typedef struct {
     uintptr_t base;
-} rv32_adxl345_t;
+} Rv32Adxl345;
 
 /* Instance is a zero-based platform instance, never an MMIO address.
  * Construction performs no MMIO and does not reset or enable hardware. */
-rv32_adxl345_t rv32_adxl345_new(size_t instance);
-bool rv32_adxl345_valid(rv32_adxl345_t device);
-size_t rv32_adxl345_instance_count(void);
+Rv32Adxl345 Rv32Adxl345New(size_t instance);
+bool Rv32Adxl345Valid(Rv32Adxl345 device);
+size_t Rv32Adxl345InstanceCount(void);
 
 /* Read the signed raw axis sample; scaling depends on range/resolution. */
-int32_t rv32_adxl345_x(rv32_adxl345_t device);
+int32_t Rv32Adxl345X(Rv32Adxl345 device);
 
 /* Read the signed raw axis sample; scaling depends on range/resolution. */
-int32_t rv32_adxl345_y(rv32_adxl345_t device);
+int32_t Rv32Adxl345Y(Rv32Adxl345 device);
 
 /* Read the signed raw axis sample; scaling depends on range/resolution. */
-int32_t rv32_adxl345_z(rv32_adxl345_t device);
+int32_t Rv32Adxl345Z(Rv32Adxl345 device);
 
 /* Whether a transaction is active or pending. */
-bool rv32_adxl345_busy(rv32_adxl345_t device);
+bool Rv32Adxl345Busy(Rv32Adxl345 device);
 
 /* Whether a new sample arrived since acknowledgement. */
-bool rv32_adxl345_sample_ready(rv32_adxl345_t device);
+bool Rv32Adxl345SampleReady(Rv32Adxl345 device);
 
 /* Whether any sample has arrived since reset. */
-bool rv32_adxl345_valid_sample(rv32_adxl345_t device);
+bool Rv32Adxl345ValidSample(Rv32Adxl345 device);
 
 /* Whether device configuration has completed. */
-bool rv32_adxl345_configured(rv32_adxl345_t device);
+bool Rv32Adxl345Configured(Rv32Adxl345 device);
 
 /* Clear SAMPLE and I2C NACK/arbitration flags without read-modify-write. */
-void rv32_adxl345_clear_events(rv32_adxl345_t device);
+void Rv32Adxl345ClearEvents(Rv32Adxl345 device);
 
 /* Enable automatic device configuration and sampling. */
-void rv32_adxl345_enable(rv32_adxl345_t device, bool enabled);
+void Rv32Adxl345Enable(Rv32Adxl345 device, bool enabled);
 
 /* Enable sample-available interrupts. */
-void rv32_adxl345_enable_interrupt(rv32_adxl345_t device, bool enabled);
+void Rv32Adxl345EnableInterrupt(Rv32Adxl345 device, bool enabled);
 
 /* Select full-resolution operation on the next configuration. */
-void rv32_adxl345_full_resolution(rv32_adxl345_t device, bool enabled);
+void Rv32Adxl345FullResolution(Rv32Adxl345 device, bool enabled);
 
 /* Use the external data-ready line instead of periodic sampling. */
-void rv32_adxl345_interrupt_triggered(rv32_adxl345_t device, bool enabled);
+void Rv32Adxl345InterruptTriggered(Rv32Adxl345 device, bool enabled);
 
 /* Read the identifier returned by the chip. */
-uint8_t rv32_adxl345_device_id(rv32_adxl345_t device);
+uint8_t Rv32Adxl345DeviceId(Rv32Adxl345 device);
 
 /* Set the serial clock divider; I2C hardware clamps values below two. */
-void rv32_adxl345_set_divider(rv32_adxl345_t device, uint16_t value);
+void Rv32Adxl345SetDivider(Rv32Adxl345 device, uint16_t value);
 
 /* Apply a validated accelerometer configuration value. */
-bool rv32_adxl345_set_range(rv32_adxl345_t device, uint8_t value);
+bool Rv32Adxl345SetRange(Rv32Adxl345 device, uint8_t value);
 
 /* Apply a validated accelerometer configuration value. */
-bool rv32_adxl345_set_rate(rv32_adxl345_t device, uint8_t value);
+bool Rv32Adxl345SetRate(Rv32Adxl345 device, uint8_t value);
 
 /* Apply a validated accelerometer configuration value. */
-bool rv32_adxl345_set_period(rv32_adxl345_t device, uint32_t value);
+bool Rv32Adxl345SetPeriod(Rv32Adxl345 device, uint32_t value);
 
 #endif

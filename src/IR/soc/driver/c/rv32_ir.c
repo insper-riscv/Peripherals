@@ -5,93 +5,90 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t instance_bases[] = RV32_IR_BASES;
-static const size_t instance_count = RV32_IR_INSTANCE_COUNT;
+static const uintptr_t kInstanceBases[] = RV32_IR_BASES;
+static const size_t kInstanceCount = RV32_IR_INSTANCE_COUNT;
 
-bool rv32_ir_valid(rv32_ir_t device) {
+bool Rv32IrValid(Rv32Ir device) {
     return device.base != 0 && device.base % 4 == 0 &&
            device.base <= UINTPTR_MAX - 19;
 }
 
-size_t rv32_ir_instance_count(void) { return instance_count; }
+size_t Rv32IrInstanceCount(void) { return kInstanceCount; }
 
-rv32_ir_t rv32_ir_new(size_t instance) {
-    rv32_ir_t device = {0};
+Rv32Ir Rv32IrNew(size_t instance) {
+    Rv32Ir device = {0};
 
-    if (instance < instance_count) {
-        device.base = instance_bases[instance];
+    if (instance < kInstanceCount) {
+        device.base = kInstanceBases[instance];
     }
 
-    if (!rv32_ir_valid(device)) {
+    if (!Rv32IrValid(device)) {
         device.base = 0;
     }
 
     return device;
 }
 
-static uint32_t read_reg(rv32_ir_t device, size_t word) {
-    return rv32_ir_valid(device) ? rv32_mmio_read32(device.base + word * 4u)
-                                 : 0;
+static uint32_t ReadReg(Rv32Ir device, size_t word) {
+    return Rv32IrValid(device) ? Rv32MmioRead32(device.base + word * 4u) : 0;
 }
 
-static void write_reg(rv32_ir_t device, size_t word, uint32_t value) {
-    if (rv32_ir_valid(device)) {
-        rv32_mmio_write32(device.base + word * 4u, value);
+static void WriteReg(Rv32Ir device, size_t word, uint32_t value) {
+    if (Rv32IrValid(device)) {
+        Rv32MmioWrite32(device.base + word * 4u, value);
     }
 }
 
-static void update_reg(rv32_ir_t device, size_t word, uint32_t mask,
-                       uint32_t value) {
-    write_reg(device, word, (read_reg(device, word) & ~mask) | (value & mask));
+static void UpdateReg(Rv32Ir device, size_t word, uint32_t mask,
+                      uint32_t value) {
+    WriteReg(device, word, (ReadReg(device, word) & ~mask) | (value & mask));
 }
 
-void rv32_ir_enable(rv32_ir_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(1), enabled ? UINT32_C(1) : 0);
+void Rv32IrEnable(Rv32Ir device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(1), enabled ? UINT32_C(1) : 0);
 }
 
-void rv32_ir_frame_interrupt(rv32_ir_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(2), enabled ? UINT32_C(2) : 0);
+void Rv32IrFrameInterrupt(Rv32Ir device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(2), enabled ? UINT32_C(2) : 0);
 }
 
-void rv32_ir_error_interrupt(rv32_ir_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(4), enabled ? UINT32_C(4) : 0);
+void Rv32IrErrorInterrupt(Rv32Ir device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(4), enabled ? UINT32_C(4) : 0);
 }
 
-void rv32_ir_extended_addresses(rv32_ir_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(8), enabled ? UINT32_C(8) : 0);
+void Rv32IrExtendedAddresses(Rv32Ir device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(8), enabled ? UINT32_C(8) : 0);
 }
 
-void rv32_ir_raw_interrupt(rv32_ir_t device, bool enabled) {
-    update_reg(device, 0, UINT32_C(16), enabled ? UINT32_C(16) : 0);
+void Rv32IrRawInterrupt(Rv32Ir device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(16), enabled ? UINT32_C(16) : 0);
 }
 
-void rv32_ir_flush(rv32_ir_t device) {
-    write_reg(device, 0,
-              (read_reg(device, 0) & UINT32_C(31)) | (UINT32_C(1) << 5));
+void Rv32IrFlush(Rv32Ir device) {
+    WriteReg(device, 0,
+             (ReadReg(device, 0) & UINT32_C(31)) | (UINT32_C(1) << 5));
 }
 
-bool rv32_ir_ready(rv32_ir_t device) {
-    return (read_reg(device, 1) & (UINT32_C(1) << 0)) != 0;
+bool Rv32IrReady(Rv32Ir device) {
+    return (ReadReg(device, 1) & (UINT32_C(1) << 0)) != 0;
 }
 
-void rv32_ir_clear_events(rv32_ir_t device) {
-    write_reg(device, 1, UINT32_C(44));
-}
+void Rv32IrClearEvents(Rv32Ir device) { WriteReg(device, 1, UINT32_C(44)); }
 
-bool rv32_ir_try_read(rv32_ir_t device, uint32_t* value) {
-    if (value == NULL || (read_reg(device, 1) & UINT32_C(1)) == 0) {
+bool Rv32IrTryRead(Rv32Ir device, uint32_t* value) {
+    if (value == NULL || (ReadReg(device, 1) & UINT32_C(1)) == 0) {
         return false;
     }
 
-    *value = (uint32_t)read_reg(device, 2);
+    *value = (uint32_t)ReadReg(device, 2);
 
     return true;
 }
 
-uint32_t rv32_ir_raw_mark_cycles(rv32_ir_t device) {
-    return (uint32_t)read_reg(device, 3);
+uint32_t Rv32IrRawMarkCycles(Rv32Ir device) {
+    return (uint32_t)ReadReg(device, 3);
 }
 
-uint32_t rv32_ir_raw_space_cycles(rv32_ir_t device) {
-    return (uint32_t)read_reg(device, 4);
+uint32_t Rv32IrRawSpaceCycles(Rv32Ir device) {
+    return (uint32_t)ReadReg(device, 4);
 }

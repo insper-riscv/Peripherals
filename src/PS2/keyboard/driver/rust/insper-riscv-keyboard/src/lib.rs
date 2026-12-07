@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Keyboard {
-    inner: sys::rv32_keyboard_t,
+    inner: sys::Rv32Keyboard,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_keyboard_new(index) };
+        let inner = unsafe { sys::Rv32KeyboardNew(index) };
 
-        if !unsafe { sys::rv32_keyboard_valid(inner) } {
+        if !unsafe { sys::Rv32KeyboardValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_keyboard_instance_count() }
+        unsafe { sys::Rv32KeyboardInstanceCount() }
     }
 
     /// Pop one set-2 scan-code byte; None means no queued byte.
@@ -103,7 +103,7 @@ impl Keyboard {
     pub fn try_read(&mut self) -> Option<u8> {
         let mut value = 0;
 
-        if unsafe { sys::rv32_keyboard_try_read(self.inner, &mut value) } {
+        if unsafe { sys::Rv32KeyboardTryRead(self.inner, &mut value) } {
             Some(value)
         } else {
             None
@@ -121,7 +121,7 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn try_command(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_keyboard_try_command(self.inner, value) } {
+        if unsafe { sys::Rv32KeyboardTryCommand(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -139,7 +139,7 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn queue_level(&mut self) -> u8 {
-        unsafe { sys::rv32_keyboard_queue_level(self.inner) }
+        unsafe { sys::Rv32KeyboardQueueLevel(self.inner) }
     }
 
     /// Whether a scan-code byte is available.
@@ -153,7 +153,7 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn ready(&mut self) -> bool {
-        unsafe { sys::rv32_keyboard_ready(self.inner) }
+        unsafe { sys::Rv32KeyboardReady(self.inner) }
     }
 
     /// Enable scan-code receive interrupts.
@@ -167,7 +167,7 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn receive_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_keyboard_receive_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32KeyboardReceiveInterrupt(self.inner, enabled) };
     }
 
     /// Enable framing and overflow interrupts.
@@ -181,7 +181,7 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_keyboard_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32KeyboardErrorInterrupt(self.inner, enabled) };
     }
 
     /// Clear only receive overflow, receive error and dropped command.
@@ -195,7 +195,7 @@ impl Keyboard {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
-        unsafe { sys::rv32_keyboard_clear_errors(self.inner) };
+        unsafe { sys::Rv32KeyboardClearErrors(self.inner) };
     }
 }
 
@@ -226,10 +226,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_keyboard_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32KeyboardNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_keyboard_valid(inner) });
+        assert!(unsafe { sys::Rv32KeyboardValid(inner) });
         let mut device = Keyboard {
             inner,
             _single_thread: PhantomData,

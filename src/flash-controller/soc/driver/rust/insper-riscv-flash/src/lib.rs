@@ -25,7 +25,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Flash {
-    inner: sys::rv32_flash_t,
+    inner: sys::Rv32Flash,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -37,12 +37,12 @@ pub enum Command {
     UnprotectSector,
 }
 impl Command {
-    fn raw(self) -> sys::rv32_flash_command_t {
+    fn raw(self) -> sys::Rv32FlashCommand {
         match self {
-            Self::EraseSector => sys::RV32_FLASH_ERASE_SECTOR,
-            Self::ProgramPage => sys::RV32_FLASH_PROGRAM_PAGE,
-            Self::ProtectSector => sys::RV32_FLASH_PROTECT_SECTOR,
-            Self::UnprotectSector => sys::RV32_FLASH_UNPROTECT_SECTOR,
+            Self::EraseSector => sys::kRv32FlashEraseSector,
+            Self::ProgramPage => sys::kRv32FlashProgramPage,
+            Self::ProtectSector => sys::kRv32FlashProtectSector,
+            Self::UnprotectSector => sys::kRv32FlashUnprotectSector,
         }
     }
 }
@@ -58,8 +58,8 @@ impl Flash {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_flash_platform_new() };
-        if !unsafe { sys::rv32_flash_valid(inner) } {
+        let inner = unsafe { sys::Rv32FlashPlatformNew() };
+        if !unsafe { sys::Rv32FlashValid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -89,7 +89,7 @@ impl Flash {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_flash_busy(self.inner) }
+        unsafe { sys::Rv32FlashBusy(self.inner) }
     }
     /// Check the hardware refused-operation flag.
     /// ```no_run
@@ -101,7 +101,7 @@ impl Flash {
     /// # }
     /// ```
     pub fn refused(&mut self) -> bool {
-        unsafe { sys::rv32_flash_refused(self.inner) }
+        unsafe { sys::Rv32FlashRefused(self.inner) }
     }
     /// Validate a page-buffer index once. Acquiring the handle does not write flash.
     /// ```no_run
@@ -126,7 +126,7 @@ impl Flash {
     /// # }
     /// ```
     pub fn submit(&mut self, command: Command, byte_offset: u32) -> Result<(), Error> {
-        if unsafe { sys::rv32_flash_submit(self.inner, command.raw(), byte_offset) } {
+        if unsafe { sys::Rv32FlashSubmit(self.inner, command.raw(), byte_offset) } {
             Ok(())
         } else {
             Err(Error::Busy)
@@ -142,7 +142,7 @@ impl Flash {
     /// # }
     /// ```
     pub fn configure_interrupts(&mut self, done: bool, refused: bool) {
-        unsafe { sys::rv32_flash_irq_configure(self.inner, done, refused) };
+        unsafe { sys::Rv32FlashIrqConfigure(self.inner, done, refused) };
     }
     /// Acknowledge selected events using the flash W1C protocol.
     /// ```no_run
@@ -154,7 +154,7 @@ impl Flash {
     /// # }
     /// ```
     pub fn acknowledge_interrupts(&mut self, done: bool, refused: bool) {
-        unsafe { sys::rv32_flash_irq_acknowledge(self.inner, done, refused) };
+        unsafe { sys::Rv32FlashIrqAcknowledge(self.inner, done, refused) };
     }
     /// Read pending events without clearing them.
     /// ```no_run
@@ -166,7 +166,7 @@ impl Flash {
     /// # }
     /// ```
     pub fn pending_interrupts(&mut self) -> (bool, bool) {
-        let pending = unsafe { sys::rv32_flash_irq_pending(self.inner) };
+        let pending = unsafe { sys::Rv32FlashIrqPending(self.inner) };
         (pending & 1 != 0, pending & 2 != 0)
     }
 }
@@ -220,7 +220,7 @@ impl<'a> BufferWord<'a> {
     /// # }
     /// ```
     pub fn write(&mut self, value: u32) -> Result<(), Error> {
-        if unsafe { sys::rv32_flash_buffer_word(self.flash.inner, self.index, value) } {
+        if unsafe { sys::Rv32FlashBufferWord(self.flash.inner, self.index, value) } {
             Ok(())
         } else {
             Err(Error::Busy)
@@ -240,7 +240,7 @@ mod tests {
     fn ffi_registers_boundaries_and_side_effect_contracts() {
         let mut words = [0_u32; 7];
         let mut flash = Flash {
-            inner: unsafe { sys::rv32_flash_new(words.as_mut_ptr() as usize, 256) },
+            inner: unsafe { sys::Rv32FlashNew(words.as_mut_ptr() as usize, 256) },
             _single_thread: PhantomData,
         };
         assert_eq!(flash.page_bytes(), 256);

@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-au
 
 ## 2. Construção
 
-Construa com `rv32_audio_new(instance)` ou `Audio::instance(instance)`; `Audio::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32AudioNew(instance)` ou `Audio::instance(instance)`; `Audio::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,27 +26,27 @@ Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_audio_playback` | Habilita a reprodução; a configuração do codec e a política de clock permanecem explícitas. |
-| `rv32_audio_recording` | Habilita a gravação; a configuração do codec e a política de clock permanecem explícitas. |
-| `rv32_audio_transmit_interrupt` | Habilita a interrupção de transmissão; a configuração do codec e a política de clock permanecem explícitas. |
-| `rv32_audio_receive_interrupt` | Habilita a interrupção de recepção; a configuração do codec e a política de clock permanecem explícitas. |
-| `rv32_audio_error_interrupt` | Habilita a interrupção de erro; a configuração do codec e a política de clock permanecem explícitas. |
-| `rv32_audio_clocks` | Habilita os clocks de áudio; a configuração do codec e a política de clock permanecem explícitas. |
-| `rv32_audio_tone` | Habilita o gerador de tom; a configuração do codec e a política de clock permanecem explícitas. |
-| `rv32_audio_tx_ready` | Indica se a fila de reprodução pode aceitar uma amostra. |
-| `rv32_audio_rx_ready` | Indica se a fila de gravação contém uma amostra. |
-| `rv32_audio_try_write` | Enfileira uma amostra com sinal; esquerda e direita se alternam. |
-| `rv32_audio_try_read` | Retira uma amostra com extensão de sinal da fila de gravação. |
-| `rv32_audio_clear_errors` | Limpa apenas o underflow de reprodução, o overflow de gravação e a escrita descartada. |
-| `rv32_audio_playback_depth` | Lê a capacidade de reprodução informada pelo hardware. |
-| `rv32_audio_recording_depth` | Lê a capacidade de gravação informada pelo hardware. |
-| `rv32_audio_set_xck_step` | Configura o acumulador do clock mestre com os clocks desabilitados. |
-| `rv32_audio_set_xck_modulus` | Configura o acumulador do clock mestre com os clocks desabilitados. |
-| `rv32_audio_set_bit_divider` | Configura o divisor de bit com a reprodução e os clocks parados. |
-| `rv32_audio_set_slot_bits` | Configura a largura do slot com a reprodução e os clocks parados. |
-| `rv32_audio_set_tone_half_period` | Configura o meio período do tom com a reprodução e os clocks parados. |
-| `rv32_audio_set_tone_amplitude` | Configura a amplitude do tom com a reprodução e os clocks parados. |
-| `rv32_audio_set_sample_width` | Seleciona uma largura de amostra tipada; mudanças no estado do hardware devem ser serializadas. |
+| `Rv32AudioPlayback` | Habilita a reprodução; a configuração do codec e a política de clock permanecem explícitas. |
+| `Rv32AudioRecording` | Habilita a gravação; a configuração do codec e a política de clock permanecem explícitas. |
+| `Rv32AudioTransmitInterrupt` | Habilita a interrupção de transmissão; a configuração do codec e a política de clock permanecem explícitas. |
+| `Rv32AudioReceiveInterrupt` | Habilita a interrupção de recepção; a configuração do codec e a política de clock permanecem explícitas. |
+| `Rv32AudioErrorInterrupt` | Habilita a interrupção de erro; a configuração do codec e a política de clock permanecem explícitas. |
+| `Rv32AudioClocks` | Habilita os clocks de áudio; a configuração do codec e a política de clock permanecem explícitas. |
+| `Rv32AudioTone` | Habilita o gerador de tom; a configuração do codec e a política de clock permanecem explícitas. |
+| `Rv32AudioTxReady` | Indica se a fila de reprodução pode aceitar uma amostra. |
+| `Rv32AudioRxReady` | Indica se a fila de gravação contém uma amostra. |
+| `Rv32AudioTryWrite` | Enfileira uma amostra com sinal; esquerda e direita se alternam. |
+| `Rv32AudioTryRead` | Retira uma amostra com extensão de sinal da fila de gravação. |
+| `Rv32AudioClearErrors` | Limpa apenas o underflow de reprodução, o overflow de gravação e a escrita descartada. |
+| `Rv32AudioPlaybackDepth` | Lê a capacidade de reprodução informada pelo hardware. |
+| `Rv32AudioRecordingDepth` | Lê a capacidade de gravação informada pelo hardware. |
+| `Rv32AudioSetXckStep` | Configura o acumulador do clock mestre com os clocks desabilitados. |
+| `Rv32AudioSetXckModulus` | Configura o acumulador do clock mestre com os clocks desabilitados. |
+| `Rv32AudioSetBitDivider` | Configura o divisor de bit com a reprodução e os clocks parados. |
+| `Rv32AudioSetSlotBits` | Configura a largura do slot com a reprodução e os clocks parados. |
+| `Rv32AudioSetToneHalfPeriod` | Configura o meio período do tom com a reprodução e os clocks parados. |
+| `Rv32AudioSetToneAmplitude` | Configura a amplitude do tom com a reprodução e os clocks parados. |
+| `Rv32AudioSetSampleWidth` | Seleciona uma largura de amostra tipada; mudanças no estado do hardware devem ser serializadas. |
 
 A configuração de codec, sensor e transmissor externos continua específica da placa e do dispositivo. Nenhuma sequência de inicialização não documentada é assumida.
 

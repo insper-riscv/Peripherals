@@ -4,13 +4,13 @@
 #include "rv32_mouse.h"
 
 int main(void) {
-    rv32_mouse_t device = rv32_mouse_new(0);
+    Rv32Mouse device = Rv32MouseNew(0);
 
-    if (!rv32_mouse_valid(device)) {
+    if (!Rv32MouseValid(device)) {
         return 1;
     }
 
-    (void)rv32_mouse_buttons(device);
+    (void)Rv32MouseButtons(device);
     puts("MOUSE example: PASS");
 
     return 0;

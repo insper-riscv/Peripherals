@@ -4,13 +4,13 @@
 #include "rv32_i2c.h"
 
 int main(void) {
-    rv32_i2c_t device = rv32_i2c_new(0);
+    Rv32I2c device = Rv32I2cNew(0);
 
-    if (!rv32_i2c_valid(device)) {
+    if (!Rv32I2cValid(device)) {
         return 1;
     }
 
-    (void)rv32_i2c_busy(device);
+    (void)Rv32I2cBusy(device);
     puts("I2C example: PASS");
 
     return 0;

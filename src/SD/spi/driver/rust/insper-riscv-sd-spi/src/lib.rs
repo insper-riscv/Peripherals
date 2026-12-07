@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct SdSpi {
-    inner: sys::rv32_sd_spi_t,
+    inner: sys::Rv32SdSpi,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_sd_spi_new(index) };
+        let inner = unsafe { sys::Rv32SdSpiNew(index) };
 
-        if !unsafe { sys::rv32_sd_spi_valid(inner) } {
+        if !unsafe { sys::Rv32SdSpiValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_sd_spi_instance_count() }
+        unsafe { sys::Rv32SdSpiInstanceCount() }
     }
 
     /// Whether queued or active transfers are still pending.
@@ -99,7 +99,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_sd_spi_busy(self.inner) }
+        unsafe { sys::Rv32SdSpiBusy(self.inner) }
     }
 
     /// Whether the transmit queue accepts another word.
@@ -113,7 +113,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn tx_ready(&mut self) -> bool {
-        unsafe { sys::rv32_sd_spi_tx_ready(self.inner) }
+        unsafe { sys::Rv32SdSpiTxReady(self.inner) }
     }
 
     /// Whether the receive queue contains data.
@@ -127,7 +127,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn rx_ready(&mut self) -> bool {
-        unsafe { sys::rv32_sd_spi_rx_ready(self.inner) }
+        unsafe { sys::Rv32SdSpiRxReady(self.inner) }
     }
 
     /// Receive queue occupancy.
@@ -141,7 +141,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn receive_level(&mut self) -> u8 {
-        unsafe { sys::rv32_sd_spi_receive_level(self.inner) }
+        unsafe { sys::Rv32SdSpiReceiveLevel(self.inner) }
     }
 
     /// Transmit queue occupancy.
@@ -155,7 +155,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn transmit_level(&mut self) -> u8 {
-        unsafe { sys::rv32_sd_spi_transmit_level(self.inner) }
+        unsafe { sys::Rv32SdSpiTransmitLevel(self.inner) }
     }
 
     /// Pop one received word, or return no data.
@@ -173,7 +173,7 @@ impl SdSpi {
     pub fn try_read(&mut self) -> Option<u8> {
         let mut value = 0;
 
-        if unsafe { sys::rv32_sd_spi_try_read(self.inner, &mut value) } {
+        if unsafe { sys::Rv32SdSpiTryRead(self.inner, &mut value) } {
             Some(value)
         } else {
             None
@@ -191,7 +191,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn try_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_sd_spi_try_write(self.inner, value) } {
+        if unsafe { sys::Rv32SdSpiTryWrite(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -209,7 +209,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_sd_spi_clear_events(self.inner) };
+        unsafe { sys::Rv32SdSpiClearEvents(self.inner) };
     }
 
     /// Set the hardware half-clock divider.
@@ -223,7 +223,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn set_divider(&mut self, value: u16) {
-        unsafe { sys::rv32_sd_spi_set_divider(self.inner, value) };
+        unsafe { sys::Rv32SdSpiSetDivider(self.inner, value) };
     }
 
     /// Enable this interrupt source; CPU interrupt routing is separate.
@@ -237,7 +237,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn receive_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_spi_receive_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32SdSpiReceiveInterrupt(self.inner, enabled) };
     }
 
     /// Enable this interrupt source; CPU interrupt routing is separate.
@@ -251,7 +251,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn empty_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_spi_empty_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32SdSpiEmptyInterrupt(self.inner, enabled) };
     }
 
     /// Enable this interrupt source; CPU interrupt routing is separate.
@@ -265,7 +265,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn done_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_spi_done_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32SdSpiDoneInterrupt(self.inner, enabled) };
     }
 
     /// Enable this interrupt source; CPU interrupt routing is separate.
@@ -279,7 +279,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_spi_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32SdSpiErrorInterrupt(self.inner, enabled) };
     }
 
     /// Assert the SD chip-select line; wait for idle before changing it.
@@ -293,7 +293,7 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn select(&mut self, enabled: bool) -> Result<(), Error> {
-        if unsafe { sys::rv32_sd_spi_select(self.inner, enabled) } {
+        if unsafe { sys::Rv32SdSpiSelect(self.inner, enabled) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -328,10 +328,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_sd_spi_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32SdSpiNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_sd_spi_valid(inner) });
+        assert!(unsafe { sys::Rv32SdSpiValid(inner) });
         let mut device = SdSpi {
             inner,
             _single_thread: PhantomData,

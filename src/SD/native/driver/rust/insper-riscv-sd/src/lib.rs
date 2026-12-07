@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Sd {
-    inner: sys::rv32_sd_t,
+    inner: sys::Rv32Sd,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Sd {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_sd_new(index) };
+        let inner = unsafe { sys::Rv32SdNew(index) };
 
-        if !unsafe { sys::rv32_sd_valid(inner) } {
+        if !unsafe { sys::Rv32SdValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_sd_instance_count() }
+        unsafe { sys::Rv32SdInstanceCount() }
     }
 
     /// Read the current command/data engine state.
@@ -99,7 +99,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn command_busy(&mut self) -> bool {
-        unsafe { sys::rv32_sd_command_busy(self.inner) }
+        unsafe { sys::Rv32SdCommandBusy(self.inner) }
     }
 
     /// Read the current command/data engine state.
@@ -113,7 +113,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn data_busy(&mut self) -> bool {
-        unsafe { sys::rv32_sd_data_busy(self.inner) }
+        unsafe { sys::Rv32SdDataBusy(self.inner) }
     }
 
     /// Read the current command/data engine state.
@@ -127,7 +127,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn command_done(&mut self) -> bool {
-        unsafe { sys::rv32_sd_command_done(self.inner) }
+        unsafe { sys::Rv32SdCommandDone(self.inner) }
     }
 
     /// Read the current command/data engine state.
@@ -141,7 +141,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn data_done(&mut self) -> bool {
-        unsafe { sys::rv32_sd_data_done(self.inner) }
+        unsafe { sys::Rv32SdDataDone(self.inner) }
     }
 
     /// Read the current command/data engine state.
@@ -155,7 +155,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn card_busy(&mut self) -> bool {
-        unsafe { sys::rv32_sd_card_busy(self.inner) }
+        unsafe { sys::Rv32SdCardBusy(self.inner) }
     }
 
     /// Read sticky command and data error flags.
@@ -169,7 +169,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn errors(&mut self) -> u32 {
-        unsafe { sys::rv32_sd_errors(self.inner) }
+        unsafe { sys::Rv32SdErrors(self.inner) }
     }
 
     /// Clear only CMD_DONE and DATA_DONE flags (W1C).
@@ -183,7 +183,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_sd_clear_events(self.inner) };
+        unsafe { sys::Rv32SdClearEvents(self.inner) };
     }
 
     /// Clear only defined command/data error flags (W1C).
@@ -197,7 +197,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
-        unsafe { sys::rv32_sd_clear_errors(self.inner) };
+        unsafe { sys::Rv32SdClearErrors(self.inner) };
     }
 
     /// Configure this SD controller option; card negotiation is separate.
@@ -211,7 +211,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn clock_enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_clock_enable(self.inner, enabled) };
+        unsafe { sys::Rv32SdClockEnable(self.inner, enabled) };
     }
 
     /// Configure this SD controller option; card negotiation is separate.
@@ -225,7 +225,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn wide_bus(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_wide_bus(self.inner, enabled) };
+        unsafe { sys::Rv32SdWideBus(self.inner, enabled) };
     }
 
     /// Configure this SD controller option; card negotiation is separate.
@@ -239,7 +239,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn command_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_command_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32SdCommandInterrupt(self.inner, enabled) };
     }
 
     /// Configure this SD controller option; card negotiation is separate.
@@ -253,7 +253,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn data_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_data_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32SdDataInterrupt(self.inner, enabled) };
     }
 
     /// Configure this SD controller option; card negotiation is separate.
@@ -267,7 +267,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_sd_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32SdErrorInterrupt(self.inner, enabled) };
     }
 
     /// Abort the command/data engine and release the lines.
@@ -281,7 +281,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn abort(&mut self) {
-        unsafe { sys::rv32_sd_abort(self.inner) };
+        unsafe { sys::Rv32SdAbort(self.inner) };
     }
 
     /// Set the SD clock divider for the current negotiation stage.
@@ -295,7 +295,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn set_divider(&mut self, value: u16) {
-        unsafe { sys::rv32_sd_set_divider(self.inner, value) };
+        unsafe { sys::Rv32SdSetDivider(self.inner, value) };
     }
 
     /// Set a validated hardware wait limit in SD clocks.
@@ -309,7 +309,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn set_timeout(&mut self, clocks: TimeoutCycles) {
-        unsafe { sys::rv32_sd_set_timeout(self.inner, clocks.value()) };
+        unsafe { sys::Rv32SdSetTimeout(self.inner, clocks.value()) };
     }
 
     /// Submit one typed command; no filesystem/card-protocol assumptions are hidden.
@@ -344,7 +344,7 @@ impl Sd {
         };
 
         if unsafe {
-            sys::rv32_sd_command(
+            sys::Rv32SdCommand(
                 self.inner,
                 index.value(),
                 argument,
@@ -370,7 +370,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn response0(&mut self) -> u32 {
-        unsafe { sys::rv32_sd_response0(self.inner) }
+        unsafe { sys::Rv32SdResponse0(self.inner) }
     }
 
     /// Read this word of the last response.
@@ -384,7 +384,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn response1(&mut self) -> u32 {
-        unsafe { sys::rv32_sd_response1(self.inner) }
+        unsafe { sys::Rv32SdResponse1(self.inner) }
     }
 
     /// Read this word of the last response.
@@ -398,7 +398,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn response2(&mut self) -> u32 {
-        unsafe { sys::rv32_sd_response2(self.inner) }
+        unsafe { sys::Rv32SdResponse2(self.inner) }
     }
 
     /// Read this word of the last response.
@@ -412,7 +412,7 @@ impl Sd {
     /// # }
     /// ```
     pub fn response3(&mut self) -> u32 {
-        unsafe { sys::rv32_sd_response3(self.inner) }
+        unsafe { sys::Rv32SdResponse3(self.inner) }
     }
 
     /// Access a bounded range of the 128-word block buffer while the engine is idle.
@@ -431,7 +431,7 @@ impl Sd {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::rv32_sd_read_buffer(self.inner, first, words.as_mut_ptr(), words.len()) } {
+        if unsafe { sys::Rv32SdReadBuffer(self.inner, first, words.as_mut_ptr(), words.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -454,7 +454,7 @@ impl Sd {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::rv32_sd_write_buffer(self.inner, first, words.as_ptr(), words.len()) } {
+        if unsafe { sys::Rv32SdWriteBuffer(self.inner, first, words.as_ptr(), words.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -565,10 +565,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_sd_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32SdNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_sd_valid(inner) });
+        assert!(unsafe { sys::Rv32SdValid(inner) });
         let mut device = Sd {
             inner,
             _single_thread: PhantomData,

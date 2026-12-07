@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-sd
 
 ## 2. Construção
 
-Construa com `rv32_sd_new(instance)` ou `Sd::instance(instance)`; `Sd::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
+Construa com `Rv32SdNew(instance)` ou `Sd::instance(instance)`; `Sd::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,29 +26,29 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_sd_command_busy` | Lê o estado atual do motor de comando e dados. |
-| `rv32_sd_data_busy` | Lê o estado atual do motor de comando e dados. |
-| `rv32_sd_command_done` | Lê o estado atual do motor de comando e dados. |
-| `rv32_sd_data_done` | Lê o estado atual do motor de comando e dados. |
-| `rv32_sd_card_busy` | Lê o estado atual do motor de comando e dados. |
-| `rv32_sd_errors` | Lê as flags persistentes de erro de comando e de dados. |
-| `rv32_sd_clear_events` | Limpa somente as flags CMD_DONE e DATA_DONE (W1C). |
-| `rv32_sd_clear_errors` | Limpa somente as flags de erro de comando e de dados definidas (W1C). |
-| `rv32_sd_clock_enable` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
-| `rv32_sd_wide_bus` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
-| `rv32_sd_command_interrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
-| `rv32_sd_data_interrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
-| `rv32_sd_error_interrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
-| `rv32_sd_abort` | Aborta o motor de comando e dados e libera as linhas. |
-| `rv32_sd_set_divider` | Define o divisor do clock SD para a etapa de negociação atual. |
-| `rv32_sd_set_timeout` | Define um limite de espera do hardware, validado, em clocks SD. |
-| `rv32_sd_command` | Envia um comando tipado; nenhuma suposição de sistema de arquivos ou de protocolo de cartão fica oculta. |
-| `rv32_sd_response0` | Lê esta palavra da última resposta. |
-| `rv32_sd_response1` | Lê esta palavra da última resposta. |
-| `rv32_sd_response2` | Lê esta palavra da última resposta. |
-| `rv32_sd_response3` | Lê esta palavra da última resposta. |
-| `rv32_sd_read_buffer` | Acessa uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso. |
-| `rv32_sd_write_buffer` | Acessa uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso. |
+| `Rv32SdCommandBusy` | Lê o estado atual do motor de comando e dados. |
+| `Rv32SdDataBusy` | Lê o estado atual do motor de comando e dados. |
+| `Rv32SdCommandDone` | Lê o estado atual do motor de comando e dados. |
+| `Rv32SdDataDone` | Lê o estado atual do motor de comando e dados. |
+| `Rv32SdCardBusy` | Lê o estado atual do motor de comando e dados. |
+| `Rv32SdErrors` | Lê as flags persistentes de erro de comando e de dados. |
+| `Rv32SdClearEvents` | Limpa somente as flags CMD_DONE e DATA_DONE (W1C). |
+| `Rv32SdClearErrors` | Limpa somente as flags de erro de comando e de dados definidas (W1C). |
+| `Rv32SdClockEnable` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `Rv32SdWideBus` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `Rv32SdCommandInterrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `Rv32SdDataInterrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `Rv32SdErrorInterrupt` | Configura esta opção do controlador SD; a negociação com o cartão é separada. |
+| `Rv32SdAbort` | Aborta o motor de comando e dados e libera as linhas. |
+| `Rv32SdSetDivider` | Define o divisor do clock SD para a etapa de negociação atual. |
+| `Rv32SdSetTimeout` | Define um limite de espera do hardware, validado, em clocks SD. |
+| `Rv32SdCommand` | Envia um comando tipado; nenhuma suposição de sistema de arquivos ou de protocolo de cartão fica oculta. |
+| `Rv32SdResponse0` | Lê esta palavra da última resposta. |
+| `Rv32SdResponse1` | Lê esta palavra da última resposta. |
+| `Rv32SdResponse2` | Lê esta palavra da última resposta. |
+| `Rv32SdResponse3` | Lê esta palavra da última resposta. |
+| `Rv32SdReadBuffer` | Acessa uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso. |
+| `Rv32SdWriteBuffer` | Acessa uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso. |
 
 ## 7. Escopo
 
