@@ -1,8 +1,10 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
-# Testes da API nativa e dos doctests, e build nas duas ABIs bare-metal
-# suportadas, em série por workspace. Exige Rust 1.85 ou mais novo, libclang,
-# clang, clippy e os dois alvos RV32 do rustup.
+# Confere cada workspace de driver Rust, em série: formato (cargo fmt --check),
+# testes da API nativa e dos doctests, clippy com -D warnings e build release
+# nas duas ABIs bare-metal suportadas (riscv32i e riscv32im). O compilador, o
+# clippy, o rustfmt e os dois alvos RV32 vêm do rust-toolchain.toml da raiz
+# (o rustup os instala na primeira chamada). Exige também clang e libclang.
 set -euo pipefail
 
 readonly TARGETS=(riscv32i-unknown-none-elf riscv32im-unknown-none-elf)
