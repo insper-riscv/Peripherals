@@ -1,17 +1,24 @@
-//! Platform-selected SD_SPI; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! Cartão SD sobre SPI escolhido pela plataforma; nenhum endereço MMIO da aplicação é necessário.
+//! A configuração deve ser serializada com os tratadores de interrupção e com os demais usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_sd_spi_sys as sys;
 
+/// Erros devolvidos pelas operações do driver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas (polling) se esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +37,9 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Instância do controlador de cartão SD sobre SPI, associada a um endereço MMIO da plataforma.
+///
+/// O tipo não é `Send` nem `Sync`, pois o acesso aos registradores não é sincronizado.
 #[derive(Debug)]
 pub struct SdSpi {
     inner: sys::Rv32SdSpi,
@@ -37,7 +47,11 @@ pub struct SdSpi {
 }
 
 impl SdSpi {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver nenhuma instância.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -51,7 +65,11 @@ impl SdSpi {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice (começando em zero), nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existir na plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -62,8 +80,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
+        // SAFETY: a função em C apenas consulta a tabela de instâncias da plataforma e
+        // devolve um handle com base nula quando o índice não existe; não acessa MMIO.
         let inner = unsafe { sys::Rv32SdSpiNew(index) };
 
+        // SAFETY: `inner` acabou de ser produzido pelo construtor em C e é passado por
+        // valor; a validação só inspeciona o handle, sem acessar MMIO.
         if !unsafe { sys::Rv32SdSpiValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -74,7 +96,7 @@ impl SdSpi {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -85,10 +107,11 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
+        // SAFETY: a função em C só devolve o tamanho da tabela constante de instâncias.
         unsafe { sys::Rv32SdSpiInstanceCount() }
     }
 
-    /// Whether queued or active transfers are still pending.
+    /// Informa se ainda há transferências enfileiradas ou ativas.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -99,10 +122,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32SdSpiBusy(self.inner) }
     }
 
-    /// Whether the transmit queue accepts another word.
+    /// Informa se a fila de transmissão aceita mais uma palavra.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -113,10 +138,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn tx_ready(&mut self) -> bool {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32SdSpiTxReady(self.inner) }
     }
 
-    /// Whether the receive queue contains data.
+    /// Informa se a fila de recepção contém dados.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -127,10 +154,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn rx_ready(&mut self) -> bool {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32SdSpiRxReady(self.inner) }
     }
 
-    /// Receive queue occupancy.
+    /// Devolve a ocupação da fila de recepção.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -141,10 +170,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn receive_level(&mut self) -> u8 {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32SdSpiReceiveLevel(self.inner) }
     }
 
-    /// Transmit queue occupancy.
+    /// Devolve a ocupação da fila de transmissão.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -155,10 +186,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn transmit_level(&mut self) -> u8 {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32SdSpiTransmitLevel(self.inner) }
     }
 
-    /// Pop one received word, or return no data.
+    /// Retira uma palavra recebida, ou devolve `None` se não houver dados.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -173,6 +206,8 @@ impl SdSpi {
     pub fn try_read(&mut self) -> Option<u8> {
         let mut value = 0;
 
+        // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso concorrente
+        // à fila e `&mut value` é um ponteiro válido e alinhado durante toda a chamada.
         if unsafe { sys::Rv32SdSpiTryRead(self.inner, &mut value) } {
             Some(value)
         } else {
@@ -180,7 +215,11 @@ impl SdSpi {
         }
     }
 
-    /// Queue one word without waiting.
+    /// Enfileira uma palavra sem esperar.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila de transmissão estiver cheia.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -191,6 +230,8 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn try_write(&mut self, value: u8) -> Result<(), Error> {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente à fila; a função em C só enfileira se houver espaço.
         if unsafe { sys::Rv32SdSpiTryWrite(self.inner, value) } {
             Ok(())
         } else {
@@ -198,7 +239,7 @@ impl SdSpi {
         }
     }
 
-    /// Clear only DONE, RX_OVERRUN and TX_DROPPED (W1C).
+    /// Limpa apenas DONE, RX_OVERRUN e TX_DROPPED (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -209,10 +250,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede que outra
+        // referência escreva no registrador de eventos durante a chamada.
         unsafe { sys::Rv32SdSpiClearEvents(self.inner) };
     }
 
-    /// Set the hardware half-clock divider.
+    /// Define o divisor de meio relógio do hardware.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -223,10 +266,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn set_divider(&mut self, value: u16) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de configuração durante a escrita.
         unsafe { sys::Rv32SdSpiSetDivider(self.inner, value) };
     }
 
-    /// Enable this interrupt source; CPU interrupt routing is separate.
+    /// Habilita a interrupção de recepção; o roteamento para a CPU é separado.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -237,10 +282,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn receive_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32SdSpiReceiveInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this interrupt source; CPU interrupt routing is separate.
+    /// Habilita a interrupção de fila vazia; o roteamento para a CPU é separado.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -251,10 +298,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn empty_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32SdSpiEmptyInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this interrupt source; CPU interrupt routing is separate.
+    /// Habilita a interrupção de transferência concluída; o roteamento para a CPU é separado.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -265,10 +314,12 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn done_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32SdSpiDoneInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this interrupt source; CPU interrupt routing is separate.
+    /// Habilita a interrupção de erro; o roteamento para a CPU é separado.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -279,10 +330,16 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32SdSpiErrorInterrupt(self.inner, enabled) };
     }
 
-    /// Assert the SD chip-select line; wait for idle before changing it.
+    /// Ativa a linha de seleção (chip select) do SD; espere o estado ocioso antes de alterá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o controlador estiver ocupado com uma transferência.
     ///
     /// ```no_run
     /// use insper_riscv_sd_spi::{SdSpi, Error};
@@ -293,6 +350,8 @@ impl SdSpi {
     /// # }
     /// ```
     pub fn select(&mut self, enabled: bool) -> Result<(), Error> {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de seleção; a função em C recusa a troca se ocupado.
         if unsafe { sys::Rv32SdSpiSelect(self.inner, enabled) } {
             Ok(())
         } else {
@@ -327,18 +386,25 @@ mod register_contract {
 
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
+        // Substitui o MMIO por um vetor em memória para observar o registrador lido.
         let mut registers = [0u32; 64];
+        // SAFETY: o construtor em C só consulta a tabela da plataforma; com `usize::MAX`
+        // devolve um handle nulo, e a base é redirecionada logo abaixo para o vetor.
         let mut inner = unsafe { sys::Rv32SdSpiNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
+        // SAFETY: a base aponta para `registers`, alinhada a 4 bytes e viva até o fim do teste.
         assert!(unsafe { sys::Rv32SdSpiValid(inner) });
         let mut device = SdSpi {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.busy());
+        // SAFETY: o índice 2 está dentro do vetor de 64 palavras e o ponteiro é válido
+        // para escrita; a escrita volátil imita o registrador de estado do hardware.
         unsafe { registers.as_mut_ptr().add(2).write_volatile(u32::MAX) };
         assert!(device.busy());
+        // SAFETY: mesmo ponteiro e índice da escrita anterior, ainda dentro do vetor.
         unsafe { registers.as_mut_ptr().add(2).write_volatile(0) };
         assert!(!device.busy());
     }

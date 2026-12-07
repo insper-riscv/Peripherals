@@ -1,17 +1,24 @@
-//! Platform-selected LCD; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! LCD escolhido pela plataforma; nenhum endereço MMIO da aplicação é necessário.
+//! A configuração deve ser serializada com os tratadores de interrupção e com os demais usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_lcd_sys as sys;
 
+/// Erros devolvidos pelas operações do driver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas (polling) se esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +37,9 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Instância do display LCD, associada a um endereço MMIO da plataforma.
+///
+/// O tipo não é `Send` nem `Sync`, pois o acesso aos registradores não é sincronizado.
 #[derive(Debug)]
 pub struct Lcd {
     inner: sys::Rv32Lcd,
@@ -37,7 +47,11 @@ pub struct Lcd {
 }
 
 impl Lcd {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver nenhuma instância.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -51,7 +65,11 @@ impl Lcd {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice (começando em zero), nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existir na plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -62,8 +80,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
+        // SAFETY: a função em C apenas consulta a tabela de instâncias da plataforma e
+        // devolve um handle com base nula quando o índice não existe; não acessa MMIO.
         let inner = unsafe { sys::Rv32LcdNew(index) };
 
+        // SAFETY: `inner` acabou de ser produzido pelo construtor em C e é passado por
+        // valor; a validação só inspeciona o handle, sem acessar MMIO.
         if !unsafe { sys::Rv32LcdValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -74,7 +96,7 @@ impl Lcd {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -85,10 +107,11 @@ impl Lcd {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
+        // SAFETY: a função em C só devolve o tamanho da tabela constante de instâncias.
         unsafe { sys::Rv32LcdInstanceCount() }
     }
 
-    /// Whether initialization or a queued LCD operation is active.
+    /// Informa se a inicialização ou uma operação do LCD na fila está ativa.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -99,10 +122,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32LcdBusy(self.inner) }
     }
 
-    /// Whether the hardware initialization is active.
+    /// Informa se a inicialização do hardware está ativa.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -113,10 +138,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn initializing(&mut self) -> bool {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32LcdInitializing(self.inner) }
     }
 
-    /// Queued commands and data bytes.
+    /// Devolve o número de comandos e bytes de dados na fila.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -127,10 +154,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn queue_level(&mut self) -> u8 {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32LcdQueueLevel(self.inner) }
     }
 
-    /// Enable queue-empty interrupts.
+    /// Habilita as interrupções de fila vazia.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -141,10 +170,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn empty_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32LcdEmptyInterrupt(self.inner, enabled) };
     }
 
-    /// Use the LCD busy line when this backend provides it.
+    /// Usa a linha de ocupado (busy) do LCD quando esta implementação a oferece.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -155,10 +186,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn busy_polling(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de controle durante a leitura-modificação-escrita.
         unsafe { sys::Rv32LcdBusyPolling(self.inner, enabled) };
     }
 
-    /// Control the LCD power output.
+    /// Controla a saída de alimentação do LCD.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -169,10 +202,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn power(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de controle durante a leitura-modificação-escrita.
         unsafe { sys::Rv32LcdPower(self.inner, enabled) };
     }
 
-    /// Control the LCD backlight output.
+    /// Controla a saída da luz de fundo do LCD.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -183,10 +218,12 @@ impl Lcd {
     /// # }
     /// ```
     pub fn backlight(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de controle durante a leitura-modificação-escrita.
         unsafe { sys::Rv32LcdBacklight(self.inner, enabled) };
     }
 
-    /// Clear only dropped-write and timeout flags (W1C).
+    /// Limpa apenas os sinalizadores de escrita descartada e de tempo esgotado (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -197,10 +234,16 @@ impl Lcd {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede que outra
+        // referência escreva no registrador de estado durante a chamada.
         unsafe { sys::Rv32LcdClearErrors(self.inner) };
     }
 
-    /// Queue a controller command without waiting.
+    /// Enfileira um comando do controlador sem esperar.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila estiver cheia.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -211,6 +254,8 @@ impl Lcd {
     /// # }
     /// ```
     pub fn try_command(&mut self, value: u8) -> Result<(), Error> {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente à fila; a função em C só enfileira se houver espaço.
         if unsafe { sys::Rv32LcdTryCommand(self.inner, value) } {
             Ok(())
         } else {
@@ -218,7 +263,11 @@ impl Lcd {
         }
     }
 
-    /// Queue one character without waiting.
+    /// Enfileira um caractere sem esperar.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila estiver cheia.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -229,6 +278,8 @@ impl Lcd {
     /// # }
     /// ```
     pub fn try_write(&mut self, value: u8) -> Result<(), Error> {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente à fila; a função em C só enfileira se houver espaço.
         if unsafe { sys::Rv32LcdTryWrite(self.inner, value) } {
             Ok(())
         } else {
@@ -236,7 +287,11 @@ impl Lcd {
         }
     }
 
-    /// Queue clear-display; hardware supplies the required execution delay.
+    /// Enfileira a limpeza do display; o hardware aplica o atraso de execução necessário.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila estiver cheia.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -250,7 +305,11 @@ impl Lcd {
         self.try_command(1)
     }
 
-    /// Queue a position validated for the 16-by-2 display.
+    /// Enfileira uma posição validada para o display de 16 por 2.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila estiver cheia.
     ///
     /// ```no_run
     /// use insper_riscv_lcd::{Lcd, Error};
@@ -261,6 +320,8 @@ impl Lcd {
     /// # }
     /// ```
     pub fn set_cursor(&mut self, position: Cursor) -> Result<(), Error> {
+        // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso concorrente
+        // e `position` já foi validada (linha menor que 2 e coluna menor que 16).
         if unsafe {
             sys::Rv32LcdCursor(self.inner, position.row as usize, position.column as usize)
         } {
@@ -271,7 +332,7 @@ impl Lcd {
     }
 }
 
-/// A validated position on the 16-by-2 LCD.
+/// Posição validada no LCD de 16 por 2.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cursor {
     row: u8,
@@ -279,7 +340,13 @@ pub struct Cursor {
 }
 
 impl Cursor {
-    /// Validate a logical row and column, without hexadecimal addresses.
+    /// Valida uma linha e uma coluna lógicas, sem endereços hexadecimais.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se a linha for maior ou igual a 2 ou a coluna
+    /// for maior ou igual a 16.
+    ///
     /// ```
     /// use insper_riscv_lcd::Cursor;
     /// assert!(Cursor::new(1, 15).is_ok());
@@ -320,18 +387,25 @@ mod register_contract {
 
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
+        // Substitui o MMIO por um vetor em memória para observar o registrador lido.
         let mut registers = [0u32; 64];
+        // SAFETY: o construtor em C só consulta a tabela da plataforma; com `usize::MAX`
+        // devolve um handle nulo, e a base é redirecionada logo abaixo para o vetor.
         let mut inner = unsafe { sys::Rv32LcdNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
+        // SAFETY: a base aponta para `registers`, alinhada a 4 bytes e viva até o fim do teste.
         assert!(unsafe { sys::Rv32LcdValid(inner) });
         let mut device = Lcd {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.busy());
+        // SAFETY: o índice 2 está dentro do vetor de 64 palavras e o ponteiro é válido
+        // para escrita; a escrita volátil imita o registrador de estado do hardware.
         unsafe { registers.as_mut_ptr().add(2).write_volatile(u32::MAX) };
         assert!(device.busy());
+        // SAFETY: mesmo ponteiro e índice da escrita anterior, ainda dentro do vetor.
         unsafe { registers.as_mut_ptr().add(2).write_volatile(0) };
         assert!(!device.busy());
     }

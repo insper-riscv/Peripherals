@@ -1,17 +1,24 @@
-//! Platform-selected AUDIO; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! Áudio escolhido pela plataforma; nenhum endereço MMIO da aplicação é necessário.
+//! A configuração deve ser serializada com os tratadores de interrupção e com os demais usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_audio_sys as sys;
 
+/// Erros devolvidos pelas operações do driver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas (polling) se esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +37,9 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Instância do periférico de áudio, associada a um endereço MMIO da plataforma.
+///
+/// O tipo não é `Send` nem `Sync`, pois o acesso aos registradores não é sincronizado.
 #[derive(Debug)]
 pub struct Audio {
     inner: sys::Rv32Audio,
@@ -37,7 +47,11 @@ pub struct Audio {
 }
 
 impl Audio {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver nenhuma instância.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -51,7 +65,11 @@ impl Audio {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice (começando em zero), nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existir na plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -62,8 +80,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
+        // SAFETY: a função em C apenas consulta a tabela de instâncias da plataforma e
+        // devolve um handle com base nula quando o índice não existe; não acessa MMIO.
         let inner = unsafe { sys::Rv32AudioNew(index) };
 
+        // SAFETY: `inner` acabou de ser produzido pelo construtor em C e é passado por
+        // valor; a validação só inspeciona o handle, sem acessar MMIO.
         if !unsafe { sys::Rv32AudioValid(inner) } {
             return Err(Error::Unavailable);
         }
@@ -74,7 +96,7 @@ impl Audio {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -85,10 +107,11 @@ impl Audio {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
+        // SAFETY: a função em C só devolve o tamanho da tabela constante de instâncias.
         unsafe { sys::Rv32AudioInstanceCount() }
     }
 
-    /// Enable this audio function; codec setup and clock policy remain explicit.
+    /// Habilita a reprodução; a configuração do codec e a política de relógios continuam explícitas.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -99,10 +122,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn playback(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de controle durante a leitura-modificação-escrita.
         unsafe { sys::Rv32AudioPlayback(self.inner, enabled) };
     }
 
-    /// Enable this audio function; codec setup and clock policy remain explicit.
+    /// Habilita a gravação; a configuração do codec e a política de relógios continuam explícitas.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -113,10 +138,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn recording(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de controle durante a leitura-modificação-escrita.
         unsafe { sys::Rv32AudioRecording(self.inner, enabled) };
     }
 
-    /// Enable this audio function; codec setup and clock policy remain explicit.
+    /// Habilita a interrupção de transmissão (fila de reprodução com espaço).
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -127,10 +154,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn transmit_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32AudioTransmitInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this audio function; codec setup and clock policy remain explicit.
+    /// Habilita a interrupção de recepção (fila de gravação com amostra).
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -141,10 +170,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn receive_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32AudioReceiveInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this audio function; codec setup and clock policy remain explicit.
+    /// Habilita a interrupção de erro (subexecução, estouro ou escrita descartada).
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -155,10 +186,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de interrupções durante a leitura-modificação-escrita.
         unsafe { sys::Rv32AudioErrorInterrupt(self.inner, enabled) };
     }
 
-    /// Enable this audio function; codec setup and clock policy remain explicit.
+    /// Habilita os relógios de áudio; a política de relógios continua explícita.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -169,10 +202,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn clocks(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de controle durante a leitura-modificação-escrita.
         unsafe { sys::Rv32AudioClocks(self.inner, enabled) };
     }
 
-    /// Enable this audio function; codec setup and clock policy remain explicit.
+    /// Habilita o gerador de tom de teste.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -183,10 +218,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn tone(&mut self, enabled: bool) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de controle durante a leitura-modificação-escrita.
         unsafe { sys::Rv32AudioTone(self.inner, enabled) };
     }
 
-    /// Whether the playback queue can accept a sample.
+    /// Informa se a fila de reprodução pode aceitar uma amostra.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -197,10 +234,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn tx_ready(&mut self) -> bool {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32AudioTxReady(self.inner) }
     }
 
-    /// Whether the recording queue contains a sample.
+    /// Informa se a fila de gravação contém uma amostra.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -211,10 +250,16 @@ impl Audio {
     /// # }
     /// ```
     pub fn rx_ready(&mut self) -> bool {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a leitura do registrador de estado não tem efeito colateral.
         unsafe { sys::Rv32AudioRxReady(self.inner) }
     }
 
-    /// Queue one signed sample; left and right alternate.
+    /// Enfileira uma amostra com sinal; os canais esquerdo e direito se alternam.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila de reprodução estiver cheia.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -225,6 +270,8 @@ impl Audio {
     /// # }
     /// ```
     pub fn try_write(&mut self, value: i32) -> Result<(), Error> {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente à fila; a função em C só escreve se houver espaço.
         if unsafe { sys::Rv32AudioTryWrite(self.inner, value) } {
             Ok(())
         } else {
@@ -232,7 +279,7 @@ impl Audio {
         }
     }
 
-    /// Pop one sign-extended sample from the recording queue.
+    /// Retira uma amostra com extensão de sinal da fila de gravação, se houver.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -247,6 +294,8 @@ impl Audio {
     pub fn try_read(&mut self) -> Option<i32> {
         let mut value = 0;
 
+        // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso concorrente
+        // à fila e `&mut value` é um ponteiro válido e alinhado durante toda a chamada.
         if unsafe { sys::Rv32AudioTryRead(self.inner, &mut value) } {
             Some(value)
         } else {
@@ -254,7 +303,7 @@ impl Audio {
         }
     }
 
-    /// Clear only playback underflow, recording overflow and dropped write.
+    /// Limpa apenas os erros de subexecução da reprodução, estouro da gravação e escrita descartada.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -265,10 +314,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede que outra
+        // referência escreva no registrador de estado durante a chamada.
         unsafe { sys::Rv32AudioClearErrors(self.inner) };
     }
 
-    /// Read hardware-reported playback capacity.
+    /// Lê a capacidade da fila de reprodução informada pelo hardware.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -279,10 +330,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn playback_depth(&mut self) -> u16 {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a função em C ainda revalida o handle antes de ler o registrador.
         unsafe { sys::Rv32AudioPlaybackDepth(self.inner) }
     }
 
-    /// Read hardware-reported recording capacity.
+    /// Lê a capacidade da fila de gravação informada pelo hardware.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -293,10 +346,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn recording_depth(&mut self) -> u16 {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` garante acesso
+        // exclusivo; a função em C ainda revalida o handle antes de ler o registrador.
         unsafe { sys::Rv32AudioRecordingDepth(self.inner) }
     }
 
-    /// Configure the master-clock accumulator with clocks disabled.
+    /// Configura o passo do acumulador do relógio mestre, com os relógios desabilitados.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -307,10 +362,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_xck_step(&mut self, value: u32) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de configuração durante a escrita.
         unsafe { sys::Rv32AudioSetXckStep(self.inner, value) };
     }
 
-    /// Configure the master-clock accumulator with clocks disabled.
+    /// Configura o módulo do acumulador do relógio mestre, com os relógios desabilitados.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -321,10 +378,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_xck_modulus(&mut self, value: u32) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de configuração durante a escrita.
         unsafe { sys::Rv32AudioSetXckModulus(self.inner, value) };
     }
 
-    /// Configure this audio parameter with playback/clocks stopped.
+    /// Configura o divisor de bit, com a reprodução e os relógios parados.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -335,10 +394,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_bit_divider(&mut self, value: u16) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de configuração durante a escrita.
         unsafe { sys::Rv32AudioSetBitDivider(self.inner, value) };
     }
 
-    /// Configure this audio parameter with playback/clocks stopped.
+    /// Configura o número de bits por intervalo (slot), com a reprodução e os relógios parados.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -349,10 +410,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_slot_bits(&mut self, value: u16) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de configuração durante a escrita.
         unsafe { sys::Rv32AudioSetSlotBits(self.inner, value) };
     }
 
-    /// Configure this audio parameter with playback/clocks stopped.
+    /// Configura o meio período do tom de teste, com a reprodução e os relógios parados.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -363,10 +426,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_tone_half_period(&mut self, value: u16) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de configuração durante a escrita.
         unsafe { sys::Rv32AudioSetToneHalfPeriod(self.inner, value) };
     }
 
-    /// Configure this audio parameter with playback/clocks stopped.
+    /// Configura a amplitude do tom de teste, com a reprodução e os relógios parados.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -377,10 +442,12 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_tone_amplitude(&mut self, value: u16) {
+        // SAFETY: `inner` veio do construtor validado e `&mut self` impede acesso
+        // concorrente ao registrador de configuração durante a escrita.
         unsafe { sys::Rv32AudioSetToneAmplitude(self.inner, value) };
     }
 
-    /// Select a typed sample width; hardware state changes should be serialized.
+    /// Seleciona uma largura de amostra tipada; mudanças de estado do hardware devem ser serializadas.
     ///
     /// ```no_run
     /// use insper_riscv_audio::{Audio, Error};
@@ -397,15 +464,20 @@ impl Audio {
             SampleWidth::Bits32 => 2,
         };
 
+        // SAFETY: `inner` veio do construtor validado, `&mut self` impede acesso concorrente
+        // e `code` é um dos três códigos de largura (0, 1 ou 2) aceitos pelo hardware.
         unsafe { sys::Rv32AudioSetSampleWidth(self.inner, code) };
     }
 }
 
-/// Sample word width accepted by the audio hardware.
+/// Largura da palavra de amostra aceita pelo hardware de áudio.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SampleWidth {
+    /// Amostras de 16 bits.
     Bits16,
+    /// Amostras de 24 bits.
     Bits24,
+    /// Amostras de 32 bits.
     Bits32,
 }
 
@@ -435,18 +507,25 @@ mod register_contract {
 
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
+        // Substitui o MMIO por um vetor em memória para observar o registrador lido.
         let mut registers = [0u32; 64];
+        // SAFETY: o construtor em C só consulta a tabela da plataforma; com `usize::MAX`
+        // devolve um handle nulo, e a base é redirecionada logo abaixo para o vetor.
         let mut inner = unsafe { sys::Rv32AudioNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
+        // SAFETY: a base aponta para `registers`, alinhada a 4 bytes e viva até o fim do teste.
         assert!(unsafe { sys::Rv32AudioValid(inner) });
         let mut device = Audio {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.tx_ready());
+        // SAFETY: o índice 1 está dentro do vetor de 64 palavras e o ponteiro é válido
+        // para escrita; a escrita volátil imita o registrador de estado do hardware.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(u32::MAX) };
         assert!(device.tx_ready());
+        // SAFETY: mesmo ponteiro e índice da escrita anterior, ainda dentro do vetor.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(0) };
         assert!(!device.tx_ready());
     }
