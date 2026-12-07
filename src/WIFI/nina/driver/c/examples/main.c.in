@@ -1,16 +1,16 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
+
 #include "rv32_wifi.h"
 
-int main(void)
-{
-    rv32_wifi_t device = rv32_wifi_new(0);
+int main(void) {
+    Rv32Wifi device = Rv32WifiNew(0);
 
-    if (!rv32_wifi_valid(device)) {
+    if (!Rv32WifiValid(device)) {
         return 1;
     }
 
-    (void)rv32_wifi_acknowledge(device);
+    (void)Rv32WifiAcknowledge(device);
     puts("WIFI example: PASS");
 
     return 0;

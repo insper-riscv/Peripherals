@@ -1,153 +1,167 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include "rv32_adxl345.h"
-#include "rv32_mmio.h"
+
 #include <rv32_adxl345_platform.h>
 
-static const uintptr_t instance_bases[] = RV32_ADXL345_BASES;
-static const size_t instance_count = RV32_ADXL345_INSTANCE_COUNT;
+#include "rv32_mmio.h"
 
-bool rv32_adxl345_valid(rv32_adxl345_t device)
-{
-    return device.base != 0 && device.base % 4 == 0 && device.base <= UINTPTR_MAX - 31;
+// Endereços base de cada instância, vindos do cabeçalho de plataforma.
+static constexpr uintptr_t kInstanceBases[] = RV32_ADXL345_BASES;
+// Quantidade de instâncias da plataforma. É `const` e não `constexpr` porque o
+// -Wtype-limits reprova comparar com a contagem zero dos cabeçalhos de
+// plataforma de reserva.
+static const size_t kInstanceCount = RV32_ADXL345_INSTANCE_COUNT;
+
+// Informa se o handle é válido: base não nula, alinhada a 4 bytes e com a
+// janela de registradores dentro do espaço de endereços.
+bool Rv32Adxl345Valid(Rv32Adxl345 device) {
+    return device.base != 0 && device.base % 4 == 0 &&
+           device.base <= UINTPTR_MAX - 31;
 }
 
-size_t rv32_adxl345_instance_count(void)
-{
-    return instance_count;
-}
+// Devolve a quantidade de instâncias ADXL345 da plataforma.
+size_t Rv32Adxl345InstanceCount(void) { return kInstanceCount; }
 
-rv32_adxl345_t rv32_adxl345_new(size_t instance)
-{
-    rv32_adxl345_t device = {0};
+// Cria o handle da instância `instance`, índice da plataforma que começa em
+// zero e nunca um endereço MMIO. Não acessa MMIO nem reseta ou habilita o
+// hardware; instância inexistente ou inválida devolve um handle inválido.
+Rv32Adxl345 Rv32Adxl345New(size_t instance) {
+    Rv32Adxl345 device = {0};
 
-    if (instance < instance_count) {
-        device.base = instance_bases[instance];
+    if (instance < kInstanceCount) {
+        device.base = kInstanceBases[instance];
     }
 
-    if (!rv32_adxl345_valid(device)) {
+    if (!Rv32Adxl345Valid(device)) {
         device.base = 0;
     }
 
     return device;
 }
 
-static uint32_t read_reg(rv32_adxl345_t device, size_t word)
-{
-    return rv32_adxl345_valid(device) ? rv32_mmio_read32(device.base + word * 4u) : 0;
+// Lê a palavra de registrador de índice `word` do dispositivo; devolve 0 se o
+// handle for inválido.
+static uint32_t ReadReg(Rv32Adxl345 device, size_t word) {
+    return Rv32Adxl345Valid(device) ? Rv32MmioRead32(device.base + word * 4u)
+                                    : 0;
 }
 
-static void write_reg(rv32_adxl345_t device, size_t word, uint32_t value)
-{
-    if (rv32_adxl345_valid(device)) {
-        rv32_mmio_write32(device.base + word * 4u, value);
+// Escreve `value` na palavra de registrador de índice `word`; não faz nada se o
+// handle for inválido.
+static void WriteReg(Rv32Adxl345 device, size_t word, uint32_t value) {
+    if (Rv32Adxl345Valid(device)) {
+        Rv32MmioWrite32(device.base + word * 4u, value);
     }
 }
 
-static void update_reg(rv32_adxl345_t device, size_t word, uint32_t mask,
-                       uint32_t value)
-{
-    write_reg(device, word, (read_reg(device, word) & ~mask) | (value & mask));
+// Altera só os bits de `mask` da palavra `word` (ler, mascarar, escrever); não
+// é atômico, então os chamadores devem ser serializados.
+static void UpdateReg(Rv32Adxl345 device, size_t word, uint32_t mask,
+                      uint32_t value) {
+    WriteReg(device, word, (ReadReg(device, word) & ~mask) | (value & mask));
 }
 
-int32_t rv32_adxl345_x(rv32_adxl345_t device)
-{
-    return (int32_t)read_reg(device, 0);
+// Lê a amostra bruta do eixo X, com sinal; a escala depende da faixa e da
+// resolução.
+int32_t Rv32Adxl345X(Rv32Adxl345 device) { return (int32_t)ReadReg(device, 0); }
+
+// Lê a amostra bruta do eixo Y, com sinal; a escala depende da faixa e da
+// resolução.
+int32_t Rv32Adxl345Y(Rv32Adxl345 device) { return (int32_t)ReadReg(device, 1); }
+
+// Lê a amostra bruta do eixo Z, com sinal; a escala depende da faixa e da
+// resolução.
+int32_t Rv32Adxl345Z(Rv32Adxl345 device) { return (int32_t)ReadReg(device, 2); }
+
+// Diz se há uma transação ativa ou pendente.
+bool Rv32Adxl345Busy(Rv32Adxl345 device) {
+    return (ReadReg(device, 3) & (UINT32_C(1) << 0)) != 0;
 }
 
-int32_t rv32_adxl345_y(rv32_adxl345_t device)
-{
-    return (int32_t)read_reg(device, 1);
+// Diz se chegou uma amostra nova desde a última confirmação.
+bool Rv32Adxl345SampleReady(Rv32Adxl345 device) {
+    return (ReadReg(device, 3) & (UINT32_C(1) << 1)) != 0;
 }
 
-int32_t rv32_adxl345_z(rv32_adxl345_t device)
-{
-    return (int32_t)read_reg(device, 2);
+// Diz se alguma amostra chegou desde o reset.
+bool Rv32Adxl345ValidSample(Rv32Adxl345 device) {
+    return (ReadReg(device, 3) & (UINT32_C(1) << 2)) != 0;
 }
 
-bool rv32_adxl345_busy(rv32_adxl345_t device)
-{
-    return (read_reg(device, 3) & (UINT32_C(1) << 0)) != 0;
+// Diz se a configuração do dispositivo foi concluída.
+bool Rv32Adxl345Configured(Rv32Adxl345 device) {
+    return (ReadReg(device, 3) & (UINT32_C(1) << 3)) != 0;
 }
 
-bool rv32_adxl345_sample_ready(rv32_adxl345_t device)
-{
-    return (read_reg(device, 3) & (UINT32_C(1) << 1)) != 0;
+// Limpa as flags de amostra e de NACK ou arbitragem do I2C com uma escrita só,
+// sem ler, modificar e escrever.
+void Rv32Adxl345ClearEvents(Rv32Adxl345 device) {
+    WriteReg(device, 3, UINT32_C(50));
 }
 
-bool rv32_adxl345_valid_sample(rv32_adxl345_t device)
-{
-    return (read_reg(device, 3) & (UINT32_C(1) << 2)) != 0;
+// Habilita ou desabilita a configuração e a amostragem automáticas do
+// dispositivo.
+void Rv32Adxl345Enable(Rv32Adxl345 device, bool enabled) {
+    UpdateReg(device, 4, UINT32_C(1), enabled ? UINT32_C(1) : 0);
 }
 
-bool rv32_adxl345_configured(rv32_adxl345_t device)
-{
-    return (read_reg(device, 3) & (UINT32_C(1) << 3)) != 0;
+// Habilita ou desabilita a interrupção de amostra disponível.
+void Rv32Adxl345EnableInterrupt(Rv32Adxl345 device, bool enabled) {
+    UpdateReg(device, 4, UINT32_C(2), enabled ? UINT32_C(2) : 0);
 }
 
-void rv32_adxl345_clear_events(rv32_adxl345_t device)
-{
-    write_reg(device, 3, UINT32_C(50));
+// Seleciona a operação em resolução total na próxima configuração.
+void Rv32Adxl345FullResolution(Rv32Adxl345 device, bool enabled) {
+    UpdateReg(device, 4, UINT32_C(16), enabled ? UINT32_C(16) : 0);
 }
 
-void rv32_adxl345_enable(rv32_adxl345_t device, bool enabled)
-{
-    update_reg(device, 4, UINT32_C(1), enabled ? UINT32_C(1) : 0);
+// Usa a linha externa de dado pronto no lugar da amostragem periódica.
+void Rv32Adxl345InterruptTriggered(Rv32Adxl345 device, bool enabled) {
+    UpdateReg(device, 4, UINT32_C(32), enabled ? UINT32_C(32) : 0);
 }
 
-void rv32_adxl345_enable_interrupt(rv32_adxl345_t device, bool enabled)
-{
-    update_reg(device, 4, UINT32_C(2), enabled ? UINT32_C(2) : 0);
+// Lê o identificador devolvido pelo chip.
+uint8_t Rv32Adxl345DeviceId(Rv32Adxl345 device) {
+    return (uint8_t)(ReadReg(device, 6) & UINT32_C(255));
 }
 
-void rv32_adxl345_full_resolution(rv32_adxl345_t device, bool enabled)
-{
-    update_reg(device, 4, UINT32_C(16), enabled ? UINT32_C(16) : 0);
+// Configura o divisor do clock serial; o hardware I2C limita valores abaixo de
+// dois.
+void Rv32Adxl345SetDivider(Rv32Adxl345 device, uint16_t value) {
+    WriteReg(device, 7, value);
 }
 
-void rv32_adxl345_interrupt_triggered(rv32_adxl345_t device, bool enabled)
-{
-    update_reg(device, 4, UINT32_C(32), enabled ? UINT32_C(32) : 0);
-}
-
-uint8_t rv32_adxl345_device_id(rv32_adxl345_t device)
-{
-    return (uint8_t)(read_reg(device, 6) & UINT32_C(255));
-}
-
-void rv32_adxl345_set_divider(rv32_adxl345_t device, uint16_t value)
-{
-    write_reg(device, 7, value);
-}
-
-bool rv32_adxl345_set_range(rv32_adxl345_t device, uint8_t value)
-{
-    if (!rv32_adxl345_valid(device) || value > 3u) {
+// Configura a faixa de medição (0 a 3). Devolve falso para valor inválido.
+bool Rv32Adxl345SetRange(Rv32Adxl345 device, uint8_t value) {
+    if (!Rv32Adxl345Valid(device) || value > 3u) {
         return false;
     }
 
-    update_reg(device, 4, UINT32_C(12), (uint32_t)value << 2);
+    UpdateReg(device, 4, UINT32_C(12), (uint32_t)value << 2);
 
     return true;
 }
 
-bool rv32_adxl345_set_rate(rv32_adxl345_t device, uint8_t value)
-{
-    if (!rv32_adxl345_valid(device) || value > 15u) {
+// Configura a taxa de dados de saída (0 a 15). Devolve falso para valor
+// inválido.
+bool Rv32Adxl345SetRate(Rv32Adxl345 device, uint8_t value) {
+    if (!Rv32Adxl345Valid(device) || value > 15u) {
         return false;
     }
 
-    update_reg(device, 4, UINT32_C(3840), (uint32_t)value << 8);
+    UpdateReg(device, 4, UINT32_C(3840), (uint32_t)value << 8);
 
     return true;
 }
 
-bool rv32_adxl345_set_period(rv32_adxl345_t device, uint32_t value)
-{
-    if (!rv32_adxl345_valid(device) || value > 16777215u || value == 0) {
+// Configura o período de amostragem, valor de 1 a 16777215. Devolve falso para
+// valor fora da faixa.
+bool Rv32Adxl345SetPeriod(Rv32Adxl345 device, uint32_t value) {
+    if (!Rv32Adxl345Valid(device) || value > 16777215u || value == 0) {
         return false;
     }
 
-    update_reg(device, 5, UINT32_C(16777215), (uint32_t)value << 0);
+    UpdateReg(device, 5, UINT32_C(16777215), (uint32_t)value << 0);
 
     return true;
 }

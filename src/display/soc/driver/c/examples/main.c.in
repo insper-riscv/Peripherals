@@ -1,22 +1,22 @@
-/* SPDX-License-Identifier: Apache-2.0 */
-#include "rv32_drivers.h"
-
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
 
-int main(void)
-{
-    rv32_display_t display = rv32_display_platform_new();
+#include "rv32_drivers.h"
+
+// Exemplo mínimo do display de sete segmentos.
+int main(void) {
+    Rv32Display display = Rv32DisplayPlatformNew();
     uint8_t digit = 0;
 
-    if (!rv32_display_valid(display)) {
+    if (!Rv32DisplayValid(display)) {
         return 1;
     }
 
-    uint32_t previous = rv32_display_read(display);
-    bool written = rv32_display_write_digit(display, 0, 3);
-    bool read = rv32_display_read_digit(display, 0, &digit);
+    uint32_t previous = Rv32DisplayRead(display);
+    bool written = Rv32DisplayWriteDigit(display, 0, 3);
+    bool read = Rv32DisplayReadDigit(display, 0, &digit);
 
-    rv32_display_write(display, previous);
+    Rv32DisplayWrite(display, previous);
 
     if (!written || !read || digit != 3) {
         return 2;

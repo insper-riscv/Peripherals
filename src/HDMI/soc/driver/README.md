@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-
 
 ## 2. Construção
 
-Construa com `rv32_hdmi_new(instance)` ou `Hdmi::instance(instance)`; `Hdmi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32HdmiNew(instance)` ou `Hdmi::instance(instance)`; `Hdmi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com a Plataforma
 
@@ -26,31 +26,31 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_hdmi_enable` | Habilita a exibição do framebuffer; a temporização do modo vem do perfil de hardware. |
-| `rv32_hdmi_vertical_sync` | Nível atual, sincronizado, do sinal de sincronismo vertical. |
-| `rv32_hdmi_vertical_blank` | Intervalo atual, sincronizado, de apagamento vertical. |
-| `rv32_hdmi_frame_count` | Contador de quadros, incrementado no início do apagamento vertical. |
-| `rv32_hdmi_width` | Largura imutável do framebuffer. |
-| `rv32_hdmi_height` | Altura imutável do framebuffer. |
-| `rv32_hdmi_pixel_bits` | Bits de armazenamento por pixel do framebuffer. |
-| `rv32_hdmi_channel_bits` | Bits armazenados por canal de cor. |
-| `rv32_hdmi_indexed` | Indica se este hardware oferece paleta indexada. |
-| `rv32_hdmi_word_count` | Capacidade do quadro, verificada contra a geometria imutável e contra a janela da plataforma. |
-| `rv32_hdmi_write_word` | Escreve uma palavra numerada do framebuffer; nunca lê de volta a memória do framebuffer, que é somente de escrita. |
-| `rv32_hdmi_palette_write` | Escreve uma entrada da paleta com componentes RGB de oito bits, escalados para a largura de canal do hardware. |
+| `Rv32HdmiEnable` | Habilita a exibição do framebuffer; a temporização do modo vem do perfil de hardware. |
+| `Rv32HdmiVerticalSync` | Nível atual, sincronizado, do sinal de sincronismo vertical. |
+| `Rv32HdmiVerticalBlank` | Intervalo atual, sincronizado, de apagamento vertical. |
+| `Rv32HdmiFrameCount` | Contador de quadros, incrementado no início do apagamento vertical. |
+| `Rv32HdmiWidth` | Largura imutável do framebuffer. |
+| `Rv32HdmiHeight` | Altura imutável do framebuffer. |
+| `Rv32HdmiPixelBits` | Bits de armazenamento por pixel do framebuffer. |
+| `Rv32HdmiChannelBits` | Bits armazenados por canal de cor. |
+| `Rv32HdmiIndexed` | Indica se este hardware oferece paleta indexada. |
+| `Rv32HdmiWordCount` | Capacidade do quadro, verificada contra a geometria imutável e contra a janela da plataforma. |
+| `Rv32HdmiWriteWord` | Escreve uma palavra numerada do framebuffer; nunca lê de volta a memória do framebuffer, que é somente de escrita. |
+| `Rv32HdmiPaletteWrite` | Escreve uma entrada da paleta com componentes RGB de oito bits, escalados para a largura de canal do hardware. |
 | `rv32_hdmi_framebuffer_word` | Valida uma vez uma posição do framebuffer e empresta o display correspondente. |
 | `rv32_hdmi_palette` | Obtém as operações de paleta somente para um display indexado já validado. |
-| `rv32_hdmi_mode` | Lê o modo de vídeo do hardware e a polaridade dos sincronismos. |
-| `rv32_hdmi_pixel_clock_khz` | Lê o clock de modo declarado; não é um clock medido da FPGA. |
-| `rv32_hdmi_transmitter_interrupt` | Interrupção do transmissor externo, ou HPD no caso de TMDS direto. |
-| `rv32_hdmi_initializing` | Indica se o sequenciador de inicialização do transmissor está ativo. |
-| `rv32_hdmi_initialized` | Indica se a tabela de inicialização foi concluída. |
-| `rv32_hdmi_initialization_nack` | Indica se uma escrita da tabela no transmissor não foi confirmada. |
-| `rv32_hdmi_has_initialization` | Indica se este hardware inclui um sequenciador de inicialização do transmissor. |
-| `rv32_hdmi_frame_interrupt` | Habilita as interrupções de fim de quadro. |
-| `rv32_hdmi_transmitter_irq_enable` | Habilita a interrupção externa ou as interrupções de borda de hot-plug. |
-| `rv32_hdmi_clear_events` | Limpa somente os eventos de interrupção de quadro e de borda do transmissor. |
-| `rv32_hdmi_restart_initialization` | Reinicia a tabela fornecida pela plataforma; TMDS direto não tem transmissor externo a inicializar. |
+| `Rv32HdmiMode` | Lê o modo de vídeo do hardware e a polaridade dos sincronismos. |
+| `Rv32HdmiPixelClockKhz` | Lê o clock de modo declarado; não é um clock medido da FPGA. |
+| `Rv32HdmiTransmitterInterrupt` | Interrupção do transmissor externo, ou HPD no caso de TMDS direto. |
+| `Rv32HdmiInitializing` | Indica se o sequenciador de inicialização do transmissor está ativo. |
+| `Rv32HdmiInitialized` | Indica se a tabela de inicialização foi concluída. |
+| `Rv32HdmiInitializationNack` | Indica se uma escrita da tabela no transmissor não foi confirmada. |
+| `Rv32HdmiHasInitialization` | Indica se este hardware inclui um sequenciador de inicialização do transmissor. |
+| `Rv32HdmiFrameInterrupt` | Habilita as interrupções de fim de quadro. |
+| `Rv32HdmiTransmitterIrqEnable` | Habilita a interrupção externa ou as interrupções de borda de hot-plug. |
+| `Rv32HdmiClearEvents` | Limpa somente os eventos de interrupção de quadro e de borda do transmissor. |
+| `Rv32HdmiRestartInitialization` | Reinicia a tabela fornecida pela plataforma; TMDS direto não tem transmissor externo a inicializar. |
 
 ## 7. Configuração do Dispositivo
 

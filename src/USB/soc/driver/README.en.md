@@ -8,7 +8,7 @@ The safe Rust crate `insper-riscv-usb` wraps the C HPI bridge. `Usb::new()` and 
 
 ## 2. C API
 
-The C instance factory is `rv32_usb_instance_new(index)`. `rv32_usb_profile_new()` initializes all fields without assuming a particular chip BIOS. The safe crate does not use unverified BIOS register defaults and does not implement USB host enumeration.
+The C instance factory is `Rv32UsbInstanceNew(index)`. `Rv32UsbProfileNew()` initializes all fields without assuming a particular chip BIOS. The safe crate does not use unverified BIOS register defaults and does not implement USB host enumeration.
 
 ## 3. Examples
 

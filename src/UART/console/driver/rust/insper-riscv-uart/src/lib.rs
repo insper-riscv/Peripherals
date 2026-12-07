@@ -21,7 +21,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Uart {
-    inner: sys::rv32_uart_t,
+    inner: sys::Rv32Uart,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -43,8 +43,8 @@ impl Uart {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_uart_platform_new(sys::RV32_UART_DEFAULT_INSTANCE) };
-        if !unsafe { sys::rv32_uart_valid(inner) } {
+        let inner = unsafe { sys::Rv32UartPlatformNew(sys::kRv32UartDefaultInstance) };
+        if !unsafe { sys::Rv32UartValid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -63,12 +63,12 @@ impl Uart {
     /// ```
     pub fn new_for(instance: Instance) -> Result<Self, Error> {
         let instance = match instance {
-            Instance::Default => sys::RV32_UART_DEFAULT_INSTANCE,
-            Instance::Serial => sys::RV32_UART_SERIAL_INSTANCE,
-            Instance::Jtag => sys::RV32_UART_JTAG_INSTANCE,
+            Instance::Default => sys::kRv32UartDefaultInstance,
+            Instance::Serial => sys::kRv32UartSerialInstance,
+            Instance::Jtag => sys::kRv32UartJtagInstance,
         };
-        let inner = unsafe { sys::rv32_uart_platform_new(instance) };
-        if !unsafe { sys::rv32_uart_valid(inner) } {
+        let inner = unsafe { sys::Rv32UartPlatformNew(instance) };
+        if !unsafe { sys::Rv32UartValid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -86,7 +86,7 @@ impl Uart {
     /// # }
     /// ```
     pub fn try_write(&mut self, byte: u8) -> bool {
-        unsafe { sys::rv32_uart_try_write(self.inner, byte) }
+        unsafe { sys::Rv32UartTryWrite(self.inner, byte) }
     }
     /// Try reading one byte. None means no input is available.
     /// ```no_run
@@ -99,7 +99,7 @@ impl Uart {
     /// ```
     pub fn try_read(&mut self) -> Option<u8> {
         let mut byte = 0;
-        if unsafe { sys::rv32_uart_try_read(self.inner, &mut byte) } {
+        if unsafe { sys::Rv32UartTryRead(self.inner, &mut byte) } {
             Some(byte)
         } else {
             None
@@ -115,7 +115,7 @@ impl Uart {
     /// # }
     /// ```
     pub fn write(&mut self, bytes: &[u8], poll_budget: usize) -> usize {
-        unsafe { sys::rv32_uart_write(self.inner, bytes.as_ptr(), bytes.len(), poll_budget) }
+        unsafe { sys::Rv32UartWrite(self.inner, bytes.as_ptr(), bytes.len(), poll_budget) }
     }
     /// Serial waits for the stop bit; JTAG reports an empty host queue. Status reads acknowledge JTAG TX drops.
     /// ```no_run
@@ -127,7 +127,7 @@ impl Uart {
     /// # }
     /// ```
     pub fn tx_idle(&mut self) -> bool {
-        unsafe { sys::rv32_uart_tx_idle(self.inner) }
+        unsafe { sys::Rv32UartTxIdle(self.inner) }
     }
     /// Configure event sources; enable the CPU interrupt route separately.
     /// ```no_run
@@ -139,7 +139,7 @@ impl Uart {
     /// # }
     /// ```
     pub fn configure_interrupts(&mut self, receive: bool, transmit_empty: bool, errors: bool) {
-        unsafe { sys::rv32_uart_irq_configure(self.inner, receive, transmit_empty, errors) };
+        unsafe { sys::Rv32UartIrqConfigure(self.inner, receive, transmit_empty, errors) };
     }
     /// Acknowledge sticky errors (serial W1C; JTAG status read).
     /// ```no_run
@@ -151,7 +151,7 @@ impl Uart {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
-        unsafe { sys::rv32_uart_clear_errors(self.inner) };
+        unsafe { sys::Rv32UartClearErrors(self.inner) };
     }
     /// Read status once. JTAG status reads acknowledge dropped TX events.
     /// ```no_run
@@ -164,7 +164,7 @@ impl Uart {
     /// # }
     /// ```
     pub fn status(&mut self) -> Status {
-        let bits = unsafe { sys::rv32_uart_status_read(self.inner) };
+        let bits = unsafe { sys::Rv32UartStatusRead(self.inner) };
         Status::new(bits, self.inner.backend)
     }
 }
@@ -180,8 +180,8 @@ pub struct Status {
 }
 
 impl Status {
-    fn new(bits: u32, backend: sys::rv32_uart_backend_t) -> Self {
-        if backend == sys::RV32_UART_JTAG {
+    fn new(bits: u32, backend: sys::Rv32UartBackend) -> Self {
+        if backend == sys::kRv32UartJtag {
             Self {
                 transmit_ready: bits & 0xff != 0,
                 receive_ready: bits & 0xff00 != 0,
@@ -214,7 +214,7 @@ mod tests {
         let mut words = [0_u32; 4];
         let mut uart = Uart {
             inner: unsafe {
-                sys::rv32_uart_new(words.as_mut_ptr() as usize, sys::RV32_UART_SERIAL, 4)
+                sys::Rv32UartNew(words.as_mut_ptr() as usize, sys::kRv32UartSerial, 4)
             },
             _single_thread: PhantomData,
         };
@@ -234,7 +234,7 @@ mod tests {
         assert_eq!(words[2], 12);
         uart.configure_interrupts(true, false, true);
         assert_eq!(words[3], 5);
-        uart.inner.backend = sys::RV32_UART_JTAG;
+        uart.inner.backend = sys::kRv32UartJtag;
         words[2] = 4 | (2 << 8) | (1 << 16) | (1 << 17);
         let status = uart.status();
         assert!(status.transmit_ready);

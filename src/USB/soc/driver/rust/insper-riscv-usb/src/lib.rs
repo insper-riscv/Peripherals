@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Usb {
-    inner: sys::rv32_usb_t,
+    inner: sys::Rv32Usb,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Usb {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_usb_instance_new(index) };
+        let inner = unsafe { sys::Rv32UsbInstanceNew(index) };
 
-        if !unsafe { sys::rv32_usb_valid(inner) } {
+        if !unsafe { sys::Rv32UsbValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_usb_instance_count() }
+        unsafe { sys::Rv32UsbInstanceCount() }
     }
 
     /// Read the current USB bridge state without consuming chip data.
@@ -99,7 +99,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_usb_bridge_status(self.inner) & 8 != 0 }
+        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 8 != 0 }
     }
 
     /// Read the current USB bridge state without consuming chip data.
@@ -113,7 +113,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn has_error(&mut self) -> bool {
-        unsafe { sys::rv32_usb_bridge_status(self.inner) & 16 != 0 }
+        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 16 != 0 }
     }
 
     /// Read the current USB bridge state without consuming chip data.
@@ -127,7 +127,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn interrupt0(&mut self) -> bool {
-        unsafe { sys::rv32_usb_bridge_status(self.inner) & 1 != 0 }
+        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 1 != 0 }
     }
 
     /// Read the current USB bridge state without consuming chip data.
@@ -141,7 +141,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn interrupt1(&mut self) -> bool {
-        unsafe { sys::rv32_usb_bridge_status(self.inner) & 2 != 0 }
+        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 2 != 0 }
     }
 
     /// Read the current USB bridge state without consuming chip data.
@@ -155,7 +155,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn dma_requested(&mut self) -> bool {
-        unsafe { sys::rv32_usb_bridge_status(self.inner) & 4 != 0 }
+        unsafe { sys::Rv32UsbBridgeStatus(self.inner) & 4 != 0 }
     }
 
     /// Clear only the bridge error bit with a W1C write.
@@ -169,7 +169,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn clear_error(&mut self) {
-        unsafe { sys::rv32_usb_bridge_clear_error(self.inner) };
+        unsafe { sys::Rv32UsbBridgeClearError(self.inner) };
     }
 
     /// Hold or release chip reset; no startup delay is guessed.
@@ -183,7 +183,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn hold_reset(&mut self, held: bool) {
-        unsafe { sys::rv32_usb_chip_hold_reset(self.inner, held) };
+        unsafe { sys::Rv32UsbChipHoldReset(self.inner, held) };
     }
 
     /// Limit status reads per HPI wait; this is not a duration in microseconds.
@@ -213,7 +213,7 @@ impl Usb {
     pub fn interrupt_mask(&mut self, interrupt0: bool, interrupt1: bool) {
         let mask = u8::from(interrupt0) | (u8::from(interrupt1) << 1);
 
-        unsafe { sys::rv32_usb_irq_mask(self.inner, mask) };
+        unsafe { sys::Rv32UsbIrqMask(self.inner, mask) };
     }
 
     /// Set setup/pulse/recovery fields in FPGA cycles; obtain values from the chip timing requirements.
@@ -227,7 +227,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn set_timing(&mut self, setup: u8, pulse: u8, recovery: u8) {
-        unsafe { sys::rv32_usb_set_timing(self.inner, setup, pulse, recovery) };
+        unsafe { sys::Rv32UsbSetTiming(self.inner, setup, pulse, recovery) };
     }
 
     /// Read a typed HPI port with bounded busy polling.
@@ -244,7 +244,7 @@ impl Usb {
     pub fn port_read(&mut self, port: Port) -> Result<u16, Error> {
         let mut value = 0;
 
-        completed(unsafe { sys::rv32_usb_port_read(self.inner, port.raw(), &mut value) })?;
+        completed(unsafe { sys::Rv32UsbPortRead(self.inner, port.raw(), &mut value) })?;
 
         Ok(value)
     }
@@ -261,7 +261,7 @@ impl Usb {
     /// # }
     /// ```
     pub fn port_write(&mut self, port: Port, value: u16) -> Result<(), Error> {
-        completed(unsafe { sys::rv32_usb_port_write(self.inner, port.raw(), value) })
+        completed(unsafe { sys::Rv32UsbPortWrite(self.inner, port.raw(), value) })
     }
 
     /// Access chip words by numbered index; check the whole range before any transfer.
@@ -286,7 +286,7 @@ impl Usb {
         }
 
         completed(unsafe {
-            sys::rv32_usb_hpi_read_words(self.inner, first.0 * 2, words.as_mut_ptr(), words.len())
+            sys::Rv32UsbHpiReadWords(self.inner, first.0 * 2, words.as_mut_ptr(), words.len())
         })
     }
 
@@ -312,7 +312,7 @@ impl Usb {
         }
 
         completed(unsafe {
-            sys::rv32_usb_hpi_write_words(self.inner, first.0 * 2, words.as_ptr(), words.len())
+            sys::Rv32UsbHpiWriteWords(self.inner, first.0 * 2, words.as_ptr(), words.len())
         })
     }
 }
@@ -327,12 +327,12 @@ pub enum Port {
 }
 
 impl Port {
-    fn raw(self) -> sys::rv32_usb_port_t {
+    fn raw(self) -> sys::Rv32UsbPort {
         match self {
-            Self::Data => sys::RV32_USB_PORT_DATA,
-            Self::Mailbox => sys::RV32_USB_PORT_MAILBOX,
-            Self::Address => sys::RV32_USB_PORT_ADDRESS,
-            Self::Status => sys::RV32_USB_PORT_STATUS,
+            Self::Data => sys::kRv32UsbPortData,
+            Self::Mailbox => sys::kRv32UsbPortMailbox,
+            Self::Address => sys::kRv32UsbPortAddress,
+            Self::Status => sys::kRv32UsbPortStatus,
         }
     }
 }
@@ -357,10 +357,10 @@ impl ChipWord {
     }
 }
 
-fn completed(result: sys::rv32_usb_err_t) -> Result<(), Error> {
+fn completed(result: sys::Rv32UsbErr) -> Result<(), Error> {
     match result {
-        sys::RV32_USB_OK => Ok(()),
-        sys::RV32_USB_E_BUSY_TIMEOUT | sys::RV32_USB_E_MAILBOX_TIMEOUT => Err(Error::Timeout),
+        sys::kRv32UsbOk => Ok(()),
+        sys::kRv32UsbEBusyTimeout | sys::kRv32UsbEMailboxTimeout => Err(Error::Timeout),
         _ => Err(Error::Hardware),
     }
 }

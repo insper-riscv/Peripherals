@@ -26,7 +26,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Plic {
-    inner: sys::rv32_plic_t,
+    inner: sys::Rv32Plic,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -41,8 +41,8 @@ impl Plic {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_plic_platform_new() };
-        if !unsafe { sys::rv32_plic_valid(inner) } {
+        let inner = unsafe { sys::Rv32PlicPlatformNew() };
+        if !unsafe { sys::Rv32PlicValid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -94,7 +94,7 @@ impl Plic {
         if priority > self.inner.max_priority {
             return Err(Error::InvalidPriority);
         }
-        unsafe { sys::rv32_plic_set_threshold(self.inner, priority) };
+        unsafe { sys::Rv32PlicSetThreshold(self.inner, priority) };
         Ok(())
     }
 
@@ -113,7 +113,7 @@ impl Plic {
     /// # }
     /// ```
     pub fn claim(&mut self) -> Option<Claim<'_>> {
-        let id = unsafe { sys::rv32_plic_claim(self.inner) };
+        let id = unsafe { sys::Rv32PlicClaim(self.inner) };
         if id == 0 || id > self.source_count() {
             return None;
         }
@@ -174,7 +174,7 @@ impl<'a> Source<'a> {
         if priority > self.plic.inner.max_priority {
             return Err(Error::InvalidPriority);
         }
-        unsafe { sys::rv32_plic_set_priority(self.plic.inner, self.id, priority) };
+        unsafe { sys::Rv32PlicSetPriority(self.plic.inner, self.id, priority) };
         Ok(())
     }
 
@@ -189,7 +189,7 @@ impl<'a> Source<'a> {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_plic_enable(self.plic.inner, self.id, enabled) };
+        unsafe { sys::Rv32PlicEnable(self.plic.inner, self.id, enabled) };
     }
 
     /// Read the source pending bit without claiming it.
@@ -203,7 +203,7 @@ impl<'a> Source<'a> {
     /// # }
     /// ```
     pub fn pending(&self) -> bool {
-        unsafe { sys::rv32_plic_pending(self.plic.inner, self.id) }
+        unsafe { sys::Rv32PlicPending(self.plic.inner, self.id) }
     }
 }
 
@@ -259,7 +259,7 @@ impl<'a> Claim<'a> {
     /// # }
     /// ```
     pub fn complete(self) {
-        unsafe { sys::rv32_plic_complete(self.plic.inner, self.id) };
+        unsafe { sys::Rv32PlicComplete(self.plic.inner, self.id) };
     }
 }
 
@@ -277,7 +277,7 @@ mod tests {
         extern crate std;
         let mut words = std::vec![0_u32; 0x200008 / 4];
         let mut plic = Plic {
-            inner: unsafe { sys::rv32_plic_new(words.as_mut_ptr() as usize, 40, 3) },
+            inner: unsafe { sys::Rv32PlicNew(words.as_mut_ptr() as usize, 40, 3) },
             _single_thread: PhantomData,
         };
         assert!(matches!(plic.source(0), Err(Error::InvalidSource)));

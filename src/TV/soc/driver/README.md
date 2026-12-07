@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-tv
 
 ## 2. Construção
 
-Construa com `rv32_tv_new(instance)` ou `Tv::instance(instance)`; `Tv::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
+Construa com `Rv32TvNew(instance)` ou `Tv::instance(instance)`; `Tv::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,20 +26,20 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_tv_enable` | Libera o reset do receptor externo e habilita seu domínio de clock. |
-| `rv32_tv_frame_interrupt` | Habilita as interrupções de quadro pronto. |
-| `rv32_tv_error_interrupt` | Habilita as interrupções de erro do receptor. |
-| `rv32_tv_busy` | Indica se uma captura está em andamento. |
-| `rv32_tv_ready` | Indica se há um quadro completo disponível. |
-| `rv32_tv_has_error` | Indica se há um erro de captura pendente. |
-| `rv32_tv_clear_events` | Reconhece as flags de quadro pronto e de erro com escritas W1C. |
-| `rv32_tv_frame_count` | Número de quadros completos. |
-| `rv32_tv_width` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
-| `rv32_tv_height` | Altura do quadro em linhas. |
-| `rv32_tv_start` | Solicita uma captura; um receptor desabilitado ou ocupado pode bloqueá-la. |
-| `rv32_tv_word_count` | Lê a capacidade imutável da memória de quadro em palavras de 32 bits. |
-| `rv32_tv_read_words` | Lê uma faixa limitada do quadro com a captura ociosa; nenhum atraso de acomodação é inventado. |
-| `rv32_tv_set_decimation` | Define fatores de decimação X/Y diferentes de zero com o dispositivo ocioso. |
+| `Rv32TvEnable` | Libera o reset do receptor externo e habilita seu domínio de clock. |
+| `Rv32TvFrameInterrupt` | Habilita as interrupções de quadro pronto. |
+| `Rv32TvErrorInterrupt` | Habilita as interrupções de erro do receptor. |
+| `Rv32TvBusy` | Indica se uma captura está em andamento. |
+| `Rv32TvReady` | Indica se há um quadro completo disponível. |
+| `Rv32TvHasError` | Indica se há um erro de captura pendente. |
+| `Rv32TvClearEvents` | Reconhece as flags de quadro pronto e de erro com escritas W1C. |
+| `Rv32TvFrameCount` | Número de quadros completos. |
+| `Rv32TvWidth` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
+| `Rv32TvHeight` | Altura do quadro em linhas. |
+| `Rv32TvStart` | Solicita uma captura; um receptor desabilitado ou ocupado pode bloqueá-la. |
+| `Rv32TvWordCount` | Lê a capacidade imutável da memória de quadro em palavras de 32 bits. |
+| `Rv32TvReadWords` | Lê uma faixa limitada do quadro com a captura ociosa; nenhum atraso de acomodação é inventado. |
+| `Rv32TvSetDecimation` | Define fatores de decimação X/Y diferentes de zero com o dispositivo ocioso. |
 
 ## 7. Escopo
 

@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-sd-sys`
 
 ## 2. Construction
 
-Construct with `rv32_sd_new(instance)` or `Sd::instance(instance)`; `Sd::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32SdNew(instance)` or `Sd::instance(instance)`; `Sd::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK Integration
 
@@ -26,29 +26,29 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_sd_command_busy` | Read the current command/data engine state. |
-| `rv32_sd_data_busy` | Read the current command/data engine state. |
-| `rv32_sd_command_done` | Read the current command/data engine state. |
-| `rv32_sd_data_done` | Read the current command/data engine state. |
-| `rv32_sd_card_busy` | Read the current command/data engine state. |
-| `rv32_sd_errors` | Read sticky command and data error flags. |
-| `rv32_sd_clear_events` | Clear only CMD_DONE and DATA_DONE flags (W1C). |
-| `rv32_sd_clear_errors` | Clear only defined command/data error flags (W1C). |
-| `rv32_sd_clock_enable` | Configure this SD controller option; card negotiation is separate. |
-| `rv32_sd_wide_bus` | Configure this SD controller option; card negotiation is separate. |
-| `rv32_sd_command_interrupt` | Configure this SD controller option; card negotiation is separate. |
-| `rv32_sd_data_interrupt` | Configure this SD controller option; card negotiation is separate. |
-| `rv32_sd_error_interrupt` | Configure this SD controller option; card negotiation is separate. |
-| `rv32_sd_abort` | Abort the command/data engine and release the lines. |
-| `rv32_sd_set_divider` | Set the SD clock divider for the current negotiation stage. |
-| `rv32_sd_set_timeout` | Set a validated hardware wait limit in SD clocks. |
-| `rv32_sd_command` | Submit one typed command; no filesystem/card-protocol assumptions are hidden. |
-| `rv32_sd_response0` | Read this word of the last response. |
-| `rv32_sd_response1` | Read this word of the last response. |
-| `rv32_sd_response2` | Read this word of the last response. |
-| `rv32_sd_response3` | Read this word of the last response. |
-| `rv32_sd_read_buffer` | Access a bounded range of the 128-word block buffer while the engine is idle. |
-| `rv32_sd_write_buffer` | Access a bounded range of the 128-word block buffer while the engine is idle. |
+| `Rv32SdCommandBusy` | Read the current command/data engine state. |
+| `Rv32SdDataBusy` | Read the current command/data engine state. |
+| `Rv32SdCommandDone` | Read the current command/data engine state. |
+| `Rv32SdDataDone` | Read the current command/data engine state. |
+| `Rv32SdCardBusy` | Read the current command/data engine state. |
+| `Rv32SdErrors` | Read sticky command and data error flags. |
+| `Rv32SdClearEvents` | Clear only CMD_DONE and DATA_DONE flags (W1C). |
+| `Rv32SdClearErrors` | Clear only defined command/data error flags (W1C). |
+| `Rv32SdClockEnable` | Configure this SD controller option; card negotiation is separate. |
+| `Rv32SdWideBus` | Configure this SD controller option; card negotiation is separate. |
+| `Rv32SdCommandInterrupt` | Configure this SD controller option; card negotiation is separate. |
+| `Rv32SdDataInterrupt` | Configure this SD controller option; card negotiation is separate. |
+| `Rv32SdErrorInterrupt` | Configure this SD controller option; card negotiation is separate. |
+| `Rv32SdAbort` | Abort the command/data engine and release the lines. |
+| `Rv32SdSetDivider` | Set the SD clock divider for the current negotiation stage. |
+| `Rv32SdSetTimeout` | Set a validated hardware wait limit in SD clocks. |
+| `Rv32SdCommand` | Submit one typed command; no filesystem/card-protocol assumptions are hidden. |
+| `Rv32SdResponse0` | Read this word of the last response. |
+| `Rv32SdResponse1` | Read this word of the last response. |
+| `Rv32SdResponse2` | Read this word of the last response. |
+| `Rv32SdResponse3` | Read this word of the last response. |
+| `Rv32SdReadBuffer` | Access a bounded range of the 128-word block buffer while the engine is idle. |
+| `Rv32SdWriteBuffer` | Access a bounded range of the 128-word block buffer while the engine is idle. |
 
 ## 7. Scope
 

@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Mouse {
-    inner: sys::rv32_mouse_t,
+    inner: sys::Rv32Mouse,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Mouse {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_mouse_new(index) };
+        let inner = unsafe { sys::Rv32MouseNew(index) };
 
-        if !unsafe { sys::rv32_mouse_valid(inner) } {
+        if !unsafe { sys::Rv32MouseValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Mouse {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_mouse_instance_count() }
+        unsafe { sys::Rv32MouseInstanceCount() }
     }
 
     /// Read mouse status once; clears NEW, OVERFLOW and ERROR flags.
@@ -99,7 +99,7 @@ impl Mouse {
     /// # }
     /// ```
     pub fn read_status_clear(&mut self) -> Status {
-        Status::new(unsafe { sys::rv32_mouse_read_status_clear(self.inner) })
+        Status::new(unsafe { sys::Rv32MouseReadStatusClear(self.inner) })
     }
 
     /// Consume the accumulated signed X displacement.
@@ -113,7 +113,7 @@ impl Mouse {
     /// # }
     /// ```
     pub fn take_dx(&mut self) -> i32 {
-        unsafe { sys::rv32_mouse_take_dx(self.inner) }
+        unsafe { sys::Rv32MouseTakeDx(self.inner) }
     }
 
     /// Consume the accumulated signed Y displacement.
@@ -127,7 +127,7 @@ impl Mouse {
     /// # }
     /// ```
     pub fn take_dy(&mut self) -> i32 {
-        unsafe { sys::rv32_mouse_take_dy(self.inner) }
+        unsafe { sys::Rv32MouseTakeDy(self.inner) }
     }
 
     /// Read left/right/middle button bits without clearing motion.
@@ -141,7 +141,7 @@ impl Mouse {
     /// # }
     /// ```
     pub fn buttons(&mut self) -> u8 {
-        unsafe { sys::rv32_mouse_buttons(self.inner) }
+        unsafe { sys::Rv32MouseButtons(self.inner) }
     }
 
     /// Enable new-packet interrupts; reading status clears the cause.
@@ -155,7 +155,7 @@ impl Mouse {
     /// # }
     /// ```
     pub fn enable_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_mouse_enable_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32MouseEnableInterrupt(self.inner, enabled) };
     }
 
     /// Restart initialization while preserving the interrupt enable.
@@ -169,7 +169,7 @@ impl Mouse {
     /// # }
     /// ```
     pub fn reinitialize(&mut self) {
-        unsafe { sys::rv32_mouse_reinitialize(self.inner) };
+        unsafe { sys::Rv32MouseReinitialize(self.inner) };
     }
 }
 
@@ -258,10 +258,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_mouse_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32MouseNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_mouse_valid(inner) });
+        assert!(unsafe { sys::Rv32MouseValid(inner) });
         let mut device = Mouse {
             inner,
             _single_thread: PhantomData,

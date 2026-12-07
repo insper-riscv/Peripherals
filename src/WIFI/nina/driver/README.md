@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-wi
 
 ## 2. Construção
 
-Construa com `rv32_wifi_new(instance)` ou `Wifi::instance(instance)`; `Wifi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
+Construa com `Rv32WifiNew(instance)` ou `Wifi::instance(instance)`; `Wifi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,23 +26,23 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_wifi_run` | Libera ou mantém o reset do módulo; a inicialização do firmware é assíncrona. |
-| `rv32_wifi_bootloader_mode` | Leva o GPIO0 a nível baixo para o bootloader de firmware externo. |
-| `rv32_wifi_rise_interrupt` | Habilita as interrupções de borda de subida do ACK. |
-| `rv32_wifi_fall_interrupt` | Habilita as interrupções de borda de descida do ACK. |
-| `rv32_wifi_acknowledge` | Lê a linha ACK do módulo, sincronizada. |
-| `rv32_wifi_resetting` | Indica se um pulso de reset temporizado do módulo está ativo. |
-| `rv32_wifi_clear_events` | Limpa as flags de borda de subida e de descida do ACK com escritas W1C. |
-| `rv32_wifi_reset_pulse` | Solicita o pulso de reset temporizado pelo hardware; nenhum atraso de software é inventado. |
-| `rv32_wifi_spi_busy` | Indica se o transporte SPI ainda tem trabalho pendente. |
-| `rv32_wifi_spi_try_read` | Retira um byte do transporte SPI. |
-| `rv32_wifi_spi_try_write` | Enfileira um byte do transporte SPI. |
-| `rv32_wifi_spi_set_divider` | Define o divisor de meio clock do SPI. |
-| `rv32_wifi_spi_select` | Altera o chip select somente com o transporte SPI ocioso. |
-| `rv32_wifi_uart_try_read` | Retira um byte do transporte UART. |
-| `rv32_wifi_uart_try_write` | Enfileira um byte do transporte UART. |
-| `rv32_wifi_spi_clear_events` | Limpa os eventos persistentes do transporte SPI (W1C). |
-| `rv32_wifi_uart_clear_errors` | Limpa as flags de estouro de recepção e de descarte de transmissão da UART (W1C). |
+| `Rv32WifiRun` | Libera ou mantém o reset do módulo; a inicialização do firmware é assíncrona. |
+| `Rv32WifiBootloaderMode` | Leva o GPIO0 a nível baixo para o bootloader de firmware externo. |
+| `Rv32WifiRiseInterrupt` | Habilita as interrupções de borda de subida do ACK. |
+| `Rv32WifiFallInterrupt` | Habilita as interrupções de borda de descida do ACK. |
+| `Rv32WifiAcknowledge` | Lê a linha ACK do módulo, sincronizada. |
+| `Rv32WifiResetting` | Indica se um pulso de reset temporizado do módulo está ativo. |
+| `Rv32WifiClearEvents` | Limpa as flags de borda de subida e de descida do ACK com escritas W1C. |
+| `Rv32WifiResetPulse` | Solicita o pulso de reset temporizado pelo hardware; nenhum atraso de software é inventado. |
+| `Rv32WifiSpiBusy` | Indica se o transporte SPI ainda tem trabalho pendente. |
+| `Rv32WifiSpiTryRead` | Retira um byte do transporte SPI. |
+| `Rv32WifiSpiTryWrite` | Enfileira um byte do transporte SPI. |
+| `Rv32WifiSpiSetDivider` | Define o divisor de meio clock do SPI. |
+| `Rv32WifiSpiSelect` | Altera o chip select somente com o transporte SPI ocioso. |
+| `Rv32WifiUartTryRead` | Retira um byte do transporte UART. |
+| `Rv32WifiUartTryWrite` | Enfileira um byte do transporte UART. |
+| `Rv32WifiSpiClearEvents` | Limpa os eventos persistentes do transporte SPI (W1C). |
+| `Rv32WifiUartClearErrors` | Limpa as flags de estouro de recepção e de descarte de transmissão da UART (W1C). |
 
 ## 7. Escopo
 

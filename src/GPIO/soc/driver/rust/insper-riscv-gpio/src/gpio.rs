@@ -16,7 +16,7 @@ pub enum Instance {
 /// Do not access the same instance from an interrupt handler while configuring it.
 #[derive(Debug)]
 pub struct GPIO {
-    pub(crate) inner: sys::rv32_gpio_t,
+    pub(crate) inner: sys::Rv32Gpio,
     pin_count: usize,
     _single_thread: PhantomData<*mut ()>,
 }
@@ -34,9 +34,9 @@ impl GPIO {
     /// # }
     /// ```
     pub fn group(index: usize) -> Result<Self, GPIOError> {
-        let inner = unsafe { sys::rv32_gpio_platform_group_new(index) };
+        let inner = unsafe { sys::Rv32GpioPlatformGroupNew(index) };
 
-        if !unsafe { sys::rv32_gpio_valid(inner) } {
+        if !unsafe { sys::Rv32GpioValid(inner) } {
             return Err(GPIOError::InvalidBuilder);
         }
 
@@ -54,7 +54,7 @@ impl GPIO {
     /// let count = GPIO::group_count();
     /// ```
     pub fn group_count() -> usize {
-        unsafe { sys::rv32_gpio_group_count() }
+        unsafe { sys::Rv32GpioGroupCount() }
     }
 
     /// Select the default platform GPIO and expose its first `pin_count` pins.
@@ -101,13 +101,13 @@ impl GPIO {
     /// ```
     pub fn from_platform(instance: Instance) -> Result<Self, GPIOError> {
         let instance = match instance {
-            Instance::Default => sys::RV32_GPIO_DEFAULT_INSTANCE,
-            Instance::Switches => sys::RV32_GPIO_SWITCHES_INSTANCE,
-            Instance::Keys => sys::RV32_GPIO_KEYS_INSTANCE,
+            Instance::Default => sys::kRv32GpioDefaultInstance,
+            Instance::Switches => sys::kRv32GpioSwitchesInstance,
+            Instance::Keys => sys::kRv32GpioKeysInstance,
         };
         // The C constructor validates metadata and never accesses MMIO.
-        let inner = unsafe { sys::rv32_gpio_platform_new(instance) };
-        if !unsafe { sys::rv32_gpio_valid(inner) } {
+        let inner = unsafe { sys::Rv32GpioPlatformNew(instance) };
+        if !unsafe { sys::Rv32GpioValid(inner) } {
             return Err(GPIOError::InvalidBuilder);
         }
         Ok(Self {
@@ -156,7 +156,7 @@ impl GPIO {
     /// ```
     pub fn take_interrupts(&self) -> Interrupts {
         Interrupts::new(
-            unsafe { sys::rv32_gpio_irq_read_clear(self.inner) },
+            unsafe { sys::Rv32GpioIrqReadClear(self.inner) },
             self.pin_count,
         )
     }
@@ -187,7 +187,7 @@ impl Interrupts {
         if pin_idx >= self.pin_count {
             return Err(GPIOError::InvalidPinIndex);
         }
-        Ok(unsafe { sys::rv32_gpio_irq_contains(self.bits, pin_idx) })
+        Ok(unsafe { sys::Rv32GpioIrqContains(self.bits, pin_idx) })
     }
 }
 
@@ -229,7 +229,7 @@ mod tests {
     fn numbered_pins_direction_output_input_and_boundaries() {
         let mut registers = [0_u32; 11];
         let gpio = GPIO {
-            inner: unsafe { sys::rv32_gpio_new(registers.as_mut_ptr() as usize, 32) },
+            inner: unsafe { sys::Rv32GpioNew(registers.as_mut_ptr() as usize, 32) },
             pin_count: 32,
             _single_thread: PhantomData,
         };
@@ -269,7 +269,7 @@ mod tests {
     fn every_interrupt_mode_maps_to_the_c_registers() {
         let mut registers = [0_u32; 11];
         let gpio = GPIO {
-            inner: unsafe { sys::rv32_gpio_new(registers.as_mut_ptr() as usize, 4) },
+            inner: unsafe { sys::Rv32GpioNew(registers.as_mut_ptr() as usize, 4) },
             pin_count: 4,
             _single_thread: PhantomData,
         };

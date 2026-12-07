@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-lcd-sys
 
 ## 2. Construction
 
-Construct with `rv32_lcd_new(instance)` or `Lcd::instance(instance)`; `Lcd::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32LcdNew(instance)` or `Lcd::instance(instance)`; `Lcd::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. Platform Integration
 
@@ -26,18 +26,18 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_lcd_busy` | Whether initialization or a queued LCD operation is active. |
-| `rv32_lcd_initializing` | Whether the hardware initialization is active. |
-| `rv32_lcd_queue_level` | Queued commands and data bytes. |
-| `rv32_lcd_empty_interrupt` | Enable queue-empty interrupts. |
-| `rv32_lcd_busy_polling` | Use the LCD busy line when this backend provides it. |
-| `rv32_lcd_power` | Control the LCD power output. |
-| `rv32_lcd_backlight` | Control the LCD backlight output. |
-| `rv32_lcd_clear_errors` | Clear only dropped-write and timeout flags (W1C). |
-| `rv32_lcd_try_command` | Queue a controller command without waiting. |
-| `rv32_lcd_try_write` | Queue one character without waiting. |
-| `rv32_lcd_clear` | Queue clear-display; hardware supplies the required execution delay. |
-| `rv32_lcd_cursor` | Queue a position validated for the 16-by-2 display. |
+| `Rv32LcdBusy` | Whether initialization or a queued LCD operation is active. |
+| `Rv32LcdInitializing` | Whether the hardware initialization is active. |
+| `Rv32LcdQueueLevel` | Queued commands and data bytes. |
+| `Rv32LcdEmptyInterrupt` | Enable queue-empty interrupts. |
+| `Rv32LcdBusyPolling` | Use the LCD busy line when this backend provides it. |
+| `Rv32LcdPower` | Control the LCD power output. |
+| `Rv32LcdBacklight` | Control the LCD backlight output. |
+| `Rv32LcdClearErrors` | Clear only dropped-write and timeout flags (W1C). |
+| `Rv32LcdTryCommand` | Queue a controller command without waiting. |
+| `Rv32LcdTryWrite` | Queue one character without waiting. |
+| `Rv32LcdClear` | Queue clear-display; hardware supplies the required execution delay. |
+| `Rv32LcdCursor` | Queue a position validated for the 16-by-2 display. |
 
 ---
 

@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct I2c {
-    inner: sys::rv32_i2c_t,
+    inner: sys::Rv32I2c,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl I2c {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_i2c_new(index) };
+        let inner = unsafe { sys::Rv32I2cNew(index) };
 
-        if !unsafe { sys::rv32_i2c_valid(inner) } {
+        if !unsafe { sys::Rv32I2cValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_i2c_instance_count() }
+        unsafe { sys::Rv32I2cInstanceCount() }
     }
 
     /// Enable the I2C controller.
@@ -99,7 +99,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_i2c_enable(self.inner, enabled) };
+        unsafe { sys::Rv32I2cEnable(self.inner, enabled) };
     }
 
     /// Enable command completion interrupts.
@@ -113,7 +113,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn done_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_i2c_done_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32I2cDoneInterrupt(self.inner, enabled) };
     }
 
     /// Enable NACK/arbitration/rejection interrupts.
@@ -127,7 +127,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_i2c_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32I2cErrorInterrupt(self.inner, enabled) };
     }
 
     /// Abort and release the bus; preserve interrupt enables.
@@ -141,7 +141,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn abort(&mut self) {
-        unsafe { sys::rv32_i2c_abort(self.inner) };
+        unsafe { sys::Rv32I2cAbort(self.inner) };
     }
 
     /// Whether a command is executing.
@@ -155,7 +155,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_i2c_busy(self.inner) }
+        unsafe { sys::Rv32I2cBusy(self.inner) }
     }
 
     /// Whether a transaction remains open.
@@ -169,7 +169,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn bus_active(&mut self) -> bool {
-        unsafe { sys::rv32_i2c_bus_active(self.inner) }
+        unsafe { sys::Rv32I2cBusActive(self.inner) }
     }
 
     /// Whether the last command completed.
@@ -183,7 +183,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn done(&mut self) -> bool {
-        unsafe { sys::rv32_i2c_done(self.inner) }
+        unsafe { sys::Rv32I2cDone(self.inner) }
     }
 
     /// Whether the slave failed to acknowledge.
@@ -197,7 +197,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn nack(&mut self) -> bool {
-        unsafe { sys::rv32_i2c_nack(self.inner) }
+        unsafe { sys::Rv32I2cNack(self.inner) }
     }
 
     /// Whether arbitration was lost.
@@ -211,7 +211,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn arbitration_lost(&mut self) -> bool {
-        unsafe { sys::rv32_i2c_arbitration_lost(self.inner) }
+        unsafe { sys::Rv32I2cArbitrationLost(self.inner) }
     }
 
     /// Whether hardware rejected a command.
@@ -225,7 +225,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn rejected(&mut self) -> bool {
-        unsafe { sys::rv32_i2c_rejected(self.inner) }
+        unsafe { sys::Rv32I2cRejected(self.inner) }
     }
 
     /// Clear only sticky completion/error flags (W1C).
@@ -239,7 +239,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_i2c_clear_events(self.inner) };
+        unsafe { sys::Rv32I2cClearEvents(self.inner) };
     }
 
     /// Configure a validated I2C clock divider.
@@ -253,7 +253,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn set_divider(&mut self, divider: Divider) {
-        unsafe { sys::rv32_i2c_set_divider(self.inner, divider.value()) };
+        unsafe { sys::Rv32I2cSetDivider(self.inner, divider.value()) };
     }
 
     /// Queue this I2C bus action; disabled/busy/closed-bus state can block it.
@@ -267,7 +267,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn start_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_i2c_start_write(self.inner, value) } {
+        if unsafe { sys::Rv32I2cStartWrite(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -285,7 +285,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn write_byte(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_i2c_write_byte(self.inner, value) } {
+        if unsafe { sys::Rv32I2cWriteByte(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -303,7 +303,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn write_stop(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_i2c_write_stop(self.inner, value) } {
+        if unsafe { sys::Rv32I2cWriteStop(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -321,7 +321,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn read_ack(&mut self) -> Result<(), Error> {
-        if unsafe { sys::rv32_i2c_read_ack(self.inner) } {
+        if unsafe { sys::Rv32I2cReadAck(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -339,7 +339,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn read_stop(&mut self) -> Result<(), Error> {
-        if unsafe { sys::rv32_i2c_read_stop(self.inner) } {
+        if unsafe { sys::Rv32I2cReadStop(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -357,7 +357,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn stop(&mut self) -> Result<(), Error> {
-        if unsafe { sys::rv32_i2c_stop(self.inner) } {
+        if unsafe { sys::Rv32I2cStop(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -375,7 +375,7 @@ impl I2c {
     /// # }
     /// ```
     pub fn received_byte(&mut self) -> u8 {
-        unsafe { sys::rv32_i2c_received_byte(self.inner) }
+        unsafe { sys::Rv32I2cReceivedByte(self.inner) }
     }
 }
 
@@ -434,10 +434,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_i2c_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32I2cNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_i2c_valid(inner) });
+        assert!(unsafe { sys::Rv32I2cValid(inner) });
         let mut device = I2c {
             inner,
             _single_thread: PhantomData,

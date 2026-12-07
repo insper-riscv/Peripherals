@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Wifi {
-    inner: sys::rv32_wifi_t,
+    inner: sys::Rv32Wifi,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Wifi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_wifi_new(index) };
+        let inner = unsafe { sys::Rv32WifiNew(index) };
 
-        if !unsafe { sys::rv32_wifi_valid(inner) } {
+        if !unsafe { sys::Rv32WifiValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_wifi_instance_count() }
+        unsafe { sys::Rv32WifiInstanceCount() }
     }
 
     /// Release or hold module reset; firmware startup is asynchronous.
@@ -99,7 +99,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn run(&mut self, enabled: bool) {
-        unsafe { sys::rv32_wifi_run(self.inner, enabled) };
+        unsafe { sys::Rv32WifiRun(self.inner, enabled) };
     }
 
     /// Drive GPIO0 low for the external firmware bootloader.
@@ -113,7 +113,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn bootloader_mode(&mut self, enabled: bool) {
-        unsafe { sys::rv32_wifi_bootloader_mode(self.inner, enabled) };
+        unsafe { sys::Rv32WifiBootloaderMode(self.inner, enabled) };
     }
 
     /// Enable rising ACK edge interrupts.
@@ -127,7 +127,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn rise_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_wifi_rise_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32WifiRiseInterrupt(self.inner, enabled) };
     }
 
     /// Enable falling ACK edge interrupts.
@@ -141,7 +141,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn fall_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_wifi_fall_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32WifiFallInterrupt(self.inner, enabled) };
     }
 
     /// Read the synchronized module ACK line.
@@ -155,7 +155,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn acknowledge(&mut self) -> bool {
-        unsafe { sys::rv32_wifi_acknowledge(self.inner) }
+        unsafe { sys::Rv32WifiAcknowledge(self.inner) }
     }
 
     /// Whether a timed module reset pulse is active.
@@ -169,7 +169,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn resetting(&mut self) -> bool {
-        unsafe { sys::rv32_wifi_resetting(self.inner) }
+        unsafe { sys::Rv32WifiResetting(self.inner) }
     }
 
     /// Clear ACK rising/falling edge flags with W1C writes.
@@ -183,7 +183,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_wifi_clear_events(self.inner) };
+        unsafe { sys::Rv32WifiClearEvents(self.inner) };
     }
 
     /// Request the hardware-timed reset pulse; no software delay is invented.
@@ -197,7 +197,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn reset_pulse(&mut self) {
-        unsafe { sys::rv32_wifi_reset_pulse(self.inner) };
+        unsafe { sys::Rv32WifiResetPulse(self.inner) };
     }
 
     /// Whether the SPI transport still has pending work.
@@ -211,7 +211,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_busy(&mut self) -> bool {
-        unsafe { sys::rv32_wifi_spi_busy(self.inner) }
+        unsafe { sys::Rv32WifiSpiBusy(self.inner) }
     }
 
     /// Pop one SPI transport byte.
@@ -229,7 +229,7 @@ impl Wifi {
     pub fn spi_try_read(&mut self) -> Option<u8> {
         let mut value = 0;
 
-        if unsafe { sys::rv32_wifi_spi_try_read(self.inner, &mut value) } {
+        if unsafe { sys::Rv32WifiSpiTryRead(self.inner, &mut value) } {
             Some(value)
         } else {
             None
@@ -247,7 +247,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_try_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_wifi_spi_try_write(self.inner, value) } {
+        if unsafe { sys::Rv32WifiSpiTryWrite(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -265,7 +265,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_set_divider(&mut self, value: u16) {
-        unsafe { sys::rv32_wifi_spi_set_divider(self.inner, value) };
+        unsafe { sys::Rv32WifiSpiSetDivider(self.inner, value) };
     }
 
     /// Change chip select only while the SPI transport is idle.
@@ -279,7 +279,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_select(&mut self, selected: bool) -> Result<(), Error> {
-        if unsafe { sys::rv32_wifi_spi_select(self.inner, selected) } {
+        if unsafe { sys::Rv32WifiSpiSelect(self.inner, selected) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -301,7 +301,7 @@ impl Wifi {
     pub fn uart_try_read(&mut self) -> Option<u8> {
         let mut value = 0;
 
-        if unsafe { sys::rv32_wifi_uart_try_read(self.inner, &mut value) } {
+        if unsafe { sys::Rv32WifiUartTryRead(self.inner, &mut value) } {
             Some(value)
         } else {
             None
@@ -319,7 +319,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn uart_try_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::rv32_wifi_uart_try_write(self.inner, value) } {
+        if unsafe { sys::Rv32WifiUartTryWrite(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -337,7 +337,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_clear_events(&mut self) {
-        unsafe { sys::rv32_wifi_spi_clear_events(self.inner) };
+        unsafe { sys::Rv32WifiSpiClearEvents(self.inner) };
     }
 
     /// Clear UART receive-overflow and transmit-drop flags (W1C).
@@ -351,7 +351,7 @@ impl Wifi {
     /// # }
     /// ```
     pub fn uart_clear_errors(&mut self) {
-        unsafe { sys::rv32_wifi_uart_clear_errors(self.inner) };
+        unsafe { sys::Rv32WifiUartClearErrors(self.inner) };
     }
 }
 
@@ -382,10 +382,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_wifi_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32WifiNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_wifi_valid(inner) });
+        assert!(unsafe { sys::Rv32WifiValid(inner) });
         let mut device = Wifi {
             inner,
             _single_thread: PhantomData,

@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-ir-sys`
 
 ## 2. Construction
 
-Construct with `rv32_ir_new(instance)` or `Ir::instance(instance)`; `Ir::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32IrNew(instance)` or `Ir::instance(instance)`; `Ir::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. Platform Integration
 
@@ -26,17 +26,17 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_ir_enable` | Enable reception without flushing pending frames. |
-| `rv32_ir_frame_interrupt` | Enable frame-available interrupts. |
-| `rv32_ir_error_interrupt` | Enable malformed-frame and overflow interrupts. |
-| `rv32_ir_extended_addresses` | Accept extended 16-bit NEC addresses. |
-| `rv32_ir_raw_interrupt` | Enable raw timing measurement interrupts. |
-| `rv32_ir_flush` | Discard queued frames without altering enables. |
-| `rv32_ir_ready` | Whether a complete NEC frame is queued. |
-| `rv32_ir_clear_events` | Clear frame error, overflow and raw-new flags (W1C). |
-| `rv32_ir_try_read` | Pop one packed NEC frame; None means the FIFO is empty. |
-| `rv32_ir_raw_mark_cycles` | Duration of the most recent infrared mark. |
-| `rv32_ir_raw_space_cycles` | Duration of the most recent infrared space. |
+| `Rv32IrEnable` | Enable reception without flushing pending frames. |
+| `Rv32IrFrameInterrupt` | Enable frame-available interrupts. |
+| `Rv32IrErrorInterrupt` | Enable malformed-frame and overflow interrupts. |
+| `Rv32IrExtendedAddresses` | Accept extended 16-bit NEC addresses. |
+| `Rv32IrRawInterrupt` | Enable raw timing measurement interrupts. |
+| `Rv32IrFlush` | Discard queued frames without altering enables. |
+| `Rv32IrReady` | Whether a complete NEC frame is queued. |
+| `Rv32IrClearEvents` | Clear frame error, overflow and raw-new flags (W1C). |
+| `Rv32IrTryRead` | Pop one packed NEC frame; None means the FIFO is empty. |
+| `Rv32IrRawMarkCycles` | Duration of the most recent infrared mark. |
+| `Rv32IrRawSpaceCycles` | Duration of the most recent infrared space. |
 
 ---
 

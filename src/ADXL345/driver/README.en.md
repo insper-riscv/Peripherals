@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-adxl345
 
 ## 2. Construction
 
-Construct with `rv32_adxl345_new(instance)` or `Adxl345::instance(instance)`; `Adxl345::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32Adxl345New(instance)` or `Adxl345::instance(instance)`; `Adxl345::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK integration
 
@@ -26,23 +26,23 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_adxl345_x` | Read the signed raw X axis sample; scaling depends on range and resolution. |
-| `rv32_adxl345_y` | Read the signed raw Y axis sample; scaling depends on range and resolution. |
-| `rv32_adxl345_z` | Read the signed raw Z axis sample; scaling depends on range and resolution. |
-| `rv32_adxl345_busy` | Whether a transaction is active or pending. |
-| `rv32_adxl345_sample_ready` | Whether a new sample arrived since acknowledgement. |
-| `rv32_adxl345_valid_sample` | Whether any sample has arrived since reset. |
-| `rv32_adxl345_configured` | Whether device configuration has completed. |
-| `rv32_adxl345_clear_events` | Clear the SAMPLE and I2C NACK/arbitration flags without read-modify-write. |
-| `rv32_adxl345_enable` | Enable automatic device configuration and sampling. |
-| `rv32_adxl345_enable_interrupt` | Enable sample-available interrupts. |
-| `rv32_adxl345_full_resolution` | Select full-resolution operation on the next configuration. |
-| `rv32_adxl345_interrupt_triggered` | Use the external data-ready line instead of periodic sampling. |
-| `rv32_adxl345_device_id` | Read the identifier returned by the chip. |
-| `rv32_adxl345_set_divider` | Set the serial clock divider; I2C hardware clamps values below two. |
-| `rv32_adxl345_set_range` | Apply a validated accelerometer range value. |
-| `rv32_adxl345_set_rate` | Apply a validated accelerometer rate value. |
-| `rv32_adxl345_set_period` | Apply a validated accelerometer period value. |
+| `Rv32Adxl345X` | Read the signed raw X axis sample; scaling depends on range and resolution. |
+| `Rv32Adxl345Y` | Read the signed raw Y axis sample; scaling depends on range and resolution. |
+| `Rv32Adxl345Z` | Read the signed raw Z axis sample; scaling depends on range and resolution. |
+| `Rv32Adxl345Busy` | Whether a transaction is active or pending. |
+| `Rv32Adxl345SampleReady` | Whether a new sample arrived since acknowledgement. |
+| `Rv32Adxl345ValidSample` | Whether any sample has arrived since reset. |
+| `Rv32Adxl345Configured` | Whether device configuration has completed. |
+| `Rv32Adxl345ClearEvents` | Clear the SAMPLE and I2C NACK/arbitration flags without read-modify-write. |
+| `Rv32Adxl345Enable` | Enable automatic device configuration and sampling. |
+| `Rv32Adxl345EnableInterrupt` | Enable sample-available interrupts. |
+| `Rv32Adxl345FullResolution` | Select full-resolution operation on the next configuration. |
+| `Rv32Adxl345InterruptTriggered` | Use the external data-ready line instead of periodic sampling. |
+| `Rv32Adxl345DeviceId` | Read the identifier returned by the chip. |
+| `Rv32Adxl345SetDivider` | Set the serial clock divider; I2C hardware clamps values below two. |
+| `Rv32Adxl345SetRange` | Apply a validated accelerometer range value. |
+| `Rv32Adxl345SetRate` | Apply a validated accelerometer rate value. |
+| `Rv32Adxl345SetPeriod` | Apply a validated accelerometer period value. |
 
 ---
 

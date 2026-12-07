@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-vi
 
 ## 2. Construção
 
-Construa com `rv32_video_new(instance)` ou `Video::instance(instance)`; `Video::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
+Construa com `Rv32VideoNew(instance)` ou `Video::instance(instance)`; `Video::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,18 +26,18 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_video_enable` | Habilita a exibição do framebuffer; a temporização do modo vem do perfil de hardware. |
-| `rv32_video_vertical_sync` | Nível atual, sincronizado, do sinal de sincronismo vertical. |
-| `rv32_video_vertical_blank` | Intervalo atual, sincronizado, de apagamento vertical. |
-| `rv32_video_frame_count` | O contador de quadros incrementa no início do apagamento vertical. |
-| `rv32_video_width` | Largura imutável do framebuffer. |
-| `rv32_video_height` | Altura imutável do framebuffer. |
-| `rv32_video_pixel_bits` | Bits de armazenamento do framebuffer por pixel. |
-| `rv32_video_channel_bits` | Bits armazenados por canal de cor. |
-| `rv32_video_indexed` | Indica se este hardware oferece paleta indexada. |
-| `rv32_video_word_count` | Capacidade do quadro, conferida contra a geometria imutável e contra a janela da plataforma. |
-| `rv32_video_write_word` | Escreve uma palavra numerada do framebuffer; nunca relê a memória do framebuffer, que é somente de escrita. |
-| `rv32_video_palette_write` | Escreve uma entrada da paleta com componentes RGB de oito bits escalados para a largura de canal do hardware. |
+| `Rv32VideoEnable` | Habilita a exibição do framebuffer; a temporização do modo vem do perfil de hardware. |
+| `Rv32VideoVerticalSync` | Nível atual, sincronizado, do sinal de sincronismo vertical. |
+| `Rv32VideoVerticalBlank` | Intervalo atual, sincronizado, de apagamento vertical. |
+| `Rv32VideoFrameCount` | O contador de quadros incrementa no início do apagamento vertical. |
+| `Rv32VideoWidth` | Largura imutável do framebuffer. |
+| `Rv32VideoHeight` | Altura imutável do framebuffer. |
+| `Rv32VideoPixelBits` | Bits de armazenamento do framebuffer por pixel. |
+| `Rv32VideoChannelBits` | Bits armazenados por canal de cor. |
+| `Rv32VideoIndexed` | Indica se este hardware oferece paleta indexada. |
+| `Rv32VideoWordCount` | Capacidade do quadro, conferida contra a geometria imutável e contra a janela da plataforma. |
+| `Rv32VideoWriteWord` | Escreve uma palavra numerada do framebuffer; nunca relê a memória do framebuffer, que é somente de escrita. |
+| `Rv32VideoPaletteWrite` | Escreve uma entrada da paleta com componentes RGB de oito bits escalados para a largura de canal do hardware. |
 | `rv32_video_framebuffer_word` | Valida uma posição do framebuffer uma única vez e toma emprestado o seu display. |
 | `rv32_video_palette` | Obtém as operações de paleta somente para um display indexado validado. |
 

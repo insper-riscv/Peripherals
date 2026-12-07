@@ -21,7 +21,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Timer {
-    inner: sys::rv32_timer_t,
+    inner: sys::Rv32Timer,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -36,8 +36,8 @@ impl Timer {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_timer_platform_new() };
-        if !unsafe { sys::rv32_timer_valid(inner) } {
+        let inner = unsafe { sys::Rv32TimerPlatformNew() };
+        if !unsafe { sys::Rv32TimerValid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -55,7 +55,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn start(&mut self) {
-        unsafe { sys::rv32_timer_start(self.inner) };
+        unsafe { sys::Rv32TimerStart(self.inner) };
     }
     /// Stop counting.
     /// ```no_run
@@ -67,7 +67,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn stop(&mut self) {
-        unsafe { sys::rv32_timer_stop(self.inner) };
+        unsafe { sys::Rv32TimerStop(self.inner) };
     }
     /// Select one-shot mode.
     /// ```no_run
@@ -79,7 +79,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn one_shot(&mut self, enabled: bool) {
-        unsafe { sys::rv32_timer_one_shot(self.inner, enabled) };
+        unsafe { sys::Rv32TimerOneShot(self.inner, enabled) };
     }
     /// Enable overflow event generation; CPU routing is separate.
     /// ```no_run
@@ -91,7 +91,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn enable_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_timer_irq_enable(self.inner, enabled) };
+        unsafe { sys::Rv32TimerIrqEnable(self.inner, enabled) };
     }
     /// Enable the hardware PWM output.
     /// ```no_run
@@ -103,7 +103,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn enable_pwm(&mut self, enabled: bool) {
-        unsafe { sys::rv32_timer_pwm_enable(self.inner, enabled) };
+        unsafe { sys::Rv32TimerPwmEnable(self.inner, enabled) };
     }
     /// Set the counter top value.
     /// ```no_run
@@ -115,7 +115,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn set_top(&mut self, ticks: u32) {
-        unsafe { sys::rv32_timer_set_top(self.inner, ticks) };
+        unsafe { sys::Rv32TimerSetTop(self.inner, ticks) };
     }
     /// Set the PWM duty compare value.
     /// ```no_run
@@ -127,7 +127,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn set_duty(&mut self, ticks: u32) {
-        unsafe { sys::rv32_timer_set_duty(self.inner, ticks) };
+        unsafe { sys::Rv32TimerSetDuty(self.inner, ticks) };
     }
     /// Set cycles per timer tick. The type excludes zero.
     ///
@@ -144,7 +144,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn set_divider(&mut self, cycles: NonZeroU32) {
-        unsafe { sys::rv32_timer_set_divider(self.inner, cycles.get()) };
+        unsafe { sys::Rv32TimerSetDivider(self.inner, cycles.get()) };
     }
     /// Load the counter.
     /// ```no_run
@@ -156,7 +156,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn load(&mut self, ticks: u32) {
-        unsafe { sys::rv32_timer_load(self.inner, ticks) };
+        unsafe { sys::Rv32TimerLoad(self.inner, ticks) };
     }
     /// Reset timer counter state.
     /// ```no_run
@@ -168,7 +168,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn reset(&mut self) {
-        unsafe { sys::rv32_timer_reset(self.inner) };
+        unsafe { sys::Rv32TimerReset(self.inner) };
     }
     /// Read the current count.
     /// ```no_run
@@ -180,7 +180,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn count(&mut self) -> u32 {
-        unsafe { sys::rv32_timer_count(self.inner) }
+        unsafe { sys::Rv32TimerCount(self.inner) }
     }
     /// Read and clear the pending overflow event.
     /// ```no_run
@@ -192,7 +192,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn take_overflow(&mut self) -> bool {
-        unsafe { sys::rv32_timer_overflow_read_clear(self.inner) }
+        unsafe { sys::Rv32TimerOverflowReadClear(self.inner) }
     }
     /// Read the PWM output level.
     /// ```no_run
@@ -204,7 +204,7 @@ impl Timer {
     /// # }
     /// ```
     pub fn pwm_high(&mut self) -> bool {
-        unsafe { sys::rv32_timer_pwm_read(self.inner) }
+        unsafe { sys::Rv32TimerPwmRead(self.inner) }
     }
 }
 
@@ -220,7 +220,7 @@ mod tests {
     fn ffi_registers_boundaries_and_side_effect_contracts() {
         let mut words = [0_u32; 8];
         let mut timer = Timer {
-            inner: unsafe { sys::rv32_timer_new(words.as_mut_ptr() as usize) },
+            inner: unsafe { sys::Rv32TimerNew(words.as_mut_ptr() as usize) },
             _single_thread: PhantomData,
         };
         timer.start();

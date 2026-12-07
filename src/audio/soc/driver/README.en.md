@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-audio-s
 
 ## 2. Construction
 
-Construct with `rv32_audio_new(instance)` or `Audio::instance(instance)`; `Audio::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32AudioNew(instance)` or `Audio::instance(instance)`; `Audio::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK integration
 
@@ -26,27 +26,27 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_audio_playback` | Enable playback; codec setup and clock policy remain explicit. |
-| `rv32_audio_recording` | Enable recording; codec setup and clock policy remain explicit. |
-| `rv32_audio_transmit_interrupt` | Enable the transmit interrupt; codec setup and clock policy remain explicit. |
-| `rv32_audio_receive_interrupt` | Enable the receive interrupt; codec setup and clock policy remain explicit. |
-| `rv32_audio_error_interrupt` | Enable the error interrupt; codec setup and clock policy remain explicit. |
-| `rv32_audio_clocks` | Enable the audio clocks; codec setup and clock policy remain explicit. |
-| `rv32_audio_tone` | Enable the tone generator; codec setup and clock policy remain explicit. |
-| `rv32_audio_tx_ready` | Whether the playback queue can accept a sample. |
-| `rv32_audio_rx_ready` | Whether the recording queue contains a sample. |
-| `rv32_audio_try_write` | Queue one signed sample; left and right alternate. |
-| `rv32_audio_try_read` | Pop one sign-extended sample from the recording queue. |
-| `rv32_audio_clear_errors` | Clear only playback underflow, recording overflow and dropped write. |
-| `rv32_audio_playback_depth` | Read hardware-reported playback capacity. |
-| `rv32_audio_recording_depth` | Read hardware-reported recording capacity. |
-| `rv32_audio_set_xck_step` | Configure the master-clock accumulator with clocks disabled. |
-| `rv32_audio_set_xck_modulus` | Configure the master-clock accumulator with clocks disabled. |
-| `rv32_audio_set_bit_divider` | Configure the bit divider with playback and clocks stopped. |
-| `rv32_audio_set_slot_bits` | Configure the slot width with playback and clocks stopped. |
-| `rv32_audio_set_tone_half_period` | Configure the tone half period with playback and clocks stopped. |
-| `rv32_audio_set_tone_amplitude` | Configure the tone amplitude with playback and clocks stopped. |
-| `rv32_audio_set_sample_width` | Select a typed sample width; hardware state changes should be serialized. |
+| `Rv32AudioPlayback` | Enable playback; codec setup and clock policy remain explicit. |
+| `Rv32AudioRecording` | Enable recording; codec setup and clock policy remain explicit. |
+| `Rv32AudioTransmitInterrupt` | Enable the transmit interrupt; codec setup and clock policy remain explicit. |
+| `Rv32AudioReceiveInterrupt` | Enable the receive interrupt; codec setup and clock policy remain explicit. |
+| `Rv32AudioErrorInterrupt` | Enable the error interrupt; codec setup and clock policy remain explicit. |
+| `Rv32AudioClocks` | Enable the audio clocks; codec setup and clock policy remain explicit. |
+| `Rv32AudioTone` | Enable the tone generator; codec setup and clock policy remain explicit. |
+| `Rv32AudioTxReady` | Whether the playback queue can accept a sample. |
+| `Rv32AudioRxReady` | Whether the recording queue contains a sample. |
+| `Rv32AudioTryWrite` | Queue one signed sample; left and right alternate. |
+| `Rv32AudioTryRead` | Pop one sign-extended sample from the recording queue. |
+| `Rv32AudioClearErrors` | Clear only playback underflow, recording overflow and dropped write. |
+| `Rv32AudioPlaybackDepth` | Read hardware-reported playback capacity. |
+| `Rv32AudioRecordingDepth` | Read hardware-reported recording capacity. |
+| `Rv32AudioSetXckStep` | Configure the master-clock accumulator with clocks disabled. |
+| `Rv32AudioSetXckModulus` | Configure the master-clock accumulator with clocks disabled. |
+| `Rv32AudioSetBitDivider` | Configure the bit divider with playback and clocks stopped. |
+| `Rv32AudioSetSlotBits` | Configure the slot width with playback and clocks stopped. |
+| `Rv32AudioSetToneHalfPeriod` | Configure the tone half period with playback and clocks stopped. |
+| `Rv32AudioSetToneAmplitude` | Configure the tone amplitude with playback and clocks stopped. |
+| `Rv32AudioSetSampleWidth` | Select a typed sample width; hardware state changes should be serialized. |
 
 External codec, sensor and transmitter setup remains board and device specific. No undocumented initialization sequence is assumed.
 

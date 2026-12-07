@@ -1,164 +1,180 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include "rv32_wifi.h"
-#include "rv32_mmio.h"
+
 #include <rv32_wifi_platform.h>
 
-static const uintptr_t instance_bases[] = RV32_WIFI_BASES;
-static const size_t instance_count = RV32_WIFI_INSTANCE_COUNT;
+#include "rv32_mmio.h"
 
-bool rv32_wifi_valid(rv32_wifi_t device)
-{
-    return device.base != 0 && device.base % 4 == 0 && device.base <= UINTPTR_MAX - 79;
+// Endereços base de cada instância, vindos do cabeçalho de plataforma.
+static constexpr uintptr_t kInstanceBases[] = RV32_WIFI_BASES;
+// Quantidade de instâncias da plataforma. É `const` e não `constexpr` porque o
+// -Wtype-limits reprova comparar com a contagem zero dos cabeçalhos de
+// plataforma de reserva.
+static const size_t kInstanceCount = RV32_WIFI_INSTANCE_COUNT;
+
+// Informa se o handle é válido: base não nula, alinhada a 4 bytes e com a
+// janela de registradores dentro do espaço de endereços.
+bool Rv32WifiValid(Rv32Wifi device) {
+    return device.base != 0 && device.base % 4 == 0 &&
+           device.base <= UINTPTR_MAX - 79;
 }
 
-size_t rv32_wifi_instance_count(void)
-{
-    return instance_count;
-}
+// Devolve a quantidade de instâncias WiFi da plataforma.
+size_t Rv32WifiInstanceCount(void) { return kInstanceCount; }
 
-rv32_wifi_t rv32_wifi_new(size_t instance)
-{
-    rv32_wifi_t device = {0};
+// Cria o handle da instância `instance`, índice da plataforma que começa em
+// zero e nunca um endereço MMIO. Não acessa MMIO nem reseta ou habilita o
+// hardware; instância inexistente ou inválida devolve um handle inválido.
+Rv32Wifi Rv32WifiNew(size_t instance) {
+    Rv32Wifi device = {0};
 
-    if (instance < instance_count) {
-        device.base = instance_bases[instance];
+    if (instance < kInstanceCount) {
+        device.base = kInstanceBases[instance];
     }
 
-    if (!rv32_wifi_valid(device)) {
+    if (!Rv32WifiValid(device)) {
         device.base = 0;
     }
 
     return device;
 }
 
-static uint32_t read_reg(rv32_wifi_t device, size_t word)
-{
-    return rv32_wifi_valid(device) ? rv32_mmio_read32(device.base + word * 4u) : 0;
+// Lê a palavra de registrador de índice `word` do dispositivo; devolve 0 se o
+// handle for inválido.
+static uint32_t ReadReg(Rv32Wifi device, size_t word) {
+    return Rv32WifiValid(device) ? Rv32MmioRead32(device.base + word * 4u) : 0;
 }
 
-static void write_reg(rv32_wifi_t device, size_t word, uint32_t value)
-{
-    if (rv32_wifi_valid(device)) {
-        rv32_mmio_write32(device.base + word * 4u, value);
+// Escreve `value` na palavra de registrador de índice `word`; não faz nada se o
+// handle for inválido.
+static void WriteReg(Rv32Wifi device, size_t word, uint32_t value) {
+    if (Rv32WifiValid(device)) {
+        Rv32MmioWrite32(device.base + word * 4u, value);
     }
 }
 
-static void update_reg(rv32_wifi_t device, size_t word, uint32_t mask, uint32_t value)
-{
-    write_reg(device, word, (read_reg(device, word) & ~mask) | (value & mask));
+// Altera só os bits de `mask` da palavra `word` (ler, mascarar, escrever); não
+// é atômico, então os chamadores devem ser serializados.
+static void UpdateReg(Rv32Wifi device, size_t word, uint32_t mask,
+                      uint32_t value) {
+    WriteReg(device, word, (ReadReg(device, word) & ~mask) | (value & mask));
 }
 
-void rv32_wifi_run(rv32_wifi_t device, bool enabled)
-{
-    update_reg(device, 0, UINT32_C(1), enabled ? UINT32_C(1) : 0);
+// Libera ou mantém o reset do módulo; a partida do firmware é assíncrona.
+void Rv32WifiRun(Rv32Wifi device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(1), enabled ? UINT32_C(1) : 0);
 }
 
-void rv32_wifi_bootloader_mode(rv32_wifi_t device, bool enabled)
-{
-    update_reg(device, 0, UINT32_C(2), enabled ? UINT32_C(2) : 0);
+// Leva o GPIO0 a nível baixo para entrar no bootloader do firmware externo.
+void Rv32WifiBootloaderMode(Rv32Wifi device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(2), enabled ? UINT32_C(2) : 0);
 }
 
-void rv32_wifi_rise_interrupt(rv32_wifi_t device, bool enabled)
-{
-    update_reg(device, 0, UINT32_C(4), enabled ? UINT32_C(4) : 0);
+// Habilita ou desabilita a interrupção da borda de subida do ACK.
+void Rv32WifiRiseInterrupt(Rv32Wifi device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(4), enabled ? UINT32_C(4) : 0);
 }
 
-void rv32_wifi_fall_interrupt(rv32_wifi_t device, bool enabled)
-{
-    update_reg(device, 0, UINT32_C(8), enabled ? UINT32_C(8) : 0);
+// Habilita ou desabilita a interrupção da borda de descida do ACK.
+void Rv32WifiFallInterrupt(Rv32Wifi device, bool enabled) {
+    UpdateReg(device, 0, UINT32_C(8), enabled ? UINT32_C(8) : 0);
 }
 
-bool rv32_wifi_acknowledge(rv32_wifi_t device)
-{
-    return (read_reg(device, 1) & (UINT32_C(1) << 0)) != 0;
+// Lê a linha ACK do módulo já sincronizada.
+bool Rv32WifiAcknowledge(Rv32Wifi device) {
+    return (ReadReg(device, 1) & (UINT32_C(1) << 0)) != 0;
 }
 
-bool rv32_wifi_resetting(rv32_wifi_t device)
-{
-    return (read_reg(device, 1) & (UINT32_C(1) << 3)) != 0;
+// Diz se um pulso temporizado de reset do módulo está ativo.
+bool Rv32WifiResetting(Rv32Wifi device) {
+    return (ReadReg(device, 1) & (UINT32_C(1) << 3)) != 0;
 }
 
-void rv32_wifi_clear_events(rv32_wifi_t device)
-{
-    write_reg(device, 1, UINT32_C(6));
+// Limpa as flags de borda de subida e de descida do ACK (escrita de 1 para
+// limpar).
+void Rv32WifiClearEvents(Rv32Wifi device) { WriteReg(device, 1, UINT32_C(6)); }
+
+// Pede o pulso de reset temporizado pelo hardware; o software não inventa
+// espera.
+void Rv32WifiResetPulse(Rv32Wifi device) { WriteReg(device, 2, UINT32_C(1)); }
+
+// Diz se o transporte SPI ainda tem trabalho pendente.
+bool Rv32WifiSpiBusy(Rv32Wifi device) {
+    return (ReadReg(device, 10) & (UINT32_C(1) << 3)) != 0;
 }
 
-void rv32_wifi_reset_pulse(rv32_wifi_t device)
-{
-    write_reg(device, 2, UINT32_C(1));
-}
-
-bool rv32_wifi_spi_busy(rv32_wifi_t device)
-{
-    return (read_reg(device, 10) & (UINT32_C(1) << 3)) != 0;
-}
-
-bool rv32_wifi_spi_try_read(rv32_wifi_t device, uint8_t *value)
-{
-    if (value == NULL || (read_reg(device, 10) & UINT32_C(1)) == 0) {
+// Retira um byte do transporte SPI e o grava em `value`. Devolve falso se não
+// houver dado ou `value` for nulo.
+bool Rv32WifiSpiTryRead(Rv32Wifi device, uint8_t* value) {
+    if (value == nullptr || (ReadReg(device, 10) & UINT32_C(1)) == 0) {
         return false;
     }
 
-    *value = (uint8_t)read_reg(device, 9);
+    *value = (uint8_t)ReadReg(device, 9);
 
     return true;
 }
 
-bool rv32_wifi_spi_try_write(rv32_wifi_t device, uint8_t value)
-{
-    if (!rv32_wifi_valid(device) || (read_reg(device, 10) & UINT32_C(2)) == 0) {
+// Enfileira um byte no transporte SPI. Devolve falso se a fila estiver cheia ou
+// o handle for inválido.
+bool Rv32WifiSpiTryWrite(Rv32Wifi device, uint8_t value) {
+    if (!Rv32WifiValid(device) || (ReadReg(device, 10) & UINT32_C(2)) == 0) {
         return false;
     }
 
-    write_reg(device, 8, (uint32_t)value);
+    WriteReg(device, 8, (uint32_t)value);
 
     return true;
 }
 
-void rv32_wifi_spi_set_divider(rv32_wifi_t device, uint16_t value)
-{
-    write_reg(device, 12, value);
+// Configura o divisor de meio clock do SPI.
+void Rv32WifiSpiSetDivider(Rv32Wifi device, uint16_t value) {
+    WriteReg(device, 12, value);
 }
 
-bool rv32_wifi_spi_select(rv32_wifi_t device, bool selected)
-{
-    if (!rv32_wifi_valid(device) || rv32_wifi_spi_busy(device)) {
+// Muda a seleção de escravo só com o transporte SPI ocioso. Devolve falso se
+// estiver ocupado ou o handle for inválido.
+bool Rv32WifiSpiSelect(Rv32Wifi device, bool selected) {
+    if (!Rv32WifiValid(device) || Rv32WifiSpiBusy(device)) {
         return false;
     }
 
-    update_reg(device, 11, 1, selected ? 1u : 0u);
+    UpdateReg(device, 11, 1, selected ? 1u : 0u);
 
     return true;
 }
 
-bool rv32_wifi_uart_try_read(rv32_wifi_t device, uint8_t *value)
-{
-    if (value == NULL || (read_reg(device, 18) & UINT32_C(1)) == 0) {
+// Retira um byte do transporte UART e o grava em `value`. Devolve falso se não
+// houver dado ou `value` for nulo.
+bool Rv32WifiUartTryRead(Rv32Wifi device, uint8_t* value) {
+    if (value == nullptr || (ReadReg(device, 18) & UINT32_C(1)) == 0) {
         return false;
     }
 
-    *value = (uint8_t)read_reg(device, 17);
+    *value = (uint8_t)ReadReg(device, 17);
 
     return true;
 }
 
-bool rv32_wifi_uart_try_write(rv32_wifi_t device, uint8_t value)
-{
-    if (!rv32_wifi_valid(device) || (read_reg(device, 18) & UINT32_C(2)) == 0) {
+// Enfileira um byte no transporte UART. Devolve falso se a fila estiver cheia
+// ou o handle for inválido.
+bool Rv32WifiUartTryWrite(Rv32Wifi device, uint8_t value) {
+    if (!Rv32WifiValid(device) || (ReadReg(device, 18) & UINT32_C(2)) == 0) {
         return false;
     }
 
-    write_reg(device, 16, (uint32_t)value);
+    WriteReg(device, 16, (uint32_t)value);
 
     return true;
 }
 
-void rv32_wifi_spi_clear_events(rv32_wifi_t device)
-{
-    write_reg(device, 10, UINT32_C(224));
+// Limpa as flags persistentes do transporte SPI (escrita de 1 para limpar).
+void Rv32WifiSpiClearEvents(Rv32Wifi device) {
+    WriteReg(device, 10, UINT32_C(224));
 }
 
-void rv32_wifi_uart_clear_errors(rv32_wifi_t device)
-{
-    write_reg(device, 18, UINT32_C(12));
+// Limpa as flags de estouro de recepção e de byte descartado na transmissão da
+// UART (escrita de 1 para limpar).
+void Rv32WifiUartClearErrors(Rv32Wifi device) {
+    WriteReg(device, 18, UINT32_C(12));
 }

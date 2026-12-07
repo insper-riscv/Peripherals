@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Audio {
-    inner: sys::rv32_audio_t,
+    inner: sys::Rv32Audio,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Audio {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_audio_new(index) };
+        let inner = unsafe { sys::Rv32AudioNew(index) };
 
-        if !unsafe { sys::rv32_audio_valid(inner) } {
+        if !unsafe { sys::Rv32AudioValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_audio_instance_count() }
+        unsafe { sys::Rv32AudioInstanceCount() }
     }
 
     /// Enable this audio function; codec setup and clock policy remain explicit.
@@ -99,7 +99,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn playback(&mut self, enabled: bool) {
-        unsafe { sys::rv32_audio_playback(self.inner, enabled) };
+        unsafe { sys::Rv32AudioPlayback(self.inner, enabled) };
     }
 
     /// Enable this audio function; codec setup and clock policy remain explicit.
@@ -113,7 +113,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn recording(&mut self, enabled: bool) {
-        unsafe { sys::rv32_audio_recording(self.inner, enabled) };
+        unsafe { sys::Rv32AudioRecording(self.inner, enabled) };
     }
 
     /// Enable this audio function; codec setup and clock policy remain explicit.
@@ -127,7 +127,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn transmit_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_audio_transmit_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32AudioTransmitInterrupt(self.inner, enabled) };
     }
 
     /// Enable this audio function; codec setup and clock policy remain explicit.
@@ -141,7 +141,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn receive_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_audio_receive_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32AudioReceiveInterrupt(self.inner, enabled) };
     }
 
     /// Enable this audio function; codec setup and clock policy remain explicit.
@@ -155,7 +155,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_audio_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32AudioErrorInterrupt(self.inner, enabled) };
     }
 
     /// Enable this audio function; codec setup and clock policy remain explicit.
@@ -169,7 +169,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn clocks(&mut self, enabled: bool) {
-        unsafe { sys::rv32_audio_clocks(self.inner, enabled) };
+        unsafe { sys::Rv32AudioClocks(self.inner, enabled) };
     }
 
     /// Enable this audio function; codec setup and clock policy remain explicit.
@@ -183,7 +183,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn tone(&mut self, enabled: bool) {
-        unsafe { sys::rv32_audio_tone(self.inner, enabled) };
+        unsafe { sys::Rv32AudioTone(self.inner, enabled) };
     }
 
     /// Whether the playback queue can accept a sample.
@@ -197,7 +197,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn tx_ready(&mut self) -> bool {
-        unsafe { sys::rv32_audio_tx_ready(self.inner) }
+        unsafe { sys::Rv32AudioTxReady(self.inner) }
     }
 
     /// Whether the recording queue contains a sample.
@@ -211,7 +211,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn rx_ready(&mut self) -> bool {
-        unsafe { sys::rv32_audio_rx_ready(self.inner) }
+        unsafe { sys::Rv32AudioRxReady(self.inner) }
     }
 
     /// Queue one signed sample; left and right alternate.
@@ -225,7 +225,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn try_write(&mut self, value: i32) -> Result<(), Error> {
-        if unsafe { sys::rv32_audio_try_write(self.inner, value) } {
+        if unsafe { sys::Rv32AudioTryWrite(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -247,7 +247,7 @@ impl Audio {
     pub fn try_read(&mut self) -> Option<i32> {
         let mut value = 0;
 
-        if unsafe { sys::rv32_audio_try_read(self.inner, &mut value) } {
+        if unsafe { sys::Rv32AudioTryRead(self.inner, &mut value) } {
             Some(value)
         } else {
             None
@@ -265,7 +265,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
-        unsafe { sys::rv32_audio_clear_errors(self.inner) };
+        unsafe { sys::Rv32AudioClearErrors(self.inner) };
     }
 
     /// Read hardware-reported playback capacity.
@@ -279,7 +279,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn playback_depth(&mut self) -> u16 {
-        unsafe { sys::rv32_audio_playback_depth(self.inner) }
+        unsafe { sys::Rv32AudioPlaybackDepth(self.inner) }
     }
 
     /// Read hardware-reported recording capacity.
@@ -293,7 +293,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn recording_depth(&mut self) -> u16 {
-        unsafe { sys::rv32_audio_recording_depth(self.inner) }
+        unsafe { sys::Rv32AudioRecordingDepth(self.inner) }
     }
 
     /// Configure the master-clock accumulator with clocks disabled.
@@ -307,7 +307,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_xck_step(&mut self, value: u32) {
-        unsafe { sys::rv32_audio_set_xck_step(self.inner, value) };
+        unsafe { sys::Rv32AudioSetXckStep(self.inner, value) };
     }
 
     /// Configure the master-clock accumulator with clocks disabled.
@@ -321,7 +321,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_xck_modulus(&mut self, value: u32) {
-        unsafe { sys::rv32_audio_set_xck_modulus(self.inner, value) };
+        unsafe { sys::Rv32AudioSetXckModulus(self.inner, value) };
     }
 
     /// Configure this audio parameter with playback/clocks stopped.
@@ -335,7 +335,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_bit_divider(&mut self, value: u16) {
-        unsafe { sys::rv32_audio_set_bit_divider(self.inner, value) };
+        unsafe { sys::Rv32AudioSetBitDivider(self.inner, value) };
     }
 
     /// Configure this audio parameter with playback/clocks stopped.
@@ -349,7 +349,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_slot_bits(&mut self, value: u16) {
-        unsafe { sys::rv32_audio_set_slot_bits(self.inner, value) };
+        unsafe { sys::Rv32AudioSetSlotBits(self.inner, value) };
     }
 
     /// Configure this audio parameter with playback/clocks stopped.
@@ -363,7 +363,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_tone_half_period(&mut self, value: u16) {
-        unsafe { sys::rv32_audio_set_tone_half_period(self.inner, value) };
+        unsafe { sys::Rv32AudioSetToneHalfPeriod(self.inner, value) };
     }
 
     /// Configure this audio parameter with playback/clocks stopped.
@@ -377,7 +377,7 @@ impl Audio {
     /// # }
     /// ```
     pub fn set_tone_amplitude(&mut self, value: u16) {
-        unsafe { sys::rv32_audio_set_tone_amplitude(self.inner, value) };
+        unsafe { sys::Rv32AudioSetToneAmplitude(self.inner, value) };
     }
 
     /// Select a typed sample width; hardware state changes should be serialized.
@@ -397,7 +397,7 @@ impl Audio {
             SampleWidth::Bits32 => 2,
         };
 
-        unsafe { sys::rv32_audio_set_sample_width(self.inner, code) };
+        unsafe { sys::Rv32AudioSetSampleWidth(self.inner, code) };
     }
 }
 
@@ -436,10 +436,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_audio_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32AudioNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_audio_valid(inner) });
+        assert!(unsafe { sys::Rv32AudioValid(inner) });
         let mut device = Audio {
             inner,
             _single_thread: PhantomData,

@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Adxl345 {
-    inner: sys::rv32_adxl345_t,
+    inner: sys::Rv32Adxl345,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_adxl345_new(index) };
+        let inner = unsafe { sys::Rv32Adxl345New(index) };
 
-        if !unsafe { sys::rv32_adxl345_valid(inner) } {
+        if !unsafe { sys::Rv32Adxl345Valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_adxl345_instance_count() }
+        unsafe { sys::Rv32Adxl345InstanceCount() }
     }
 
     /// Read the signed raw axis sample; scaling depends on range/resolution.
@@ -99,7 +99,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn x(&mut self) -> i32 {
-        unsafe { sys::rv32_adxl345_x(self.inner) }
+        unsafe { sys::Rv32Adxl345X(self.inner) }
     }
 
     /// Read the signed raw axis sample; scaling depends on range/resolution.
@@ -113,7 +113,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn y(&mut self) -> i32 {
-        unsafe { sys::rv32_adxl345_y(self.inner) }
+        unsafe { sys::Rv32Adxl345Y(self.inner) }
     }
 
     /// Read the signed raw axis sample; scaling depends on range/resolution.
@@ -127,7 +127,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn z(&mut self) -> i32 {
-        unsafe { sys::rv32_adxl345_z(self.inner) }
+        unsafe { sys::Rv32Adxl345Z(self.inner) }
     }
 
     /// Whether a transaction is active or pending.
@@ -141,7 +141,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::rv32_adxl345_busy(self.inner) }
+        unsafe { sys::Rv32Adxl345Busy(self.inner) }
     }
 
     /// Whether a new sample arrived since acknowledgement.
@@ -155,7 +155,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn sample_ready(&mut self) -> bool {
-        unsafe { sys::rv32_adxl345_sample_ready(self.inner) }
+        unsafe { sys::Rv32Adxl345SampleReady(self.inner) }
     }
 
     /// Whether any sample has arrived since reset.
@@ -169,7 +169,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn valid_sample(&mut self) -> bool {
-        unsafe { sys::rv32_adxl345_valid_sample(self.inner) }
+        unsafe { sys::Rv32Adxl345ValidSample(self.inner) }
     }
 
     /// Whether device configuration has completed.
@@ -183,7 +183,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn configured(&mut self) -> bool {
-        unsafe { sys::rv32_adxl345_configured(self.inner) }
+        unsafe { sys::Rv32Adxl345Configured(self.inner) }
     }
 
     /// Clear SAMPLE and I2C NACK/arbitration flags without read-modify-write.
@@ -197,7 +197,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_adxl345_clear_events(self.inner) };
+        unsafe { sys::Rv32Adxl345ClearEvents(self.inner) };
     }
 
     /// Enable automatic device configuration and sampling.
@@ -211,7 +211,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_adxl345_enable(self.inner, enabled) };
+        unsafe { sys::Rv32Adxl345Enable(self.inner, enabled) };
     }
 
     /// Enable sample-available interrupts.
@@ -225,7 +225,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn enable_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_adxl345_enable_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32Adxl345EnableInterrupt(self.inner, enabled) };
     }
 
     /// Select full-resolution operation on the next configuration.
@@ -239,7 +239,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn full_resolution(&mut self, enabled: bool) {
-        unsafe { sys::rv32_adxl345_full_resolution(self.inner, enabled) };
+        unsafe { sys::Rv32Adxl345FullResolution(self.inner, enabled) };
     }
 
     /// Use the external data-ready line instead of periodic sampling.
@@ -253,7 +253,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn interrupt_triggered(&mut self, enabled: bool) {
-        unsafe { sys::rv32_adxl345_interrupt_triggered(self.inner, enabled) };
+        unsafe { sys::Rv32Adxl345InterruptTriggered(self.inner, enabled) };
     }
 
     /// Read the identifier returned by the chip.
@@ -267,7 +267,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn device_id(&mut self) -> u8 {
-        unsafe { sys::rv32_adxl345_device_id(self.inner) }
+        unsafe { sys::Rv32Adxl345DeviceId(self.inner) }
     }
 
     /// Set the serial clock divider; I2C hardware clamps values below two.
@@ -281,7 +281,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn set_divider(&mut self, value: u16) {
-        unsafe { sys::rv32_adxl345_set_divider(self.inner, value) };
+        unsafe { sys::Rv32Adxl345SetDivider(self.inner, value) };
     }
 
     /// Apply a validated accelerometer configuration value.
@@ -295,7 +295,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn set_range(&mut self, value: Range) {
-        unsafe { sys::rv32_adxl345_set_range(self.inner, value.value()) };
+        unsafe { sys::Rv32Adxl345SetRange(self.inner, value.value()) };
     }
 
     /// Apply a validated accelerometer configuration value.
@@ -309,7 +309,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn set_rate(&mut self, value: Rate) {
-        unsafe { sys::rv32_adxl345_set_rate(self.inner, value.value()) };
+        unsafe { sys::Rv32Adxl345SetRate(self.inner, value.value()) };
     }
 
     /// Apply a validated accelerometer configuration value.
@@ -323,7 +323,7 @@ impl Adxl345 {
     /// # }
     /// ```
     pub fn set_period(&mut self, value: Period) {
-        unsafe { sys::rv32_adxl345_set_period(self.inner, value.value()) };
+        unsafe { sys::Rv32Adxl345SetPeriod(self.inner, value.value()) };
     }
 }
 
@@ -447,10 +447,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_adxl345_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32Adxl345New(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_adxl345_valid(inner) });
+        assert!(unsafe { sys::Rv32Adxl345Valid(inner) });
         let mut device = Adxl345 {
             inner,
             _single_thread: PhantomData,

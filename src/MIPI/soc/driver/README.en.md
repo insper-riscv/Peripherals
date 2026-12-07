@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-mipi-sy
 
 ## 2. Construction
 
-Construct with `rv32_mipi_new(instance)` or `Mipi::instance(instance)`; `Mipi::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32MipiNew(instance)` or `Mipi::instance(instance)`; `Mipi::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. Platform Integration
 
@@ -26,21 +26,21 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_mipi_enable` | Release the external receiver reset and enable its clock domain. |
-| `rv32_mipi_frame_interrupt` | Enable frame-ready interrupts. |
-| `rv32_mipi_error_interrupt` | Enable receiver-error interrupts. |
-| `rv32_mipi_busy` | Whether a capture is in progress. |
-| `rv32_mipi_ready` | Whether a completed frame is available. |
-| `rv32_mipi_has_error` | Whether a capture error is pending. |
-| `rv32_mipi_clear_events` | Acknowledge frame-ready and error flags with W1C writes. |
-| `rv32_mipi_frame_count` | Number of completed frames. |
-| `rv32_mipi_width` | Frame width (TV pixels or MIPI bytes per line). |
-| `rv32_mipi_height` | Frame height in lines. |
-| `rv32_mipi_start` | Request one capture; disabled/busy receiver state can block it. |
-| `rv32_mipi_word_count` | Read the immutable frame-memory capacity in 32-bit words. |
-| `rv32_mipi_read_words` | Read a bounded frame range while capture is idle; no invented settle delay. |
-| `rv32_mipi_configure` | Choose a validated long-packet data type and a nonzero line step while idle. |
-| `rv32_mipi_clear_error_counts` | Clear saturating ECC/CRC/drop counters with a zero write. |
+| `Rv32MipiEnable` | Release the external receiver reset and enable its clock domain. |
+| `Rv32MipiFrameInterrupt` | Enable frame-ready interrupts. |
+| `Rv32MipiErrorInterrupt` | Enable receiver-error interrupts. |
+| `Rv32MipiBusy` | Whether a capture is in progress. |
+| `Rv32MipiReady` | Whether a completed frame is available. |
+| `Rv32MipiHasError` | Whether a capture error is pending. |
+| `Rv32MipiClearEvents` | Acknowledge frame-ready and error flags with W1C writes. |
+| `Rv32MipiFrameCount` | Number of completed frames. |
+| `Rv32MipiWidth` | Frame width (TV pixels or MIPI bytes per line). |
+| `Rv32MipiHeight` | Frame height in lines. |
+| `Rv32MipiStart` | Request one capture; disabled/busy receiver state can block it. |
+| `Rv32MipiWordCount` | Read the immutable frame-memory capacity in 32-bit words. |
+| `Rv32MipiReadWords` | Read a bounded frame range while capture is idle; no invented settle delay. |
+| `Rv32MipiConfigure` | Choose a validated long-packet data type and a nonzero line step while idle. |
+| `Rv32MipiClearErrorCounts` | Clear saturating ECC/CRC/drop counters with a zero write. |
 
 ## 7. Device Setup
 

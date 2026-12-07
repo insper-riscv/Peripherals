@@ -1,62 +1,76 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
+// Driver C23 do receptor de captura de TV. Os endereços das instâncias
+// vêm do mapa da plataforma.
 #ifndef RV32_TV_H
 #define RV32_TV_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with rv32_tv_new; fields are driver implementation state. */
+// Alça do receptor de vídeo analógico (TV). Construa com Rv32TvNew; os campos
+// são estado interno do driver.
 typedef struct {
     uintptr_t base;
-} rv32_tv_t;
+} Rv32Tv;
 
-/* Instance is a zero-based platform instance, never an MMIO address.
- * Construction performs no MMIO and does not reset or enable hardware. */
-rv32_tv_t rv32_tv_new(size_t instance);
-bool rv32_tv_valid(rv32_tv_t device);
-size_t rv32_tv_instance_count(void);
+// Cria a alça da instância de plataforma `instance`, um índice a partir
+// de zero e nunca um endereço MMIO. Não faz acesso MMIO nem reseta ou
+// habilita o hardware. Instância inexistente ou inválida devolve uma
+// alça inválida.
+Rv32Tv Rv32TvNew(size_t instance);
+// Informa se a alça tem base alinhada e janela de registradores que
+// cabe no espaço de endereços.
+bool Rv32TvValid(Rv32Tv device);
+// Número de instâncias que a plataforma declara.
+size_t Rv32TvInstanceCount(void);
 
-/* Release the external receiver reset and enable its clock domain. */
-void rv32_tv_enable(rv32_tv_t device, bool enabled);
+// Libera o reset do receptor externo e habilita seu domínio de clock.
+void Rv32TvEnable(Rv32Tv device, bool enabled);
 
-/* Enable frame-ready interrupts. */
-void rv32_tv_frame_interrupt(rv32_tv_t device, bool enabled);
+// Habilita a interrupção de quadro pronto.
+void Rv32TvFrameInterrupt(Rv32Tv device, bool enabled);
 
-/* Enable receiver-error interrupts. */
-void rv32_tv_error_interrupt(rv32_tv_t device, bool enabled);
+// Habilita a interrupção de erro do receptor.
+void Rv32TvErrorInterrupt(Rv32Tv device, bool enabled);
 
-/* Whether a capture is in progress. */
-bool rv32_tv_busy(rv32_tv_t device);
+// Informa se há uma captura em andamento.
+bool Rv32TvBusy(Rv32Tv device);
 
-/* Whether a completed frame is available. */
-bool rv32_tv_ready(rv32_tv_t device);
+// Informa se há um quadro completo disponível.
+bool Rv32TvReady(Rv32Tv device);
 
-/* Whether a capture error is pending. */
-bool rv32_tv_has_error(rv32_tv_t device);
+// Informa se há um erro de captura pendente.
+bool Rv32TvHasError(Rv32Tv device);
 
-/* Acknowledge frame-ready and error flags with W1C writes. */
-void rv32_tv_clear_events(rv32_tv_t device);
+// Reconhece as flags de quadro pronto e de erro com escritas W1C.
+void Rv32TvClearEvents(Rv32Tv device);
 
-/* Number of completed frames. */
-uint32_t rv32_tv_frame_count(rv32_tv_t device);
+// Número de quadros completos capturados.
+uint32_t Rv32TvFrameCount(Rv32Tv device);
 
-/* Frame width (TV pixels or MIPI bytes per line). */
-uint16_t rv32_tv_width(rv32_tv_t device);
+// Largura do quadro em pixels.
+uint16_t Rv32TvWidth(Rv32Tv device);
 
-/* Frame height in lines. */
-uint16_t rv32_tv_height(rv32_tv_t device);
+// Altura do quadro em linhas.
+uint16_t Rv32TvHeight(Rv32Tv device);
 
-/* Request one capture; disabled/busy receiver state can block it. */
-bool rv32_tv_start(rv32_tv_t device);
+// Pede uma captura. Receptor desabilitado ou ocupado bloqueia o pedido
+// e a função devolve falso.
+bool Rv32TvStart(Rv32Tv device);
 
-/* Read the immutable frame-memory capacity in 32-bit words. */
-size_t rv32_tv_word_count(rv32_tv_t device);
+// Capacidade da memória de quadro, em palavras de 32 bits, calculada
+// da geometria atual.
+size_t Rv32TvWordCount(Rv32Tv device);
 
-/* Read a bounded frame range while capture is idle; no invented settle delay. */
-bool rv32_tv_read_words(rv32_tv_t device, size_t first, uint32_t *words, size_t count);
+// Lê `count` palavras do quadro a partir de `first` enquanto a captura
+// está parada. Devolve falso se os argumentos são inválidos ou se há
+// captura em andamento. Não inventa tempo de acomodação.
+bool Rv32TvReadWords(Rv32Tv device, size_t first, uint32_t* words,
+                     size_t count);
 
-/* Set nonzero X/Y decimation factors while idle. */
-bool rv32_tv_set_decimation(rv32_tv_t device, uint8_t x, uint8_t y);
+// Define os fatores de decimação em X e Y, que não podem ser zero,
+// com a captura parada. Devolve falso se algum é zero ou se há
+// captura em andamento.
+bool Rv32TvSetDecimation(Rv32Tv device, uint8_t x, uint8_t y);
 
 #endif

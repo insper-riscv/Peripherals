@@ -1,16 +1,18 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
+
 #include "rv32_mipi.h"
 
-int main(void)
-{
-    rv32_mipi_t device = rv32_mipi_new(0);
+// Exemplo do driver de MIPI: cria a alça e confere o resultado. Devolve 0 em
+// sucesso e um código diferente de zero na primeira falha.
+int main(void) {
+    Rv32Mipi device = Rv32MipiNew(0);
 
-    if (!rv32_mipi_valid(device)) {
+    if (!Rv32MipiValid(device)) {
         return 1;
     }
 
-    (void)rv32_mipi_frame_count(device);
+    (void)Rv32MipiFrameCount(device);
     puts("MIPI example: PASS");
 
     return 0;

@@ -1,16 +1,18 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
+
 #include "rv32_sd.h"
 
-int main(void)
-{
-    rv32_sd_t device = rv32_sd_new(0);
+// Exemplo mínimo: constrói a instância 0 de o controlador SD nativo e confere
+// que é válida.
+int main(void) {
+    Rv32Sd device = Rv32SdNew(0);
 
-    if (!rv32_sd_valid(device)) {
+    if (!Rv32SdValid(device)) {
         return 1;
     }
 
-    (void)rv32_sd_command_busy(device);
+    (void)Rv32SdCommandBusy(device);
     puts("SD example: PASS");
 
     return 0;

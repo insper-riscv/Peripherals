@@ -24,7 +24,7 @@ The CY7C67200 datasheet and programming guide are not in `Docs`. The DE2-115 man
 | C1 | HPI protocol known, no local source | The four chip addresses are data, mailbox, address and status (the naming comes from the bridge doc, the manual does not give it); writing ADDRESS sets the pointer and each DATA access advances it; the memory is made of 16-bit words |
 | C2 | Value recalled from memory, unconfirmed | Mailbox bit in the HPI status, address of the LCP parameter area, BIOS accept and reject codes, codes of the jump, call, read and write control register commands, layout of parameters and results, reset and boot times |
 
-Nothing at C2 is used unless the caller asks. The fields of `rv32_usb_profile_t` are zero by default, and a zero command code makes the function return `RV32_USB_E_INVALID`. Whoever holds the datasheet builds their own profile. `rv32_usb_profile_unverified()` returns the recalled values for lab use and lives in a separate file so it can be removed.
+Nothing at C2 is used unless the caller asks. The fields of `Rv32UsbProfile` are zero by default, and a zero command code makes the function return `kRv32UsbEInvalid`. Whoever holds the datasheet builds their own profile. `Rv32UsbProfileUnverified()` returns the recalled values for lab use and lives in a separate file so it can be removed.
 
 ## 3. API
 
@@ -32,35 +32,35 @@ Nothing at C2 is used unless the caller asks. The fields of `rv32_usb_profile_t`
 
 | Function | Effect |
 | :--- | :--- |
-| `rv32_usb_new(base, poll_budget)` | Handle, no hardware write; a null or misaligned base or a zero budget gives an invalid handle |
-| `rv32_usb_port_write(usb, port, value)` | Waits for the bridge to be free, writes 16 bits to the port, waits for completion and checks `ERROR` |
-| `rv32_usb_port_read(usb, port, &value)` | Requests the read, waits for `BUSY` to drop and returns `RDATA`, as the bridge doc requires |
-| `rv32_usb_chip_hold_reset`, `rv32_usb_chip_reset` | `CTRL.CHIP_RESET`; the pulse takes a delay callback and the two times from the caller |
-| `rv32_usb_set_timing`, `rv32_usb_irq_mask` | `TIMING` (setup, pulse, recovery) and `IRQ_MASK` |
+| `Rv32UsbNew(base, poll_budget)` | Handle, no hardware write; a null or misaligned base or a zero budget gives an invalid handle |
+| `Rv32UsbPortWrite(usb, port, value)` | Waits for the bridge to be free, writes 16 bits to the port, waits for completion and checks `ERROR` |
+| `Rv32UsbPortRead(usb, port, &value)` | Requests the read, waits for `BUSY` to drop and returns `RDATA`, as the bridge doc requires |
+| `Rv32UsbChipHoldReset`, `Rv32UsbChipReset` | `CTRL.CHIP_RESET`; the pulse takes a delay callback and the two times from the caller |
+| `Rv32UsbSetTiming`, `Rv32UsbIrqMask` | `TIMING` (setup, pulse, recovery) and `IRQ_MASK` |
 
-Every wait is bounded by `poll_budget` reads of `STATUS`, with no embedded time. A stale `ERROR` is cleared when an access starts, and an `ERROR` raised during the access becomes `RV32_USB_E_BRIDGE`.
+Every wait is bounded by `poll_budget` reads of `STATUS`, with no embedded time. A stale `ERROR` is cleared when an access starts, and an `ERROR` raised during the access becomes `kRv32UsbEBridge`.
 
 ### 3.2. HPI and code loading
 
 | Function | Effect |
 | :--- | :--- |
-| `rv32_usb_hpi_read_words`, `rv32_usb_hpi_write_words` | Set ADDRESS and access DATA in sequence, with an even byte address |
-| `rv32_usb_hpi_status`, `rv32_usb_hpi_mailbox_send`, `rv32_usb_hpi_mailbox_receive` | Status port and mailbox; receiving waits for the profile flag |
-| `rv32_usb_load_code` | Writes the image as 16-bit words and reads it back to check |
-| `rv32_usb_lcp_run`, `rv32_usb_run_code`, `rv32_usb_call_code`, `rv32_usb_read_ctrl_reg`, `rv32_usb_write_ctrl_reg` | BIOS commands through the profile: parameters in the LCP area, command in the mailbox, reply compared with accept and reject |
-| `rv32_usb_smoke` | Reads the HPI status and one chip word |
+| `Rv32UsbHpiReadWords`, `Rv32UsbHpiWriteWords` | Set ADDRESS and access DATA in sequence, with an even byte address |
+| `Rv32UsbHpiStatus`, `Rv32UsbHpiMailboxSend`, `Rv32UsbHpiMailboxReceive` | Status port and mailbox; receiving waits for the profile flag |
+| `Rv32UsbLoadCode` | Writes the image as 16-bit words and reads it back to check |
+| `Rv32UsbLcpRun`, `Rv32UsbRunCode`, `Rv32UsbCallCode`, `Rv32UsbReadCtrlReg`, `Rv32UsbWriteCtrlReg` | BIOS commands through the profile: parameters in the LCP area, command in the mailbox, reply compared with accept and reject |
+| `Rv32UsbSmoke` | Reads the HPI status and one chip word |
 
 The API uses 16-bit words instead of bytes, so the driver assumes no byte order of the image.
 
 ## 4. Use
 
 ```c
-rv32_usb_t usb = rv32_usb_platform_new(RV32_USB_DEFAULT_INSTANCE);
+Rv32Usb usb = Rv32UsbPlatformNew(kRv32UsbDefaultInstance);
 uint16_t status, word;
 
-rv32_usb_chip_hold_reset(usb, false);
+Rv32UsbChipHoldReset(usb, false);
 /* boot wait: datasheet time, up to the caller */
-if (rv32_usb_smoke(usb, REGISTER_ADDRESS, &status, &word) != RV32_USB_OK) {
+if (Rv32UsbSmoke(usb, REGISTER_ADDRESS, &status, &word) != kRv32UsbOk) {
     /* bridge or chip failure */
 }
 ```
@@ -69,7 +69,7 @@ if (rv32_usb_smoke(usb, REGISTER_ADDRESS, &status, &word) != RV32_USB_OK) {
 
 ## 5. Verification
 
-`make usb-driver-test` compiles the driver with `-std=c23 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow`, and the `rv32_usb_hook_*` functions of the test replace MMIO access with a C model. The model has two parts. The bridge follows the RTL: a port read only requests the access, `RDATA` is valid at the end of `BUSY`, a request while `BUSY` is dropped and raises `ERROR`. The chip is an assumption of the author (HPI ports, auto-incrementing pointer, mailbox, BIOS with the C2 values). The test covers handle, smoke, auto-increment, bridge errors, registers, reset, loading with and without corruption, BIOS commands, reject, a silent BIOS and an empty profile. Passing proves the driver is coherent with the model and the bridge, not the behavior of the real chip.
+`make usb-driver-test` compiles the driver with `-std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow`, and the `Rv32UsbHook*` functions of the test replace MMIO access with a C model. The model has two parts. The bridge follows the RTL: a port read only requests the access, `RDATA` is valid at the end of `BUSY`, a request while `BUSY` is dropped and raises `ERROR`. The chip is an assumption of the author (HPI ports, auto-incrementing pointer, mailbox, BIOS with the C2 values). The test covers handle, smoke, auto-increment, bridge errors, registers, reset, loading with and without corruption, BIOS commands, reject, a silent BIOS and an empty profile. Passing proves the driver is coherent with the model and the bridge, not the behavior of the real chip.
 
 ## 6. What the datasheet must confirm
 

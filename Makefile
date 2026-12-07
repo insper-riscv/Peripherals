@@ -46,7 +46,7 @@ USB_DRIVER_DIR := src/USB/soc/driver/c
 DRIVER_DIRS := $(filter-out $(USB_DRIVER_DIR)/,$(sort $(dir $(wildcard src/*/driver/c/*.c src/*/*/driver/c/*.c))))
 DRIVER_SOURCES := $(foreach directory,$(DRIVER_DIRS),$(wildcard $(directory)*.c))
 DRIVER_INCLUDES := $(addprefix -I,$(DRIVER_DIRS))
-DRIVER_CFLAGS := -std=c23 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow
+DRIVER_CFLAGS := -std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow
 
 driver-test:
 	@mkdir -p build/drivers

@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-sp
 
 ## 2. Construção
 
-Construa com `rv32_spi_new(instance)` ou `Spi::instance(instance)`; `Spi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
+Construa com `Rv32SpiNew(instance)` ou `Spi::instance(instance)`; `Spi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,22 +26,22 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_spi_busy` | Indica se ainda há transferências enfileiradas ou ativas. |
-| `rv32_spi_tx_ready` | Indica se a fila de transmissão aceita outra palavra. |
-| `rv32_spi_rx_ready` | Indica se a fila de recepção contém dados. |
-| `rv32_spi_receive_level` | Ocupação da fila de recepção. |
-| `rv32_spi_transmit_level` | Ocupação da fila de transmissão. |
-| `rv32_spi_try_read` | Retira uma palavra recebida ou retorna sem dados. |
-| `rv32_spi_try_write` | Enfileira uma palavra sem esperar. |
-| `rv32_spi_try_listen` | Gera o clock de uma palavra liberando o MOSI. |
-| `rv32_spi_clear_events` | Limpa somente DONE, RX_OVERRUN e TX_DROPPED (W1C). |
-| `rv32_spi_set_divider` | Define o divisor de meio clock do hardware. |
-| `rv32_spi_receive_interrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
-| `rv32_spi_empty_interrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
-| `rv32_spi_done_interrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
-| `rv32_spi_error_interrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
-| `rv32_spi_configure` | Configura modo e largura com o dispositivo ocioso; preserva o chip select e as máscaras de IRQ. |
-| `rv32_spi_select` | Seleciona uma linha de chip-select numerada com o dispositivo ocioso. |
+| `Rv32SpiBusy` | Indica se ainda há transferências enfileiradas ou ativas. |
+| `Rv32SpiTxReady` | Indica se a fila de transmissão aceita outra palavra. |
+| `Rv32SpiRxReady` | Indica se a fila de recepção contém dados. |
+| `Rv32SpiReceiveLevel` | Ocupação da fila de recepção. |
+| `Rv32SpiTransmitLevel` | Ocupação da fila de transmissão. |
+| `Rv32SpiTryRead` | Retira uma palavra recebida ou retorna sem dados. |
+| `Rv32SpiTryWrite` | Enfileira uma palavra sem esperar. |
+| `Rv32SpiTryListen` | Gera o clock de uma palavra liberando o MOSI. |
+| `Rv32SpiClearEvents` | Limpa somente DONE, RX_OVERRUN e TX_DROPPED (W1C). |
+| `Rv32SpiSetDivider` | Define o divisor de meio clock do hardware. |
+| `Rv32SpiReceiveInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
+| `Rv32SpiEmptyInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
+| `Rv32SpiDoneInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
+| `Rv32SpiErrorInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
+| `Rv32SpiConfigure` | Configura modo e largura com o dispositivo ocioso; preserva o chip select e as máscaras de IRQ. |
+| `Rv32SpiSelect` | Seleciona uma linha de chip-select numerada com o dispositivo ocioso. |
 
 ## 7. Escopo
 

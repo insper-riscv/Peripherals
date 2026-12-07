@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-ad
 
 ## 2. Construção
 
-Construa com `rv32_adxl345_new(instance)` ou `Adxl345::instance(instance)`; `Adxl345::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32Adxl345New(instance)` ou `Adxl345::instance(instance)`; `Adxl345::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,23 +26,23 @@ Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_adxl345_x` | Lê a amostra bruta com sinal do eixo X; a escala depende da faixa e da resolução. |
-| `rv32_adxl345_y` | Lê a amostra bruta com sinal do eixo Y; a escala depende da faixa e da resolução. |
-| `rv32_adxl345_z` | Lê a amostra bruta com sinal do eixo Z; a escala depende da faixa e da resolução. |
-| `rv32_adxl345_busy` | Indica se uma transação está ativa ou pendente. |
-| `rv32_adxl345_sample_ready` | Indica se chegou uma nova amostra desde o último reconhecimento. |
-| `rv32_adxl345_valid_sample` | Indica se alguma amostra chegou desde o reset. |
-| `rv32_adxl345_configured` | Indica se a configuração do dispositivo foi concluída. |
-| `rv32_adxl345_clear_events` | Limpa os flags SAMPLE e NACK/arbitragem do I2C sem leitura-modificação-escrita. |
-| `rv32_adxl345_enable` | Habilita a configuração automática do dispositivo e a amostragem. |
-| `rv32_adxl345_enable_interrupt` | Habilita as interrupções de amostra disponível. |
-| `rv32_adxl345_full_resolution` | Seleciona a operação em resolução plena na próxima configuração. |
-| `rv32_adxl345_interrupt_triggered` | Usa a linha externa de dado pronto em vez da amostragem periódica. |
-| `rv32_adxl345_device_id` | Lê o identificador retornado pelo chip. |
-| `rv32_adxl345_set_divider` | Define o divisor do clock serial; o hardware I2C limita valores abaixo de dois. |
-| `rv32_adxl345_set_range` | Aplica um valor validado de faixa do acelerômetro. |
-| `rv32_adxl345_set_rate` | Aplica um valor validado de taxa do acelerômetro. |
-| `rv32_adxl345_set_period` | Aplica um valor validado de período do acelerômetro. |
+| `Rv32Adxl345X` | Lê a amostra bruta com sinal do eixo X; a escala depende da faixa e da resolução. |
+| `Rv32Adxl345Y` | Lê a amostra bruta com sinal do eixo Y; a escala depende da faixa e da resolução. |
+| `Rv32Adxl345Z` | Lê a amostra bruta com sinal do eixo Z; a escala depende da faixa e da resolução. |
+| `Rv32Adxl345Busy` | Indica se uma transação está ativa ou pendente. |
+| `Rv32Adxl345SampleReady` | Indica se chegou uma nova amostra desde o último reconhecimento. |
+| `Rv32Adxl345ValidSample` | Indica se alguma amostra chegou desde o reset. |
+| `Rv32Adxl345Configured` | Indica se a configuração do dispositivo foi concluída. |
+| `Rv32Adxl345ClearEvents` | Limpa os flags SAMPLE e NACK/arbitragem do I2C sem leitura-modificação-escrita. |
+| `Rv32Adxl345Enable` | Habilita a configuração automática do dispositivo e a amostragem. |
+| `Rv32Adxl345EnableInterrupt` | Habilita as interrupções de amostra disponível. |
+| `Rv32Adxl345FullResolution` | Seleciona a operação em resolução plena na próxima configuração. |
+| `Rv32Adxl345InterruptTriggered` | Usa a linha externa de dado pronto em vez da amostragem periódica. |
+| `Rv32Adxl345DeviceId` | Lê o identificador retornado pelo chip. |
+| `Rv32Adxl345SetDivider` | Define o divisor do clock serial; o hardware I2C limita valores abaixo de dois. |
+| `Rv32Adxl345SetRange` | Aplica um valor validado de faixa do acelerômetro. |
+| `Rv32Adxl345SetRate` | Aplica um valor validado de taxa do acelerômetro. |
+| `Rv32Adxl345SetPeriod` | Aplica um valor validado de período do acelerômetro. |
 
 ---
 

@@ -1,126 +1,140 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
+// Acesso aos registradores do LCD de caracteres.
 #include "rv32_lcd.h"
-#include "rv32_mmio.h"
+
 #include <rv32_lcd_platform.h>
 
-static const uintptr_t instance_bases[] = RV32_LCD_BASES;
-static const size_t instance_count = RV32_LCD_INSTANCE_COUNT;
+#include "rv32_mmio.h"
 
-bool rv32_lcd_valid(rv32_lcd_t device)
-{
-    return device.base != 0 && device.base % 4 == 0 && device.base <= UINTPTR_MAX - 23;
+// Endereços base das instâncias, gerados a partir da plataforma.
+static constexpr uintptr_t kInstanceBases[] = RV32_LCD_BASES;
+// Quantidade de instâncias da plataforma. É `const` e não `constexpr`
+// porque o -Wtype-limits reprova comparar com a contagem zero dos
+// cabeçalhos de plataforma de reserva.
+static const size_t kInstanceCount = RV32_LCD_INSTANCE_COUNT;
+
+// Informa se a alça tem base alinhada e janela de registradores que
+// cabe no espaço de endereços.
+bool Rv32LcdValid(Rv32Lcd device) {
+    return device.base != 0 && device.base % 4 == 0 &&
+           device.base <= UINTPTR_MAX - 23;
 }
 
-size_t rv32_lcd_instance_count(void)
-{
-    return instance_count;
-}
+// Número de instâncias que a plataforma declara.
+size_t Rv32LcdInstanceCount(void) { return kInstanceCount; }
 
-rv32_lcd_t rv32_lcd_new(size_t instance)
-{
-    rv32_lcd_t device = {0};
+// Cria a alça da instância `instance`. Não faz acesso MMIO e devolve
+// uma alça inválida se a instância não existe ou a configuração é
+// inválida.
+Rv32Lcd Rv32LcdNew(size_t instance) {
+    Rv32Lcd device = {0};
 
-    if (instance < instance_count) {
-        device.base = instance_bases[instance];
+    if (instance < kInstanceCount) {
+        device.base = kInstanceBases[instance];
     }
 
-    if (!rv32_lcd_valid(device)) {
+    if (!Rv32LcdValid(device)) {
         device.base = 0;
     }
 
     return device;
 }
 
-static uint32_t read_reg(rv32_lcd_t device, size_t word)
-{
-    return rv32_lcd_valid(device) ? rv32_mmio_read32(device.base + word * 4u) : 0;
+// Lê o registrador de índice `word`, em palavras de 32 bits. Devolve 0
+// se a alça é inválida.
+static uint32_t ReadReg(Rv32Lcd device, size_t word) {
+    return Rv32LcdValid(device) ? Rv32MmioRead32(device.base + word * 4u) : 0;
 }
 
-static void write_reg(rv32_lcd_t device, size_t word, uint32_t value)
-{
-    if (rv32_lcd_valid(device)) {
-        rv32_mmio_write32(device.base + word * 4u, value);
+// Escreve `value` no registrador de índice `word`. Não faz nada se a
+// alça é inválida.
+static void WriteReg(Rv32Lcd device, size_t word, uint32_t value) {
+    if (Rv32LcdValid(device)) {
+        Rv32MmioWrite32(device.base + word * 4u, value);
     }
 }
 
-static void update_reg(rv32_lcd_t device, size_t word, uint32_t mask, uint32_t value)
-{
-    write_reg(device, word, (read_reg(device, word) & ~mask) | (value & mask));
+// Troca só os bits de `mask` do registrador `word` por `value`, com
+// leitura, modificação e escrita. O chamador serializa os escritores.
+static void UpdateReg(Rv32Lcd device, size_t word, uint32_t mask,
+                      uint32_t value) {
+    WriteReg(device, word, (ReadReg(device, word) & ~mask) | (value & mask));
 }
 
-bool rv32_lcd_busy(rv32_lcd_t device)
-{
-    return (read_reg(device, 2) & (UINT32_C(1) << 0)) != 0;
+// Informa se a inicialização ou uma operação enfileirada do LCD está
+// ativa.
+bool Rv32LcdBusy(Rv32Lcd device) {
+    return (ReadReg(device, 2) & (UINT32_C(1) << 0)) != 0;
 }
 
-bool rv32_lcd_initializing(rv32_lcd_t device)
-{
-    return (read_reg(device, 2) & (UINT32_C(1) << 3)) != 0;
+// Informa se a inicialização do hardware está ativa.
+bool Rv32LcdInitializing(Rv32Lcd device) {
+    return (ReadReg(device, 2) & (UINT32_C(1) << 3)) != 0;
 }
 
-uint8_t rv32_lcd_queue_level(rv32_lcd_t device)
-{
-    return (uint8_t)((read_reg(device, 2) >> 8) & UINT32_C(255));
+// Quantidade de comandos e bytes de dado na fila.
+uint8_t Rv32LcdQueueLevel(Rv32Lcd device) {
+    return (uint8_t)((ReadReg(device, 2) >> 8) & UINT32_C(255));
 }
 
-void rv32_lcd_empty_interrupt(rv32_lcd_t device, bool enabled)
-{
-    update_reg(device, 3, UINT32_C(1), enabled ? UINT32_C(1) : 0);
+// Habilita a interrupção de fila vazia.
+void Rv32LcdEmptyInterrupt(Rv32Lcd device, bool enabled) {
+    UpdateReg(device, 3, UINT32_C(1), enabled ? UINT32_C(1) : 0);
 }
 
-void rv32_lcd_busy_polling(rv32_lcd_t device, bool enabled)
-{
-    update_reg(device, 3, UINT32_C(2), enabled ? UINT32_C(2) : 0);
+// Usa a linha de ocupado do LCD quando este backend a oferece.
+void Rv32LcdBusyPolling(Rv32Lcd device, bool enabled) {
+    UpdateReg(device, 3, UINT32_C(2), enabled ? UINT32_C(2) : 0);
 }
 
-void rv32_lcd_power(rv32_lcd_t device, bool enabled)
-{
-    update_reg(device, 3, UINT32_C(4), enabled ? UINT32_C(4) : 0);
+// Controla a saída de alimentação do LCD.
+void Rv32LcdPower(Rv32Lcd device, bool enabled) {
+    UpdateReg(device, 3, UINT32_C(4), enabled ? UINT32_C(4) : 0);
 }
 
-void rv32_lcd_backlight(rv32_lcd_t device, bool enabled)
-{
-    update_reg(device, 3, UINT32_C(8), enabled ? UINT32_C(8) : 0);
+// Controla a saída da luz de fundo do LCD.
+void Rv32LcdBacklight(Rv32Lcd device, bool enabled) {
+    UpdateReg(device, 3, UINT32_C(8), enabled ? UINT32_C(8) : 0);
 }
 
-void rv32_lcd_clear_errors(rv32_lcd_t device)
-{
-    write_reg(device, 2, UINT32_C(48));
-}
+// Limpa só as flags de escrita descartada e de timeout (W1C).
+void Rv32LcdClearErrors(Rv32Lcd device) { WriteReg(device, 2, UINT32_C(48)); }
 
-bool rv32_lcd_try_command(rv32_lcd_t device, uint8_t value)
-{
-    if (!rv32_lcd_valid(device) || (read_reg(device, 2) & UINT32_C(2)) != 0) {
+// Enfileira um comando do controlador sem esperar. Devolve falso se a
+// alça é inválida ou a fila está bloqueada.
+bool Rv32LcdTryCommand(Rv32Lcd device, uint8_t value) {
+    if (!Rv32LcdValid(device) || (ReadReg(device, 2) & UINT32_C(2)) != 0) {
         return false;
     }
 
-    write_reg(device, 0, (uint32_t)value);
+    WriteReg(device, 0, (uint32_t)value);
 
     return true;
 }
 
-bool rv32_lcd_try_write(rv32_lcd_t device, uint8_t value)
-{
-    if (!rv32_lcd_valid(device) || (read_reg(device, 2) & UINT32_C(2)) != 0) {
+// Enfileira um caractere sem esperar. Devolve falso se a alça é
+// inválida ou a fila está bloqueada.
+bool Rv32LcdTryWrite(Rv32Lcd device, uint8_t value) {
+    if (!Rv32LcdValid(device) || (ReadReg(device, 2) & UINT32_C(2)) != 0) {
         return false;
     }
 
-    write_reg(device, 1, (uint32_t)value);
+    WriteReg(device, 1, (uint32_t)value);
 
     return true;
 }
 
-bool rv32_lcd_clear(rv32_lcd_t device)
-{
-    return rv32_lcd_try_command(device, 1);
-}
+// Enfileira a limpeza do display. O hardware impõe o atraso de execução
+// necessário.
+bool Rv32LcdClear(Rv32Lcd device) { return Rv32LcdTryCommand(device, 1); }
 
-bool rv32_lcd_cursor(rv32_lcd_t device, size_t row, size_t column)
-{
+// Enfileira o posicionamento do cursor, validado para o display de
+// 16 colunas por 2 linhas. Devolve falso se a posição é inválida.
+bool Rv32LcdCursor(Rv32Lcd device, size_t row, size_t column) {
     if (row >= 2 || column >= 16) {
         return false;
     }
 
-    return rv32_lcd_try_command(device,
-                                (uint8_t)(0x80u | (row == 0 ? 0u : 0x40u) | column));
+    return Rv32LcdTryCommand(
+        device, (uint8_t)(0x80u | (row == 0 ? 0u : 0x40u) | column));
 }

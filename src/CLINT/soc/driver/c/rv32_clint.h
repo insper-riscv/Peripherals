@@ -1,25 +1,31 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #ifndef RV32_CLINT_H
 #define RV32_CLINT_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
+// Alça de uma instância do CLINT; guarda só o endereço base dos registradores.
 typedef struct {
     uintptr_t base;
-} rv32_clint_t;
+} Rv32Clint;
 
-rv32_clint_t rv32_clint_new(uintptr_t base);
-bool rv32_clint_valid(rv32_clint_t clint);
-/* Coherent RV32 high/low/high read of the live 64-bit counter. */
-uint64_t rv32_clint_time(rv32_clint_t clint);
-/* Safe RV32 low=all-ones/high/low update, without spurious deadlines. */
-void rv32_clint_set_deadline(rv32_clint_t clint, uint64_t deadline);
-void rv32_clint_software_irq(rv32_clint_t clint, bool pending);
-bool rv32_clint_software_irq_pending(rv32_clint_t clint);
+// Cria a alça a partir do endereço base. Base nula, desalinhada ou que não
+// comporta a janela de registradores produz uma alça inválida.
+Rv32Clint Rv32ClintNew(uintptr_t base);
+// Indica se a alça aponta para um CLINT presente (base não nula).
+bool Rv32ClintValid(Rv32Clint clint);
+// Lê o contador de 64 bits ao vivo de forma coerente (alto, baixo, alto).
+uint64_t Rv32ClintTime(Rv32Clint clint);
+// Programa o prazo de 64 bits na ordem baixo=todos uns, alto, baixo, sem
+// disparos espúrios no meio da atualização.
+void Rv32ClintSetDeadline(Rv32Clint clint, uint64_t deadline);
+// Liga ou desliga o pedido de interrupção de software.
+void Rv32ClintSoftwareIrq(Rv32Clint clint, bool pending);
+// Lê se a interrupção de software está pendente.
+bool Rv32ClintSoftwareIrqPending(Rv32Clint clint);
 
-/* Generated platform constructor: no application addresses or widths. */
-rv32_clint_t rv32_clint_platform_new(void);
+// Construtor gerado da plataforma: o endereço vem do mapa, não da aplicação.
+Rv32Clint Rv32ClintPlatformNew(void);
 
 #endif

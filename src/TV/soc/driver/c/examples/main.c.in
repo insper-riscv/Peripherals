@@ -1,16 +1,18 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
+
 #include "rv32_tv.h"
 
-int main(void)
-{
-    rv32_tv_t device = rv32_tv_new(0);
+// Exemplo do driver de TV: cria a alça e confere o resultado. Devolve 0 em
+// sucesso e um código diferente de zero na primeira falha.
+int main(void) {
+    Rv32Tv device = Rv32TvNew(0);
 
-    if (!rv32_tv_valid(device)) {
+    if (!Rv32TvValid(device)) {
         return 1;
     }
 
-    (void)rv32_tv_frame_count(device);
+    (void)Rv32TvFrameCount(device);
     puts("TV example: PASS");
 
     return 0;

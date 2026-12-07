@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-et
 
 ## 2. Construção
 
-Construa com `rv32_eth_new(instance)` ou `Ethernet::instance(instance)`; `Ethernet::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32EthNew(instance)` ou `Ethernet::instance(instance)`; `Ethernet::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com o SDK
 
@@ -26,36 +26,36 @@ Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_eth_enable_receive` | Controla a habilitação de recepção; serialize as mudanças de configuração. |
-| `rv32_eth_promiscuous` | Controla o modo promíscuo; serialize as mudanças de configuração. |
-| `rv32_eth_broadcast` | Controla a aceitação de broadcast; serialize as mudanças de configuração. |
-| `rv32_eth_multicast` | Controla a aceitação de multicast; serialize as mudanças de configuração. |
-| `rv32_eth_accept_errors` | Controla a aceitação de quadros com erro; serialize as mudanças de configuração. |
-| `rv32_eth_hold_phy_reset` | Controla a retenção do reset do PHY; serialize as mudanças de configuração. |
-| `rv32_eth_reset` | Requisita um reset do MAC; o hardware limpa registradores e filas. |
-| `rv32_eth_tx_busy` | Lê o estado de transmissão ocupada sem limpar eventos. |
-| `rv32_eth_rx_ready` | Lê o estado de recepção pronta sem limpar eventos. |
-| `rv32_eth_mdio_busy` | Lê o estado de MDIO ocupado sem limpar eventos. |
-| `rv32_eth_phy_interrupt` | Lê o estado de interrupção do PHY sem limpar eventos. |
-| `rv32_eth_mdio_no_ack` | Lê o estado de falta de reconhecimento do MDIO sem limpar eventos. |
-| `rv32_eth_clear_events` | Reconhece eventos de RX, TX, erro e MDIO; o nível do PHY não é W1C. |
-| `rv32_eth_receive_interrupt` | Habilita a fonte de interrupção de recepção. |
-| `rv32_eth_transmit_interrupt` | Habilita a fonte de interrupção de transmissão. |
-| `rv32_eth_error_interrupt` | Habilita a fonte de interrupção de erro. |
-| `rv32_eth_mdio_interrupt` | Habilita a fonte de interrupção do MDIO. |
-| `rv32_eth_phy_irq_enable` | Habilita a fonte de interrupção do PHY. |
-| `rv32_eth_transmitted_frames` | Lê o contador de quadros transmitidos sem zerá-lo. |
-| `rv32_eth_received_frames` | Lê o contador de quadros recebidos sem zerá-lo. |
-| `rv32_eth_crc_errors` | Lê o contador de erros de CRC sem zerá-lo. |
-| `rv32_eth_phy_errors` | Lê o contador de erros do PHY sem zerá-lo. |
-| `rv32_eth_dropped_frames` | Lê o contador de quadros descartados sem zerá-lo. |
-| `rv32_eth_filtered_frames` | Lê o contador de quadros filtrados sem zerá-lo. |
-| `rv32_eth_receive_length` | Comprimento do quadro pronto, sem o FCS. |
-| `rv32_eth_mdio_data` | Resultado da última leitura MDIO concluída. |
-| `rv32_eth_set_mac` | Define os seis octetos na ordem do fio, sem conversões de endianness do host. |
-| `rv32_eth_send` | Enfileira um quadro; o hardware fornece o preenchimento e o FCS e não espera a conclusão. |
-| `rv32_eth_receive` | Copia e libera um quadro pronto; um destino curto o deixa pendente. |
-| `rv32_eth_mdio_start` | Inicia uma transação MDIO Clause-22 sem fazer polling indefinidamente. |
+| `Rv32EthEnableReceive` | Controla a habilitação de recepção; serialize as mudanças de configuração. |
+| `Rv32EthPromiscuous` | Controla o modo promíscuo; serialize as mudanças de configuração. |
+| `Rv32EthBroadcast` | Controla a aceitação de broadcast; serialize as mudanças de configuração. |
+| `Rv32EthMulticast` | Controla a aceitação de multicast; serialize as mudanças de configuração. |
+| `Rv32EthAcceptErrors` | Controla a aceitação de quadros com erro; serialize as mudanças de configuração. |
+| `Rv32EthHoldPhyReset` | Controla a retenção do reset do PHY; serialize as mudanças de configuração. |
+| `Rv32EthReset` | Requisita um reset do MAC; o hardware limpa registradores e filas. |
+| `Rv32EthTxBusy` | Lê o estado de transmissão ocupada sem limpar eventos. |
+| `Rv32EthRxReady` | Lê o estado de recepção pronta sem limpar eventos. |
+| `Rv32EthMdioBusy` | Lê o estado de MDIO ocupado sem limpar eventos. |
+| `Rv32EthPhyInterrupt` | Lê o estado de interrupção do PHY sem limpar eventos. |
+| `Rv32EthMdioNoAck` | Lê o estado de falta de reconhecimento do MDIO sem limpar eventos. |
+| `Rv32EthClearEvents` | Reconhece eventos de RX, TX, erro e MDIO; o nível do PHY não é W1C. |
+| `Rv32EthReceiveInterrupt` | Habilita a fonte de interrupção de recepção. |
+| `Rv32EthTransmitInterrupt` | Habilita a fonte de interrupção de transmissão. |
+| `Rv32EthErrorInterrupt` | Habilita a fonte de interrupção de erro. |
+| `Rv32EthMdioInterrupt` | Habilita a fonte de interrupção do MDIO. |
+| `Rv32EthPhyIrqEnable` | Habilita a fonte de interrupção do PHY. |
+| `Rv32EthTransmittedFrames` | Lê o contador de quadros transmitidos sem zerá-lo. |
+| `Rv32EthReceivedFrames` | Lê o contador de quadros recebidos sem zerá-lo. |
+| `Rv32EthCrcErrors` | Lê o contador de erros de CRC sem zerá-lo. |
+| `Rv32EthPhyErrors` | Lê o contador de erros do PHY sem zerá-lo. |
+| `Rv32EthDroppedFrames` | Lê o contador de quadros descartados sem zerá-lo. |
+| `Rv32EthFilteredFrames` | Lê o contador de quadros filtrados sem zerá-lo. |
+| `Rv32EthReceiveLength` | Comprimento do quadro pronto, sem o FCS. |
+| `Rv32EthMdioData` | Resultado da última leitura MDIO concluída. |
+| `Rv32EthSetMac` | Define os seis octetos na ordem do fio, sem conversões de endianness do host. |
+| `Rv32EthSend` | Enfileira um quadro; o hardware fornece o preenchimento e o FCS e não espera a conclusão. |
+| `Rv32EthReceive` | Copia e libera um quadro pronto; um destino curto o deixa pendente. |
+| `Rv32EthMdioStart` | Inicia uma transação MDIO Clause-22 sem fazer polling indefinidamente. |
 
 Este é um driver de MAC e MDIO, não uma pilha TCP/IP nem uma inicialização de PHY específica da placa.
 

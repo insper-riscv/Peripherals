@@ -1,53 +1,60 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #ifndef RV32_UART_H
 #define RV32_UART_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
-typedef enum {
-    RV32_UART_SERIAL,
-    RV32_UART_JTAG
-} rv32_uart_backend_t;
+// Implementação de hardware da UART de console: serial real ou fila JTAG.
+typedef enum { kRv32UartSerial, kRv32UartJtag } Rv32UartBackend;
 
+// Alça de uma UART: base, backend e capacidade da fila de transmissão.
 typedef struct {
     uintptr_t base;
-    rv32_uart_backend_t backend;
+    Rv32UartBackend backend;
     size_t tx_capacity;
-} rv32_uart_t;
+} Rv32Uart;
 
-/* Backend and TX queue capacity must match the instantiated hardware.
- * Neither can be inferred from the MMIO window size or the slot name.
- */
-rv32_uart_t rv32_uart_new(uintptr_t base, rv32_uart_backend_t backend,
-                          size_t tx_capacity);
-bool rv32_uart_valid(rv32_uart_t uart);
-/* Nonblocking operations, one serialized producer/consumer per instance.
- * Readiness polling reads STATUS: on JTAG this also ACKNOWLEDGES dropped TX.
- * Serial error bits are sticky until clear_errors. No hidden waits/delays.
- */
-bool rv32_uart_try_write(rv32_uart_t uart, uint8_t byte);
-bool rv32_uart_try_read(rv32_uart_t uart, uint8_t *byte);
-/* Returns bytes sent, using a total status-poll budget (not microseconds). */
-size_t rv32_uart_write(rv32_uart_t uart, const uint8_t *data, size_t length,
-                       size_t poll_budget);
-/* JTAG: empty host queue. Serial: queue empty AND last stop bit sent. */
-bool rv32_uart_tx_idle(rv32_uart_t uart);
-void rv32_uart_irq_configure(rv32_uart_t uart, bool receive, bool transmit_empty,
-                             bool errors);
-/* JTAG read clears the dropped flag. Serial read has no such side effect. */
-uint32_t rv32_uart_status_read(rv32_uart_t uart);
-/* Serial clears both sticky errors (W1C); JTAG acknowledges by status read. */
-void rv32_uart_clear_errors(rv32_uart_t uart);
+// Cria a alça. O backend e a capacidade da fila de TX têm de coincidir com o
+// hardware instanciado; nenhum dos dois se deduz do tamanho da janela de MMIO
+// nem do nome do slot.
+Rv32Uart Rv32UartNew(uintptr_t base, Rv32UartBackend backend,
+                     size_t tx_capacity);
+// Indica se a alça tem base não nula.
+bool Rv32UartValid(Rv32Uart uart);
+// Escreve um byte se houver espaço, sem bloquear. As operações não bloqueantes
+// admitem um produtor e um consumidor serializados por instância. A sondagem
+// lê o STATUS, e no JTAG isso também RECONHECE a perda de TX. Os erros da
+// serial ficam retidos até ClearErrors. Não há esperas escondidas.
+bool Rv32UartTryWrite(Rv32Uart uart, uint8_t byte);
+// Lê um byte se houver dado, sem bloquear; falso se não houver ou se `byte`
+// for nulo.
+bool Rv32UartTryRead(Rv32Uart uart, uint8_t* byte);
+// Envia até `length` bytes e devolve quantos saíram, com um orçamento total de
+// sondagens do status (não de microssegundos).
+size_t Rv32UartWrite(Rv32Uart uart, const uint8_t* data, size_t length,
+                     size_t poll_budget);
+// No JTAG, a fila do hospedeiro está vazia. Na serial, a fila está vazia E o
+// último bit de parada já saiu.
+bool Rv32UartTxIdle(Rv32Uart uart);
+// Habilita as interrupções de recepção, de transmissão vazia e de erro.
+void Rv32UartIrqConfigure(Rv32Uart uart, bool receive, bool transmit_empty,
+                          bool errors);
+// Lê o STATUS. No JTAG, a leitura limpa a flag de perda; na serial não há esse
+// efeito colateral.
+uint32_t Rv32UartStatusRead(Rv32Uart uart);
+// Na serial, limpa os dois erros retidos (W1C); no JTAG, o reconhecimento se
+// faz pela leitura do status.
+void Rv32UartClearErrors(Rv32Uart uart);
 
+// Instâncias de UART que a plataforma pode declarar.
 typedef enum {
-    RV32_UART_DEFAULT_INSTANCE,
-    RV32_UART_SERIAL_INSTANCE,
-    RV32_UART_JTAG_INSTANCE
-} rv32_uart_instance_t;
+    kRv32UartDefaultInstance,
+    kRv32UartSerialInstance,
+    kRv32UartJtagInstance
+} Rv32UartInstance;
 
-/* Generated platform constructor: no application addresses or widths. */
-rv32_uart_t rv32_uart_platform_new(rv32_uart_instance_t instance);
+// Construtor gerado da plataforma: sem endereços nem larguras na aplicação.
+Rv32Uart Rv32UartPlatformNew(Rv32UartInstance instance);
 
 #endif

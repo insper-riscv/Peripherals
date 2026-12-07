@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-video-s
 
 ## 2. Construction
 
-Construct with `rv32_video_new(instance)` or `Video::instance(instance)`; `Video::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32VideoNew(instance)` or `Video::instance(instance)`; `Video::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK Integration
 
@@ -26,18 +26,18 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_video_enable` | Enable the framebuffer display; mode timing comes from the hardware profile. |
-| `rv32_video_vertical_sync` | Current synchronized vertical-sync level. |
-| `rv32_video_vertical_blank` | Current synchronized vertical-blank interval. |
-| `rv32_video_frame_count` | Frame counter increments at the start of vertical blanking. |
-| `rv32_video_width` | Immutable framebuffer width. |
-| `rv32_video_height` | Immutable framebuffer height. |
-| `rv32_video_pixel_bits` | Framebuffer storage bits per pixel. |
-| `rv32_video_channel_bits` | Stored bits per color channel. |
-| `rv32_video_indexed` | Whether this hardware provides an indexed palette. |
-| `rv32_video_word_count` | Frame capacity checked against both immutable geometry and the platform window. |
-| `rv32_video_write_word` | Write one numbered framebuffer word; never read back write-only framebuffer memory. |
-| `rv32_video_palette_write` | Write a palette entry using eight-bit RGB components scaled to the hardware channel width. |
+| `Rv32VideoEnable` | Enable the framebuffer display; mode timing comes from the hardware profile. |
+| `Rv32VideoVerticalSync` | Current synchronized vertical-sync level. |
+| `Rv32VideoVerticalBlank` | Current synchronized vertical-blank interval. |
+| `Rv32VideoFrameCount` | Frame counter increments at the start of vertical blanking. |
+| `Rv32VideoWidth` | Immutable framebuffer width. |
+| `Rv32VideoHeight` | Immutable framebuffer height. |
+| `Rv32VideoPixelBits` | Framebuffer storage bits per pixel. |
+| `Rv32VideoChannelBits` | Stored bits per color channel. |
+| `Rv32VideoIndexed` | Whether this hardware provides an indexed palette. |
+| `Rv32VideoWordCount` | Frame capacity checked against both immutable geometry and the platform window. |
+| `Rv32VideoWriteWord` | Write one numbered framebuffer word; never read back write-only framebuffer memory. |
+| `Rv32VideoPaletteWrite` | Write a palette entry using eight-bit RGB components scaled to the hardware channel width. |
 | `rv32_video_framebuffer_word` | Validate one framebuffer position once and borrow its display. |
 | `rv32_video_palette` | Obtain palette operations only for a validated indexed display. |
 

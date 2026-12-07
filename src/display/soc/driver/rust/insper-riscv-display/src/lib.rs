@@ -66,7 +66,7 @@ impl HexDigit {
 /// A display selected by generated platform metadata. Not Send/Sync.
 #[derive(Debug)]
 pub struct Display {
-    inner: sys::rv32_display_t,
+    inner: sys::Rv32Display,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -81,8 +81,8 @@ impl Display {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_display_platform_new() };
-        if !unsafe { sys::rv32_display_valid(inner) } {
+        let inner = unsafe { sys::Rv32DisplayPlatformNew() };
+        if !unsafe { sys::Rv32DisplayValid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -131,7 +131,7 @@ impl Display {
     /// # }
     /// ```
     pub fn write(&mut self, value: u32) {
-        unsafe { sys::rv32_display_write(self.inner, value) };
+        unsafe { sys::Rv32DisplayWrite(self.inner, value) };
     }
 
     /// Read the complete logical display word.
@@ -145,7 +145,7 @@ impl Display {
     /// # }
     /// ```
     pub fn read(&self) -> u32 {
-        unsafe { sys::rv32_display_read(self.inner) }
+        unsafe { sys::Rv32DisplayRead(self.inner) }
     }
 }
 
@@ -209,7 +209,7 @@ impl<'a> Digit<'a> {
     /// # }
     /// ```
     pub fn write(&mut self, value: HexDigit) {
-        unsafe { sys::rv32_display_write_digit(self.display.inner, self.index, value.0) };
+        unsafe { sys::Rv32DisplayWriteDigit(self.display.inner, self.index, value.0) };
     }
 
     /// Read a hexadecimal value; the hardware field is exactly four bits.
@@ -224,7 +224,7 @@ impl<'a> Digit<'a> {
     /// ```
     pub fn read(&self) -> HexDigit {
         let mut value = 0;
-        unsafe { sys::rv32_display_read_digit(self.display.inner, self.index, &mut value) };
+        unsafe { sys::Rv32DisplayReadDigit(self.display.inner, self.index, &mut value) };
         HexDigit(value)
     }
 }
@@ -244,7 +244,7 @@ mod tests {
     fn validated_digit_access_preserves_other_digits() {
         let mut words = [0_u32; 1];
         let mut display = Display {
-            inner: unsafe { sys::rv32_display_new(words.as_mut_ptr() as usize, 6) },
+            inner: unsafe { sys::Rv32DisplayNew(words.as_mut_ptr() as usize, 6) },
             _single_thread: PhantomData,
         };
         display.write(0xff123456);

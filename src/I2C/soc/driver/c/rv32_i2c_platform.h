@@ -1,9 +1,13 @@
-/* SPDX-License-Identifier: Apache-2.0
- * Safe placeholders. The SDK replaces this file from platform.yaml. */
+// SPDX-License-Identifier: Apache-2.0
+// Valores de reserva seguros. O SDK substitui este arquivo a partir do
+// platform.yaml.
 #ifndef RV32_I2C_PLATFORM_H
 #define RV32_I2C_PLATFORM_H
 
+// Quantidade de instâncias do periférico na plataforma; zero indica periférico
+// ausente.
 #define RV32_I2C_INSTANCE_COUNT 0
+// Endereços base das instâncias, na ordem do índice de instância.
 #define RV32_I2C_BASES {0}
 
 #endif

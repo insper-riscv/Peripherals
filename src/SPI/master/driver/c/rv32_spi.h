@@ -1,70 +1,87 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #ifndef RV32_SPI_H
 #define RV32_SPI_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with rv32_spi_new; fields are driver implementation state. */
+// Handle de uma instância do mestre SPI, com a quantidade de linhas de seleção
+// e a largura máxima da palavra; construa com Rv32SpiNew, os campos são estado
+// interno do driver.
 typedef struct {
     uintptr_t base;
     uint32_t select_count;
     uint32_t word_bits;
-} rv32_spi_t;
+} Rv32Spi;
 
-/* Instance is a zero-based platform instance, never an MMIO address.
- * Construction performs no MMIO and does not reset or enable hardware. */
-rv32_spi_t rv32_spi_new(size_t instance);
-bool rv32_spi_valid(rv32_spi_t device);
-size_t rv32_spi_instance_count(void);
+// Cria o handle da instância `instance`, índice da plataforma que começa em
+// zero e nunca um endereço MMIO. Não acessa MMIO nem reseta ou habilita o
+// hardware; instância inexistente ou inválida devolve um handle inválido.
+Rv32Spi Rv32SpiNew(size_t instance);
+// Informa se o handle é válido: base não nula, alinhada a 4 bytes e com a
+// janela de registradores no espaço de endereços, de 1 a 64 linhas de seleção e
+// palavra de 1 a 32 bits.
+bool Rv32SpiValid(Rv32Spi device);
+// Devolve a quantidade de instâncias SPI da plataforma.
+size_t Rv32SpiInstanceCount(void);
 
-/* Whether queued or active transfers are still pending. */
-bool rv32_spi_busy(rv32_spi_t device);
+// Diz se ainda há transferências enfileiradas ou ativas.
+bool Rv32SpiBusy(Rv32Spi device);
 
-/* Whether the transmit queue accepts another word. */
-bool rv32_spi_tx_ready(rv32_spi_t device);
+// Diz se a fila de transmissão aceita outra palavra.
+bool Rv32SpiTxReady(Rv32Spi device);
 
-/* Whether the receive queue contains data. */
-bool rv32_spi_rx_ready(rv32_spi_t device);
+// Diz se a fila de recepção contém dados.
+bool Rv32SpiRxReady(Rv32Spi device);
 
-/* Receive queue occupancy. */
-uint8_t rv32_spi_receive_level(rv32_spi_t device);
+// Lê a ocupação da fila de recepção.
+uint8_t Rv32SpiReceiveLevel(Rv32Spi device);
 
-/* Transmit queue occupancy. */
-uint8_t rv32_spi_transmit_level(rv32_spi_t device);
+// Lê a ocupação da fila de transmissão.
+uint8_t Rv32SpiTransmitLevel(Rv32Spi device);
 
-/* Pop one received word, or return no data. */
-bool rv32_spi_try_read(rv32_spi_t device, uint32_t *value);
+// Retira uma palavra recebida e a grava em `value`. Devolve falso se não houver
+// dado ou `value` for nulo.
+bool Rv32SpiTryRead(Rv32Spi device, uint32_t* value);
 
-/* Queue one word without waiting. */
-bool rv32_spi_try_write(rv32_spi_t device, uint32_t value);
+// Enfileira uma palavra para transmitir sem esperar. Devolve falso se a fila
+// estiver cheia ou o handle for inválido.
+bool Rv32SpiTryWrite(Rv32Spi device, uint32_t value);
 
-/* Clock a word while releasing MOSI. */
-bool rv32_spi_try_listen(rv32_spi_t device, uint32_t value);
+// Gera o clock de uma palavra liberando a linha MOSI, para só receber. Devolve
+// falso se a fila estiver cheia ou o handle for inválido.
+bool Rv32SpiTryListen(Rv32Spi device, uint32_t value);
 
-/* Clear only DONE, RX_OVERRUN and TX_DROPPED (W1C). */
-void rv32_spi_clear_events(rv32_spi_t device);
+// Limpa só DONE, RX_OVERRUN e TX_DROPPED (escrita de 1 para limpar).
+void Rv32SpiClearEvents(Rv32Spi device);
 
-/* Set the hardware half-clock divider. */
-void rv32_spi_set_divider(rv32_spi_t device, uint16_t value);
+// Configura o divisor de meio clock do hardware.
+void Rv32SpiSetDivider(Rv32Spi device, uint16_t value);
 
-/* Enable this interrupt source; CPU interrupt routing is separate. */
-void rv32_spi_receive_interrupt(rv32_spi_t device, bool enabled);
+// Habilita ou desabilita a interrupção de dado recebido; o roteamento até a CPU
+// é separado.
+void Rv32SpiReceiveInterrupt(Rv32Spi device, bool enabled);
 
-/* Enable this interrupt source; CPU interrupt routing is separate. */
-void rv32_spi_empty_interrupt(rv32_spi_t device, bool enabled);
+// Habilita ou desabilita a interrupção de fila de transmissão vazia; o
+// roteamento até a CPU é separado.
+void Rv32SpiEmptyInterrupt(Rv32Spi device, bool enabled);
 
-/* Enable this interrupt source; CPU interrupt routing is separate. */
-void rv32_spi_done_interrupt(rv32_spi_t device, bool enabled);
+// Habilita ou desabilita a interrupção de transferência concluída; o roteamento
+// até a CPU é separado.
+void Rv32SpiDoneInterrupt(Rv32Spi device, bool enabled);
 
-/* Enable this interrupt source; CPU interrupt routing is separate. */
-void rv32_spi_error_interrupt(rv32_spi_t device, bool enabled);
+// Habilita ou desabilita a interrupção de erro; o roteamento até a CPU é
+// separado.
+void Rv32SpiErrorInterrupt(Rv32Spi device, bool enabled);
 
-/* Configure mode and width while idle; preserve chip select and IRQ masks. */
-bool rv32_spi_configure(rv32_spi_t device, uint8_t mode, uint8_t bits, bool lsb_first);
+// Configura modo (0 a 3), largura da palavra e ordem dos bits com o barramento
+// ocioso, preservando a seleção de escravo e as máscaras de interrupção.
+// Devolve falso para argumento inválido ou barramento ocupado.
+bool Rv32SpiConfigure(Rv32Spi device, uint8_t mode, uint8_t bits,
+                      bool lsb_first);
 
-/* Select a numbered chip-select line while idle. */
-bool rv32_spi_select(rv32_spi_t device, size_t index, bool asserted);
+// Seleciona ou libera a linha de seleção de escravo de número `index` com o
+// barramento ocioso. Devolve falso para índice inválido ou barramento ocupado.
+bool Rv32SpiSelect(Rv32Spi device, size_t index, bool asserted);
 
 #endif

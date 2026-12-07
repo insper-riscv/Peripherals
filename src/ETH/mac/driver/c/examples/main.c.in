@@ -1,16 +1,18 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
+
 #include "rv32_eth.h"
 
-int main(void)
-{
-    rv32_eth_t device = rv32_eth_new(0);
+// Exemplo mínimo: constrói a instância 0 de o MAC Ethernet e confere que é
+// válida.
+int main(void) {
+    Rv32Eth device = Rv32EthNew(0);
 
-    if (!rv32_eth_valid(device)) {
+    if (!Rv32EthValid(device)) {
         return 1;
     }
 
-    (void)rv32_eth_rx_ready(device);
+    (void)Rv32EthRxReady(device);
     puts("ETH example: PASS");
 
     return 0;

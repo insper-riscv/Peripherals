@@ -156,17 +156,17 @@ The entity tests cover the partitions `solo`, `pairs`, explicit (`[[0,1,2,3],[5,
 
 ## 6. C23 driver
 
-Construct instances with `rv32_gpio_new(base, pin_count)`. Constructors allocate
+Construct instances with `Rv32GpioNew(base, pin_count)`. Constructors allocate
 no memory and do not configure hardware. Invalid arguments produce an invalid
-handle, checked with `rv32_gpio_valid`. Do not initialize handle structs directly.
+handle, checked with `Rv32GpioValid`. Do not initialize handle structs directly.
 Pin count comes from the RTL instance, not the MMIO window size.
 
 ```c
-rv32_gpio_t gpio = rv32_gpio_new(RV32_GPIO_SWITCHES_BASE, 10);
+Rv32Gpio gpio = Rv32GpioNew(RV32_GPIO_SWITCHES_BASE, 10);
 
-rv32_gpio_pin_direction(gpio, 3, RV32_GPIO_OUTPUT_PIN);
-rv32_gpio_pin_write(gpio, 3, true);
-rv32_gpio_pin_toggle(gpio, 3);
+Rv32GpioPinDirection(gpio, 3, kRv32GpioOutputPin);
+Rv32GpioPinWrite(gpio, 3, true);
+Rv32GpioPinToggle(gpio, 3);
 ```
 
 Pins are zero-based `size_t` indices. The driver checks bounds and builds
@@ -175,12 +175,12 @@ Set/clear/toggle use atomic hardware registers. Direction/IRQ configuration
 preserves other bits but callers must serialize configuration. The previous
 whole-mask API remains available for grouped operations.
 
-In the block with several groups, each group has its own 64-byte register file, and `rv32_gpio_group_new(base, group, group_pins)` returns the handle of group `group`. The pin index of the handle is the position of the pin in the list of the group. The same holds for the display, with `rv32_display_group_new(base, group, group_digits)`.
+In the block with several groups, each group has its own 64-byte register file, and `Rv32GpioGroupNew(base, group, group_pins)` returns the handle of group `group`. The pin index of the handle is the position of the pin in the list of the group. The same holds for the display, with `Rv32DisplayGroupNew(base, group, group_digits)`.
 
 Pin reads return the currently synchronized value without waiting. Tests that
 write and observe a pin use bounded condition polling, not arbitrary `settle()`
 delays in every operation. Reading IRQ status clears ALL instance events;
-`rv32_gpio_irq_contains(snapshot, pin)` interprets that snapshot without exposing
+`Rv32GpioIrqContains(snapshot, pin)` interprets that snapshot without exposing
 masks to application code. Persistent level conditions can raise another event.
 
 The SDK vendors the reusable sources into `vendor/GPIO` and resolves instance

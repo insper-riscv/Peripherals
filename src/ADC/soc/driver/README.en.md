@@ -8,7 +8,7 @@ The C implementation is in `c/`. Rust uses bindgen in `rust/insper-riscv-adc-sys
 
 ## 2. Construction
 
-Construct with `rv32_adc_new(instance)` or `Adc::instance(instance)`; `Adc::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
+Construct with `Rv32AdcNew(instance)` or `Adc::instance(instance)`; `Adc::new()` selects instance zero. The index selects a platform instance, not a physical address. Construction performs no MMIO or reset. Unconfigured placeholder headers deliberately report no available hardware.
 
 ## 3. SDK integration
 
@@ -26,18 +26,18 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `rv32_adc_channel_count` | Number of channels of this converter backend. |
-| `rv32_adc_busy` | Whether a conversion sweep is active. |
-| `rv32_adc_done` | Whether a sweep completed since acknowledgement. |
-| `rv32_adc_continuous` | Enable or stop continuous sweeps; an active conversion completes normally. |
-| `rv32_adc_enable_interrupt` | Enable the backend-specific sweep-done interrupt. |
-| `rv32_adc_start` | Start one sweep without waiting; busy hardware can block the request. |
-| `rv32_adc_clear_events` | Acknowledge only backend-defined W1C completion and error flags. |
-| `rv32_adc_read_channel` | Read a numbered channel; a MAX10 read consumes the VALID and OVERRUN flags. |
+| `Rv32AdcChannelCount` | Number of channels of this converter backend. |
+| `Rv32AdcBusy` | Whether a conversion sweep is active. |
+| `Rv32AdcDone` | Whether a sweep completed since acknowledgement. |
+| `Rv32AdcContinuous` | Enable or stop continuous sweeps; an active conversion completes normally. |
+| `Rv32AdcEnableInterrupt` | Enable the backend-specific sweep-done interrupt. |
+| `Rv32AdcStart` | Start one sweep without waiting; busy hardware can block the request. |
+| `Rv32AdcClearEvents` | Acknowledge only backend-defined W1C completion and error flags. |
+| `Rv32AdcReadChannel` | Read a numbered channel; a MAX10 read consumes the VALID and OVERRUN flags. |
 | `rv32_adc_channel` | Validate a logical channel once and borrow its originating converter. |
-| `rv32_adc_set_mask` | Select MAX10 scan channels while idle; external converters always scan all eight. |
-| `rv32_adc_set_period` | Set the MAX10 continuous-scan period while idle. |
-| `rv32_adc_set_serial_divider` | Set the external ADC serial divider while idle; unavailable on MAX10. |
+| `Rv32AdcSetMask` | Select MAX10 scan channels while idle; external converters always scan all eight. |
+| `Rv32AdcSetPeriod` | Set the MAX10 continuous-scan period while idle. |
+| `Rv32AdcSetSerialDivider` | Set the external ADC serial divider while idle; unavailable on MAX10. |
 
 ---
 

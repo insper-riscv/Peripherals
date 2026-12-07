@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-
 
 ## 2. Construção
 
-Construa com `rv32_lcd_new(instance)` ou `Lcd::instance(instance)`; `Lcd::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32LcdNew(instance)` ou `Lcd::instance(instance)`; `Lcd::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com a Plataforma
 
@@ -26,18 +26,18 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_lcd_busy` | Indica se a inicialização ou uma operação de LCD enfileirada está ativa. |
-| `rv32_lcd_initializing` | Indica se a inicialização do hardware está ativa. |
-| `rv32_lcd_queue_level` | Comandos e bytes de dados enfileirados. |
-| `rv32_lcd_empty_interrupt` | Habilita as interrupções de fila vazia. |
-| `rv32_lcd_busy_polling` | Usa a linha busy do LCD quando este backend a oferece. |
-| `rv32_lcd_power` | Controla a saída de alimentação do LCD. |
-| `rv32_lcd_backlight` | Controla a saída de backlight do LCD. |
-| `rv32_lcd_clear_errors` | Limpa somente os flags de escrita descartada e de timeout (W1C). |
-| `rv32_lcd_try_command` | Enfileira um comando do controlador sem aguardar. |
-| `rv32_lcd_try_write` | Enfileira um caractere sem aguardar. |
-| `rv32_lcd_clear` | Enfileira a limpeza do display; o hardware fornece o atraso de execução necessário. |
-| `rv32_lcd_cursor` | Enfileira uma posição validada para o display de 16 por 2. |
+| `Rv32LcdBusy` | Indica se a inicialização ou uma operação de LCD enfileirada está ativa. |
+| `Rv32LcdInitializing` | Indica se a inicialização do hardware está ativa. |
+| `Rv32LcdQueueLevel` | Comandos e bytes de dados enfileirados. |
+| `Rv32LcdEmptyInterrupt` | Habilita as interrupções de fila vazia. |
+| `Rv32LcdBusyPolling` | Usa a linha busy do LCD quando este backend a oferece. |
+| `Rv32LcdPower` | Controla a saída de alimentação do LCD. |
+| `Rv32LcdBacklight` | Controla a saída de backlight do LCD. |
+| `Rv32LcdClearErrors` | Limpa somente os flags de escrita descartada e de timeout (W1C). |
+| `Rv32LcdTryCommand` | Enfileira um comando do controlador sem aguardar. |
+| `Rv32LcdTryWrite` | Enfileira um caractere sem aguardar. |
+| `Rv32LcdClear` | Enfileira a limpeza do display; o hardware fornece o atraso de execução necessário. |
+| `Rv32LcdCursor` | Enfileira uma posição validada para o display de 16 por 2. |
 
 ---
 

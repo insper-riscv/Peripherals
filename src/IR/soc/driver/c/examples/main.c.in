@@ -1,16 +1,16 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
 #include <stdio.h>
+
 #include "rv32_ir.h"
 
-int main(void)
-{
-    rv32_ir_t device = rv32_ir_new(0);
+int main(void) {
+    Rv32Ir device = Rv32IrNew(0);
 
-    if (!rv32_ir_valid(device)) {
+    if (!Rv32IrValid(device)) {
         return 1;
     }
 
-    (void)rv32_ir_ready(device);
+    (void)Rv32IrReady(device);
     puts("IR example: PASS");
 
     return 0;

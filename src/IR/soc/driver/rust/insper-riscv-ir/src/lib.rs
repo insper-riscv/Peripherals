@@ -32,7 +32,7 @@ impl core::error::Error for Error {}
 
 #[derive(Debug)]
 pub struct Ir {
-    inner: sys::rv32_ir_t,
+    inner: sys::Rv32Ir,
     _single_thread: PhantomData<*mut ()>,
 }
 
@@ -62,9 +62,9 @@ impl Ir {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::rv32_ir_new(index) };
+        let inner = unsafe { sys::Rv32IrNew(index) };
 
-        if !unsafe { sys::rv32_ir_valid(inner) } {
+        if !unsafe { sys::Rv32IrValid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -85,7 +85,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::rv32_ir_instance_count() }
+        unsafe { sys::Rv32IrInstanceCount() }
     }
 
     /// Enable reception without flushing pending frames.
@@ -99,7 +99,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::rv32_ir_enable(self.inner, enabled) };
+        unsafe { sys::Rv32IrEnable(self.inner, enabled) };
     }
 
     /// Enable frame-available interrupts.
@@ -113,7 +113,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_ir_frame_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32IrFrameInterrupt(self.inner, enabled) };
     }
 
     /// Enable malformed-frame and overflow interrupts.
@@ -127,7 +127,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_ir_error_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32IrErrorInterrupt(self.inner, enabled) };
     }
 
     /// Accept extended 16-bit NEC addresses.
@@ -141,7 +141,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn extended_addresses(&mut self, enabled: bool) {
-        unsafe { sys::rv32_ir_extended_addresses(self.inner, enabled) };
+        unsafe { sys::Rv32IrExtendedAddresses(self.inner, enabled) };
     }
 
     /// Enable raw timing measurement interrupts.
@@ -155,7 +155,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn raw_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::rv32_ir_raw_interrupt(self.inner, enabled) };
+        unsafe { sys::Rv32IrRawInterrupt(self.inner, enabled) };
     }
 
     /// Discard queued frames without altering enables.
@@ -169,7 +169,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn flush(&mut self) {
-        unsafe { sys::rv32_ir_flush(self.inner) };
+        unsafe { sys::Rv32IrFlush(self.inner) };
     }
 
     /// Whether a complete NEC frame is queued.
@@ -183,7 +183,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn ready(&mut self) -> bool {
-        unsafe { sys::rv32_ir_ready(self.inner) }
+        unsafe { sys::Rv32IrReady(self.inner) }
     }
 
     /// Clear frame error, overflow and raw-new flags (W1C).
@@ -197,7 +197,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::rv32_ir_clear_events(self.inner) };
+        unsafe { sys::Rv32IrClearEvents(self.inner) };
     }
 
     /// Pop one packed NEC frame; None means the FIFO is empty.
@@ -215,7 +215,7 @@ impl Ir {
     pub fn try_read(&mut self) -> Option<Frame> {
         let mut value = 0;
 
-        if unsafe { sys::rv32_ir_try_read(self.inner, &mut value) } {
+        if unsafe { sys::Rv32IrTryRead(self.inner, &mut value) } {
             Some(Frame::new(value))
         } else {
             None
@@ -233,7 +233,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn raw_mark_cycles(&mut self) -> u32 {
-        unsafe { sys::rv32_ir_raw_mark_cycles(self.inner) }
+        unsafe { sys::Rv32IrRawMarkCycles(self.inner) }
     }
 
     /// Duration of the most recent infrared space.
@@ -247,7 +247,7 @@ impl Ir {
     /// # }
     /// ```
     pub fn raw_space_cycles(&mut self) -> u32 {
-        unsafe { sys::rv32_ir_raw_space_cycles(self.inner) }
+        unsafe { sys::Rv32IrRawSpaceCycles(self.inner) }
     }
 }
 
@@ -341,10 +341,10 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::rv32_ir_new(usize::MAX) };
+        let mut inner = unsafe { sys::Rv32IrNew(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::rv32_ir_valid(inner) });
+        assert!(unsafe { sys::Rv32IrValid(inner) });
         let mut device = Ir {
             inner,
             _single_thread: PhantomData,

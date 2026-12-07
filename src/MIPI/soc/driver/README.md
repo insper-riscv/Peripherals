@@ -8,7 +8,7 @@ A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-
 
 ## 2. Construção
 
-Construa com `rv32_mipi_new(instance)` ou `Mipi::instance(instance)`; `Mipi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
+Construa com `Rv32MipiNew(instance)` ou `Mipi::instance(instance)`; `Mipi::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
 ## 3. Integração com a Plataforma
 
@@ -26,21 +26,21 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `rv32_mipi_enable` | Libera o reset do receptor externo e habilita o seu domínio de clock. |
-| `rv32_mipi_frame_interrupt` | Habilita as interrupções de quadro pronto. |
-| `rv32_mipi_error_interrupt` | Habilita as interrupções de erro do receptor. |
-| `rv32_mipi_busy` | Indica se uma captura está em andamento. |
-| `rv32_mipi_ready` | Indica se há um quadro completo disponível. |
-| `rv32_mipi_has_error` | Indica se há um erro de captura pendente. |
-| `rv32_mipi_clear_events` | Confirma os flags de quadro pronto e de erro com escritas W1C. |
-| `rv32_mipi_frame_count` | Número de quadros completos. |
-| `rv32_mipi_width` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
-| `rv32_mipi_height` | Altura do quadro em linhas. |
-| `rv32_mipi_start` | Solicita uma captura; estado desabilitado ou ocupado do receptor pode bloqueá-la. |
-| `rv32_mipi_word_count` | Lê a capacidade imutável da memória de quadro, em palavras de 32 bits. |
-| `rv32_mipi_read_words` | Lê uma faixa limitada do quadro com a captura ociosa; sem atraso de acomodação inventado. |
-| `rv32_mipi_configure` | Escolhe um tipo de dado de pacote longo validado e um passo de linha diferente de zero, com a captura ociosa. |
-| `rv32_mipi_clear_error_counts` | Limpa os contadores saturantes de ECC, CRC e descarte com uma escrita de zero. |
+| `Rv32MipiEnable` | Libera o reset do receptor externo e habilita o seu domínio de clock. |
+| `Rv32MipiFrameInterrupt` | Habilita as interrupções de quadro pronto. |
+| `Rv32MipiErrorInterrupt` | Habilita as interrupções de erro do receptor. |
+| `Rv32MipiBusy` | Indica se uma captura está em andamento. |
+| `Rv32MipiReady` | Indica se há um quadro completo disponível. |
+| `Rv32MipiHasError` | Indica se há um erro de captura pendente. |
+| `Rv32MipiClearEvents` | Confirma os flags de quadro pronto e de erro com escritas W1C. |
+| `Rv32MipiFrameCount` | Número de quadros completos. |
+| `Rv32MipiWidth` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
+| `Rv32MipiHeight` | Altura do quadro em linhas. |
+| `Rv32MipiStart` | Solicita uma captura; estado desabilitado ou ocupado do receptor pode bloqueá-la. |
+| `Rv32MipiWordCount` | Lê a capacidade imutável da memória de quadro, em palavras de 32 bits. |
+| `Rv32MipiReadWords` | Lê uma faixa limitada do quadro com a captura ociosa; sem atraso de acomodação inventado. |
+| `Rv32MipiConfigure` | Escolhe um tipo de dado de pacote longo validado e um passo de linha diferente de zero, com a captura ociosa. |
+| `Rv32MipiClearErrorCounts` | Limpa os contadores saturantes de ECC, CRC e descarte com uma escrita de zero. |
 
 ## 7. Configuração do Dispositivo
 

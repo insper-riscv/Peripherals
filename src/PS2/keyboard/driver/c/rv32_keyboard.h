@@ -1,41 +1,49 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
+// Driver C23 do teclado PS/2.
 #ifndef RV32_KEYBOARD_H
 #define RV32_KEYBOARD_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
-/* Construct with rv32_keyboard_new; fields are driver implementation state. */
+// Identificador de uma instância. Construa com Rv32KeyboardNew; os campos são
+// estado interno do driver.
 typedef struct {
     uintptr_t base;
-} rv32_keyboard_t;
+} Rv32Keyboard;
 
-/* Instance is a zero-based platform instance, never an MMIO address.
- * Construction performs no MMIO and does not reset or enable hardware. */
-rv32_keyboard_t rv32_keyboard_new(size_t instance);
-bool rv32_keyboard_valid(rv32_keyboard_t device);
-size_t rv32_keyboard_instance_count(void);
+// Cria o identificador da instância de plataforma `instance` (índice a partir
+// de zero, nunca um endereço MMIO). Não acessa MMIO nem reinicia ou habilita o
+// hardware; instância inválida devolve identificador inválido.
+Rv32Keyboard Rv32KeyboardNew(size_t instance);
+// Informa se o identificador tem base não nula e alinhada, com a janela de
+// registradores dentro do espaço de endereços.
+bool Rv32KeyboardValid(Rv32Keyboard device);
+// Número de instâncias de teclado PS/2 da plataforma.
+size_t Rv32KeyboardInstanceCount(void);
 
-/* Pop one set-2 scan-code byte; None means no queued byte. */
-bool rv32_keyboard_try_read(rv32_keyboard_t device, uint8_t *value);
+// Retira um byte de código de varredura do conjunto 2 e o grava em `value`;
+// devolve falso se a fila está vazia.
+bool Rv32KeyboardTryRead(Rv32Keyboard device, uint8_t* value);
 
-/* Send a keyboard command only when the transmitter is ready. */
-bool rv32_keyboard_try_command(rv32_keyboard_t device, uint8_t value);
+// Envia um comando ao teclado somente se o transmissor está pronto; devolve
+// falso caso contrário.
+bool Rv32KeyboardTryCommand(Rv32Keyboard device, uint8_t value);
 
-/* Queued scan-code bytes. */
-uint8_t rv32_keyboard_queue_level(rv32_keyboard_t device);
+// Quantidade de bytes de código de varredura na fila.
+uint8_t Rv32KeyboardQueueLevel(Rv32Keyboard device);
 
-/* Whether a scan-code byte is available. */
-bool rv32_keyboard_ready(rv32_keyboard_t device);
+// Indica se há um byte de código de varredura disponível.
+bool Rv32KeyboardReady(Rv32Keyboard device);
 
-/* Enable scan-code receive interrupts. */
-void rv32_keyboard_receive_interrupt(rv32_keyboard_t device, bool enabled);
+// Habilita ou desabilita a interrupção de recepção de código de varredura.
+void Rv32KeyboardReceiveInterrupt(Rv32Keyboard device, bool enabled);
 
-/* Enable framing and overflow interrupts. */
-void rv32_keyboard_error_interrupt(rv32_keyboard_t device, bool enabled);
+// Habilita ou desabilita as interrupções de erro de quadro e de estouro.
+void Rv32KeyboardErrorInterrupt(Rv32Keyboard device, bool enabled);
 
-/* Clear only receive overflow, receive error and dropped command. */
-void rv32_keyboard_clear_errors(rv32_keyboard_t device);
+// Limpa apenas o estouro de recepção, o erro de recepção e o comando
+// descartado.
+void Rv32KeyboardClearErrors(Rv32Keyboard device);
 
 #endif

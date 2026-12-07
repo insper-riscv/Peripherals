@@ -1,97 +1,114 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+// SPDX-License-Identifier: Apache-2.0
+// Acessos de 32 bits aos registradores do teclado PS/2.
+
 #include "rv32_keyboard.h"
-#include "rv32_mmio.h"
+
 #include <rv32_keyboard_platform.h>
 
-static const uintptr_t instance_bases[] = RV32_KEYBOARD_BASES;
-static const size_t instance_count = RV32_KEYBOARD_INSTANCE_COUNT;
+#include "rv32_mmio.h"
 
-bool rv32_keyboard_valid(rv32_keyboard_t device)
-{
-    return device.base != 0 && device.base % 4 == 0 && device.base <= UINTPTR_MAX - 15;
+// Endereço base de cada instância, vindo do cabeçalho de plataforma.
+static constexpr uintptr_t kInstanceBases[] = RV32_KEYBOARD_BASES;
+// Número de instâncias da plataforma. É const e não constexpr porque o
+// -Wtype-limits reprova comparar com a contagem zero dos cabeçalhos de
+// plataforma de reserva.
+static const size_t kInstanceCount = RV32_KEYBOARD_INSTANCE_COUNT;
+
+// Informa se o identificador tem base não nula e alinhada, com a janela de
+// registradores dentro do espaço de endereços.
+bool Rv32KeyboardValid(Rv32Keyboard device) {
+    return device.base != 0 && device.base % 4 == 0 &&
+           device.base <= UINTPTR_MAX - 15;
 }
 
-size_t rv32_keyboard_instance_count(void)
-{
-    return instance_count;
-}
+// Número de instâncias de teclado PS/2 da plataforma.
+size_t Rv32KeyboardInstanceCount(void) { return kInstanceCount; }
 
-rv32_keyboard_t rv32_keyboard_new(size_t instance)
-{
-    rv32_keyboard_t device = {0};
+// Cria o identificador da instância de plataforma `instance` (índice a partir
+// de zero, nunca um endereço MMIO). Não acessa MMIO nem reinicia ou habilita o
+// hardware; instância inválida devolve identificador inválido.
+Rv32Keyboard Rv32KeyboardNew(size_t instance) {
+    Rv32Keyboard device = {0};
 
-    if (instance < instance_count) {
-        device.base = instance_bases[instance];
+    if (instance < kInstanceCount) {
+        device.base = kInstanceBases[instance];
     }
 
-    if (!rv32_keyboard_valid(device)) {
+    if (!Rv32KeyboardValid(device)) {
         device.base = 0;
     }
 
     return device;
 }
 
-static uint32_t read_reg(rv32_keyboard_t device, size_t word)
-{
-    return rv32_keyboard_valid(device) ? rv32_mmio_read32(device.base + word * 4u) : 0;
+// Lê a palavra `word` do banco de registradores; devolve 0 se o identificador
+// é inválido.
+static uint32_t ReadReg(Rv32Keyboard device, size_t word) {
+    return Rv32KeyboardValid(device) ? Rv32MmioRead32(device.base + word * 4u)
+                                     : 0;
 }
 
-static void write_reg(rv32_keyboard_t device, size_t word, uint32_t value)
-{
-    if (rv32_keyboard_valid(device)) {
-        rv32_mmio_write32(device.base + word * 4u, value);
+// Escreve `value` na palavra `word` do banco de registradores; ignora
+// identificador inválido.
+static void WriteReg(Rv32Keyboard device, size_t word, uint32_t value) {
+    if (Rv32KeyboardValid(device)) {
+        Rv32MmioWrite32(device.base + word * 4u, value);
     }
 }
 
-static void update_reg(rv32_keyboard_t device, size_t word, uint32_t mask,
-                       uint32_t value)
-{
-    write_reg(device, word, (read_reg(device, word) & ~mask) | (value & mask));
+// Altera só os bits de `mask` da palavra `word` para os de `value`, com
+// leitura, modificação e escrita.
+static void UpdateReg(Rv32Keyboard device, size_t word, uint32_t mask,
+                      uint32_t value) {
+    WriteReg(device, word, (ReadReg(device, word) & ~mask) | (value & mask));
 }
 
-bool rv32_keyboard_try_read(rv32_keyboard_t device, uint8_t *value)
-{
-    if (value == NULL || (read_reg(device, 1) & UINT32_C(1)) == 0) {
+// Retira um byte de código de varredura do conjunto 2 e o grava em `value`;
+// devolve falso se a fila está vazia.
+bool Rv32KeyboardTryRead(Rv32Keyboard device, uint8_t* value) {
+    if (value == nullptr || (ReadReg(device, 1) & UINT32_C(1)) == 0) {
         return false;
     }
 
-    *value = (uint8_t)read_reg(device, 0);
+    *value = (uint8_t)ReadReg(device, 0);
 
     return true;
 }
 
-bool rv32_keyboard_try_command(rv32_keyboard_t device, uint8_t value)
-{
-    if (!rv32_keyboard_valid(device) || (read_reg(device, 1) & UINT32_C(2)) == 0) {
+// Envia um comando ao teclado somente se o transmissor está pronto; devolve
+// falso caso contrário.
+bool Rv32KeyboardTryCommand(Rv32Keyboard device, uint8_t value) {
+    if (!Rv32KeyboardValid(device) || (ReadReg(device, 1) & UINT32_C(2)) == 0) {
         return false;
     }
 
-    write_reg(device, 2, (uint32_t)value);
+    WriteReg(device, 2, (uint32_t)value);
 
     return true;
 }
 
-uint8_t rv32_keyboard_queue_level(rv32_keyboard_t device)
-{
-    return (uint8_t)((read_reg(device, 1) >> 8) & UINT32_C(255));
+// Quantidade de bytes de código de varredura na fila.
+uint8_t Rv32KeyboardQueueLevel(Rv32Keyboard device) {
+    return (uint8_t)((ReadReg(device, 1) >> 8) & UINT32_C(255));
 }
 
-bool rv32_keyboard_ready(rv32_keyboard_t device)
-{
-    return (read_reg(device, 1) & (UINT32_C(1) << 0)) != 0;
+// Indica se há um byte de código de varredura disponível.
+bool Rv32KeyboardReady(Rv32Keyboard device) {
+    return (ReadReg(device, 1) & (UINT32_C(1) << 0)) != 0;
 }
 
-void rv32_keyboard_receive_interrupt(rv32_keyboard_t device, bool enabled)
-{
-    update_reg(device, 3, UINT32_C(1), enabled ? UINT32_C(1) : 0);
+// Habilita ou desabilita a interrupção de recepção de código de varredura.
+void Rv32KeyboardReceiveInterrupt(Rv32Keyboard device, bool enabled) {
+    UpdateReg(device, 3, UINT32_C(1), enabled ? UINT32_C(1) : 0);
 }
 
-void rv32_keyboard_error_interrupt(rv32_keyboard_t device, bool enabled)
-{
-    update_reg(device, 3, UINT32_C(2), enabled ? UINT32_C(2) : 0);
+// Habilita ou desabilita as interrupções de erro de quadro e de estouro.
+void Rv32KeyboardErrorInterrupt(Rv32Keyboard device, bool enabled) {
+    UpdateReg(device, 3, UINT32_C(2), enabled ? UINT32_C(2) : 0);
 }
 
-void rv32_keyboard_clear_errors(rv32_keyboard_t device)
-{
-    write_reg(device, 1, UINT32_C(44));
+// Limpa apenas o estouro de recepção, o erro de recepção e o comando
+// descartado.
+void Rv32KeyboardClearErrors(Rv32Keyboard device) {
+    WriteReg(device, 1, UINT32_C(44));
 }
