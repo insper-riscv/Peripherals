@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_ADXL345_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_ADXL345_BASES;
 static const size_t kInstanceCount = RV32_ADXL345_INSTANCE_COUNT;
 
 bool Rv32Adxl345Valid(Rv32Adxl345 device) {

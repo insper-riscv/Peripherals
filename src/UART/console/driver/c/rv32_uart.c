@@ -47,7 +47,7 @@ bool Rv32UartTryWrite(Rv32Uart uart, uint8_t byte) {
 }
 
 bool Rv32UartTryRead(Rv32Uart uart, uint8_t* byte) {
-    if (!Rv32UartValid(uart) || byte == NULL) {
+    if (!Rv32UartValid(uart) || byte == nullptr) {
         return false;
     }
 
@@ -69,7 +69,7 @@ bool Rv32UartTryRead(Rv32Uart uart, uint8_t* byte) {
 
 size_t Rv32UartWrite(Rv32Uart uart, const uint8_t* data, size_t length,
                      size_t poll_budget) {
-    if (!Rv32UartValid(uart) || data == NULL) {
+    if (!Rv32UartValid(uart) || data == nullptr) {
         return 0;
     }
 

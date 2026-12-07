@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_WIFI_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_WIFI_BASES;
 static const size_t kInstanceCount = RV32_WIFI_INSTANCE_COUNT;
 
 bool Rv32WifiValid(Rv32Wifi device) {
@@ -77,7 +77,7 @@ bool Rv32WifiSpiBusy(Rv32Wifi device) {
 }
 
 bool Rv32WifiSpiTryRead(Rv32Wifi device, uint8_t* value) {
-    if (value == NULL || (ReadReg(device, 10) & UINT32_C(1)) == 0) {
+    if (value == nullptr || (ReadReg(device, 10) & UINT32_C(1)) == 0) {
         return false;
     }
 
@@ -111,7 +111,7 @@ bool Rv32WifiSpiSelect(Rv32Wifi device, bool selected) {
 }
 
 bool Rv32WifiUartTryRead(Rv32Wifi device, uint8_t* value) {
-    if (value == NULL || (ReadReg(device, 18) & UINT32_C(1)) == 0) {
+    if (value == nullptr || (ReadReg(device, 18) & UINT32_C(1)) == 0) {
         return false;
     }
 

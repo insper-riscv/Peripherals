@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_SD_SPI_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_SD_SPI_BASES;
 static const size_t kInstanceCount = RV32_SD_SPI_INSTANCE_COUNT;
 
 bool Rv32SdSpiValid(Rv32SdSpi device) {
@@ -65,7 +65,7 @@ uint8_t Rv32SdSpiTransmitLevel(Rv32SdSpi device) {
 }
 
 bool Rv32SdSpiTryRead(Rv32SdSpi device, uint8_t* value) {
-    if (value == NULL || (ReadReg(device, 2) & UINT32_C(1)) == 0) {
+    if (value == nullptr || (ReadReg(device, 2) & UINT32_C(1)) == 0) {
         return false;
     }
 

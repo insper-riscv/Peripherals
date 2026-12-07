@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_KEYBOARD_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_KEYBOARD_BASES;
 static const size_t kInstanceCount = RV32_KEYBOARD_INSTANCE_COUNT;
 
 bool Rv32KeyboardValid(Rv32Keyboard device) {
@@ -46,7 +46,7 @@ static void UpdateReg(Rv32Keyboard device, size_t word, uint32_t mask,
 }
 
 bool Rv32KeyboardTryRead(Rv32Keyboard device, uint8_t* value) {
-    if (value == NULL || (ReadReg(device, 1) & UINT32_C(1)) == 0) {
+    if (value == nullptr || (ReadReg(device, 1) & UINT32_C(1)) == 0) {
         return false;
     }
 

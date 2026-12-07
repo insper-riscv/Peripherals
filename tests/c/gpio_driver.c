@@ -63,7 +63,7 @@ static void TestPinAccess(Rv32Gpio gpio, volatile uint32_t* words) {
 
     assert(!Rv32GpioPinWrite(gpio, 32, true));
     assert(!Rv32GpioPinToggle(gpio, SIZE_MAX));
-    assert(!Rv32GpioPinRead(gpio, 0, NULL));
+    assert(!Rv32GpioPinRead(gpio, 0, nullptr));
     assert(!Rv32GpioPinDirection(gpio, 0, (Rv32GpioDirection)99));
     assert(!Rv32GpioIrqContains(UINT32_MAX, 32));
 }

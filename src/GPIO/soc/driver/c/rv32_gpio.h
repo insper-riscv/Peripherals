@@ -5,7 +5,6 @@
 #ifndef RV32_GPIO_H
 #define RV32_GPIO_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -22,7 +21,7 @@ typedef struct {
 Rv32Gpio Rv32GpioNew(uintptr_t base, size_t pin_count);
 
 /* Bytes of the register file of one group of the adaptive GPIO block. */
-#define RV32_GPIO_GROUP_BYTES 64U
+static constexpr uint32_t kRv32GpioGroupBytes = 64U;
 
 /* Handle for group `group` of a block whose first group starts at `base`.
  * The pin indices of the handle are the positions in the member list of the

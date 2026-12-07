@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_I2C_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_I2C_BASES;
 static const size_t kInstanceCount = RV32_I2C_INSTANCE_COUNT;
 
 bool Rv32I2cValid(Rv32I2c device) {

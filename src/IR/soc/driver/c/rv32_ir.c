@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_IR_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_IR_BASES;
 static const size_t kInstanceCount = RV32_IR_INSTANCE_COUNT;
 
 bool Rv32IrValid(Rv32Ir device) {
@@ -76,7 +76,7 @@ bool Rv32IrReady(Rv32Ir device) {
 void Rv32IrClearEvents(Rv32Ir device) { WriteReg(device, 1, UINT32_C(44)); }
 
 bool Rv32IrTryRead(Rv32Ir device, uint32_t* value) {
-    if (value == NULL || (ReadReg(device, 1) & UINT32_C(1)) == 0) {
+    if (value == nullptr || (ReadReg(device, 1) & UINT32_C(1)) == 0) {
         return false;
     }
 

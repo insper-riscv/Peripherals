@@ -5,10 +5,10 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_SPI_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_SPI_BASES;
 static const size_t kInstanceCount = RV32_SPI_INSTANCE_COUNT;
-static const uint32_t kSelectCountValues[] = RV32_SPI_SELECT_COUNT;
-static const uint32_t kWordBitsValues[] = RV32_SPI_WORD_BITS;
+static constexpr uint32_t kSelectCountValues[] = RV32_SPI_SELECT_COUNT;
+static constexpr uint32_t kWordBitsValues[] = RV32_SPI_WORD_BITS;
 
 bool Rv32SpiValid(Rv32Spi device) {
     return device.base != 0 && device.base % 4 == 0 &&
@@ -71,7 +71,7 @@ uint8_t Rv32SpiTransmitLevel(Rv32Spi device) {
 }
 
 bool Rv32SpiTryRead(Rv32Spi device, uint32_t* value) {
-    if (value == NULL || (ReadReg(device, 2) & UINT32_C(1)) == 0) {
+    if (value == nullptr || (ReadReg(device, 2) & UINT32_C(1)) == 0) {
         return false;
     }
 

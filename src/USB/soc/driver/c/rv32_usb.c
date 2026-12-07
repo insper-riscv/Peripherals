@@ -4,7 +4,7 @@
 #include <rv32_usb_platform.h>
 
 /* Offsets em palavras [C0] (usb_consts.vhd). */
-enum {
+enum : uint32_t {
     kRegRdata = 4,
     kRegCtrl = 5,
     kRegStatus = 6,
@@ -13,17 +13,18 @@ enum {
     kWordCount = 9
 };
 
-#define CTRL_CHIP_RESET 1u
+static constexpr uint32_t kCtrlChipReset = 1u;
 
 /* Em teste no host, o MMIO e substituido por um modelo (tests/c/usb_hpi.c). */
 #ifdef RV32_USB_MMIO_HOOK
 uint32_t Rv32UsbHookRead(uintptr_t address);
 void Rv32UsbHookWrite(uintptr_t address, uint32_t value);
-#define MMIO_READ(address) Rv32UsbHookRead(address)
-#define MMIO_WRITE(address, value) Rv32UsbHookWrite((address), (value))
+#define RV32_USB_MMIO_READ(address) Rv32UsbHookRead(address)
+#define RV32_USB_MMIO_WRITE(address, value) Rv32UsbHookWrite((address), (value))
 #else
-#define MMIO_READ(address) (*(volatile uint32_t*)(address))
-#define MMIO_WRITE(address, value) (*(volatile uint32_t*)(address) = (value))
+#define RV32_USB_MMIO_READ(address) (*(volatile uint32_t*)(address))
+#define RV32_USB_MMIO_WRITE(address, value) \
+    (*(volatile uint32_t*)(address) = (value))
 #endif
 
 static uintptr_t RegAddress(Rv32Usb usb, unsigned word) {
@@ -50,14 +51,14 @@ bool Rv32UsbValid(Rv32Usb usb) {
 size_t Rv32UsbInstanceCount(void) { return RV32_USB_INSTANCE_COUNT; }
 
 Rv32Usb Rv32UsbInstanceNew(size_t instance) {
-    static const uintptr_t bases[] = RV32_USB_BASES;
-    static const size_t budgets[] = RV32_USB_POLL_BUDGET;
+    static constexpr uintptr_t kBases[] = RV32_USB_BASES;
+    static constexpr size_t kBudgets[] = RV32_USB_POLL_BUDGET;
 
     if (instance >= Rv32UsbInstanceCount()) {
         return Rv32UsbNew(0, 0);
     }
 
-    return Rv32UsbNew(bases[instance], budgets[instance]);
+    return Rv32UsbNew(kBases[instance], kBudgets[instance]);
 }
 
 Rv32UsbProfile Rv32UsbProfileNew(void) {
@@ -67,12 +68,13 @@ Rv32UsbProfile Rv32UsbProfileNew(void) {
 }
 
 uint32_t Rv32UsbBridgeStatus(Rv32Usb usb) {
-    return Rv32UsbValid(usb) ? MMIO_READ(RegAddress(usb, kRegStatus)) : 0;
+    return Rv32UsbValid(usb) ? RV32_USB_MMIO_READ(RegAddress(usb, kRegStatus))
+                             : 0;
 }
 
 void Rv32UsbBridgeClearError(Rv32Usb usb) {
     if (Rv32UsbValid(usb)) {
-        MMIO_WRITE(RegAddress(usb, kRegStatus), RV32_USB_BRIDGE_ERROR);
+        RV32_USB_MMIO_WRITE(RegAddress(usb, kRegStatus), kRv32UsbBridgeError);
     }
 }
 
@@ -84,8 +86,8 @@ static Rv32UsbErr WaitIdleFor(Rv32Usb usb, bool clear_stale) {
     for (size_t i = 0; i < usb.poll_budget; i++) {
         uint32_t status = Rv32UsbBridgeStatus(usb);
 
-        if ((status & RV32_USB_BRIDGE_BUSY) == 0) {
-            if (clear_stale && (status & RV32_USB_BRIDGE_ERROR) != 0) {
+        if ((status & kRv32UsbBridgeBusy) == 0) {
+            if (clear_stale && (status & kRv32UsbBridgeError) != 0) {
                 Rv32UsbBridgeClearError(usb);
             }
 
@@ -102,7 +104,7 @@ static Rv32UsbErr WaitDone(Rv32Usb usb) { return WaitIdleFor(usb, false); }
 
 /* Depois de um acesso: ERROR ligado significa que o pedido foi descartado. */
 static Rv32UsbErr CheckError(Rv32Usb usb) {
-    if ((Rv32UsbBridgeStatus(usb) & RV32_USB_BRIDGE_ERROR) != 0) {
+    if ((Rv32UsbBridgeStatus(usb) & kRv32UsbBridgeError) != 0) {
         Rv32UsbBridgeClearError(usb);
 
         return kRv32UsbEBridge;
@@ -126,14 +128,14 @@ Rv32UsbErr Rv32UsbPortWrite(Rv32Usb usb, Rv32UsbPort port, uint16_t value) {
         return err;
     }
 
-    MMIO_WRITE(RegAddress(usb, (unsigned)port), value);
+    RV32_USB_MMIO_WRITE(RegAddress(usb, (unsigned)port), value);
     err = WaitDone(usb);
 
     return err != kRv32UsbOk ? err : CheckError(usb);
 }
 
 Rv32UsbErr Rv32UsbPortRead(Rv32Usb usb, Rv32UsbPort port, uint16_t* value) {
-    if (!Rv32UsbValid(usb) || !PortValid(port) || value == NULL) {
+    if (!Rv32UsbValid(usb) || !PortValid(port) || value == nullptr) {
         return kRv32UsbEInvalid;
     }
 
@@ -144,7 +146,7 @@ Rv32UsbErr Rv32UsbPortRead(Rv32Usb usb, Rv32UsbPort port, uint16_t* value) {
     }
 
     /* A leitura da porta so PEDE o acesso; o dado fica em RDATA [C0]. */
-    (void)MMIO_READ(RegAddress(usb, (unsigned)port));
+    (void)RV32_USB_MMIO_READ(RegAddress(usb, (unsigned)port));
     err = WaitDone(usb);
 
     if (err != kRv32UsbOk) {
@@ -154,7 +156,8 @@ Rv32UsbErr Rv32UsbPortRead(Rv32Usb usb, Rv32UsbPort port, uint16_t* value) {
     err = CheckError(usb);
 
     if (err == kRv32UsbOk) {
-        *value = (uint16_t)(MMIO_READ(RegAddress(usb, kRegRdata)) & 0xffffu);
+        *value = (uint16_t)(RV32_USB_MMIO_READ(RegAddress(usb, kRegRdata)) &
+                            0xffffu);
     }
 
     return err;
@@ -162,7 +165,8 @@ Rv32UsbErr Rv32UsbPortRead(Rv32Usb usb, Rv32UsbPort port, uint16_t* value) {
 
 void Rv32UsbChipHoldReset(Rv32Usb usb, bool hold) {
     if (Rv32UsbValid(usb)) {
-        MMIO_WRITE(RegAddress(usb, kRegCtrl), hold ? CTRL_CHIP_RESET : 0u);
+        RV32_USB_MMIO_WRITE(RegAddress(usb, kRegCtrl),
+                            hold ? kCtrlChipReset : 0u);
     }
 }
 
@@ -172,22 +176,22 @@ bool Rv32UsbSetTiming(Rv32Usb usb, uint8_t setup, uint8_t pulse,
         return false;
     }
 
-    MMIO_WRITE(RegAddress(usb, kRegTiming), (uint32_t)setup |
-                                                ((uint32_t)pulse << 8) |
-                                                ((uint32_t)recovery << 16));
+    RV32_USB_MMIO_WRITE(
+        RegAddress(usb, kRegTiming),
+        (uint32_t)setup | ((uint32_t)pulse << 8) | ((uint32_t)recovery << 16));
 
     return true;
 }
 
 void Rv32UsbIrqMask(Rv32Usb usb, uint8_t mask) {
     if (Rv32UsbValid(usb)) {
-        MMIO_WRITE(RegAddress(usb, kRegIrqMask), mask & 3u);
+        RV32_USB_MMIO_WRITE(RegAddress(usb, kRegIrqMask), mask & 3u);
     }
 }
 
 Rv32UsbErr Rv32UsbChipReset(Rv32Usb usb, Rv32UsbDelayFn delay, void* context,
                             uint32_t hold_us, uint32_t boot_us) {
-    if (!Rv32UsbValid(usb) || delay == NULL) {
+    if (!Rv32UsbValid(usb) || delay == nullptr) {
         return kRv32UsbEInvalid;
     }
 
@@ -209,7 +213,7 @@ Rv32UsbErr Rv32UsbHpiSetAddress(Rv32Usb usb, uint16_t address) {
 
 Rv32UsbErr Rv32UsbHpiReadWords(Rv32Usb usb, uint16_t address, uint16_t* dst,
                                size_t count) {
-    if (dst == NULL || count == 0 || (address & 1u) != 0 ||
+    if (dst == nullptr || count == 0 || (address & 1u) != 0 ||
         count > ((size_t)UINT16_MAX - address + 1u) / 2u) {
         return kRv32UsbEInvalid;
     }
@@ -225,7 +229,7 @@ Rv32UsbErr Rv32UsbHpiReadWords(Rv32Usb usb, uint16_t address, uint16_t* dst,
 
 Rv32UsbErr Rv32UsbHpiWriteWords(Rv32Usb usb, uint16_t address,
                                 const uint16_t* src, size_t count) {
-    if (src == NULL || count == 0 || (address & 1u) != 0 ||
+    if (src == nullptr || count == 0 || (address & 1u) != 0 ||
         count > ((size_t)UINT16_MAX - address + 1u) / 2u) {
         return kRv32UsbEInvalid;
     }
@@ -249,8 +253,8 @@ Rv32UsbErr Rv32UsbHpiMailboxSend(Rv32Usb usb, uint16_t message) {
 
 Rv32UsbErr Rv32UsbHpiMailboxReceive(Rv32Usb usb, const Rv32UsbProfile* profile,
                                     uint16_t* message) {
-    if (!Rv32UsbValid(usb) || profile == NULL ||
-        profile->mailbox_in_flag == 0 || message == NULL) {
+    if (!Rv32UsbValid(usb) || profile == nullptr ||
+        profile->mailbox_in_flag == 0 || message == nullptr) {
         return kRv32UsbEInvalid;
     }
 
@@ -298,9 +302,9 @@ Rv32UsbErr Rv32UsbLcpRun(Rv32Usb usb, const Rv32UsbProfile* profile,
                          uint16_t command, const uint16_t* params,
                          size_t nparams, uint16_t* results, size_t nresults,
                          bool wait_ack) {
-    if (!Rv32UsbValid(usb) || profile == NULL || command == 0 ||
-        profile->param_address == 0 || (nparams > 0 && params == NULL) ||
-        (nresults > 0 && (results == NULL || !wait_ack))) {
+    if (!Rv32UsbValid(usb) || profile == nullptr || command == 0 ||
+        profile->param_address == 0 || (nparams > 0 && params == nullptr) ||
+        (nresults > 0 && (results == nullptr || !wait_ack))) {
         return kRv32UsbEInvalid;
     }
 
@@ -338,22 +342,23 @@ Rv32UsbErr Rv32UsbLcpRun(Rv32Usb usb, const Rv32UsbProfile* profile,
 
 Rv32UsbErr Rv32UsbRunCode(Rv32Usb usb, const Rv32UsbProfile* profile,
                           uint16_t address, bool wait_ack) {
-    return profile == NULL
+    return profile == nullptr
                ? kRv32UsbEInvalid
                : Rv32UsbLcpRun(usb, profile, profile->cmd_jump_to_code,
-                               &address, 1, NULL, 0, wait_ack);
+                               &address, 1, nullptr, 0, wait_ack);
 }
 
 Rv32UsbErr Rv32UsbCallCode(Rv32Usb usb, const Rv32UsbProfile* profile,
                            uint16_t address, bool wait_ack) {
-    return profile == NULL ? kRv32UsbEInvalid
-                           : Rv32UsbLcpRun(usb, profile, profile->cmd_call_code,
-                                           &address, 1, NULL, 0, wait_ack);
+    return profile == nullptr
+               ? kRv32UsbEInvalid
+               : Rv32UsbLcpRun(usb, profile, profile->cmd_call_code, &address,
+                               1, nullptr, 0, wait_ack);
 }
 
 Rv32UsbErr Rv32UsbReadCtrlReg(Rv32Usb usb, const Rv32UsbProfile* profile,
                               uint16_t reg, uint16_t* value) {
-    return profile == NULL
+    return profile == nullptr
                ? kRv32UsbEInvalid
                : Rv32UsbLcpRun(usb, profile, profile->cmd_read_ctrl_reg, &reg,
                                1, value, 1, true);
@@ -363,15 +368,15 @@ Rv32UsbErr Rv32UsbWriteCtrlReg(Rv32Usb usb, const Rv32UsbProfile* profile,
                                uint16_t reg, uint16_t value) {
     const uint16_t params[2] = {reg, value};
 
-    return profile == NULL
+    return profile == nullptr
                ? kRv32UsbEInvalid
                : Rv32UsbLcpRun(usb, profile, profile->cmd_write_ctrl_reg,
-                               params, 2, NULL, 0, true);
+                               params, 2, nullptr, 0, true);
 }
 
 Rv32UsbErr Rv32UsbSmoke(Rv32Usb usb, uint16_t address, uint16_t* hpi_status,
                         uint16_t* word) {
-    if (hpi_status == NULL || word == NULL) {
+    if (hpi_status == nullptr || word == nullptr) {
         return kRv32UsbEInvalid;
     }
 

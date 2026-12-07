@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_MOUSE_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_MOUSE_BASES;
 static const size_t kInstanceCount = RV32_MOUSE_INSTANCE_COUNT;
 
 bool Rv32MouseValid(Rv32Mouse device) {

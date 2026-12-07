@@ -2,7 +2,6 @@
 #ifndef RV32_CLINT_H
 #define RV32_CLINT_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

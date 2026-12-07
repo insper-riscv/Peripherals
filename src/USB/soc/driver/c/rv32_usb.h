@@ -19,7 +19,6 @@
 #ifndef RV32_USB_H
 #define RV32_USB_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -32,11 +31,11 @@ typedef enum {
 } Rv32UsbPort;
 
 /* [C0] Bits do registrador STATUS da ponte. */
-#define RV32_USB_BRIDGE_INT0 (1u << 0)
-#define RV32_USB_BRIDGE_INT1 (1u << 1)
-#define RV32_USB_BRIDGE_DREQ (1u << 2)
-#define RV32_USB_BRIDGE_BUSY (1u << 3)
-#define RV32_USB_BRIDGE_ERROR (1u << 4)
+static constexpr uint32_t kRv32UsbBridgeInt0 = (1u << 0);
+static constexpr uint32_t kRv32UsbBridgeInt1 = (1u << 1);
+static constexpr uint32_t kRv32UsbBridgeDreq = (1u << 2);
+static constexpr uint32_t kRv32UsbBridgeBusy = (1u << 3);
+static constexpr uint32_t kRv32UsbBridgeError = (1u << 4);
 
 typedef enum {
     kRv32UsbOk = 0,

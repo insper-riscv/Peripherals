@@ -16,12 +16,12 @@
 
 #include "rv32_usb.h"
 
-#define BASE 0x40000000u
-#define MEM_WORDS 0x8000
+static constexpr uint32_t kBase = 0x40000000u;
+static constexpr int kMemWords = 0x8000;
 
 /* Perfil que o modelo implementa (os mesmos valores de rv32_usb_unverified.c).
  */
-static const Rv32UsbProfile kModelProfile = {
+static constexpr Rv32UsbProfile kModelProfile = {
     .mailbox_in_flag = 0x0001,
     .param_address = 0x0144,
     .ack = 0x0FED,
@@ -43,7 +43,7 @@ static struct {
     unsigned accesses;
     unsigned discarded;
     /* chip */
-    uint16_t mem[MEM_WORDS];
+    uint16_t mem[kMemWords];
     uint16_t ctrl_regs[16];
     uint16_t ptr;
     bool mbx_full;
@@ -93,7 +93,7 @@ static void BiosCommand(uint16_t cmd) {
 static uint16_t ChipRead(unsigned port) {
     switch (port) {
         case kRv32UsbPortData: {
-            uint16_t v = m.mem[(m.ptr / 2u) % MEM_WORDS];
+            uint16_t v = m.mem[(m.ptr / 2u) % kMemWords];
 
             m.ptr = (uint16_t)(m.ptr + 2u);
 
@@ -116,7 +116,7 @@ static uint16_t ChipRead(unsigned port) {
 static void ChipWrite(unsigned port, uint16_t value) {
     switch (port) {
         case kRv32UsbPortData:
-            m.mem[(m.ptr / 2u) % MEM_WORDS] =
+            m.mem[(m.ptr / 2u) % kMemWords] =
                 m.corrupt_writes ? (uint16_t)(value ^ 1u) : value;
             m.ptr = (uint16_t)(m.ptr + 2u);
             break;
@@ -132,7 +132,7 @@ static void ChipWrite(unsigned port, uint16_t value) {
 }
 
 uint32_t Rv32UsbHookRead(uintptr_t address) {
-    unsigned word = (unsigned)((address - BASE) / 4u);
+    unsigned word = (unsigned)((address - kBase) / 4u);
 
     if (word <= 3) {
         if (m.busy_left > 0) {
@@ -155,8 +155,8 @@ uint32_t Rv32UsbHookRead(uintptr_t address) {
         case 5:
             return m.ctrl;
         case 6: {
-            uint32_t status = (m.busy_left > 0 ? RV32_USB_BRIDGE_BUSY : 0u) |
-                              (m.error ? RV32_USB_BRIDGE_ERROR : 0u);
+            uint32_t status = (m.busy_left > 0 ? kRv32UsbBridgeBusy : 0u) |
+                              (m.error ? kRv32UsbBridgeError : 0u);
 
             if (m.busy_left > 0) {
                 m.busy_left--;
@@ -176,7 +176,7 @@ uint32_t Rv32UsbHookRead(uintptr_t address) {
 }
 
 void Rv32UsbHookWrite(uintptr_t address, uint32_t value) {
-    unsigned word = (unsigned)((address - BASE) / 4u);
+    unsigned word = (unsigned)((address - kBase) / 4u);
 
     if (word <= 3) {
         if (m.busy_left > 0) {
@@ -201,7 +201,7 @@ void Rv32UsbHookWrite(uintptr_t address, uint32_t value) {
     if (word == 5) {
         m.ctrl = value & 3u;
     } else if (word == 6) {
-        if ((value & RV32_USB_BRIDGE_ERROR) != 0) {
+        if ((value & kRv32UsbBridgeError) != 0) {
             m.error = false;
         }
     } else if (word == 7) {
@@ -223,7 +223,7 @@ static void FakeDelay(void* context, uint32_t microseconds) {
 static Rv32Usb Make(void) {
     ModelReset();
 
-    Rv32Usb usb = Rv32UsbNew(BASE, 64);
+    Rv32Usb usb = Rv32UsbNew(kBase, 64);
 
     assert(Rv32UsbValid(usb));
 
@@ -233,7 +233,7 @@ static Rv32Usb Make(void) {
 static void TestHandle(void) {
     assert(!Rv32UsbValid(Rv32UsbNew(0, 8)));
     assert(!Rv32UsbValid(Rv32UsbNew(3, 8)));
-    assert(!Rv32UsbValid(Rv32UsbNew(BASE, 0)));
+    assert(!Rv32UsbValid(Rv32UsbNew(kBase, 0)));
     assert(!Rv32UsbValid(Rv32UsbNew(UINTPTR_MAX - 3, 8)));
     assert(!Rv32UsbValid(Rv32UsbPlatformNew(kRv32UsbDefaultInstance)));
 
@@ -271,7 +271,7 @@ static void TestWordsAutoincrement(void) {
     assert(Rv32UsbHpiReadWords(usb, 0x0200, dst, 5) == kRv32UsbOk);
     assert(memcmp(src, dst, sizeof(src)) == 0);
     assert(Rv32UsbHpiReadWords(usb, 0x0200, dst, 0) == kRv32UsbEInvalid);
-    assert(Rv32UsbHpiReadWords(usb, 0x0200, NULL, 1) == kRv32UsbEInvalid);
+    assert(Rv32UsbHpiReadWords(usb, 0x0200, nullptr, 1) == kRv32UsbEInvalid);
     assert(m.discarded == 0);
 }
 
@@ -311,11 +311,11 @@ static void TestRegisters(void) {
     assert(m.ctrl == 1);
 
     reset_calls = 0;
-    assert(Rv32UsbChipReset(usb, FakeDelay, NULL, 10, 20) == kRv32UsbOk);
+    assert(Rv32UsbChipReset(usb, FakeDelay, nullptr, 10, 20) == kRv32UsbOk);
     assert(reset_calls == 2);
     assert(reset_log[0] == (1u | (10u << 4)));
     assert(reset_log[1] == (0u | (20u << 4)));
-    assert(Rv32UsbChipReset(usb, NULL, NULL, 1, 1) == kRv32UsbEInvalid);
+    assert(Rv32UsbChipReset(usb, nullptr, nullptr, 1, 1) == kRv32UsbEInvalid);
 }
 
 static void TestLoadAndLcp(void) {
@@ -361,7 +361,7 @@ static void TestLoadAndLcp(void) {
 
     assert(Rv32UsbRunCode(usb, &empty, 0x0400, true) == kRv32UsbEInvalid);
     assert(Rv32UsbHpiMailboxReceive(usb, &empty, &v) == kRv32UsbEInvalid);
-    assert(Rv32UsbRunCode(usb, NULL, 0x0400, true) == kRv32UsbEInvalid);
+    assert(Rv32UsbRunCode(usb, nullptr, 0x0400, true) == kRv32UsbEInvalid);
     assert(m.discarded == 0);
 }
 

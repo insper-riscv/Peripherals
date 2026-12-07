@@ -6,7 +6,7 @@
 #include <rv32_gpio_platform.h>
 
 /* Deslocamentos em bytes. O decodificador RTL recebe endereços de palavra. */
-enum {
+enum : uint32_t {
     kRv32GpioDirection = 0x00,
     kRv32GpioOutput = 0x04,
     kRv32GpioSet = 0x08,
@@ -100,11 +100,11 @@ Rv32Gpio Rv32GpioNew(uintptr_t base, size_t pin_count) {
 }
 
 Rv32Gpio Rv32GpioGroupNew(uintptr_t base, size_t group, size_t pin_count) {
-    if (base == 0 || group > (UINTPTR_MAX - base) / RV32_GPIO_GROUP_BYTES) {
+    if (base == 0 || group > (UINTPTR_MAX - base) / kRv32GpioGroupBytes) {
         return Rv32GpioNew(0, 0);
     }
 
-    return Rv32GpioNew(base + group * RV32_GPIO_GROUP_BYTES, pin_count);
+    return Rv32GpioNew(base + group * kRv32GpioGroupBytes, pin_count);
 }
 
 bool Rv32GpioValid(Rv32Gpio gpio) {
@@ -158,7 +158,7 @@ bool Rv32GpioPinToggle(Rv32Gpio gpio, size_t pin) {
 }
 
 bool Rv32GpioPinRead(Rv32Gpio gpio, size_t pin, bool* high) {
-    if (!ValidPin(gpio, pin) || high == NULL) {
+    if (!ValidPin(gpio, pin) || high == nullptr) {
         return false;
     }
 
@@ -228,13 +228,13 @@ Rv32Gpio Rv32GpioPlatformNew(Rv32GpioInstance instance) {
 size_t Rv32GpioGroupCount(void) { return RV32_GPIO_GROUP_COUNT; }
 
 Rv32Gpio Rv32GpioPlatformGroupNew(size_t group) {
-    static const uintptr_t bases[] = RV32_GPIO_GROUP_BASES;
-    static const size_t widths[] = RV32_GPIO_GROUP_WIDTHS;
+    static constexpr uintptr_t kBases[] = RV32_GPIO_GROUP_BASES;
+    static constexpr size_t kWidths[] = RV32_GPIO_GROUP_WIDTHS;
     const size_t count = RV32_GPIO_GROUP_COUNT;
 
     if (group >= count) {
         return Rv32GpioNew(0, 0);
     }
 
-    return Rv32GpioNew(bases[group], widths[group]);
+    return Rv32GpioNew(kBases[group], kWidths[group]);
 }

@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_MIPI_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_MIPI_BASES;
 static const size_t kInstanceCount = RV32_MIPI_INSTANCE_COUNT;
 
 bool Rv32MipiValid(Rv32Mipi device) {
@@ -101,7 +101,7 @@ bool Rv32MipiReadWords(Rv32Mipi device, size_t first, uint32_t* words,
                        size_t count) {
     size_t capacity = Rv32MipiWordCount(device);
 
-    if (!Rv32MipiValid(device) || words == NULL || Rv32MipiBusy(device) ||
+    if (!Rv32MipiValid(device) || words == nullptr || Rv32MipiBusy(device) ||
         first > capacity || count > capacity - first) {
         return false;
     }

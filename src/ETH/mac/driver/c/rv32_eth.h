@@ -2,7 +2,6 @@
 #ifndef RV32_ETH_H
 #define RV32_ETH_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

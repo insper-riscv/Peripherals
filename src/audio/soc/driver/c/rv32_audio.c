@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_AUDIO_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_AUDIO_BASES;
 static const size_t kInstanceCount = RV32_AUDIO_INSTANCE_COUNT;
 
 bool Rv32AudioValid(Rv32Audio device) {
@@ -91,7 +91,7 @@ bool Rv32AudioTryWrite(Rv32Audio device, int32_t value) {
 }
 
 bool Rv32AudioTryRead(Rv32Audio device, int32_t* value) {
-    if (value == NULL || (ReadReg(device, 1) & UINT32_C(2)) == 0) {
+    if (value == nullptr || (ReadReg(device, 1) & UINT32_C(2)) == 0) {
         return false;
     }
 

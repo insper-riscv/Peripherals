@@ -2,7 +2,6 @@
 #ifndef RV32_IR_H
 #define RV32_IR_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

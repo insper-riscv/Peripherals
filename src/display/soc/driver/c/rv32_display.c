@@ -20,11 +20,11 @@ Rv32Display Rv32DisplayNew(uintptr_t base, size_t digit_count) {
 
 Rv32Display Rv32DisplayGroupNew(uintptr_t base, size_t group,
                                 size_t digit_count) {
-    if (base == 0 || group > (UINTPTR_MAX - base) / RV32_DISPLAY_GROUP_BYTES) {
+    if (base == 0 || group > (UINTPTR_MAX - base) / kRv32DisplayGroupBytes) {
         return Rv32DisplayNew(0, 0);
     }
 
-    return Rv32DisplayNew(base + group * RV32_DISPLAY_GROUP_BYTES, digit_count);
+    return Rv32DisplayNew(base + group * kRv32DisplayGroupBytes, digit_count);
 }
 
 bool Rv32DisplayValid(Rv32Display display) {
@@ -60,7 +60,7 @@ bool Rv32DisplayWriteDigit(Rv32Display display, size_t digit, uint8_t value) {
 
 bool Rv32DisplayReadDigit(Rv32Display display, size_t digit, uint8_t* value) {
     if (!Rv32DisplayValid(display) || digit >= display.digit_count ||
-        value == NULL) {
+        value == nullptr) {
         return false;
     }
 

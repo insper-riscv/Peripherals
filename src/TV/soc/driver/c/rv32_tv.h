@@ -2,7 +2,6 @@
 #ifndef RV32_TV_H
 #define RV32_TV_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

@@ -2,7 +2,6 @@
 #ifndef RV32_DISPLAY_H
 #define RV32_DISPLAY_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -14,7 +13,7 @@ typedef struct {
 Rv32Display Rv32DisplayNew(uintptr_t base, size_t digit_count);
 
 /* Bytes of the register file of one group of the display. */
-#define RV32_DISPLAY_GROUP_BYTES 64U
+static constexpr uint32_t kRv32DisplayGroupBytes = 64U;
 
 /* Handle for group `group` of a display whose first group starts at `base`;
  * digit_count is the number of digits of the group.

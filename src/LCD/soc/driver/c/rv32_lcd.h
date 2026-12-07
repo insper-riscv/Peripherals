@@ -2,7 +2,6 @@
 #ifndef RV32_LCD_H
 #define RV32_LCD_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

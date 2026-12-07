@@ -15,7 +15,6 @@
  * RX_DATA 1, STATUS 2 e CONTROL 3.
  */
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -24,7 +23,7 @@
 #endif
 
 /* Palavras de registrador. */
-enum {
+enum : uint32_t {
     kUartTxData = 0,
     kUartRxData = 1,
     kUartStatus = 2,

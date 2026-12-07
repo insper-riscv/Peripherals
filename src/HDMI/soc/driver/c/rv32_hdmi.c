@@ -5,10 +5,11 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_HDMI_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_HDMI_BASES;
 static const size_t kInstanceCount = RV32_HDMI_INSTANCE_COUNT;
-static const uint32_t kFramebufferOffsetValues[] = RV32_HDMI_FRAMEBUFFER_OFFSET;
-static const uint32_t kWindowBytesValues[] = RV32_HDMI_WINDOW_BYTES;
+static constexpr uint32_t kFramebufferOffsetValues[] =
+    RV32_HDMI_FRAMEBUFFER_OFFSET;
+static constexpr uint32_t kWindowBytesValues[] = RV32_HDMI_WINDOW_BYTES;
 
 bool Rv32HdmiValid(Rv32Hdmi device) {
     return device.base != 0 && device.base % 4 == 0 &&

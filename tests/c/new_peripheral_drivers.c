@@ -2,7 +2,6 @@
  * Independent bus-side models for FIFO/read-clear/W1C/pointer behavior.
  * RTL entity tests separately verify the real devices and pin protocols. */
 #include <assert.h>
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -26,7 +25,7 @@
 #include "rv32_video.h"
 #include "rv32_wifi.h"
 
-enum {
+enum : uint32_t {
     kSlotSpi = 0,
     kSlotSdSpi = 1,
     kSlotI2c = 2,

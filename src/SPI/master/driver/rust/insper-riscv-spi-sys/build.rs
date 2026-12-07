@@ -38,7 +38,7 @@ fn main() {
     let mut bindings = bindgen::Builder::default()
         .header(wrapper.to_string_lossy())
         .clang_arg(format!("-I{}", c_dir.display()))
-        .clang_arg("-std=c23")
+        .clang_arg("-std=gnu23")
         .clang_arg("-ffreestanding")
         .clang_arg("-fparse-all-comments")
         .allowlist_type("Rv32Spi.*")
@@ -93,7 +93,7 @@ fn main() {
     c_build
         .file(source)
         .include(c_dir)
-        .std("c23")
+        .std("gnu23")
         .flag("-ffreestanding")
         .warnings(true)
         .extra_warnings(true);

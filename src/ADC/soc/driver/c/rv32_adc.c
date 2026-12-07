@@ -5,10 +5,10 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_ADC_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_ADC_BASES;
 static const size_t kInstanceCount = RV32_ADC_INSTANCE_COUNT;
-static const uint32_t kBackendValues[] = RV32_ADC_BACKEND;
-static const uint32_t kChannelsValues[] = RV32_ADC_CHANNELS;
+static constexpr uint32_t kBackendValues[] = RV32_ADC_BACKEND;
+static constexpr uint32_t kChannelsValues[] = RV32_ADC_CHANNELS;
 
 bool Rv32AdcValid(Rv32Adc device) {
     return device.base != 0 && device.base % 4 == 0 &&

@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_SD_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_SD_BASES;
 static const size_t kInstanceCount = RV32_SD_INSTANCE_COUNT;
 
 bool Rv32SdValid(Rv32Sd device) {
@@ -140,7 +140,7 @@ uint32_t Rv32SdResponse3(Rv32Sd device) { return (uint32_t)ReadReg(device, 5); }
 
 bool Rv32SdReadBuffer(Rv32Sd device, size_t first, uint32_t* words,
                       size_t count) {
-    if (!Rv32SdValid(device) || words == NULL || first > 128 ||
+    if (!Rv32SdValid(device) || words == nullptr || first > 128 ||
         count > 128 - first || Rv32SdCommandBusy(device) ||
         Rv32SdDataBusy(device)) {
         return false;
@@ -157,7 +157,7 @@ bool Rv32SdReadBuffer(Rv32Sd device, size_t first, uint32_t* words,
 
 bool Rv32SdWriteBuffer(Rv32Sd device, size_t first, const uint32_t* words,
                        size_t count) {
-    if (!Rv32SdValid(device) || words == NULL || first > 128 ||
+    if (!Rv32SdValid(device) || words == nullptr || first > 128 ||
         count > 128 - first || Rv32SdCommandBusy(device) ||
         Rv32SdDataBusy(device)) {
         return false;

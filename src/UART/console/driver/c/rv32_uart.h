@@ -2,7 +2,6 @@
 #ifndef RV32_UART_H
 #define RV32_UART_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

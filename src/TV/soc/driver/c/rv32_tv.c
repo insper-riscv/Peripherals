@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_TV_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_TV_BASES;
 static const size_t kInstanceCount = RV32_TV_INSTANCE_COUNT;
 
 bool Rv32TvValid(Rv32Tv device) {
@@ -101,7 +101,7 @@ bool Rv32TvReadWords(Rv32Tv device, size_t first, uint32_t* words,
                      size_t count) {
     size_t capacity = Rv32TvWordCount(device);
 
-    if (!Rv32TvValid(device) || words == NULL || Rv32TvBusy(device) ||
+    if (!Rv32TvValid(device) || words == nullptr || Rv32TvBusy(device) ||
         first > capacity || count > capacity - first) {
         return false;
     }

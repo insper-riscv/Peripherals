@@ -5,11 +5,11 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_VIDEO_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_VIDEO_BASES;
 static const size_t kInstanceCount = RV32_VIDEO_INSTANCE_COUNT;
-static const uint32_t kFramebufferOffsetValues[] =
+static constexpr uint32_t kFramebufferOffsetValues[] =
     RV32_VIDEO_FRAMEBUFFER_OFFSET;
-static const uint32_t kWindowBytesValues[] = RV32_VIDEO_WINDOW_BYTES;
+static constexpr uint32_t kWindowBytesValues[] = RV32_VIDEO_WINDOW_BYTES;
 
 bool Rv32VideoValid(Rv32Video device) {
     return device.base != 0 && device.base % 4 == 0 &&

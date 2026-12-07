@@ -122,7 +122,7 @@ static void TestUart(void) {
     assert(words[0] == 'A');
     assert(Rv32UartTryRead(serial, &byte));
     assert(byte == 'Z');
-    assert(!Rv32UartTryRead(serial, NULL));
+    assert(!Rv32UartTryRead(serial, nullptr));
     assert(Rv32UartWrite(serial, message, 3, 2) == 2);
     assert(words[0] == 'B');
 
@@ -175,7 +175,7 @@ static void TestDisplay(void) {
     assert(digit == 8);
     assert(!Rv32DisplayWriteDigit(display, 8, 1));
     assert(!Rv32DisplayWriteDigit(display, 0, 16));
-    assert(!Rv32DisplayReadDigit(display, 0, NULL));
+    assert(!Rv32DisplayReadDigit(display, 0, nullptr));
     Rv32DisplayWrite(narrow, UINT32_MAX);
     assert(word == 0xfff);
 }

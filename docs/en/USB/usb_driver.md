@@ -69,7 +69,7 @@ if (Rv32UsbSmoke(usb, REGISTER_ADDRESS, &status, &word) != kRv32UsbOk) {
 
 ## 5. Verification
 
-`make usb-driver-test` compiles the driver with `-std=c23 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow`, and the `rv32_usb_hook_*` functions of the test replace MMIO access with a C model. The model has two parts. The bridge follows the RTL: a port read only requests the access, `RDATA` is valid at the end of `BUSY`, a request while `BUSY` is dropped and raises `ERROR`. The chip is an assumption of the author (HPI ports, auto-incrementing pointer, mailbox, BIOS with the C2 values). The test covers handle, smoke, auto-increment, bridge errors, registers, reset, loading with and without corruption, BIOS commands, reject, a silent BIOS and an empty profile. Passing proves the driver is coherent with the model and the bridge, not the behavior of the real chip.
+`make usb-driver-test` compiles the driver with `-std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow`, and the `rv32_usb_hook_*` functions of the test replace MMIO access with a C model. The model has two parts. The bridge follows the RTL: a port read only requests the access, `RDATA` is valid at the end of `BUSY`, a request while `BUSY` is dropped and raises `ERROR`. The chip is an assumption of the author (HPI ports, auto-incrementing pointer, mailbox, BIOS with the C2 values). The test covers handle, smoke, auto-increment, bridge errors, registers, reset, loading with and without corruption, BIOS commands, reject, a silent BIOS and an empty profile. Passing proves the driver is coherent with the model and the bridge, not the behavior of the real chip.
 
 ## 6. What the datasheet must confirm
 

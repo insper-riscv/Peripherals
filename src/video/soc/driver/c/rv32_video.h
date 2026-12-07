@@ -2,7 +2,6 @@
 #ifndef RV32_VIDEO_H
 #define RV32_VIDEO_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

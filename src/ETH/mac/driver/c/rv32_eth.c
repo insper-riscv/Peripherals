@@ -5,10 +5,10 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_ETH_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_ETH_BASES;
 static const size_t kInstanceCount = RV32_ETH_INSTANCE_COUNT;
-static const uint32_t kTxWordsValues[] = RV32_ETH_TX_WORDS;
-static const uint32_t kRxWordsValues[] = RV32_ETH_RX_WORDS;
+static constexpr uint32_t kTxWordsValues[] = RV32_ETH_TX_WORDS;
+static constexpr uint32_t kRxWordsValues[] = RV32_ETH_RX_WORDS;
 
 bool Rv32EthValid(Rv32Eth device) {
     return device.base != 0 && device.base % 4 == 0 &&
@@ -154,7 +154,7 @@ uint16_t Rv32EthMdioData(Rv32Eth device) {
 }
 
 void Rv32EthSetMac(Rv32Eth device, const uint8_t address[6]) {
-    if (address == NULL) {
+    if (address == nullptr) {
         return;
     }
 
@@ -165,7 +165,7 @@ void Rv32EthSetMac(Rv32Eth device, const uint8_t address[6]) {
 }
 
 bool Rv32EthSend(Rv32Eth device, const uint8_t* frame, size_t length) {
-    if (!Rv32EthValid(device) || frame == NULL || length == 0 ||
+    if (!Rv32EthValid(device) || frame == nullptr || length == 0 ||
         length > (size_t)device.tx_words * 4u || Rv32EthTxBusy(device)) {
         return false;
     }
@@ -190,7 +190,7 @@ bool Rv32EthSend(Rv32Eth device, const uint8_t* frame, size_t length) {
 
 bool Rv32EthReceive(Rv32Eth device, uint8_t* frame, size_t capacity,
                     size_t* length) {
-    if (!Rv32EthValid(device) || frame == NULL || length == NULL ||
+    if (!Rv32EthValid(device) || frame == nullptr || length == nullptr ||
         !Rv32EthRxReady(device)) {
         return false;
     }

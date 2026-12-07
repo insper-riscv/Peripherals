@@ -5,7 +5,7 @@
 
 #include "rv32_mmio.h"
 
-static const uintptr_t kInstanceBases[] = RV32_LCD_BASES;
+static constexpr uintptr_t kInstanceBases[] = RV32_LCD_BASES;
 static const size_t kInstanceCount = RV32_LCD_INSTANCE_COUNT;
 
 bool Rv32LcdValid(Rv32Lcd device) {
