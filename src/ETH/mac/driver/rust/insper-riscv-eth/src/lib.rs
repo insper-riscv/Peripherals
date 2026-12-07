@@ -512,9 +512,8 @@ impl Ethernet {
 
         let mut length = 0;
 
-        if unsafe {
-            sys::Rv32EthReceive(self.inner, frame.as_mut_ptr(), frame.len(), &mut length)
-        } {
+        if unsafe { sys::Rv32EthReceive(self.inner, frame.as_mut_ptr(), frame.len(), &mut length) }
+        {
             Ok(Some(length))
         } else {
             Err(Error::WouldBlock)

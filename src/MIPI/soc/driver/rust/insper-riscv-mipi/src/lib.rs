@@ -278,8 +278,7 @@ impl Mipi {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::Rv32MipiReadWords(self.inner, first, words.as_mut_ptr(), words.len()) }
-        {
+        if unsafe { sys::Rv32MipiReadWords(self.inner, first, words.as_mut_ptr(), words.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
