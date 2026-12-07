@@ -82,13 +82,13 @@ entity adxl345_i2c is
         -- Reset síncrono, ativo em nível alto.
         i_rst          : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in      : in    word_t;
+        i_data_in      : in    word_st;
         -- Endereço de palavra do registrador, entre zero e sete.
         i_address      : in    std_logic_vector(2 downto 0);
         -- Pulso de escrita do processador.
         i_write        : in    std_logic;
         -- Dado de leitura devolvido ao processador.
-        o_data_out     : out   word_t;
+        o_data_out     : out   word_st;
         -- Requisição de interrupção de nível.
         o_irq          : out   std_logic;
         -- Seleção de chip do acelerômetro, sempre em '1' (modo I2C).
@@ -676,7 +676,7 @@ begin
                          ) is
 
         -- Valor montado para o registrador selecionado.
-        variable value : word_t;
+        variable value : word_st;
 
     begin
 

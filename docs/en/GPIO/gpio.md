@@ -59,10 +59,10 @@ The concatenation lists the last element first, because element 0 is the least s
 | Port | Direction | Type | Function |
 | :--- | :--- | :--- | :--- |
 | `i_clk`, `i_rst` | input | `std_logic` | Clock and reset, active at 1 |
-| `i_data_in` | input | `word_t` | Write data |
+| `i_data_in` | input | `word_st` | Write data |
 | `i_address` | input | `std_logic_vector(block_addr_width(group_count) - 1 downto 0)` | Word address inside the window |
 | `i_write`, `i_read` | input | `std_logic` | Write and read pulses |
-| `o_data_out` | output | `word_t` | Read data, combinational on the address |
+| `o_data_out` | output | `word_st` | Read data, combinational on the address |
 | `o_irq` | output | `std_logic` | 1 while any group has a pending interrupt |
 | `io_gpio_pins` | inout | `std_logic_vector(pin_count - 1 downto 0)` | Physical pins |
 

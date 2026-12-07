@@ -36,7 +36,7 @@ entity gpio_group is
         i_rst : in    std_logic;
 
         -- Dado de escrita vindo do processador.
-        i_data_in : in    word_t;
+        i_data_in : in    word_st;
 
         -- Endereço de palavra dentro do grupo (0 a 15).
         i_address : in    std_logic_vector(3 downto 0);
@@ -48,7 +48,7 @@ entity gpio_group is
         i_read : in    std_logic;
 
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
 
         -- Requisição de interrupção, ativa em '1'.
         o_irq : out   std_logic;

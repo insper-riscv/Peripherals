@@ -36,7 +36,7 @@ entity usb_regs is
         -- Reset síncrono, ativo em '1'.
         i_rst      : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Endereço de palavra acessado pelo processador.
         i_address  : in    std_logic_vector(USB_ADDR_BITS - 1 downto 0);
         -- Pulso de escrita do processador.
@@ -44,7 +44,7 @@ entity usb_regs is
         -- Pulso de leitura do processador.
         i_read     : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq      : out   std_logic;
 

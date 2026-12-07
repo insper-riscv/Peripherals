@@ -19,7 +19,7 @@ entity gpio_input_low_tb is
         -- Reset síncrono, ativo em '1'.
         i_rst      : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Endereço de palavra dentro do bloco.
         i_address  : in    std_logic_vector(3 downto 0);
         -- Pulso de escrita do processador.
@@ -27,7 +27,7 @@ entity gpio_input_low_tb is
         -- Pulso de leitura do processador.
         i_read     : in    std_logic;
         -- Dado de leitura.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Interrupção de nível.
         o_irq      : out   std_logic;
         -- Nível dos pinos físicos.

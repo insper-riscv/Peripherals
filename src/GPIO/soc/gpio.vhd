@@ -52,7 +52,7 @@ entity gpio is
         i_rst : in    std_logic;
 
         -- Dado de escrita vindo do processador.
-        i_data_in : in    word_t;
+        i_data_in : in    word_st;
 
         -- Endereço de palavra dentro da janela: o grupo nos bits altos e a palavra do grupo nos 4 bits baixos.
         i_address : in    std_logic_vector(block_addr_width(group_count) - 1 downto 0);
@@ -64,7 +64,7 @@ entity gpio is
         i_read : in    std_logic;
 
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
 
         -- Requisição de interrupção, ativa em '1' enquanto algum grupo tem pendência.
         o_irq : out   std_logic;
@@ -82,7 +82,7 @@ architecture rtl of gpio is
     constant LOWS : std_logic_vector(pin_active_low'length - 1 downto 0) := pin_active_low;
 
     -- Matriz das palavras de leitura, uma por grupo.
-    type rdata_array_t is array (0 to group_count - 1) of word_t;
+    type rdata_array_t is array (0 to group_count - 1) of word_st;
 
     -- Palavras de leitura de cada grupo, zero quando o grupo não é o endereçado.
     signal group_rdata : rdata_array_t;
@@ -158,7 +158,7 @@ begin
         -- Habilitação do tristate de cada pino do grupo.
         signal pins_e : std_logic_vector(SIZE - 1 downto 0);
         -- Palavra de leitura do grupo.
-        signal rdata  : word_t;
+        signal rdata  : word_st;
 
     begin
 
@@ -205,7 +205,7 @@ begin
     proc_read : process (group_rdata) is
 
         -- Acumulador do OU das palavras.
-        variable acc : word_t;
+        variable acc : word_st;
 
     begin
 

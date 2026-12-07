@@ -39,13 +39,13 @@ entity clint is
         -- Reset, ativo em '1'.
         i_rst          : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in      : in    word_t;
+        i_data_in      : in    word_st;
         -- Endereço de palavra dentro do periférico.
         i_address      : in    std_logic_vector(CLINT_ADDR_WIDTH - 1 downto 0);
         -- Pulso de escrita do processador ('1' = escreve).
         i_write        : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out     : out   word_t;
+        o_data_out     : out   word_st;
         -- Interrupção de timer de máquina (MTIP), ativa em '1'.
         o_irq_timer    : out   std_logic;
         -- Interrupção de software de máquina (MSIP), ativa em '1'.
@@ -72,13 +72,13 @@ architecture rtl of clint is
     -- Bit do msip.
     signal msip        : std_logic_vector(0 downto 0);
     -- Metade baixa do mtimecmp.
-    signal cmp_lo      : word_t;
+    signal cmp_lo      : word_st;
     -- Metade alta do mtimecmp.
-    signal cmp_hi      : word_t;
+    signal cmp_hi      : word_st;
     -- Metade baixa do mtime.
-    signal mtime_lo    : word_t;
+    signal mtime_lo    : word_st;
     -- Metade alta do mtime, com o vai-um pendente.
-    signal mtime_hi    : word_t;
+    signal mtime_hi    : word_st;
     -- Valor de 64 bits do mtime.
     signal mtime       : std_logic_vector(63 downto 0);
     -- Valor de 64 bits do mtimecmp.

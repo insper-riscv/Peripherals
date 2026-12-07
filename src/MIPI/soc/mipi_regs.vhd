@@ -55,9 +55,9 @@ entity mipi_regs is
         -- Endereço de palavra dentro do periférico.
         i_address     : in    std_logic_vector(MIPI_ADDR_WIDTH - 1 downto 0);
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura para o processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq         : out   std_logic;
         -- Cabeçalho válido visto desde a habilitação, já sincronizado em i_clk.

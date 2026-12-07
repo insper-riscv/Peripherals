@@ -73,7 +73,7 @@ entity sd_native is
         -- Reset síncrono, ativo em nível alto.
         i_rst         : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Endereço de palavra do registrador, entre zero e doze.
         i_address     : in    std_logic_vector(3 downto 0);
         -- Pulso de escrita do processador.
@@ -81,7 +81,7 @@ entity sd_native is
         -- Pulso de leitura do processador.
         i_read        : in    std_logic;
         -- Dado de leitura devolvido ao processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção de nível.
         o_irq         : out   std_logic;
         -- Clock do cartão (SD_CLK).
@@ -219,7 +219,7 @@ architecture rtl of sd_native is
     -- Endereço do ciclo anterior.
     signal addr_q            : std_logic_vector(3 downto 0);
     -- Dado de escrita do ciclo anterior.
-    signal data_q            : word_t;
+    signal data_q            : word_st;
     -- Valor do ponteiro no ciclo da escrita em DATA, que escreve no buffer um ciclo depois.
     signal ptr_q             : unsigned(6 downto 0);
     -- Escrita pendente em STATUS (limpeza W1C).
@@ -557,7 +557,7 @@ begin
                          ) is
 
         -- Valor montado para o registrador selecionado.
-        variable value : word_t;
+        variable value : word_st;
 
     begin
 

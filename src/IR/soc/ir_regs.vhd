@@ -32,7 +32,7 @@ entity ir_regs is
         -- Reset síncrono, ativo em '1'.
         i_rst         : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Endereço de palavra vindo do processador.
         i_address     : in    std_logic_vector(2 downto 0);
         -- Pulso de escrita ('1' = escreve).
@@ -40,7 +40,7 @@ entity ir_regs is
         -- Pulso de leitura ('1' = lê).
         i_read        : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção, ativa em '1'.
         o_irq         : out   std_logic;
         -- Receptor habilitado.
@@ -151,7 +151,7 @@ begin
     proc_read : process (i_address, en_r, frame_ie_r, err_ie_r, ext_en_r, raw_ie_r, empty, full, frame_err_r,
                       overflow_r, i_line_active, raw_new_r, level, frame_out, raw_mark_r, raw_space_r) is
         -- Palavra de leitura montada para o endereço atual.
-        variable v : word_t;
+        variable v : word_st;
     begin
 
         v := (others => '0');

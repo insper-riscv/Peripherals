@@ -615,7 +615,7 @@ mutant clint "$cp_" clint '-DTICK=3' clint_read_swapped "s/mtime_lo             
 mutant clint "$cp_" clint '-DTICK=3' clint_tick_early "s/tick <= '1' when phase = tick_cycles - 1/tick <= '1' when phase = 0/" 20 "${clint_srcs[@]}" -- "${cgen[@]}"
 mutant clint "$cp_" clint '-DTICK=3' clint_mtime_hi_address "s/wr_mtime_hi <= i_write when i_address = ADDR_MTIME_HI /wr_mtime_hi <= i_write when i_address = ADDR_MTIME_LO /" 20 "${clint_srcs[@]}" -- "${cgen[@]}"
 mutant counter64 "$cp_" clint '-DTICK=3' mtime_carry_lost "s/lo = LO_ALL_ONES/lo(lo'high) = '1'/" 20 "${clint_srcs[@]}" -- "${cgen[@]}"
-mutant counter64 "$cp_" clint '-DTICK=3' mtime_hi_incoherent "s/unsigned(hi_inc), word_t'length)) when carry = '1' else/unsigned(hi), word_t'length)) when carry = '1' else/" 20 "${clint_srcs[@]}" -- "${cgen[@]}"
+mutant counter64 "$cp_" clint '-DTICK=3' mtime_hi_incoherent "s/unsigned(hi_inc), word_st'length)) when carry = '1' else/unsigned(hi), word_st'length)) when carry = '1' else/" 20 "${clint_srcs[@]}" -- "${cgen[@]}"
 mutant counter64 "$cp_" clint '-DTICK=3' mtime_write_loses "s/lo_nxt <= i_wdata(LO_WIDTH - 1 downto 0) when i_we_lo = '1' else lo_inc;/lo_nxt <= lo_inc;/" 20 "${clint_srcs[@]}" -- "${cgen[@]}"
 mutant alu_ge_unsigned "$cp_" clint '-DTICK=3' clint_strict_compare "s/c(0)  <= '1';/c(0)  <= '0';/" 20 "${clint_srcs[@]}" -- "${cgen[@]}"
 mutant clint "$cp_" clint '-DTICK=3 -DSEQ' clint_seq_cmp_clear_not_ones "s/clear_value => '1'/clear_value => '0'/" 20 "${clint_srcs[@]}" -- "${cgen[@]}"

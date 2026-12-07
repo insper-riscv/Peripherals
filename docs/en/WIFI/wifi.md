@@ -52,7 +52,7 @@ The `wifi` top only decodes the address, picks the read data and adds the interr
 | `i_clk`, `i_rst` | input | System clock and synchronous reset, active at 1 |
 | `i_write`, `i_read` | input | Write and read pulses of the processor |
 | `i_address` | input | 5-bit word address |
-| `i_data_in`, `o_data_out` | input, output | Write and read data (`word_t`) |
+| `i_data_in`, `o_data_out` | input, output | Write and read data (`word_st`) |
 | `o_irq` | output | Level interrupt, active at 1 |
 | `o_wm_reset_n` | output | Module reset, active at 0 |
 | `o_wm_gpio0`, `o_wm_gpio0_oe` | output | Value (always 0) and driver enable of GPIO0; the platform puts the pin in high impedance when the enable is 0 |

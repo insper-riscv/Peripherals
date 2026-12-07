@@ -47,13 +47,13 @@ entity adc_sweep is
         -- Reset síncrono, ativo em nível alto.
         i_rst           : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in       : in    word_t;
+        i_data_in       : in    word_st;
         -- Endereço de palavra do registrador, entre zero e dez.
         i_address       : in    std_logic_vector(3 downto 0);
         -- Pulso de escrita do processador.
         i_write         : in    std_logic;
         -- Dado de leitura devolvido ao processador.
-        o_data_out      : out   word_t;
+        o_data_out      : out   word_st;
         -- Requisição de interrupção de nível.
         o_irq           : out   std_logic;
         -- Pulso de um ciclo que pede um quadro ao chip.
@@ -183,7 +183,7 @@ begin
     proc_readback : process (i_address, channels, enable, irq_enable, state, sweep_done, valid, divider) is
 
         -- Valor montado para o registrador selecionado.
-        variable value : word_t;
+        variable value : word_st;
 
     begin
 

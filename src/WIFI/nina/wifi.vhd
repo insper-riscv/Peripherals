@@ -69,9 +69,9 @@ entity wifi is
         -- Endereço de palavra dentro do periférico.
         i_address     : in    std_logic_vector(WIFI_ADDR_WIDTH - 1 downto 0);
         -- Dado de escrita vindo do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura para o processador.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção de nível, ativa em '1'.
         o_irq         : out   std_logic;
         -- Reset do módulo, ativo em '0'.
@@ -115,11 +115,11 @@ architecture rtl of wifi is
     signal sel_uart   : std_logic;
 
     -- Dado de leitura do bloco de controle.
-    signal ctrl_data  : word_t;
+    signal ctrl_data  : word_st;
     -- Dado de leitura do mestre SPI.
-    signal spi_data   : word_t;
+    signal spi_data   : word_st;
     -- Dado de leitura da UART.
-    signal uart_data  : word_t;
+    signal uart_data  : word_st;
     -- Interrupção do bloco de controle.
     signal ctrl_irq   : std_logic;
     -- Interrupção do mestre SPI.

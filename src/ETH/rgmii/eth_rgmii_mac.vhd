@@ -53,9 +53,9 @@ entity eth_rgmii_mac is
         -- Endereço de palavra.
         i_address      : in    std_logic_vector(ETH_ADDR_WIDTH - 1 downto 0);
         -- Dado de escrita.
-        i_data_in      : in    word_t;
+        i_data_in      : in    word_st;
         -- Dado de leitura.
-        o_data_out     : out   word_t;
+        o_data_out     : out   word_st;
         -- Interrupção, ativa em '1'.
         o_irq          : out   std_logic;
 

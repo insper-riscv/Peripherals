@@ -68,13 +68,13 @@ entity jtag_uart is
         -- Endereço do acesso.
         i_addr  : in    std_logic_vector(7 downto 0);
         -- Dado de escrita.
-        i_wdata : in    word_t;
+        i_wdata : in    word_st;
         -- Escrita ('1') ou leitura ('0').
         i_we    : in    std_logic;
         -- Leitura ('1').
         i_re    : in    std_logic;
         -- Dado lido.
-        o_rdata : out   word_t;
+        o_rdata : out   word_st;
         -- Requisição de interrupção de nível (recepção, transmissão vazia ou byte descartado).
         o_irq   : out   std_logic;
 

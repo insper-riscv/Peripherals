@@ -37,9 +37,9 @@ entity adxl345_i2c_tb is
         -- Endereço de palavra do registrador.
         i_address       : in    std_logic_vector(2 downto 0);
         -- Dado de escrita do processador.
-        i_data_in       : in    word_t;
+        i_data_in       : in    word_st;
         -- Dado de leitura para o processador.
-        o_data_out      : out   word_t;
+        o_data_out      : out   word_st;
         -- Requisição de interrupção.
         o_irq           : out   std_logic;
         -- Seleção de chip do acelerômetro.

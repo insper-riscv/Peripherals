@@ -64,9 +64,9 @@ entity eth is
         -- Endereço de palavra.
         i_address     : in    std_logic_vector(ETH_ADDR_WIDTH - 1 downto 0);
         -- Dado de escrita.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura.
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Interrupção, ativa em '1'.
         o_irq         : out   std_logic;
 
@@ -273,7 +273,7 @@ begin
 
     reg_data_in <= i_data_in(31 downto 0);
     read_word   <= speed_word when gigabit and i_address = SPEED_ADDR else reg_data_out;
-    o_data_out  <= std_logic_vector(resize(unsigned(read_word), word_t'length));
+    o_data_out  <= std_logic_vector(resize(unsigned(read_word), word_st'length));
 
     -----------------------------------------------------------------------------
     -- Resets

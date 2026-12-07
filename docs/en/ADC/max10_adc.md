@@ -26,7 +26,7 @@ The converter core is vendor IP, and GHDL has no model of it. The entity tests u
 | `i_clk`, `i_rst` | input | Clock and synchronous reset, active at 1 |
 | `i_write`, `i_read` | input | Write and read pulses of the bus |
 | `i_address` | input, 5 bits | Word address of the register |
-| `i_data_in`, `o_data_out` | input and output, `word_t` | Bus data; the output is zero outside a read |
+| `i_data_in`, `o_data_out` | input and output, `word_st` | Bus data; the output is zero outside a read |
 | `o_irq` | output | Level interrupt |
 | `o_cmd_valid`, `o_cmd_channel`, `o_cmd_sop`, `o_cmd_eop`, `i_cmd_ready` | output and input | Avalon-ST command interface of the core: 5-bit channel, start and end of the scan packet |
 | `i_rsp_valid`, `i_rsp_channel`, `i_rsp_data` | input | Avalon-ST response interface of the core: 5-bit channel and 12-bit sample |

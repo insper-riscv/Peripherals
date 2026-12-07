@@ -22,7 +22,7 @@ The block is the `gpio_group` with every pin fixed as an input and without the p
 | Port | Direction | Description |
 | :--- | :--- | :--- |
 | `i_clk`, `i_rst` | input | Clock and synchronous reset, active at 1 |
-| `i_data_in`, `o_data_out` | input and output, `word_t` | Bus data; the read is combinational on the address |
+| `i_data_in`, `o_data_out` | input and output, `word_st` | Bus data; the read is combinational on the address |
 | `i_address` | input, 4 bits | Word address inside the block |
 | `i_write`, `i_read` | input | Write and read pulses |
 | `o_irq` | output | Reads 1 while any pin has a pending event |

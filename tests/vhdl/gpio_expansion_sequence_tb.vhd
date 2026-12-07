@@ -25,7 +25,7 @@ architecture test of gpio_expansion_sequence_tb is
     -- Reset inicial do periférico.
     signal rst : std_logic := '1';
     -- Palavra escrita no registrador selecionado.
-    signal data_in : word_t := (others => '0');
+    signal data_in : word_st := (others => '0');
     -- Índice do registrador GPIO.
     signal address : std_logic_vector(3 downto 0) := (others => '0');
     -- Habilitação de escrita no barramento.

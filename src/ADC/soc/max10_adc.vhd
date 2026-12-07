@@ -46,9 +46,9 @@ entity max10_adc is
         -- Endereço de palavra do registrador.
         i_address     : in    std_logic_vector(ADC_ADDR_BITS - 1 downto 0);
         -- Dado de escrita do processador.
-        i_data_in     : in    word_t;
+        i_data_in     : in    word_st;
         -- Dado de leitura para o processador (zero fora de uma leitura).
-        o_data_out    : out   word_t;
+        o_data_out    : out   word_st;
         -- Requisição de interrupção de nível, ativa em '1'.
         o_irq         : out   std_logic;
         -- Comando válido para o núcleo do ADC.
@@ -136,9 +136,9 @@ architecture rtl of max10_adc is
     -- Canal que a leitura do ciclo seleciona, ou ADC_CHANNELS se o endereço não é de canal.
     signal read_channel    : natural range 0 to ADC_CHANNELS;
     -- Palavra de estado.
-    signal status_word     : word_t;
+    signal status_word     : word_st;
     -- Palavra lida no endereço atual.
-    signal read_word       : word_t;
+    signal read_word       : word_st;
 
 begin
 
@@ -286,7 +286,7 @@ begin
     status_word(ST_BUSY_BIT)                       <= seq_busy;
     status_word(ST_DONE_BIT)                       <= st_done;
     status_word(ST_LATE_BIT)                       <= st_late;
-    status_word(word_t'high downto ST_LATE_BIT + 1) <= (others => '0');
+    status_word(word_st'high downto ST_LATE_BIT + 1) <= (others => '0');
 
     -- Leitura combinacional por endereço.
     proc_read : process (all) is

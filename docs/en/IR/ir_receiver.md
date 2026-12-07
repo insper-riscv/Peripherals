@@ -25,7 +25,7 @@ This peripheral measures every pulse and every space of the line in clock cycles
 | Port | Direction | Function |
 | :--- | :--- | :--- |
 | `i_clk`, `i_rst` | input | Clock and synchronous reset, active at 1 |
-| `i_data_in`, `i_address` | input | Write data (`word_t`) and 3-bit word address |
+| `i_data_in`, `i_address` | input | Write data (`word_st`) and 3-bit word address |
 | `i_write`, `i_read` | input | Write and read strobes |
 | `o_data_out` | output | Read data, combinational on the address and sampled before the edge of the read |
 | `o_irq` | output | Level interrupt, active at 1 |

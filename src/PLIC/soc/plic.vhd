@@ -46,7 +46,7 @@ entity plic is
         -- Linhas de interrupção de nível das fontes, o bit n é a fonte n, ativas em '1'.
         i_sources  : in    std_logic_vector(n_sources downto 1);
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    word_t;
+        i_data_in  : in    word_st;
         -- Endereço de palavra dentro do periférico.
         i_address  : in    std_logic_vector(addr_width - 1 downto 0);
         -- Pulso de escrita do processador ('1' = escreve).
@@ -54,7 +54,7 @@ entity plic is
         -- Pulso de leitura do processador (a leitura do claim limpa o pendente).
         i_read     : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out : out   word_t;
+        o_data_out : out   word_st;
         -- Interrupção externa de máquina (MEIP), ativa em '1'.
         o_meip     : out   std_logic
     );
