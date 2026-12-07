@@ -1,1 +1,1 @@
-"""Package TIMER of the peripheral tests."""
+"""Pacote TIMER dos testes de periféricos."""

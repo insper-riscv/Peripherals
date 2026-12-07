@@ -1,6 +1,6 @@
-"""GPIO block with fixed directions and polarity (gpio_tb).
+"""Bloco GPIO com direções e polaridade fixas (gpio_tb).
 
-It also has an output pin that is off, held at its inactive level.
+Tem também um pino de saída desligado, mantido em seu nível inativo.
 """
 
 from tests.python.unittests.GPIO import partition as p

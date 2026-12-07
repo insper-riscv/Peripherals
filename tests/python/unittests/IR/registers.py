@@ -1,4 +1,4 @@
-"""Word addresses and bit masks of the infrared receiver registers."""
+"""Endereços de palavra e máscaras de bit do receptor."""
 
 CTRL = 0
 STATUS = 1

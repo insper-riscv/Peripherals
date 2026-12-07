@@ -1,1 +1,1 @@
-"""Package unittests of the SD card controller."""
+"""Pacote de testes unitários do controlador de cartão SD."""

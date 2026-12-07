@@ -1,4 +1,4 @@
-"""PLIC_ARBITER: highest priority over the threshold, lowest id."""
+"""Testa o PLIC_ARBITER: maior prioridade acima do limiar, menor id."""
 
 import itertools
 
@@ -18,23 +18,23 @@ SEED = 0xA2B1
 def expected(
     pending: int, enable: int, levels: list[int], threshold: int
 ) -> int:
-    """Return the id the arbiter must choose.
+    """Devolve o id que o árbitro deve escolher.
 
     Parameters
     ----------
     pending : int
-        Pending mask, bit n - 1 is source n.
+        Máscara pending, o bit n - 1 é a fonte n.
     enable : int
-        Enable mask, bit n - 1 is source n.
+        Máscara enable, o bit n - 1 é a fonte n.
     levels : list[int]
-        Priority of source n at index n - 1.
+        Prioridade da fonte n no índice n - 1.
     threshold : int
-        Threshold of the context.
+        Limiar do contexto.
 
     Returns
     -------
     int
-        The winner, or 0 without a candidate.
+        O vencedor, ou 0 sem candidato.
     """
     best, winner = threshold, 0
     for n in range(1, SOURCES + 1):
@@ -51,25 +51,25 @@ async def apply(
     levels: list[int],
     threshold: int,
 ) -> tuple[int, int]:
-    """Drive the arbiter and return its answer.
+    """Conduz o árbitro e devolve a sua resposta.
 
     Parameters
     ----------
     dut : PlicArbiterDut
-        The design under test.
+        O projeto sob teste.
     pending : int
-        Pending mask.
+        Máscara pending.
     enable : int
-        Enable mask.
+        Máscara enable.
     levels : list[int]
-        Priority of each source.
+        Prioridade de cada fonte.
     threshold : int
-        Threshold.
+        Limiar.
 
     Returns
     -------
     tuple[int, int]
-        The id and the valid output.
+        O id e a saída valid.
     """
     dut.i_pending.value = pending
     dut.i_enable.value = enable
@@ -81,7 +81,7 @@ async def apply(
 
 @cocotb.test()
 async def test_no_candidate(dut: PlicArbiterDut) -> None:
-    """Nothing pending, enabled or priority 0: id 0, not valid."""
+    """Verifica id 0 sem pending, enable ou com prioridade 0."""
     levels = [1] * SOURCES
     check(await apply(dut, 0, 0x3F, levels, 0) == (0, 0), "nothing pending")
     check(await apply(dut, 0x3F, 0, levels, 0) == (0, 0), "nothing enabled")
@@ -93,7 +93,7 @@ async def test_no_candidate(dut: PlicArbiterDut) -> None:
 
 @cocotb.test()
 async def test_threshold_is_strict(dut: PlicArbiterDut) -> None:
-    """A priority equal to the threshold does not qualify."""
+    """Verifica que uma prioridade igual ao limiar não qualifica."""
     levels = [3] * SOURCES
     check(await apply(dut, 0x20, 0x20, levels, 3) == (0, 0))
     check(await apply(dut, 0x20, 0x20, levels, 2) == (6, 1))
@@ -101,7 +101,7 @@ async def test_threshold_is_strict(dut: PlicArbiterDut) -> None:
 
 @cocotb.test()
 async def test_tie_lowest_id(dut: PlicArbiterDut) -> None:
-    """On a tie the lowest id wins; a higher priority beats the id."""
+    """Verifica o menor id no empate e a maior prioridade."""
     levels = [2] * SOURCES
     check(await apply(dut, 0b101100, 0x3F, levels, 0) == (3, 1))
     levels[5] = 7
@@ -110,7 +110,7 @@ async def test_tie_lowest_id(dut: PlicArbiterDut) -> None:
 
 @cocotb.test()
 async def test_exhaustive_masks(dut: PlicArbiterDut) -> None:
-    """Every pending and enable pair with a fixed priority ladder."""
+    """Verifica todo par pending e enable com prioridades fixas."""
     levels = [3, 5, 5, 1, 7, 5]
     for pending, enable in itertools.product(range(1 << SOURCES), repeat=2):
         for threshold in (0, 5):
@@ -124,7 +124,7 @@ async def test_exhaustive_masks(dut: PlicArbiterDut) -> None:
 
 @cocotb.test()
 async def test_random(dut: PlicArbiterDut) -> None:
-    """Random priorities and thresholds follow the reference."""
+    """Verifica que prioridades aleatórias seguem a referência."""
     rng = seeded(SEED)
     for _ in range(RANDOM_STEPS):
         pending = rng.getrandbits(SOURCES)

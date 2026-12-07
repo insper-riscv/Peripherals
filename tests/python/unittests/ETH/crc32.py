@@ -1,4 +1,4 @@
-"""CRC-32 register: nibble steps against the host CRC-32."""
+"""Registrador CRC-32: passos por nibble contra o CRC-32 do host."""
 
 import zlib
 
@@ -20,14 +20,14 @@ WIDE_INPUTS = ("i_clear", "i_enable", "i_nibble", "i_nibble_hi", "i_wide")
 
 
 async def absorb(dut: Dut, data: bytes) -> None:
-    """Feed the nibbles of the data to the register.
+    """Alimenta o registrador com os nibbles dos dados.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     data : bytes
-        Bytes to absorb.
+        Bytes a absorver.
     """
     for nibble in to_nibbles(data):
         dut.i_nibble.value = nibble
@@ -38,12 +38,12 @@ async def absorb(dut: Dut, data: bytes) -> None:
 
 
 async def clear(dut: Dut) -> None:
-    """Return the register to its initial value.
+    """Devolve o registrador ao valor inicial.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     """
     await pulse(dut.i_clk, dut.i_clear)
     await Timer(1, unit="ns")
@@ -51,7 +51,7 @@ async def clear(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_matches_host_crc(dut: Dut) -> None:
-    """The state equals the host CRC-32; the FCS gives the residue."""
+    """O estado iguala o CRC-32 do host; o FCS dá o resíduo."""
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     dut.i_clear.value = 0
     dut.i_enable.value = 0
@@ -72,14 +72,14 @@ async def test_matches_host_crc(dut: Dut) -> None:
 
 
 async def absorb_bytes(dut: Dut, data: bytes) -> None:
-    """Feed the bytes of the data to the register, a byte per cycle.
+    """Alimenta o registrador com os bytes, um por ciclo.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     data : bytes
-        Bytes to absorb.
+        Bytes a absorver.
     """
     dut.i_wide.value = 1
     for byte in data:
@@ -94,7 +94,7 @@ async def absorb_bytes(dut: Dut, data: bytes) -> None:
 
 @cocotb.test()
 async def test_wide_matches_host_crc(dut: Dut) -> None:
-    """A byte per cycle gives the host CRC-32."""
+    """Um byte por ciclo dá o CRC-32 do host."""
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     for name in WIDE_INPUTS:
         getattr(dut, name).value = 0

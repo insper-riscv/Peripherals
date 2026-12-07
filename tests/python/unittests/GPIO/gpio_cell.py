@@ -1,4 +1,4 @@
-"""GPIO_CELL (through gpio_cell_tb): one pin, its registers, IRQ."""
+"""GPIO_CELL (via gpio_cell_tb): um pino, seus registradores e a IRQ."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -8,17 +8,17 @@ from tests.python.utils.check import check
 from tests.python.utils.dut import GpioCellDut
 
 SYNC_CYCLES = 4
-# write-enable bits, in the order of the decoder bit map
+# Bits de habilitação de escrita, na ordem do mapa do decodificador.
 DIR, LOAD, BIT_OUT, IRQ_MASK, RISE, FALL, IRQ_CLR, LEVEL = (
     1 << n for n in range(8)
 )
-# read bits of o_data_out
+# Bits de leitura de o_data_out.
 R_DIR, R_OUT, R_PIN, R_MASK, R_RISE, R_FALL, R_STAT, R_LEVEL = range(8)
 OP_LOAD, OP_SET, OP_CLEAR, OP_TOGGLE = 0b00, 0b01, 0b10, 0b11
 
 
-async def _setup(dut: GpioCellDut) -> None:
-    """Start the clock, hold the pin low and reset the cell.
+async def setup_cell(dut: GpioCellDut) -> None:
+    """Inicia o clock, mantém o pino em zero e reseta a célula.
 
     Parameters
     ----------
@@ -35,21 +35,21 @@ async def _setup(dut: GpioCellDut) -> None:
     await Timer(1, unit="ns")
 
 
-async def _write(
+async def write_cell(
     dut: GpioCellDut, enables: int, data: int, op: int = OP_LOAD
 ) -> None:
-    """Pulse write enables for one cycle.
+    """Pulsa as habilitações de escrita por um ciclo.
 
     Parameters
     ----------
     dut : GpioCellDut
         The design under test.
     enables : int
-        Write enables to raise.
+        Habilitações de escrita a levantar.
     data : int
-        The data bit from the processor.
+        O bit de dado vindo do processador.
     op : int
-        The output operation.
+        A operação de saída.
     """
     dut.i_wr_signals.value = enables
     dut.i_data_in.value = data
@@ -60,20 +60,20 @@ async def _write(
     dut.i_data_in.value = 0
 
 
-def _bit(dut: GpioCellDut, index: int) -> int:
-    """Return one bit of the read-back vector.
+def read_bit(dut: GpioCellDut, index: int) -> int:
+    """Retorna um bit do vetor de leitura.
 
     Parameters
     ----------
     dut : GpioCellDut
         The design under test.
     index : int
-        Bit position.
+        Posição do bit.
 
     Returns
     -------
     int
-        The bit.
+        O bit.
     """
     text = str(dut.o_data_out.value)
     return int(text[len(text) - 1 - index])
@@ -81,8 +81,8 @@ def _bit(dut: GpioCellDut, index: int) -> int:
 
 @cocotb.test()
 async def test_reset_state(dut: GpioCellDut) -> None:
-    """Every register reads zero and the pin follows the outside."""
-    await _setup(dut)
+    """Todo registrador lê zero e o pino segue o lado de fora."""
+    await setup_cell(dut)
     check(int(dut.o_data_out.value) == 0, "registers after reset")
     check(str(dut.o_pin.value) == "0", "pin held low by the outside")
     dut.i_pin_drive_en.value = 0
@@ -92,18 +92,18 @@ async def test_reset_state(dut: GpioCellDut) -> None:
 
 @cocotb.test()
 async def test_direction_gates_the_output(dut: GpioCellDut) -> None:
-    """The output register reaches the pin only as an output."""
-    await _setup(dut)
+    """O registrador de saída só chega ao pino como saída."""
+    await setup_cell(dut)
     dut.i_pin_drive_en.value = 0
-    await _write(dut, LOAD, 1)
-    check(_bit(dut, R_OUT) == 1, "output register loaded")
+    await write_cell(dut, LOAD, 1)
+    check(read_bit(dut, R_OUT) == 1, "output register loaded")
     check(str(dut.o_pin.value) == "Z", "input direction keeps Z")
-    await _write(dut, DIR, 1)
-    check(_bit(dut, R_DIR) == 1, "direction register")
+    await write_cell(dut, DIR, 1)
+    check(read_bit(dut, R_DIR) == 1, "direction register")
     check(str(dut.o_pin.value) == "1", "output direction drives 1")
-    await _write(dut, LOAD, 0)
+    await write_cell(dut, LOAD, 0)
     check(str(dut.o_pin.value) == "0", "output direction drives 0")
-    await _write(dut, DIR, 0)
+    await write_cell(dut, DIR, 0)
     check(str(dut.o_pin.value) == "Z", "back to input releases the pin")
 
 
@@ -111,141 +111,143 @@ async def test_direction_gates_the_output(dut: GpioCellDut) -> None:
 async def test_bit_operations_act_only_on_a_selected_bit(
     dut: GpioCellDut,
 ) -> None:
-    """Set, clear and toggle need the data bit at one; load does not."""
-    await _setup(dut)
-    await _write(dut, BIT_OUT, 0, OP_SET)
-    check(_bit(dut, R_OUT) == 0, "set without the data bit")
-    await _write(dut, BIT_OUT, 1, OP_SET)
-    check(_bit(dut, R_OUT) == 1, "set")
-    await _write(dut, BIT_OUT, 0, OP_CLEAR)
-    check(_bit(dut, R_OUT) == 1, "clear without the data bit")
-    await _write(dut, BIT_OUT, 1, OP_CLEAR)
-    check(_bit(dut, R_OUT) == 0, "clear")
-    await _write(dut, BIT_OUT, 1, OP_TOGGLE)
-    check(_bit(dut, R_OUT) == 1, "toggle to one")
-    await _write(dut, BIT_OUT, 1, OP_TOGGLE)
-    check(_bit(dut, R_OUT) == 0, "toggle to zero")
-    await _write(dut, BIT_OUT, 0, OP_TOGGLE)
-    check(_bit(dut, R_OUT) == 0, "toggle without the data bit")
+    """Set, clear e toggle exigem o bit de dado em um; load não."""
+    await setup_cell(dut)
+    await write_cell(dut, BIT_OUT, 0, OP_SET)
+    check(read_bit(dut, R_OUT) == 0, "set without the data bit")
+    await write_cell(dut, BIT_OUT, 1, OP_SET)
+    check(read_bit(dut, R_OUT) == 1, "set")
+    await write_cell(dut, BIT_OUT, 0, OP_CLEAR)
+    check(read_bit(dut, R_OUT) == 1, "clear without the data bit")
+    await write_cell(dut, BIT_OUT, 1, OP_CLEAR)
+    check(read_bit(dut, R_OUT) == 0, "clear")
+    await write_cell(dut, BIT_OUT, 1, OP_TOGGLE)
+    check(read_bit(dut, R_OUT) == 1, "toggle to one")
+    await write_cell(dut, BIT_OUT, 1, OP_TOGGLE)
+    check(read_bit(dut, R_OUT) == 0, "toggle to zero")
+    await write_cell(dut, BIT_OUT, 0, OP_TOGGLE)
+    check(read_bit(dut, R_OUT) == 0, "toggle without the data bit")
 
 
 @cocotb.test()
 async def test_pin_is_read_after_the_synchronizer(dut: GpioCellDut) -> None:
-    """An external level is read back a few cycles later."""
-    await _setup(dut)
+    """Um nível externo é lido de volta alguns ciclos depois."""
+    await setup_cell(dut)
     dut.i_pin_drive.value = 1
     dut.i_pin_drive_en.value = 1
-    check(_bit(dut, R_PIN) == 0, "not yet visible")
+    check(read_bit(dut, R_PIN) == 0, "not yet visible")
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_PIN) == 1, "high level read")
+    check(read_bit(dut, R_PIN) == 1, "high level read")
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_PIN) == 0, "low level read")
+    check(read_bit(dut, R_PIN) == 0, "low level read")
 
 
 @cocotb.test()
 async def test_mask_registers_hold_what_was_written(dut: GpioCellDut) -> None:
-    """The three interrupt masks are independent one-bit registers."""
-    await _setup(dut)
+    """As três máscaras de interrupção são independentes."""
+    await setup_cell(dut)
     for enable, bit in ((IRQ_MASK, R_MASK), (RISE, R_RISE), (FALL, R_FALL)):
-        await _write(dut, enable, 1)
+        await write_cell(dut, enable, 1)
         value = int(dut.o_data_out.value)
         check(value == 1 << bit, f"mask {bit}: {value:07b}")
-        await _write(dut, enable, 0)
+        await write_cell(dut, enable, 0)
         check(int(dut.o_data_out.value) == 0, f"mask {bit} cleared")
 
 
 @cocotb.test()
 async def test_rising_edge_sets_the_status(dut: GpioCellDut) -> None:
-    """A rising edge with both masks on sets a sticky status."""
-    await _setup(dut)
-    await _write(dut, IRQ_MASK, 1)
-    await _write(dut, RISE, 1)
+    """Uma borda de subida com as duas máscaras fixa o status."""
+    await setup_cell(dut)
+    await write_cell(dut, IRQ_MASK, 1)
+    await write_cell(dut, RISE, 1)
     dut.i_pin_drive.value = 1
     dut.i_pin_drive_en.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 1, "status after a rising edge")
+    check(read_bit(dut, R_STAT) == 1, "status after a rising edge")
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 1, "status is sticky")
-    await _write(dut, IRQ_CLR, 0)
-    check(_bit(dut, R_STAT) == 0, "status cleared by the clear strobe")
+    check(read_bit(dut, R_STAT) == 1, "status is sticky")
+    await write_cell(dut, IRQ_CLR, 0)
+    check(read_bit(dut, R_STAT) == 0, "status cleared by the clear strobe")
 
 
 @cocotb.test()
 async def test_falling_edge_sets_the_status(dut: GpioCellDut) -> None:
-    """A falling edge needs the fall mask, not the rise mask."""
-    await _setup(dut)
+    """A descida exige a máscara de descida, não a de subida."""
+    await setup_cell(dut)
     dut.i_pin_drive.value = 1
     dut.i_pin_drive_en.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
-    await _write(dut, IRQ_MASK, 1)
-    await _write(dut, RISE, 1)
+    await write_cell(dut, IRQ_MASK, 1)
+    await write_cell(dut, RISE, 1)
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 0, "rise mask ignores a falling edge")
-    await _write(dut, FALL, 1)
+    check(read_bit(dut, R_STAT) == 0, "rise mask ignores a falling edge")
+    await write_cell(dut, FALL, 1)
     dut.i_pin_drive.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
-    await _write(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 0)
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 1, "falling edge with the fall mask")
+    check(read_bit(dut, R_STAT) == 1, "falling edge with the fall mask")
 
 
 @cocotb.test()
 async def test_status_needs_the_global_mask(dut: GpioCellDut) -> None:
-    """Edge masks alone do not raise the status."""
-    await _setup(dut)
-    await _write(dut, RISE | FALL, 1)
+    """As máscaras de borda sozinhas não levantam o status."""
+    await setup_cell(dut)
+    await write_cell(dut, RISE | FALL, 1)
     dut.i_pin_drive.value = 1
     dut.i_pin_drive_en.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 0, "no status with the global mask off")
+    check(read_bit(dut, R_STAT) == 0, "no status with the global mask off")
 
 
 @cocotb.test()
 async def test_level_mode_follows_the_pin_level(dut: GpioCellDut) -> None:
-    """In level mode the rise mask is high level, the fall mask low."""
-    await _setup(dut)
-    await _write(dut, IRQ_MASK, 1)
-    await _write(dut, LEVEL, 1)
-    check(_bit(dut, R_LEVEL) == 1, "level mode reads back")
-    await _write(dut, RISE, 1)
+    """No modo nível, subida é nível alto e descida é nível baixo."""
+    await setup_cell(dut)
+    await write_cell(dut, IRQ_MASK, 1)
+    await write_cell(dut, LEVEL, 1)
+    check(read_bit(dut, R_LEVEL) == 1, "level mode reads back")
+    await write_cell(dut, RISE, 1)
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 0, "pin low, high-level not met")
+    check(read_bit(dut, R_STAT) == 0, "pin low, high-level not met")
     dut.i_pin_drive.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 1, "high level raises the status")
-    await _write(dut, IRQ_CLR, 0)
+    check(read_bit(dut, R_STAT) == 1, "high level raises the status")
+    await write_cell(dut, IRQ_CLR, 0)
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 1, "the level still holds: it rises again")
+    check(read_bit(dut, R_STAT) == 1, "the level still holds: it rises again")
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    await _write(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 0)
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 0, "level gone, the clear holds")
+    check(read_bit(dut, R_STAT) == 0, "level gone, the clear holds")
 
 
 @cocotb.test()
 async def test_level_mode_low_level_and_global_mask(dut: GpioCellDut) -> None:
-    """The fall mask asks for a low level, and the global one gates."""
-    await _setup(dut)
-    await _write(dut, LEVEL, 1)
-    await _write(dut, FALL, 1)
+    """A máscara de descida pede nível baixo, e a global libera."""
+    await setup_cell(dut)
+    await write_cell(dut, LEVEL, 1)
+    await write_cell(dut, FALL, 1)
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 0, "global mask off")
-    await _write(dut, IRQ_MASK, 1)
+    check(read_bit(dut, R_STAT) == 0, "global mask off")
+    await write_cell(dut, IRQ_MASK, 1)
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 1, "pin low with the global mask on")
+    check(read_bit(dut, R_STAT) == 1, "pin low with the global mask on")
     dut.i_pin_drive.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
-    await _write(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 0)
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 0, "pin high, no low level")
-    await _write(dut, LEVEL, 0)
-    await _write(dut, RISE, 1)
+    check(read_bit(dut, R_STAT) == 0, "pin high, no low level")
+    await write_cell(dut, LEVEL, 0)
+    await write_cell(dut, RISE, 1)
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    check(_bit(dut, R_STAT) == 1, "edge mode: the falling edge still counts")
+    check(
+        read_bit(dut, R_STAT) == 1, "edge mode: the falling edge still counts"
+    )

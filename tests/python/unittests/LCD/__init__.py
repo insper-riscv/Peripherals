@@ -1,1 +1,1 @@
-"""Package LCD of the peripheral tests."""
+"""Pacote LCD dos testes de periféricos."""

@@ -1,6 +1,6 @@
-"""The display with the digits of each group in reverse order.
+"""O display com os dígitos de cada grupo em ordem inversa.
 
-Partition 3,2,1,0/5,4.
+Partição 3,2,1,0/5,4.
 """
 
 from tests.python.unittests.display import partition as p

@@ -1,4 +1,4 @@
-"""Infrared receiver with a FIFO of two frames: overflow."""
+"""Testa o overflow do receptor com FIFO de dois quadros."""
 
 import cocotb
 
@@ -21,7 +21,7 @@ DEPTH = 2
 
 @cocotb.test()
 async def test_overflow(dut: IrDut) -> None:
-    """The frame that finds the FIFO full is lost and flagged."""
+    """Verifica que o quadro com a FIFO cheia é perdido e sinalizado."""
     await start(dut)
     for index in range(DEPTH + 1):
         await send(dut, nec.frame_levels(nec.frame_bytes(index, 0x10, False)))

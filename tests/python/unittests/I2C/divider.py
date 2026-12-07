@@ -1,4 +1,4 @@
-"""Reset value of the divider for other clock frequencies."""
+"""Valor de reset do divisor para outras frequências de clock."""
 
 import cocotb
 
@@ -11,11 +11,29 @@ MIN_DIVIDER = 2
 STEPS_PER_BIT = 5
 
 
+def generic(dut: I2cDut, name: str) -> int:
+    """Lê o valor de um generic exposto pelo simulador.
+
+    Parameters
+    ----------
+    dut : I2cDut
+        Periférico exercitado.
+    name : str
+        Nome do generic, que não consta nos sinais do protocolo.
+
+    Returns
+    -------
+    int
+        Valor do generic.
+    """
+    return int(getattr(dut, name).value)
+
+
 @cocotb.test()
 async def test_reset_divider_follows_generics(dut: I2cDut) -> None:
-    """The divider starts at f_clk / (5 * f_scl) - 1, never below 2."""
-    clk_freq = int(getattr(dut, "clk_freq").value)  # noqa: B009
-    scl_freq = int(getattr(dut, "scl_freq").value)  # noqa: B009
+    """Confira que o divisor inicia em f_clk / (5 * f_scl) - 1."""
+    clk_freq = generic(dut, "clk_freq")
+    scl_freq = generic(dut, "scl_freq")
     await bus.reset(dut)
     want = max(clk_freq // (STEPS_PER_BIT * scl_freq) - 1, MIN_DIVIDER)
     check(await bus.read(dut, DIVIDER) == want)

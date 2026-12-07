@@ -1,4 +1,4 @@
-"""HEX_TO_SEG7: the seven-segment pattern of each hexadecimal digit."""
+"""HEX_TO_SEG7: o padrão de sete segmentos de cada dígito hex."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -12,19 +12,19 @@ DIGITS = 16
 
 
 async def _segments(dut: Seg7Dut, digit: int) -> int:
-    """Apply a digit and return the segment pattern.
+    """Aplica um dígito e retorna o padrão de segmentos.
 
     Parameters
     ----------
     dut : Seg7Dut
-        The design under test.
+        O projeto sob teste.
     digit : int
-        The hexadecimal digit.
+        O dígito hexadecimal.
 
     Returns
     -------
     int
-        The segments g..a.
+        Os segmentos g..a.
     """
     dut.i_digit.value = digit
     await Timer(1, unit="ns")
@@ -33,7 +33,7 @@ async def _segments(dut: Seg7Dut, digit: int) -> int:
 
 @cocotb.test()
 async def test_every_digit_has_its_pattern(dut: Seg7Dut) -> None:
-    """Each of the sixteen digits lights its own segments."""
+    """Cada um dos dezesseis dígitos acende os próprios segmentos."""
     for digit, pattern in enumerate(PATTERNS):
         value = await _segments(dut, digit)
         check(value == pattern, f"digit {digit:X}: {value:07b}")
@@ -41,14 +41,14 @@ async def test_every_digit_has_its_pattern(dut: Seg7Dut) -> None:
 
 @cocotb.test()
 async def test_patterns_are_distinct(dut: Seg7Dut) -> None:
-    """No two digits show the same glyph."""
+    """Dois dígitos nunca mostram o mesmo glifo."""
     seen = {await _segments(dut, digit) for digit in range(DIGITS)}
     check(len(seen) == DIGITS, f"{len(seen)} distinct patterns")
 
 
 @cocotb.test()
 async def test_no_digit_turns_every_segment_off(dut: Seg7Dut) -> None:
-    """Every digit lights at least one segment (low level)."""
+    """Todo dígito acende ao menos um segmento (nível baixo)."""
     for digit in range(DIGITS):
         value = await _segments(dut, digit)
         check(value != ALL_OFF, f"digit {digit:X} is blank")

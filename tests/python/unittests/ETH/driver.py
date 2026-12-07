@@ -1,4 +1,4 @@
-"""Clocks, reset and register helpers of the Ethernet tests."""
+"""Auxiliares de relógio, reset e registradores dos testes Ethernet."""
 
 from itertools import batched
 
@@ -33,16 +33,16 @@ IDLE_INPUTS = {
 async def start(
     dut: Dut, rx_ns: int = MII_100_NS, tx_ns: int = MII_100_NS
 ) -> None:
-    """Start the three clocks, reset the design and release it.
+    """Inicia os três relógios, reinicia o projeto e o libera.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     rx_ns : int
-        Period of RX_CLK in nanoseconds.
+        Período de RX_CLK em nanossegundos.
     tx_ns : int
-        Period of TX_CLK in nanoseconds.
+        Período de TX_CLK em nanossegundos.
     """
     start_clocks(
         (dut.i_clk, SYSTEM_NS),
@@ -58,14 +58,14 @@ async def start(
 
 
 async def configure(dut: Dut, ctrl: int = reg.CTRL_ENABLE) -> None:
-    """Program the MAC address and the control register.
+    """Programa o endereço MAC e o registrador de controle.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     ctrl : int
-        Value of the control register, with the enable bit by default.
+        Valor do registrador de controle, por padrão com enable.
     """
     low = int.from_bytes(MAC_ADDRESS[:4], "little")
     high = int.from_bytes(MAC_ADDRESS[4:], "little")
@@ -75,17 +75,17 @@ async def configure(dut: Dut, ctrl: int = reg.CTRL_ENABLE) -> None:
 
 
 def pack_words(data: bytes) -> list[int]:
-    """Pack bytes into little-endian words, padding with zeros.
+    """Empacota bytes em palavras little-endian, completando com zeros.
 
     Parameters
     ----------
     data : bytes
-        Bytes to pack.
+        Bytes a empacotar.
 
     Returns
     -------
     list[int]
-        The 32-bit words, the first byte in the low bits.
+        As palavras de 32 bits, com o primeiro byte nos bits baixos.
     """
     padded = data + bytes(-len(data) % WORD_BYTES)
     return [
@@ -95,14 +95,14 @@ def pack_words(data: bytes) -> list[int]:
 
 
 async def send_frame(dut: Dut, frame: bytes) -> None:
-    """Fill the transmit buffer and start the transmission.
+    """Preenche o buffer de transmissão e inicia a transmissão.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     frame : bytes
-        Frame without FCS.
+        Quadro sem FCS.
     """
     await bus.write(dut, reg.TX_CMD, reg.TX_RESET_POINTER)
     for word in pack_words(frame):
@@ -112,21 +112,21 @@ async def send_frame(dut: Dut, frame: bytes) -> None:
 
 
 async def wait_status(dut: Dut, mask: int, want: int) -> None:
-    """Poll STATUS until the masked bits equal the wanted value.
+    """Consulta STATUS até os bits mascarados valerem o valor desejado.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     mask : int
-        Bits of STATUS to look at.
+        Bits de STATUS a observar.
     want : int
-        Value those bits must reach.
+        Valor que esses bits devem atingir.
 
     Raises
     ------
     TimeoutError
-        If the value is not reached within the polling limit.
+        Se o valor não for atingido dentro do limite de consultas.
     """
     for _ in range(POLL_LIMIT):
         if await bus.read(dut, reg.STATUS) & mask == want:
@@ -136,17 +136,17 @@ async def wait_status(dut: Dut, mask: int, want: int) -> None:
 
 
 async def read_frame(dut: Dut) -> bytes:
-    """Read the ready frame through RX_DATA and release the buffer.
+    """Lê o quadro pronto por RX_DATA e libera o buffer.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
 
     Returns
     -------
     bytes
-        The frame without FCS.
+        O quadro sem FCS.
     """
     length = await bus.read(dut, reg.RX_LEN)
     data = bytearray()
@@ -158,26 +158,26 @@ async def read_frame(dut: Dut) -> bytes:
 
 
 async def settle(dut: Dut, microseconds: int) -> None:
-    """Let the simulation run for a while.
+    """Deixa a simulação rodar por um tempo.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     microseconds : int
-        Time to run.
+        Tempo de execução.
     """
     await Timer(microseconds, unit="us")
     await RisingEdge(dut.i_clk)
 
 
 async def start_and_wait_done(dut: Dut) -> None:
-    """Pulse i_start for one cycle and wait for the o_done pulse.
+    """Pulsa i_start por um ciclo e espera o pulso de o_done.
 
     Parameters
     ----------
     dut : Dut
-        An entity with the start and done ports of a sequencer.
+        Entidade com as portas de início e fim de um sequenciador.
     """
     await pulse(dut.i_clk, dut.i_start)
     while True:
@@ -187,14 +187,14 @@ async def start_and_wait_done(dut: Dut) -> None:
 
 
 async def pulse(clock: Signal, signal: Signal) -> None:
-    """Raise a signal for exactly one edge of a clock.
+    """Levanta um sinal por exatamente uma borda de um relógio.
 
     Parameters
     ----------
     clock : Signal
-        Clock that times the pulse.
+        Relógio que marca o tempo do pulso.
     signal : Signal
-        Signal to raise and lower.
+        Sinal a levantar e baixar.
     """
     signal.value = 1
     await RisingEdge(clock)
@@ -202,14 +202,14 @@ async def pulse(clock: Signal, signal: Signal) -> None:
 
 
 async def reset_edges(dut: Dut, edges: int) -> None:
-    """Hold i_rst for some edges of i_clk and release it.
+    """Segura i_rst por algumas bordas de i_clk e o libera.
 
     Parameters
     ----------
     dut : Dut
-        An entity with the i_clk and i_rst ports.
+        Entidade com as portas i_clk e i_rst.
     edges : int
-        Edges of i_clk with the reset raised.
+        Bordas de i_clk com o reset levantado.
     """
     dut.i_rst.value = 1
     for _ in range(edges):
@@ -219,28 +219,28 @@ async def reset_edges(dut: Dut, edges: int) -> None:
 
 
 def start_clocks(*clocks: tuple[Signal, int]) -> None:
-    """Start free-running clocks.
+    """Inicia relógios de execução livre.
 
     Parameters
     ----------
     *clocks : tuple[Signal, int]
-        Each clock signal with its period in nanoseconds.
+        Cada sinal de relógio com seu período em nanossegundos.
     """
     for signal, period in clocks:
         cocotb.start_soon(Clock(signal, period, unit="ns").start())
 
 
 async def hold(clock: Signal, signals: list[Signal], edges: int) -> None:
-    """Hold signals high for some edges of a clock, then lower them.
+    """Mantém sinais em nível alto por algumas bordas e depois os baixa.
 
     Parameters
     ----------
     clock : Signal
-        Clock that times the hold.
+        Relógio que marca o tempo da retenção.
     signals : list[Signal]
-        Signals to raise and lower together.
+        Sinais a levantar e baixar juntos.
     edges : int
-        Edges of the clock with the signals high.
+        Bordas do relógio com os sinais em nível alto.
     """
     for signal in signals:
         signal.value = 1

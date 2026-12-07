@@ -1,4 +1,4 @@
-"""Register map and bit positions of the MAX 10 ADC peripheral."""
+"""Mapa de registradores e posições de bits do ADC do MAX 10."""
 
 CTRL, MASK, PERIOD, STATUS = range(4)
 CHANNEL_BASE = 8

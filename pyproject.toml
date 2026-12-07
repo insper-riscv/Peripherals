@@ -77,11 +77,15 @@ select = [
     "ARG",  # flake8-arg-names (unused-arguments)
 ]
 
-# PEP 257 rules the numpy convention turns off.
+# Regra do PEP 257 que a convenção numpy desliga.
 extend-select = [
-    "D107",  # docstring in __init__
     "D402",  # summary line must not repeat the signature
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Estímulo de teste determinístico (semente fixa) e valores de protocolo
+# literais; nada disso é criptografia nem lógica de produção.
+"tests/**" = ["S311", "PLR2004"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"

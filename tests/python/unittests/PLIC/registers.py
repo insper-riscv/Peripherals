@@ -1,4 +1,4 @@
-"""Word addresses of the PLIC registers, shared by its tests."""
+"""Endereços de palavra dos registradores do PLIC, comuns aos testes."""
 
 PENDING_BASE = 0x1000 // 4
 ENABLE_BASE = 0x2000 // 4
@@ -8,48 +8,48 @@ MASK32 = 0xFFFFFFFF
 
 
 def priority(source: int) -> int:
-    """Return the word address of the priority of a source.
+    """Devolve o endereço de palavra da prioridade de uma fonte.
 
     Parameters
     ----------
     source : int
-        Source id.
+        Identificador da fonte.
 
     Returns
     -------
     int
-        The word address.
+        O endereço de palavra.
     """
     return source
 
 
 def pending_word(source: int) -> int:
-    """Return the word address of the pending word that holds a source.
+    """Devolve o endereço da palavra pending que guarda uma fonte.
 
     Parameters
     ----------
     source : int
-        Source id.
+        Identificador da fonte.
 
     Returns
     -------
     int
-        The word address.
+        O endereço de palavra.
     """
     return PENDING_BASE + source // 32
 
 
 def enable_word(source: int) -> int:
-    """Return the word address of the enable word that holds a source.
+    """Devolve o endereço da palavra enable que guarda uma fonte.
 
     Parameters
     ----------
     source : int
-        Source id.
+        Identificador da fonte.
 
     Returns
     -------
     int
-        The word address.
+        O endereço de palavra.
     """
     return ENABLE_BASE + source // 32

@@ -1,7 +1,7 @@
-"""The generic group checks, with decimal points (8 digits).
+"""As verificações genéricas de grupo, com pontos decimais (8 dígitos).
 
-Partition 0,1,2,3/5,6 with has_dp: o_hex has 8 bits per digit and the
-point of each digit stays off while no point is written.
+Partição 0,1,2,3/5,6 com has_dp: o_hex tem 8 bits por dígito e o
+ponto de cada dígito fica apagado enquanto nenhum ponto é escrito.
 """
 
 from tests.python.unittests.display import partition as p

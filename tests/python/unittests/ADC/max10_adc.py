@@ -1,7 +1,7 @@
-"""MAX 10 ADC peripheral against a model of the ADC core.
+"""Testa o ADC do MAX 10 contra um modelo do núcleo do ADC.
 
-Registers, scan order, per-channel flags, period, interrupt and rejected
-starts.
+Cobre registradores, ordem da varredura, flags por canal, período,
+interrupção e inícios rejeitados.
 """
 
 from itertools import pairwise
@@ -54,7 +54,7 @@ POLLS_PER_SCAN = 200
 
 @cocotb.test()
 async def test_reset_state(dut: Max10AdcDut) -> None:
-    """The registers have their reset values and the core is quiet."""
+    """Verifica os valores de reset e o núcleo quieto."""
     await start(dut)
     check(await bus.read(dut, CTRL) == 0)
     check(await bus.read(dut, MASK) == 0)
@@ -68,7 +68,7 @@ async def test_reset_state(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_registers_read_back(dut: Max10AdcDut) -> None:
-    """Control, mask and period read back; the start bit reads zero."""
+    """Verifica a leitura de controle, máscara e período."""
     await start(dut)
     await bus.write(dut, CTRL, IRQ_ENABLE | CONTINUOUS)
     check(await bus.read(dut, CTRL) == IRQ_ENABLE | CONTINUOUS)
@@ -84,7 +84,7 @@ async def test_registers_read_back(dut: Max10AdcDut) -> None:
 async def test_read_data_is_zero_without_read_strobe(
     dut: Max10AdcDut,
 ) -> None:
-    """The data output is zero when the processor is not reading."""
+    """Verifica a saída de dados zerada quando o processador não lê."""
     await start(dut)
     await bus.write(dut, MASK, SCAN_MASK)
     dut.i_address.value = MASK
@@ -95,7 +95,7 @@ async def test_read_data_is_zero_without_read_strobe(
 
 @cocotb.test()
 async def test_scan_order_and_packets(dut: Max10AdcDut) -> None:
-    """A scan converts the masked channels in order, one packet."""
+    """Verifica a varredura dos canais em ordem, num pacote."""
     log = await start(dut, VALUES)
     status = await scan(dut, SCAN_MASK)
     check(not status & BUSY and bool(status & DONE))
@@ -106,7 +106,7 @@ async def test_scan_order_and_packets(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_results_and_flags(dut: Max10AdcDut) -> None:
-    """Each scanned channel holds its sample and a valid flag."""
+    """Verifica a amostra e o flag valid de cada canal varrido."""
     await start(dut, VALUES)
     await scan(dut, SCAN_MASK)
     for channel in (0, 3, TEMPERATURE):
@@ -123,7 +123,7 @@ async def test_results_and_flags(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_overrun_when_unread(dut: Max10AdcDut) -> None:
-    """A second scan over an unread result sets the overrun flag."""
+    """Verifica o flag overrun numa segunda varredura sem leitura."""
     await start(dut, {1: 0x111})
     await scan(dut, 1 << 1)
     dut.i_analog.value = NEW_SAMPLE << 12
@@ -139,7 +139,7 @@ async def test_overrun_when_unread(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_read_between_scans_avoids_overrun(dut: Max10AdcDut) -> None:
-    """Reading the result before the next scan leaves no overrun."""
+    """Verifica que ler antes da próxima varredura evita overrun."""
     await start(dut, {1: 0x111})
     await scan(dut, 1 << 1)
     await read_channel(dut, 1)
@@ -151,7 +151,7 @@ async def test_read_between_scans_avoids_overrun(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_interrupt_at_end_of_scan(dut: Max10AdcDut) -> None:
-    """The interrupt rises at the end of the scan when enabled."""
+    """Verifica a interrupção ao fim da varredura, se habilitada."""
     await start(dut, VALUES)
     await bus.write(dut, MASK, SCAN_MASK)
     await bus.write(dut, CTRL, ENABLE | IRQ_ENABLE)
@@ -166,7 +166,7 @@ async def test_interrupt_at_end_of_scan(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_interrupt_mask(dut: Max10AdcDut) -> None:
-    """With the interrupt disabled the done flag does not raise it."""
+    """Verifica que done não levanta a interrupção desabilitada."""
     await start(dut, VALUES)
     await scan(dut, SCAN_MASK)
     check(int(dut.o_irq.value) == 0)
@@ -176,7 +176,7 @@ async def test_interrupt_mask(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_empty_mask_ends_at_once(dut: Max10AdcDut) -> None:
-    """A scan with no channel ends without a command."""
+    """Verifica que uma varredura sem canais termina sem comando."""
     log = await start(dut, VALUES)
     status = await scan(dut, 0)
     check(bool(status & DONE) and not status & BUSY)
@@ -185,7 +185,7 @@ async def test_empty_mask_ends_at_once(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_disabled_ignores_start(dut: Max10AdcDut) -> None:
-    """Without the enable bit a start request does nothing."""
+    """Verifica que, sem enable, o pedido de início é ignorado."""
     log = await start(dut, VALUES)
     await bus.write(dut, MASK, SCAN_MASK)
     await bus.write(dut, CTRL, START)
@@ -197,7 +197,7 @@ async def test_disabled_ignores_start(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_start_while_busy_is_late(dut: Max10AdcDut) -> None:
-    """A start during a scan is ignored and sets the late flag."""
+    """Verifica que um início durante a varredura marca late."""
     log = await start(dut, VALUES)
     await bus.write(dut, MASK, SCAN_MASK)
     await bus.write(dut, CTRL, ENABLE)
@@ -213,7 +213,7 @@ async def test_start_while_busy_is_late(dut: Max10AdcDut) -> None:
 
 @cocotb.test()
 async def test_continuous_period(dut: Max10AdcDut) -> None:
-    """In continuous mode a scan starts every PERIOD cycles."""
+    """Verifica que, no modo contínuo, a varredura segue PERIOD."""
     log = await start(dut, VALUES)
     await bus.write(dut, MASK, SCAN_MASK)
     await bus.write(dut, PERIOD, SHORT_PERIOD)
@@ -234,21 +234,21 @@ async def test_continuous_period(dut: Max10AdcDut) -> None:
 
 
 async def _wait_scans(dut: Max10AdcDut, log: CommandLog, scans: int) -> None:
-    """Wait until the log shows a number of finished scans.
+    """Espera o registro mostrar um número de varreduras concluídas.
 
     Parameters
     ----------
     dut : Max10AdcDut
-        The design under test.
+        O projeto sob teste.
     log : CommandLog
-        Commands the core accepted.
+        Comandos que o núcleo aceitou.
     scans : int
-        Number of scans to wait for.
+        Número de varreduras a esperar.
 
     Raises
     ------
     TimeoutError
-        If the scans do not happen in time.
+        Se as varreduras não ocorrerem a tempo.
     """
     for _ in range(scans * SHORT_PERIOD * 2):
         await bus.read(dut, STATUS)
@@ -261,7 +261,7 @@ async def _wait_scans(dut: Max10AdcDut, log: CommandLog, scans: int) -> None:
 async def test_continuous_late_when_period_is_short(
     dut: Max10AdcDut,
 ) -> None:
-    """A period shorter than a scan makes scans back to back, late."""
+    """Verifica varreduras seguidas, com late, em período curto."""
     log = await start(dut, VALUES)
     await bus.write(dut, MASK, SCAN_MASK)
     await bus.write(dut, PERIOD, TIGHT_PERIOD)
@@ -276,7 +276,7 @@ async def test_continuous_late_when_period_is_short(
 
 @cocotb.test()
 async def test_channel_window(dut: Max10AdcDut) -> None:
-    """Addresses outside the channel window read zero."""
+    """Verifica que endereços fora da janela de canais leem zero."""
     await start(dut, VALUES)
     await scan(dut, SCAN_MASK)
     after = CHANNEL_BASE + CHANNELS

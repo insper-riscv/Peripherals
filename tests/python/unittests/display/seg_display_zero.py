@@ -1,7 +1,7 @@
-"""The display register without digits (seg_display_zero_tb).
+"""O registrador do display sem dígitos (seg_display_zero_tb).
 
-The module has no register and no segment: a write is lost and the read
-answers zero.
+O módulo não tem registrador nem segmento: a escrita se perde e a
+leitura responde zero.
 """
 
 import cocotb
@@ -16,7 +16,7 @@ CYCLES = 4
 
 @cocotb.test()
 async def test_zero_digit_display_stores_nothing(dut: Dut):
-    """A write is lost, the read is zero and the ports have no bit."""
+    """A escrita se perde, a leitura é zero e as portas não têm bit."""
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_rst.value = 1
     dut.i_write.value = 0

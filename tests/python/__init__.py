@@ -1,1 +1,1 @@
-"""Package python of the peripheral tests."""
+"""Pacote python dos testes de periféricos."""

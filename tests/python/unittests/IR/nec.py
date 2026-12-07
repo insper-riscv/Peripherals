@@ -1,8 +1,8 @@
-"""NEC frame generator that drives the pin of the infrared receiver.
+"""Gera quadros NEC que conduzem o pino do receptor infravermelho.
 
-The clock of the tests is 1 MHz, so one cycle is one microsecond and
-the widths below are in microseconds. The pin is active low, as the
-demodulator module of the board.
+O clock dos testes é de 1 MHz, então um ciclo vale um microssegundo e
+as larguras abaixo estão em microssegundos. O pino é ativo em baixo,
+como o módulo demodulador da placa.
 """
 
 import random
@@ -20,21 +20,22 @@ type Level = tuple[bool, float]
 
 
 def frame_bytes(address: int, command: int, extended: bool) -> list[int]:
-    """Return the four bytes of a NEC frame.
+    """Devolve os quatro bytes de um quadro NEC.
 
     Parameters
     ----------
     address : int
-        Address, 8 bits or 16 bits when extended.
+        Endereço, de 8 bits ou 16 bits se estendido.
     command : int
-        Command, 8 bits.
+        Comando, de 8 bits.
     extended : bool
-        Whether the address takes the two bytes.
+        Se o endereço ocupa os dois bytes.
 
     Returns
     -------
     list[int]
-        Address, address high or inverted, command, inverted command.
+        Endereço, endereço alto ou invertido, comando, comando
+        invertido.
     """
     low = address & 0xFF
     high = (address >> 8) & 0xFF if extended else ~address & 0xFF
@@ -47,23 +48,24 @@ def frame_levels(
     jitter: float = 0.0,
     stop: bool = True,
 ) -> list[Level]:
-    """Return the (mark, width) levels of a frame.
+    """Devolve os níveis (mark, largura) de um quadro.
 
     Parameters
     ----------
     data : list[int]
-        The four bytes, sent least significant bit first.
+        Os quatro bytes, enviados do bit menos significativo ao mais.
     rng : random.Random | None
-        Source of the width jitter.
+        Fonte do jitter das larguras.
     jitter : float
-        Maximum relative error of each width.
+        Erro relativo máximo de cada largura.
     stop : bool
-        Whether the final mark is sent.
+        Se o mark final é enviado.
 
     Returns
     -------
     list[Level]
-        Each level as (true for mark, width in microseconds).
+        Cada nível como (verdadeiro para mark, largura em
+        microssegundos).
     """
 
     def w(width: float) -> float:
@@ -86,12 +88,12 @@ def frame_levels(
 
 
 def repeat_levels() -> list[Level]:
-    """Return the levels of a NEC repeat code.
+    """Devolve os níveis de um código de repeat NEC.
 
     Returns
     -------
     list[Level]
-        Mark of 9 ms, space of 2.25 ms and the final mark.
+        Mark de 9 ms, espaço de 2,25 ms e o mark final.
     """
     return [
         (True, LEAD_MARK_US),
@@ -101,16 +103,16 @@ def repeat_levels() -> list[Level]:
 
 
 async def play(dut: IrDut, levels: list[Level], gap_us: float = 0.0) -> None:
-    """Drive the pin through a sequence of levels and back to idle.
+    """Conduz o pino por uma sequência de níveis e volta ao repouso.
 
     Parameters
     ----------
     dut : IrDut
-        The design under test.
+        O projeto sob teste.
     levels : list[Level]
-        Levels to play.
+        Níveis a tocar.
     gap_us : float
-        Idle time after the last level.
+        Tempo ocioso após o último nível.
     """
     for mark, width in levels:
         dut.i_irda_rxd.value = 0 if mark else 1

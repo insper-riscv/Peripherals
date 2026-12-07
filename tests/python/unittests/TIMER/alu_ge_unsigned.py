@@ -1,4 +1,4 @@
-"""ALU_GE_UNSIGNED: the unsigned greater-or-equal comparator."""
+"""ALU_GE_UNSIGNED: o comparador sem sinal maior ou igual."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -14,21 +14,21 @@ SEED = 0x5EED
 
 
 async def _compare(dut: AluGeDut, left: int, right: int) -> int:
-    """Apply two operands and return the comparison result.
+    """Aplica dois operandos e devolve o resultado da comparação.
 
     Parameters
     ----------
     dut : AluGeDut
-        The design under test.
+        Projeto sob teste.
     left : int
-        First operand.
+        Primeiro operando.
     right : int
-        Second operand.
+        Segundo operando.
 
     Returns
     -------
     int
-        The value of the greater-or-equal output.
+        Valor da saída maior ou igual.
     """
     dut.i_source_1.value = left
     dut.i_source_2.value = right
@@ -38,7 +38,7 @@ async def _compare(dut: AluGeDut, left: int, right: int) -> int:
 
 @cocotb.test()
 async def test_equal_operands_are_greater_or_equal(dut: AluGeDut) -> None:
-    """Equal operands give one, including the extremes."""
+    """Confira que operandos iguais dão um, inclusive nos extremos."""
     for value in (0, 1, 0x7FFFFFFF, 0x80000000, MAX):
         result = await _compare(dut, value, value)
         check(result == 1, f"{value:#x} >= {value:#x}")
@@ -46,7 +46,7 @@ async def test_equal_operands_are_greater_or_equal(dut: AluGeDut) -> None:
 
 @cocotb.test()
 async def test_neighbours_across_the_boundary(dut: AluGeDut) -> None:
-    """One above gives one and one below gives zero."""
+    """Confira que um acima dá um e um abaixo dá zero."""
     for value in (1, 0x100, 0x7FFFFFFF, 0x80000000, MAX):
         above = await _compare(dut, value, value - 1)
         below = await _compare(dut, value - 1, value)
@@ -56,7 +56,7 @@ async def test_neighbours_across_the_boundary(dut: AluGeDut) -> None:
 
 @cocotb.test()
 async def test_comparison_is_unsigned(dut: AluGeDut) -> None:
-    """A set most significant bit makes the operand the larger one."""
+    """Confira que o bit mais significativo ligado torna o maior."""
     check(await _compare(dut, 0x80000000, 1) == 1, "0x80000000 >= 1")
     check(await _compare(dut, 1, 0x80000000) == 0, "1 >= 0x80000000")
     check(await _compare(dut, MAX, 0) == 1, "MAX >= 0")
@@ -65,7 +65,7 @@ async def test_comparison_is_unsigned(dut: AluGeDut) -> None:
 
 @cocotb.test()
 async def test_single_bit_decides(dut: AluGeDut) -> None:
-    """The highest differing bit decides the result."""
+    """Confira que o bit mais alto que difere decide o resultado."""
     for bit in range(WIDTH):
         high = 1 << bit
         low = high - 1
@@ -77,7 +77,7 @@ async def test_single_bit_decides(dut: AluGeDut) -> None:
 async def test_random_pairs_match_the_integer_comparison(
     dut: AluGeDut,
 ) -> None:
-    """Pseudo-random pairs agree with Python integer comparison."""
+    """Confira que pares pseudoaleatórios batem com a comparação."""
     prng = Prng(SEED)
     for _ in range(RANDOM_VECTORS):
         left = prng.getrandbits(WIDTH)

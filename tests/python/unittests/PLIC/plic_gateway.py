@@ -1,4 +1,4 @@
-"""PLIC_GATEWAY: one pending request, masked until complete."""
+"""Testa o PLIC_GATEWAY: um pedido pending, mascarado até o complete."""
 
 import cocotb
 
@@ -17,23 +17,23 @@ COMPLETE_PROB = 0.3
 async def step(
     dut: PlicGatewayDut, source: int = 0, claim: int = 0, complete: int = 0
 ) -> int:
-    """Drive the inputs for one cycle and return the pending bit.
+    """Conduz as entradas por um ciclo e devolve o bit pending.
 
     Parameters
     ----------
     dut : PlicGatewayDut
-        The design under test.
+        O projeto sob teste.
     source : int
-        Level of the line.
+        Nível da linha.
     claim : int
-        Claim pulse.
+        Pulso de claim.
     complete : int
-        Complete pulse.
+        Pulso de complete.
 
     Returns
     -------
     int
-        The pending output after the clock edge.
+        A saída pending após a borda de clock.
     """
     dut.i_source.value = source
     dut.i_claim.value = claim
@@ -43,12 +43,12 @@ async def step(
 
 
 async def start(dut: PlicGatewayDut) -> None:
-    """Reset the gateway with every input low.
+    """Reinicia o gateway com todas as entradas em zero.
 
     Parameters
     ----------
     dut : PlicGatewayDut
-        The design under test.
+        O projeto sob teste.
     """
     dut.i_source.value = 0
     dut.i_claim.value = 0
@@ -58,14 +58,14 @@ async def start(dut: PlicGatewayDut) -> None:
 
 @cocotb.test()
 async def test_reset(dut: PlicGatewayDut) -> None:
-    """Nothing is pending after reset."""
+    """Verifica que nada fica pending após o reset."""
     await start(dut)
     check(int(dut.o_pending.value) == 0)
 
 
 @cocotb.test()
 async def test_level_to_pending(dut: PlicGatewayDut) -> None:
-    """A high line becomes pending and the pending outlives it."""
+    """Verifica que a linha alta vira pending e o pending persiste."""
     await start(dut)
     check(await step(dut, source=1) == 1)
     check(await step(dut, source=0) == 1, "pending kept after the line falls")
@@ -73,7 +73,7 @@ async def test_level_to_pending(dut: PlicGatewayDut) -> None:
 
 @cocotb.test()
 async def test_claim_clears_and_masks(dut: PlicGatewayDut) -> None:
-    """The claim clears the pending; the line stays masked."""
+    """Verifica que o claim limpa o pending e a linha fica mascarada."""
     await start(dut)
     await step(dut, source=1)
     check(await step(dut, source=1, claim=1) == 0, "claim clears")
@@ -85,7 +85,7 @@ async def test_claim_clears_and_masks(dut: PlicGatewayDut) -> None:
 
 @cocotb.test()
 async def test_complete_with_line_low(dut: PlicGatewayDut) -> None:
-    """Without the line, the complete leaves nothing pending."""
+    """Verifica que, sem a linha, o complete não deixa nada pending."""
     await start(dut)
     await step(dut, source=1)
     await step(dut, source=0, claim=1)
@@ -96,7 +96,7 @@ async def test_complete_with_line_low(dut: PlicGatewayDut) -> None:
 
 @cocotb.test()
 async def test_complete_without_claim(dut: PlicGatewayDut) -> None:
-    """A complete before the claim unmasks; the pending stays."""
+    """Verifica que um complete antes do claim mantém o pending."""
     await start(dut)
     await step(dut, source=1)
     check(
@@ -108,7 +108,7 @@ async def test_complete_without_claim(dut: PlicGatewayDut) -> None:
 
 @cocotb.test()
 async def test_complete_alone_is_harmless(dut: PlicGatewayDut) -> None:
-    """A complete on an idle gateway changes nothing."""
+    """Verifica que um complete num gateway ocioso não muda nada."""
     await start(dut)
     check(await step(dut, complete=1) == 0)
     check(
@@ -119,7 +119,7 @@ async def test_complete_alone_is_harmless(dut: PlicGatewayDut) -> None:
 
 @cocotb.test()
 async def test_random_against_model(dut: PlicGatewayDut) -> None:
-    """Random inputs: the pending bit follows the reference."""
+    """Verifica que pending aleatório segue a referência."""
     await start(dut)
     rng = seeded(SEED)
     pending = inflight = False

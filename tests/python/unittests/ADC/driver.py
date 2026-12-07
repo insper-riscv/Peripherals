@@ -1,7 +1,7 @@
-"""Helpers of the MAX 10 ADC tests.
+"""Auxiliares dos testes do ADC do MAX 10.
 
-The analog inputs, the command log and the software sequences the C
-example of the document performs.
+Reúne as entradas analógicas, o registro de comandos e as sequências de
+software que o exemplo em C do documento executa.
 """
 
 from dataclasses import dataclass, field
@@ -28,18 +28,18 @@ POLL_LIMIT = 4000
 
 @dataclass(frozen=True)
 class Command:
-    """One command the peripheral gave the core.
+    """Representa um comando que o periférico deu ao núcleo.
 
     Attributes
     ----------
     cycle : int
-        Clock cycle of the handshake, counted from the log start.
+        Ciclo de clock do handshake, contado do início do registro.
     channel : int
-        Channel number of the command.
+        Número do canal do comando.
     sop : bool
-        The command opened the scan.
+        O comando abriu a varredura.
     eop : bool
-        The command closed the scan.
+        O comando fechou a varredura.
     """
 
     cycle: int
@@ -50,39 +50,39 @@ class Command:
 
 @dataclass
 class CommandLog:
-    """The commands the core accepted, in order.
+    """Guarda os comandos que o núcleo aceitou, em ordem.
 
     Attributes
     ----------
     commands : list[Command]
-        Accepted commands.
+        Comandos aceitos.
     """
 
     commands: list[Command] = field(default_factory=list[Command])
 
     def channels(self) -> list[int]:
-        """Return the channels of the accepted commands.
+        """Devolve os canais dos comandos aceitos.
 
         Returns
         -------
         list[int]
-            Channel numbers in the order of acceptance.
+            Números dos canais na ordem de aceitação.
         """
         return [command.channel for command in self.commands]
 
 
 def pack(values: dict[int, int]) -> int:
-    """Pack channel values into the analog input vector.
+    """Empacota os valores dos canais no vetor de entrada analógica.
 
     Parameters
     ----------
     values : dict[int, int]
-        Value of each channel by number; the missing ones are zero.
+        Valor de cada canal pelo número; os ausentes valem zero.
 
     Returns
     -------
     int
-        The vector, 12 bits per channel, channel 0 lowest.
+        O vetor, 12 bits por canal, com o canal 0 na posição mais baixa.
     """
     word = 0
     for channel, value in values.items():
@@ -91,14 +91,14 @@ def pack(values: dict[int, int]) -> int:
 
 
 async def _watch(dut: Max10AdcDut, log: CommandLog) -> None:
-    """Record every handshake of the command interface.
+    """Registra cada handshake da interface de comandos.
 
     Parameters
     ----------
     dut : Max10AdcDut
-        The design under test.
+        O projeto sob teste.
     log : CommandLog
-        Where the commands go.
+        Onde os comandos são guardados.
     """
     cycle = 0
     while True:
@@ -118,19 +118,19 @@ async def _watch(dut: Max10AdcDut, log: CommandLog) -> None:
 async def start(
     dut: Max10AdcDut, analog: dict[int, int] | None = None
 ) -> CommandLog:
-    """Set the analog inputs, reset the design and log the commands.
+    """Define as entradas analógicas, reinicia o projeto e registra.
 
     Parameters
     ----------
     dut : Max10AdcDut
-        The design under test.
+        O projeto sob teste.
     analog : dict[int, int] | None
-        Value of each channel by number.
+        Valor de cada canal pelo número.
 
     Returns
     -------
     CommandLog
-        The log the monitor fills from now on.
+        O registro que o monitor preenche daqui em diante.
     """
     dut.i_analog.value = pack(analog or {})
     await bus.reset(dut)
@@ -140,22 +140,22 @@ async def start(
 
 
 async def wait_done(dut: Max10AdcDut) -> int:
-    """Poll the status until the scan ends.
+    """Consulta o status até a varredura terminar.
 
     Parameters
     ----------
     dut : Max10AdcDut
-        The design under test.
+        O projeto sob teste.
 
     Returns
     -------
     int
-        The status word read when the busy bit was clear.
+        A palavra de status lida quando o bit busy estava limpo.
 
     Raises
     ------
     TimeoutError
-        If the scan does not end in time.
+        Se a varredura não terminar a tempo.
     """
     for _ in range(POLL_LIMIT):
         status = await bus.read(dut, STATUS)
@@ -165,19 +165,19 @@ async def wait_done(dut: Max10AdcDut) -> int:
 
 
 async def scan(dut: Max10AdcDut, mask: int) -> int:
-    """Run one scan: set the mask, start it and wait for the end.
+    """Executa uma varredura: define a máscara, inicia e espera o fim.
 
     Parameters
     ----------
     dut : Max10AdcDut
-        The design under test.
+        O projeto sob teste.
     mask : int
-        Channels of the scan.
+        Canais da varredura.
 
     Returns
     -------
     int
-        The status word at the end of the scan.
+        A palavra de status ao fim da varredura.
     """
     await bus.write(dut, MASK, mask)
     await bus.write(dut, CTRL, ENABLE)
@@ -190,18 +190,18 @@ async def scan(dut: Max10AdcDut, mask: int) -> int:
 
 
 async def read_channel(dut: Max10AdcDut, channel: int) -> int:
-    """Read the result register of a channel.
+    """Lê o registrador de resultado de um canal.
 
     Parameters
     ----------
     dut : Max10AdcDut
-        The design under test.
+        O projeto sob teste.
     channel : int
-        Channel number.
+        Número do canal.
 
     Returns
     -------
     int
-        The register: sample, valid and overrun flags.
+        O registrador: amostra e flags de valid e overrun.
     """
     return await bus.read(dut, CHANNEL_BASE + channel)

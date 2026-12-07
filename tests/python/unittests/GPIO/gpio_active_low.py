@@ -1,8 +1,8 @@
-"""GPIO with active-low pins (gpio_tb with active_low true).
+"""GPIO com pinos ativos em nível baixo (gpio_tb com active_low true).
 
-The program sees and writes every pin active high: the pin level is the
-opposite of what the registers show, in the read of the pins, in the
-output and in the interrupt edges.
+O programa vê e escreve todo pino como ativo em nível alto: o nível do
+pino é o oposto do que os registradores mostram, na leitura dos pinos,
+na saída e nas bordas de interrupção.
 """
 
 import cocotb
@@ -23,12 +23,12 @@ OUT_PATTERN = 0b10100101
 
 
 async def setup(dut: GpioDut) -> None:
-    """Release the pins and reset the design.
+    """Solta os pinos e reseta o projeto.
 
     Parameters
     ----------
     dut : GpioDut
-        The design under test.
+        O projeto sob teste.
     """
     dut.i_pin_drive.value = 0
     dut.i_pin_drive_en.value = 0
@@ -37,7 +37,7 @@ async def setup(dut: GpioDut) -> None:
 
 @cocotb.test()
 async def test_pins_read_is_the_inverted_input(dut: GpioDut) -> None:
-    """A pin held low reads as one."""
+    """Um pino mantido em zero é lido como um."""
     await setup(dut)
     dut.i_pin_drive.value = PHYSICAL
     dut.i_pin_drive_en.value = ALL_PINS
@@ -48,7 +48,7 @@ async def test_pins_read_is_the_inverted_input(dut: GpioDut) -> None:
 
 @cocotb.test()
 async def test_output_drives_the_inverted_level(dut: GpioDut) -> None:
-    """A one written to the output puts the pin low."""
+    """Um um escrito na saída põe o pino em zero."""
     await setup(dut)
     await bus.write(dut, OUT_LOAD, 0b10100101)
     await bus.write(dut, DIR, ALL_PINS)
@@ -63,7 +63,7 @@ async def test_output_drives_the_inverted_level(dut: GpioDut) -> None:
 async def test_falling_pin_is_a_rising_edge_for_the_program(
     dut: GpioDut,
 ) -> None:
-    """The pin that goes low raises the rising edge interrupt."""
+    """O pino que vai a zero levanta a interrupção de subida."""
     await setup(dut)
     dut.i_pin_drive_en.value = ALL_PINS
     dut.i_pin_drive.value = 0b111

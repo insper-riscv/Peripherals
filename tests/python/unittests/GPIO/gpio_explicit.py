@@ -1,6 +1,6 @@
-"""GPIO with an explicit partition (gpio_tb).
+"""GPIO com partição explícita (gpio_tb).
 
-Partition 0,1,2,3/5,6: pin 4 is in no group, so it is off.
+Partição 0,1,2,3/5,6: o pino 4 não está em nenhum grupo, então fica off.
 """
 
 from tests.python.unittests.GPIO import partition as p

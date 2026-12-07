@@ -1,4 +1,4 @@
-"""MAC receiver: SFD, FCS check, filter, counters and the buffer."""
+"""Receptor MAC: SFD, checagem do FCS, filtro, contadores e buffer."""
 
 import cocotb
 
@@ -18,38 +18,38 @@ SETTLE_US = 3
 
 
 def make_frame(dest: bytes, length: int, seed: int) -> bytes:
-    """Build a frame for a destination address.
+    """Monta um quadro para um endereço de destino.
 
     Parameters
     ----------
     dest : bytes
-        Destination address.
+        Endereço de destino.
     length : int
-        Frame length in bytes, from the destination on.
+        Tamanho do quadro em bytes, a partir do destino.
     seed : int
-        Seed of the content.
+        Semente do conteúdo.
 
     Returns
     -------
     bytes
-        The frame without FCS.
+        O quadro sem FCS.
     """
     body = seeded(seed).randbytes(length - len(dest) - len(SOURCE))
     return dest + SOURCE + body
 
 
 async def counters(dut: Dut) -> tuple[int, int, int, int, int]:
-    """Read the receive counters.
+    """Lê os contadores de recepção.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
 
     Returns
     -------
     tuple[int, int, int, int, int]
-        Frames, CRC errors, PHY errors, dropped and filtered.
+        Quadros, erros de CRC, erros de PHY, descartados e filtrados.
     """
     return (
         await bus.read(dut, reg.CNT_RX),
@@ -62,7 +62,7 @@ async def counters(dut: Dut) -> tuple[int, int, int, int, int]:
 
 @cocotb.test()
 async def test_unicast_sizes(dut: Dut) -> None:
-    """Frames for this MAC arrive intact for several sizes."""
+    """Quadros para este MAC chegam intactos em vários tamanhos."""
     await driver.start(dut)
     await driver.configure(dut)
     for index, length in enumerate((60, 61, 62, 63, 64, 100, 777, 1514)):
@@ -76,7 +76,7 @@ async def test_unicast_sizes(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_irq(dut: Dut) -> None:
-    """The interrupt rises with a received frame when it is enabled."""
+    """A interrupção sobe com um quadro recebido quando habilitada."""
     await driver.start(dut)
     await driver.configure(dut)
     await bus.write(dut, reg.IRQ_ENABLE, reg.IRQ_RX_FRAME)
@@ -90,7 +90,7 @@ async def test_irq(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_filter(dut: Dut) -> None:
-    """Other, broadcast and group destinations follow the bits."""
+    """Destinos de outros, broadcast e grupo seguem os bits."""
     await driver.start(dut)
     await driver.configure(dut)
     other = make_frame(OTHER, 70, 10)
@@ -114,7 +114,7 @@ async def test_filter(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_promiscuous(dut: Dut) -> None:
-    """The promiscuous bit delivers frames for any destination."""
+    """O bit promíscuo entrega quadros de qualquer destino."""
     await driver.start(dut)
     await driver.configure(dut, reg.CTRL_ENABLE | reg.CTRL_PROMISCUOUS)
     other = make_frame(OTHER, 90, 13)
@@ -125,7 +125,7 @@ async def test_promiscuous(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_broadcast_off(dut: Dut) -> None:
-    """With the broadcast bit clear, broadcast frames are refused."""
+    """Com o bit de broadcast limpo, quadros broadcast são recusados."""
     await driver.start(dut)
     await bus.write(dut, reg.CTRL, reg.CTRL_ENABLE)
     await bus.write(dut, reg.MAC_LO, 0x33221102)
@@ -137,7 +137,7 @@ async def test_broadcast_off(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_crc_error(dut: Dut) -> None:
-    """A wrong FCS counts as a CRC error and is not delivered."""
+    """Um FCS errado conta como erro de CRC e não é entregue."""
     await driver.start(dut)
     await driver.configure(dut)
     frame = make_frame(driver.MAC_ADDRESS, 90, 15)
@@ -150,7 +150,7 @@ async def test_crc_error(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_accept_errors(dut: Dut) -> None:
-    """With accept-errors, a frame with a bad FCS is delivered."""
+    """Com aceitar-erros, um quadro com FCS ruim é entregue."""
     await driver.start(dut)
     await driver.configure(dut, reg.CTRL_ENABLE | reg.CTRL_ACCEPT_ERRORS)
     frame = make_frame(driver.MAC_ADDRESS, 90, 16)
@@ -162,7 +162,7 @@ async def test_accept_errors(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_phy_error_and_runt(dut: Dut) -> None:
-    """RX_ER, an odd nibble count and a runt are PHY errors."""
+    """RX_ER, nibbles ímpares e quadro curto são erros de PHY."""
     await driver.start(dut)
     await driver.configure(dut)
     frame = make_frame(driver.MAC_ADDRESS, 90, 17)
@@ -177,7 +177,7 @@ async def test_phy_error_and_runt(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_buffer_busy(dut: Dut) -> None:
-    """A frame that arrives with the buffer full is dropped."""
+    """Um quadro que chega com o buffer cheio é descartado."""
     await driver.start(dut)
     await driver.configure(dut)
     first = make_frame(driver.MAC_ADDRESS, 80, 19)
@@ -194,7 +194,7 @@ async def test_buffer_busy(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_slow_clock(dut: Dut) -> None:
-    """Reception works at the 10 Mbit/s clock, and with MAC off."""
+    """A recepção funciona no relógio de 10 Mbit/s e com o MAC off."""
     await driver.start(dut, rx_ns=driver.MII_10_NS)
     await driver.configure(dut, 0)
     frame = make_frame(driver.MAC_ADDRESS, 70, 22)
@@ -209,7 +209,7 @@ async def test_slow_clock(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_back_to_back_frames(dut: Dut) -> None:
-    """Frames separated by the minimum gap are all received in order."""
+    """Quadros separados pelo intervalo mínimo chegam todos em ordem."""
     await driver.start(dut)
     await driver.configure(dut)
     for index in range(4):

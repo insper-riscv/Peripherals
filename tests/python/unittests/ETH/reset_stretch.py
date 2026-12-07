@@ -1,4 +1,4 @@
-"""Reset stretcher: the reset outlasts the request by a fixed count."""
+"""Estendedor de reset: o reset dura além do pedido por uma contagem."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -13,19 +13,19 @@ CLOCK_NS = 10
 
 
 async def high_cycles(dut: Dut, limit: int) -> int:
-    """Count the clock edges that o_rst stays high.
+    """Conta as bordas do relógio em que o_rst fica alto.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     limit : int
-        Edges after which the count stops.
+        Bordas após as quais a contagem para.
 
     Returns
     -------
     int
-        Number of edges with o_rst high.
+        Quantidade de bordas com o_rst alto.
     """
     count = 0
     for _ in range(limit):
@@ -37,7 +37,7 @@ async def high_cycles(dut: Dut, limit: int) -> int:
 
 @cocotb.test()
 async def test_power_up_and_request(dut: Dut) -> None:
-    """The reset is high after power-up and after each request."""
+    """O reset fica alto após a energização e após cada pedido."""
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     dut.i_rst.value = 0
     check_true(await high_cycles(dut, 3 * CYCLES) in (OBSERVED, CYCLES))
@@ -50,7 +50,7 @@ async def test_power_up_and_request(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_held_request(dut: Dut) -> None:
-    """A request held for several cycles extends the reset."""
+    """Um pedido mantido por vários ciclos estende o reset."""
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     dut.i_rst.value = 1
     for _ in range(5):

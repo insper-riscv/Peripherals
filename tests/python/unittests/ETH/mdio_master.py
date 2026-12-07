@@ -1,4 +1,4 @@
-"""MDIO master alone: frames at the pins against a PHY model."""
+"""Mestre MDIO isolado: quadros nos pinos contra um modelo de PHY."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -19,12 +19,12 @@ REGISTER = 7
 
 
 async def start(dut: Dut) -> None:
-    """Start the clock and reset the master.
+    """Inicia o relógio e reinicia o mestre.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     """
     cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
     dut.i_start.value = 0
@@ -39,23 +39,23 @@ async def start(dut: Dut) -> None:
 async def transact(
     dut: Dut, phy: int, register: int, value: int | None
 ) -> int:
-    """Run one transaction and wait for its end.
+    """Executa uma transação e espera o seu fim.
 
     Parameters
     ----------
     dut : Dut
-        The design under test.
+        Dispositivo sob teste.
     phy : int
-        PHY address.
+        Endereço do PHY.
     register : int
-        Register address.
+        Endereço do registrador.
     value : int | None
-        Value to write, or None for a read.
+        Valor a escrever, ou None para uma leitura.
 
     Returns
     -------
     int
-        The data read, or the data written for a write.
+        O dado lido, ou o dado escrito numa escrita.
     """
     dut.i_phy_addr.value = phy
     dut.i_reg_addr.value = register
@@ -67,7 +67,7 @@ async def transact(
 
 @cocotb.test()
 async def test_write_and_read(dut: Dut) -> None:
-    """A write stores the value in the PHY and a read returns it."""
+    """Uma escrita grava o valor no PHY e uma leitura o devolve."""
     await start(dut)
     phy = MdioPhy(dut, PHY, {})
     await transact(dut, PHY, REGISTER, 0xBEEF)
@@ -82,7 +82,7 @@ async def test_write_and_read(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_absent_phy(dut: Dut) -> None:
-    """Nobody answers: the data is all ones and no-ack is raised."""
+    """Ninguém responde: o dado é só uns e o no-ack é levantado."""
     await start(dut)
     MdioPhy(dut, PHY + 1, {REGISTER: 0x1234})
     check_equal(await transact(dut, PHY, REGISTER, None), 0xFFFF)
@@ -93,7 +93,7 @@ async def test_absent_phy(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_ignored_start_when_busy(dut: Dut) -> None:
-    """A start while a transaction runs does not restart it."""
+    """Um início durante uma transação não a reinicia."""
     await start(dut)
     phy = MdioPhy(dut, PHY, {REGISTER: 0x4321})
     dut.i_phy_addr.value = PHY

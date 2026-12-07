@@ -1,7 +1,7 @@
-"""MAX 10 ADC peripheral with a core that answers after the ready.
+"""Testa o ADC do MAX 10 com um núcleo que responde após o ready.
 
-The response comes one cycle after the ready, and the sequencer must
-still take every sample.
+A resposta vem um ciclo depois do ready, e o sequenciador ainda deve
+colher todas as amostras.
 """
 
 import cocotb
@@ -22,7 +22,7 @@ MASK = (1 << 0) | (1 << 2) | (1 << 8) | (1 << TEMPERATURE)
 
 @cocotb.test()
 async def test_late_response_scan(dut: Max10AdcDut) -> None:
-    """Take the samples of a response that follows the ready."""
+    """Colhe as amostras de uma resposta que segue o ready."""
     log = await start(dut, VALUES)
     status = await scan(dut, MASK)
     check(bool(status & DONE))

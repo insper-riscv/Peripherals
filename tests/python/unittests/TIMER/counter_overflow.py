@@ -1,4 +1,4 @@
-"""COUNTER_OVERFLOW: overflow when the count reaches the top."""
+"""COUNTER_OVERFLOW: estouro quando a contagem atinge o topo."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -14,21 +14,21 @@ SEED = 0xC0DE
 
 
 async def _overflow(dut: CounterOverflowDut, count: int, top: int) -> int:
-    """Apply a count and a top value and return the overflow.
+    """Aplica uma contagem e um topo e devolve o estouro.
 
     Parameters
     ----------
     dut : CounterOverflowDut
-        The design under test.
+        Projeto sob teste.
     count : int
-        Current count.
+        Contagem atual.
     top : int
-        Top value.
+        Valor de topo.
 
     Returns
     -------
     int
-        The value of the overflow output.
+        Valor da saída de estouro.
     """
     dut.i_counter_value.value = count
     dut.i_top_value.value = top
@@ -38,7 +38,7 @@ async def _overflow(dut: CounterOverflowDut, count: int, top: int) -> int:
 
 @cocotb.test()
 async def test_no_overflow_below_the_top(dut: CounterOverflowDut) -> None:
-    """A count under the top does not overflow."""
+    """Confira que contagem abaixo do topo não estoura."""
     for top in (1, 10, 0x80000000, MAX):
         result = await _overflow(dut, top - 1, top)
         check(result == 0, f"count {top - 1:#x} under top {top:#x}")
@@ -46,7 +46,7 @@ async def test_no_overflow_below_the_top(dut: CounterOverflowDut) -> None:
 
 @cocotb.test()
 async def test_overflow_at_the_top(dut: CounterOverflowDut) -> None:
-    """A count equal to the top overflows."""
+    """Confira que contagem igual ao topo estoura."""
     for top in (0, 1, 10, 0x80000000, MAX):
         result = await _overflow(dut, top, top)
         check(result == 1, f"count at top {top:#x}")
@@ -54,7 +54,7 @@ async def test_overflow_at_the_top(dut: CounterOverflowDut) -> None:
 
 @cocotb.test()
 async def test_overflow_above_the_top(dut: CounterOverflowDut) -> None:
-    """A count over the top overflows too."""
+    """Confira que contagem acima do topo também estoura."""
     for top in (0, 1, 10, 0x7FFFFFFF, MAX - 1):
         result = await _overflow(dut, top + 1, top)
         check(result == 1, f"count over top {top:#x}")
@@ -64,7 +64,7 @@ async def test_overflow_above_the_top(dut: CounterOverflowDut) -> None:
 async def test_random_pairs_match_the_integer_comparison(
     dut: CounterOverflowDut,
 ) -> None:
-    """Pseudo-random pairs agree with count >= top."""
+    """Confira que pares pseudoaleatórios batem com count >= top."""
     prng = Prng(SEED)
     for _ in range(RANDOM_VECTORS):
         count = prng.getrandbits(WIDTH)

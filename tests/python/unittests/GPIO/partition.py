@@ -1,9 +1,9 @@
-"""Shared checks of the adaptive GPIO block (gpio_tb), by pin layout.
+"""Verificações comuns do bloco GPIO adaptativo, por layout de pinos.
 
-A layout says how many pins the block has, which pins each group lists
-(in the written order), the fixed direction of each pin and its
-polarity.
-Each partition test module builds a Layout and runs these checks.
+Um layout diz quantos pinos o bloco tem, quais pinos cada grupo lista
+(na ordem escrita), a direção fixa de cada pino e sua
+polaridade.
+Cada módulo de teste de partição monta um Layout e roda as verificações.
 """
 
 from dataclasses import dataclass
@@ -24,18 +24,18 @@ PATTERN = 0x5A5A5A5A
 
 @dataclass(frozen=True)
 class Layout:
-    """Pin layout of one block.
+    """Layout de pinos de um bloco.
 
     Attributes
     ----------
     pins : int
-        Pins of the block.
+        Pinos do bloco.
     groups : tuple[tuple[int, ...], ...]
-        Pin indices of each group, in the written order.
+        Índices dos pinos de cada grupo, na ordem escrita.
     dirs : str
-        One character per pin: f free, i input only, o output only.
+        Um caractere por pino: f livre, i só entrada, o só saída.
     lows : str
-        One character per pin: h active high, l active low.
+        Um caractere por pino: h ativo em alto, l ativo em baixo.
     """
 
     pins: int
@@ -44,18 +44,18 @@ class Layout:
     lows: str
 
     def place(self, pin: int) -> tuple[int, int] | None:
-        """Return the (group, bit) of a pin, or None when it is off."""
+        """Retorna o (grupo, bit) de um pino, ou None se está off."""
         for g, members in enumerate(self.groups):
             if pin in members:
                 return g, members.index(pin)
         return None
 
     def mask(self, g: int) -> int:
-        """Return the mask of the bits a group has."""
+        """Retorna a máscara dos bits que um grupo tem."""
         return (1 << len(self.groups[g])) - 1
 
     def fixed_dir(self, g: int) -> tuple[int, int]:
-        """Return the fixed ones and the fixed mask of a group DIR."""
+        """Retorna os uns fixos e a máscara fixa do DIR de um grupo."""
         ones = mask = 0
         for k, pin in enumerate(self.groups[g]):
             if self.dirs[pin] != "f":
@@ -64,34 +64,34 @@ class Layout:
         return ones, mask
 
     def eff_dir(self, g: int, written: int) -> int:
-        """Return the DIR value a group reads after a write."""
+        """Retorna o valor de DIR que um grupo lê após uma escrita."""
         ones, mask = self.fixed_dir(g)
         return ((written & ~mask) | ones) & self.mask(g)
 
 
 def addr(group: int, register: int) -> int:
-    """Return the word address of a register of a group."""
+    """Retorna o endereço de palavra de um registrador de um grupo."""
     return group * GROUP_WORDS + register
 
 
 def expected_pin(
     layout: Layout, state: list[tuple[int, int]], pin: int
 ) -> str:
-    """Return the resolved level of one pin: 0, 1 or Z.
+    """Retorna o nível resolvido de um pino: 0, 1 ou Z.
 
     Parameters
     ----------
     layout : Layout
-        The pin layout.
+        O layout de pinos.
     state : list[tuple[int, int]]
-        The (DIR written, OUT_LOAD) of each group.
+        O par (DIR escrito, OUT_LOAD) de cada grupo.
     pin : int
-        The pin.
+        O pino.
 
     Returns
     -------
     str
-        The level of the pin.
+        O nível do pino.
     """
     place = layout.place(pin)
     low = layout.lows[pin] == "l"
@@ -105,19 +105,19 @@ def expected_pin(
 
 
 def expected_pins(layout: Layout, state: list[tuple[int, int]]) -> str:
-    """Return the resolved pins, most significant first.
+    """Retorna os pinos resolvidos, do mais significativo ao menos.
 
     Parameters
     ----------
     layout : Layout
-        The pin layout.
+        O layout de pinos.
     state : list[tuple[int, int]]
-        The (DIR written, OUT_LOAD) of each group.
+        O par (DIR escrito, OUT_LOAD) de cada grupo.
 
     Returns
     -------
     str
-        One character per pin: 0, 1 or Z.
+        Um caractere por pino: 0, 1 ou Z.
     """
     return "".join(
         expected_pin(layout, state, pin)
@@ -126,14 +126,14 @@ def expected_pins(layout: Layout, state: list[tuple[int, int]]) -> str:
 
 
 async def setup(dut: GpioDut) -> None:
-    """Release the pins and reset the design."""
+    """Solta os pinos e reseta o projeto."""
     dut.i_pin_drive.value = 0
     dut.i_pin_drive_en.value = 0
     await bus.reset(dut)
 
 
 async def check_registers(dut: GpioDut, layout: Layout) -> None:
-    """Each group keeps its own DIR and OUT, masked to its size."""
+    """Cada grupo guarda o próprio DIR e OUT, mascarados ao tamanho."""
     await setup(dut)
     count = len(layout.groups)
     for g in range(count):
@@ -156,7 +156,7 @@ async def check_registers(dut: GpioDut, layout: Layout) -> None:
 
 
 async def check_pin_mapping(dut: GpioDut, layout: Layout) -> None:
-    """Bit k of a group drives the k-th pin; off pins stay put."""
+    """O bit k de um grupo aciona o k-ésimo pino; pinos off ficam."""
     await setup(dut)
     count = len(layout.groups)
     state = [(0, 0)] * count
@@ -186,14 +186,14 @@ async def check_pin_mapping(dut: GpioDut, layout: Layout) -> None:
 
 
 def external_mask(layout: Layout) -> int:
-    """Return the pins the outside world may drive (not output only)."""
+    """Retorna os pinos que o exterior pode acionar (não só saída)."""
     return sum(1 << p for p in range(layout.pins) if layout.dirs[p] != "o")
 
 
 async def check_group_pins(
     dut: GpioDut, layout: Layout, g: int, level: int
 ) -> None:
-    """Check PINS of one group against the levels driven outside."""
+    """Confere o PINS de um grupo com os níveis acionados por fora."""
     got = await bus.read(dut, addr(g, PINS))
     for k, pin in enumerate(layout.groups[g]):
         if layout.dirs[pin] == "o":
@@ -204,7 +204,7 @@ async def check_group_pins(
 
 
 async def check_pins_read(dut: GpioDut, layout: Layout) -> None:
-    """PINS of a group is the synchronized level of its pins."""
+    """O PINS de um grupo é o nível sincronizado dos seus pinos."""
     await setup(dut)
     for level in (0x5555_5555, 0x2AAA_AAAA):
         dut.i_pin_drive.value = level & ((1 << layout.pins) - 1)
@@ -215,7 +215,7 @@ async def check_pins_read(dut: GpioDut, layout: Layout) -> None:
 
 
 async def check_unmapped(dut: GpioDut, layout: Layout) -> None:
-    """Check that a missing group and an unused register read zero."""
+    """Confere que grupo ausente e registrador sem uso leem zero."""
     await setup(dut)
     count = len(layout.groups)
     for g in range(count):
@@ -235,7 +235,7 @@ async def check_unmapped(dut: GpioDut, layout: Layout) -> None:
 async def check_group_irq(
     dut: GpioDut, layout: Layout, g: int, k: int
 ) -> None:
-    """Raise an edge on bit k of group g and check who sees it."""
+    """Levanta uma borda no bit k do grupo g e confere quem a vê."""
     count = len(layout.groups)
     pin = layout.groups[g][k]
     idle = (1 << pin) if layout.lows[pin] == "l" else 0
@@ -264,7 +264,7 @@ async def check_group_irq(
 
 
 async def check_irq(dut: GpioDut, layout: Layout) -> None:
-    """Check that an edge is pending in its own group only."""
+    """Confere que uma borda fica pendente só no próprio grupo."""
     await setup(dut)
     for g, members in enumerate(layout.groups):
         inputs = [
@@ -275,42 +275,42 @@ async def check_irq(dut: GpioDut, layout: Layout) -> None:
 
 
 def tests(layout: Layout) -> dict[str, object]:
-    """Build the cocotb tests of a layout, for a thin test module.
+    """Monta os testes cocotb de um layout, para um módulo enxuto.
 
     Parameters
     ----------
     layout : Layout
-        The pin layout the tests check.
+        O layout de pinos que os testes conferem.
 
     Returns
     -------
     dict[str, object]
-        The tests by name, for the namespace of the test module.
+        Os testes por nome, para o namespace do módulo de teste.
     """
 
     @cocotb.test()
     async def test_registers(dut: GpioDut) -> None:
-        """Each group keeps its own registers, masked to its size."""
+        """Cada grupo guarda os próprios registradores, mascarados."""
         await check_registers(dut, layout)
 
     @cocotb.test()
     async def test_pin_mapping(dut: GpioDut) -> None:
-        """Bit k of a group drives the k-th listed pin."""
+        """O bit k de um grupo aciona o k-ésimo pino listado."""
         await check_pin_mapping(dut, layout)
 
     @cocotb.test()
     async def test_pins_read(dut: GpioDut) -> None:
-        """PINS follows the listed pins with their polarity."""
+        """O PINS segue os pinos listados com a sua polaridade."""
         await check_pins_read(dut, layout)
 
     @cocotb.test()
     async def test_unmapped(dut: GpioDut) -> None:
-        """Missing groups and unused registers read zero."""
+        """Grupos ausentes e registradores sem uso leem zero."""
         await check_unmapped(dut, layout)
 
     @cocotb.test()
     async def test_irq(dut: GpioDut) -> None:
-        """An edge is pending in its own group only."""
+        """Uma borda fica pendente só no próprio grupo."""
         await check_irq(dut, layout)
 
     return {

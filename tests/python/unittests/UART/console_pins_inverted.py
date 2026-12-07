@@ -11,7 +11,7 @@ os.environ["CONSOLE_INVERTED"] = "1"
 
 _base = importlib.import_module("tests.python.unittests.UART.console_pins")
 
-# cocotb collects the tests from the namespace of this module.
+# O cocotb coleta os testes do espaço de nomes deste módulo.
 globals().update(
     {
         name: value

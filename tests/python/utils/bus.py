@@ -1,8 +1,9 @@
-"""The bus protocol of the peripherals, from the testbench side.
+"""O protocolo de barramento dos periféricos, do lado do testbench.
 
-A write is one cycle with write=1: the register changes at the clock
-edge. A read is one cycle with read=1: data_out is sampled before the
-edge, which is also when the peripheral clears a read-to-clear status.
+Uma escrita é um ciclo com write=1: o registrador muda na borda do
+clock. Uma leitura é um ciclo com read=1: data_out é amostrado antes da
+borda, que é também quando o periférico limpa um status de leitura
+com limpeza.
 """
 
 import cocotb
@@ -18,16 +19,17 @@ from tests.python.utils.dut import (
 
 
 def _set_read(dut: BusDut, value: int) -> None:
-    """Drive the read strobe when the peripheral has one.
+    """Aciona o strobe de leitura quando o periférico tem um.
 
-    The CLINT has no read strobe, because a read has no side effect.
+    O CLINT não tem strobe de leitura, pois uma leitura não tem efeito
+    colateral.
 
     Parameters
     ----------
     dut : BusDut
-        The design under test.
+        O projeto sob teste.
     value : int
-        Value of the read strobe.
+        Valor do strobe de leitura.
     """
     if hasattr(dut, "i_read"):
         dut.i_read.value = value
@@ -36,16 +38,16 @@ def _set_read(dut: BusDut, value: int) -> None:
 async def hold_reset(
     dut: ResettableDut, hold: int = 3, period_ns: int = 10
 ) -> None:
-    """Start the clock, hold the reset for a few edges and release it.
+    """Inicia o clock, segura o reset por algumas bordas e o libera.
 
     Parameters
     ----------
     dut : ResettableDut
-        The design under test.
+        O projeto sob teste.
     hold : int
-        Number of clock edges to hold the reset.
+        Número de bordas de clock em que o reset é mantido.
     period_ns : int
-        Clock period in nanoseconds.
+        Período do clock em nanossegundos.
     """
     cocotb.start_soon(Clock(dut.i_clk, period_ns, unit="ns").start())
     dut.i_rst.value = 1
@@ -56,18 +58,19 @@ async def hold_reset(
 
 
 async def reset(dut: BusDut, hold: int = 3, period_ns: int = 10) -> None:
-    """Start the clock and hold clear for a few edges.
+    """Inicia o clock e segura o clear por algumas bordas.
 
-    Some registers clear on the edge, so clear is held for several.
+    Alguns registradores limpam na borda, então o clear é mantido por
+    várias.
 
     Parameters
     ----------
     dut : BusDut
-        The design under test.
+        O projeto sob teste.
     hold : int
-        Number of clock edges to hold the reset.
+        Número de bordas de clock em que o reset é mantido.
     period_ns : int
-        Clock period in nanoseconds.
+        Período do clock em nanossegundos.
     """
     set_inputs(dut, i_write=0, i_address=0, i_data_in=0)
     _set_read(dut, 0)
@@ -76,28 +79,28 @@ async def reset(dut: BusDut, hold: int = 3, period_ns: int = 10) -> None:
 
 
 def set_inputs(dut: ClockedDut, **values: int) -> None:
-    """Drive several inputs of the design at once.
+    """Aciona várias entradas do projeto de uma vez.
 
     Parameters
     ----------
     dut : ClockedDut
-        The design under test.
+        O projeto sob teste.
     **values : int
-        Value of each input, by port name.
+        Valor de cada entrada, pelo nome da porta.
     """
     for name, value in values.items():
         getattr(dut, name).value = value
 
 
 async def pulse(dut: ClockedDut, *names: str) -> None:
-    """Raise inputs for exactly one clock edge.
+    """Levanta entradas por exatamente uma borda de clock.
 
     Parameters
     ----------
     dut : ClockedDut
-        The design under test.
+        O projeto sob teste.
     *names : str
-        Names of the input ports.
+        Nomes das portas de entrada.
     """
     for name in names:
         getattr(dut, name).value = 1
@@ -109,18 +112,18 @@ async def pulse(dut: ClockedDut, *names: str) -> None:
 async def drive(
     dut: DecoderDut, address: int, write_strobe: int, read_strobe: int
 ) -> None:
-    """Drive the bus inputs of a decoder and let them settle.
+    """Aciona as entradas de barramento de um decodificador.
 
     Parameters
     ----------
     dut : DecoderDut
-        The design under test.
+        O projeto sob teste.
     address : int
-        Register address.
+        Endereço do registrador.
     write_strobe : int
-        Value of the write strobe.
+        Valor do strobe de escrita.
     read_strobe : int
-        Value of the read strobe.
+        Valor do strobe de leitura.
     """
     dut.i_address.value = address
     dut.i_write.value = write_strobe
@@ -129,16 +132,16 @@ async def drive(
 
 
 async def write(dut: BusDut, address: int, value: int) -> None:
-    """Write one register in one cycle.
+    """Escreve um registrador em um ciclo.
 
     Parameters
     ----------
     dut : BusDut
-        The design under test.
+        O projeto sob teste.
     address : int
-        Register address.
+        Endereço do registrador.
     value : int
-        Value to write.
+        Valor a escrever.
     """
     dut.i_address.value = address
     dut.i_data_in.value = value
@@ -149,19 +152,19 @@ async def write(dut: BusDut, address: int, value: int) -> None:
 
 
 async def read(dut: BusDut, address: int) -> int:
-    """Read one register in one cycle.
+    """Lê um registrador em um ciclo.
 
     Parameters
     ----------
     dut : BusDut
-        The design under test.
+        O projeto sob teste.
     address : int
-        Register address.
+        Endereço do registrador.
 
     Returns
     -------
     int
-        The value sampled before the clock edge.
+        O valor amostrado antes da borda de clock.
     """
     dut.i_address.value = address
     _set_read(dut, 1)
@@ -174,14 +177,14 @@ async def read(dut: BusDut, address: int) -> int:
 
 
 async def cycles(dut: ClockedDut, n: int) -> None:
-    """Wait for a number of clock edges.
+    """Espera um número de bordas de clock.
 
     Parameters
     ----------
     dut : ClockedDut
-        The design under test.
+        O projeto sob teste.
     n : int
-        Number of clock edges to wait.
+        Número de bordas de clock a esperar.
     """
     for _ in range(n):
         await RisingEdge(dut.i_clk)

@@ -1,4 +1,4 @@
-"""GPIO_OPERATION_DECODER: the register map of the GPIO."""
+"""GPIO_OPERATION_DECODER: o mapa de registradores do GPIO."""
 
 import cocotb
 
@@ -6,13 +6,13 @@ from tests.python.utils import bus
 from tests.python.utils.check import check
 from tests.python.utils.dut import GpioDecoderDut
 
-# wr_en bits: 0 DIR, 1 LOAD_OUT, 2 BIT_OUT, 3 IRQ_MASK, 4 RISE_MASK,
-# 5 FALL_MASK, 6 IRQ_CLR (read), 7 LEVEL_MASK
+# Bits de wr_en: 0 DIR, 1 LOAD_OUT, 2 BIT_OUT, 3 IRQ_MASK, 4 RISE_MASK,
+# 5 FALL_MASK, 6 IRQ_CLR (leitura), 7 LEVEL_MASK.
 DIR, OUT_LOAD, OUT_SET, OUT_CLR, OUT_TGL = 0, 1, 2, 3, 4
 IRQ_MASK, RISE_MASK, FALL_MASK, IRQ_STAT, PINS, LEVEL_MASK = 5, 6, 7, 8, 9, 10
 IRQ_CLEAR_BIT = 6
 ADDRESSES = 16
-# address -> write-enable bit it raises on a write
+# Endereço -> bit de habilitação de escrita que uma escrita levanta.
 WRITE_BIT = {
     DIR: 0,
     OUT_LOAD: 1,
@@ -44,23 +44,23 @@ RD_SEL_UNMAPPED = 0b111
 async def _apply(
     dut: GpioDecoderDut, address: int, write: int, read: int
 ) -> tuple[int, int, int]:
-    """Drive one bus operation and sample the decoder outputs.
+    """Aciona uma operação de barramento e amostra as saídas.
 
     Parameters
     ----------
     dut : GpioDecoderDut
-        The design under test.
+        O projeto sob teste.
     address : int
-        Register address.
+        Endereço do registrador.
     write : int
-        Value of the write strobe.
+        Valor do strobe de escrita.
     read : int
-        Value of the read strobe.
+        Valor do strobe de leitura.
 
     Returns
     -------
     tuple[int, int, int]
-        The wr_en, wr_op and rd_sel outputs.
+        As saídas wr_en, wr_op e rd_sel.
     """
     await bus.drive(dut, address, write, read)
     return (
@@ -72,7 +72,7 @@ async def _apply(
 
 @cocotb.test()
 async def test_writes_raise_one_enable(dut: GpioDecoderDut) -> None:
-    """A write raises its register enable and sets the operation."""
+    """Uma escrita levanta o enable do registrador e define a op."""
     for address in range(ADDRESSES):
         wr_en, wr_op, _ = await _apply(dut, address, 1, 0)
         want = 1 << WRITE_BIT[address] if address in WRITE_BIT else 0
@@ -88,7 +88,7 @@ async def test_writes_raise_one_enable(dut: GpioDecoderDut) -> None:
 
 @cocotb.test()
 async def test_no_write_no_enable(dut: GpioDecoderDut) -> None:
-    """Without a write or a read, no enable is raised."""
+    """Sem escrita nem leitura, nenhum enable é levantado."""
     for address in range(ADDRESSES):
         wr_en, _, _ = await _apply(dut, address, 0, 0)
         check(wr_en == 0, f"idle {address}: wr_en={wr_en:08b}")
@@ -98,7 +98,7 @@ async def test_no_write_no_enable(dut: GpioDecoderDut) -> None:
 async def test_only_reading_the_status_clears_it(
     dut: GpioDecoderDut,
 ) -> None:
-    """Only a read of the IRQ status raises its clear enable."""
+    """Só a leitura do status da IRQ levanta o enable de limpeza."""
     for address in range(ADDRESSES):
         wr_en, _, _ = await _apply(dut, address, 0, 1)
         want = 1 << IRQ_CLEAR_BIT if address == IRQ_STAT else 0
@@ -110,7 +110,7 @@ async def test_only_reading_the_status_clears_it(
 
 @cocotb.test()
 async def test_read_select(dut: GpioDecoderDut) -> None:
-    """Each address selects its own read source."""
+    """Cada endereço seleciona a própria fonte de leitura."""
     for address in range(ADDRESSES):
         _, _, rd_sel = await _apply(dut, address, 0, 1)
         want = RD_SEL.get(address, RD_SEL_UNMAPPED)
@@ -121,7 +121,7 @@ async def test_read_select(dut: GpioDecoderDut) -> None:
 async def test_only_the_level_register_selects_its_read_source(
     dut: GpioDecoderDut,
 ) -> None:
-    """o_rd_level is high at the level-mode address and nowhere else."""
+    """o_rd_level fica alto no endereço do modo nível, só nele."""
     for address in range(ADDRESSES):
         await _apply(dut, address, 0, 1)
         want = 1 if address == LEVEL_MASK else 0

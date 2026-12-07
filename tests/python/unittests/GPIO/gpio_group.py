@@ -1,7 +1,7 @@
-"""GPIO_GROUP (32 pins, default generics): the registers of one group.
+"""GPIO_GROUP (32 pinos, generics padrão): os registradores de um grupo.
 
-The group does not touch the pads: it gives each pin the value to
-drive and the tristate enable, and takes the value of each pin in.
+O grupo não toca nos pads: dá a cada pino o valor a acionar e o
+enable do tristate, e recebe o valor de cada pino.
 """
 
 import cocotb
@@ -20,14 +20,14 @@ LOW_BYTE_AFTER = 0xF0
 
 
 async def setup(dut: GpioGroupDut) -> None:
-    """Hold the pins low and reset the group."""
+    """Mantém os pinos em zero e reseta o grupo."""
     dut.i_pins.value = 0
     await bus.reset(dut)
 
 
 @cocotb.test()
 async def test_registers_drive_the_pins(dut: GpioGroupDut) -> None:
-    """DIR is the tristate enable and OUT_LOAD is the driven value."""
+    """DIR é o enable do tristate e OUT_LOAD é o valor acionado."""
     await setup(dut)
     check(int(dut.o_pins_en.value) == 0, "released after reset")
     await bus.write(dut, OUT_LOAD, PATTERN)
@@ -44,7 +44,7 @@ async def test_registers_drive_the_pins(dut: GpioGroupDut) -> None:
 
 @cocotb.test()
 async def test_pins_read_and_interrupt(dut: GpioGroupDut) -> None:
-    """PINS is the synchronized input; a rise is pending until read."""
+    """PINS é a entrada sincronizada; a subida fica pendente até ler."""
     await setup(dut)
     await bus.write(dut, IRQ_MASK, WORD)
     await bus.write(dut, RISE_MASK, WORD)

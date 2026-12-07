@@ -1,4 +1,4 @@
-"""I2C master against a behavioral EEPROM: bus actions, registers."""
+"""Mestre I2C contra uma EEPROM comportamental: ações e registros."""
 
 from itertools import pairwise
 
@@ -53,7 +53,7 @@ STARTS = 2
 
 @cocotb.test()
 async def test_reset_state(dut: I2cDut) -> None:
-    """The registers have their reset values and the lines are free."""
+    """Confira os valores de reset e as linhas livres."""
     await bus.reset(dut)
     check(await bus.read(dut, CTRL) == 0)
     check(await bus.read(dut, DIVIDER) == RESET_DIVIDER)
@@ -65,7 +65,7 @@ async def test_reset_state(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_registers_read_back(dut: I2cDut) -> None:
-    """Control, divider and transmit registers read back their value."""
+    """Confira que controle, divisor e transmissão devolvem o valor."""
     await bus.reset(dut)
     await bus.write(dut, CTRL, IRQ_DONE | IRQ_ERR)
     check(await bus.read(dut, CTRL) == IRQ_DONE | IRQ_ERR)
@@ -79,7 +79,7 @@ async def test_registers_read_back(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_read_data_is_zero_without_read_strobe(dut: I2cDut) -> None:
-    """The data output is zero when the processor is not reading."""
+    """Confira que a saída de dados é zero sem o strobe de leitura."""
     await bus.reset(dut)
     await bus.write(dut, TX, 0xFF)
     dut.i_address.value = TX
@@ -92,7 +92,7 @@ async def test_read_data_is_zero_without_read_strobe(dut: I2cDut) -> None:
 async def test_eeprom_byte_write_and_read_one_address_byte(
     dut: I2cDut,
 ) -> None:
-    """A byte written to a 2 Kbit EEPROM is read back at its address."""
+    """Confira que o byte escrito numa EEPROM de 2 Kbit é relido."""
     await enable(dut)
     eeprom = I2cEeprom(dut, size=SMALL, page=8, addr_bytes=1)
     eeprom.start()
@@ -105,7 +105,7 @@ async def test_eeprom_byte_write_and_read_one_address_byte(
 
 @cocotb.test()
 async def test_eeprom_page_write_wraps_inside_the_page(dut: I2cDut) -> None:
-    """A write longer than the page wraps to the start of the page."""
+    """Confira que escrita maior que a página volta ao início dela."""
     await enable(dut)
     eeprom = I2cEeprom(dut, size=SMALL, page=8, addr_bytes=1)
     eeprom.start()
@@ -117,7 +117,7 @@ async def test_eeprom_page_write_wraps_inside_the_page(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_eeprom_two_address_bytes_64_kbit(dut: I2cDut) -> None:
-    """A 64 Kbit EEPROM takes two address bytes and a 32 byte page."""
+    """Confira que a EEPROM de 64 Kbit usa dois bytes de endereço."""
     await enable(dut)
     eeprom = I2cEeprom(dut, size=LARGE, page=32, addr_bytes=2)
     eeprom.start()
@@ -130,7 +130,7 @@ async def test_eeprom_two_address_bytes_64_kbit(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_ack_polling_sees_nack_during_write_cycle(dut: I2cDut) -> None:
-    """The address is refused during the write cycle, then accepted."""
+    """Confira que o endereço é recusado no ciclo e depois aceito."""
     await enable(dut)
     eeprom = I2cEeprom(dut, size=SMALL, page=8, write_cycles=3000)
     eeprom.start()
@@ -149,7 +149,7 @@ async def test_ack_polling_sees_nack_during_write_cycle(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_wrong_device_address_is_nacked(dut: I2cDut) -> None:
-    """A device that is not on the bus answers with NACK."""
+    """Confira que um dispositivo ausente responde NACK."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.start()
@@ -162,7 +162,7 @@ async def test_wrong_device_address_is_nacked(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_clock_stretching(dut: I2cDut) -> None:
-    """The master waits for a slave that holds SCL low."""
+    """Confira que o mestre espera o escravo que segura SCL."""
     await enable(dut)
     eeprom = I2cEeprom(dut, size=SMALL, page=8)
     eeprom.stretch_cycles = 150
@@ -174,7 +174,7 @@ async def test_clock_stretching(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_scl_period_follows_divider(dut: I2cDut) -> None:
-    """Each SCL period lasts 5 * (divider + 1) system clock cycles."""
+    """Confira que cada período de SCL dura 5 * (divisor + 1) ciclos."""
     divider = 5
     await enable(dut, divider)
     eeprom = I2cEeprom(dut)
@@ -202,7 +202,7 @@ async def test_scl_period_follows_divider(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_start_and_stop_conditions(dut: I2cDut) -> None:
-    """The master gives a start, a repeated start and a stop."""
+    """Confira o início, o início repetido e a parada do mestre."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.start()
@@ -220,7 +220,7 @@ async def test_start_and_stop_conditions(dut: I2cDut) -> None:
 async def test_sequential_read_acknowledges_every_byte_but_the_last(
     dut: I2cDut,
 ) -> None:
-    """A read with ACK asks for the next byte; with NACK it ends."""
+    """Confira que ACK pede o próximo byte e NACK termina."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.memory[0:4] = bytes([0x11, 0x22, 0x33, 0x44])
@@ -238,7 +238,7 @@ async def test_sequential_read_acknowledges_every_byte_but_the_last(
 
 @cocotb.test()
 async def test_done_interrupt(dut: I2cDut) -> None:
-    """The done interrupt rises at the end of a command, then clears."""
+    """Confira que a interrupção de fim sobe e depois limpa."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.start()
@@ -255,7 +255,7 @@ async def test_done_interrupt(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_error_interrupt_on_nack_and_mask(dut: I2cDut) -> None:
-    """A NACK raises the error interrupt only when it is enabled."""
+    """Confira que o NACK só interrompe se estiver habilitado."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.start()
@@ -270,7 +270,7 @@ async def test_error_interrupt_on_nack_and_mask(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_arbitration_lost(dut: I2cDut) -> None:
-    """A second master that sends 0 while this one sends 1 wins."""
+    """Confira que o mestre que envia 0 vence o que envia 1."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.fight_bit = 0
@@ -287,7 +287,7 @@ async def test_arbitration_lost(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_start_on_a_busy_bus_loses_arbitration(dut: I2cDut) -> None:
-    """A start with SDA held low by someone else is not given."""
+    """Confira que o início com SDA preso por outro não é emitido."""
     await enable(dut)
     dut.i_slave_sda_low.value = 1
     status = await command(dut, START | WRITE, 0xA0)
@@ -297,7 +297,7 @@ async def test_start_on_a_busy_bus_loses_arbitration(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_rejected_commands(dut: I2cDut) -> None:
-    """Commands that make no sense are refused and flagged."""
+    """Confira que comandos sem sentido são recusados e sinalizados."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.start()
@@ -322,7 +322,7 @@ async def test_rejected_commands(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_disabled_master_refuses_commands(dut: I2cDut) -> None:
-    """With the master off, a command is refused and lines stay free."""
+    """Confira que o mestre desligado recusa comandos."""
     await enable(dut)
     await bus.write(dut, CTRL, 0)
     await bus.write(dut, CMD, START | WRITE)
@@ -332,7 +332,7 @@ async def test_disabled_master_refuses_commands(dut: I2cDut) -> None:
 
 @cocotb.test()
 async def test_abort_releases_the_bus(dut: I2cDut) -> None:
-    """The abort bit ends the command in course and frees the lines."""
+    """Confira que o aborto encerra o comando e solta as linhas."""
     await enable(dut)
     eeprom = I2cEeprom(dut)
     eeprom.stretch_cycles = 100000
