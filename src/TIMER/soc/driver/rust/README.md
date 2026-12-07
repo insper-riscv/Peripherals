@@ -1,18 +1,30 @@
-# TIMER Rust driver
+# Driver Rust de TIMER
 
-`insper-riscv-timer` provides the no_std, address-free `Timer` API.
-`insper-riscv-timer-sys` builds and binds the sibling C implementation.
-Each public operation has a compiling `no_run` Rust documentation example.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Enable `generate_drivers = true` in rv32.toml. SDK setup copies both crates into
-vendor/TIMER/rust and adds the path dependency automatically when this peripheral
-is enabled in the selected CPU profile/platform. Hardware widths, queue backend,
-priorities and addresses are generated, never application constructor arguments.
-Without configuration constructors safely return Error::Unavailable.
+## 1. Visão Geral
 
-Configuration is foreground-only: these handles are not Send/Sync; serialize
-access with interrupt handlers. Polling budgets are counts, not elapsed time.
-Flash commands can modify stored data; documentation examples are compile-only.
+O `insper-riscv-timer` fornece a API `Timer`, `no_std` e sem endereços. O `insper-riscv-timer-sys` compila e faz o binding da implementação em C vizinha. Cada operação pública tem um exemplo de documentação Rust `no_run` que compila.
 
-Run cargo test --workspace, cargo test --doc --workspace, and build for
-riscv32i-unknown-none-elf / riscv32im-unknown-none-elf with -j 2.
+## 2. Integração com o SDK
+
+Habilite `generate_drivers = true` em `rv32.toml`. A configuração do SDK copia os dois crates para `vendor/TIMER/rust` e adiciona a dependência por caminho automaticamente quando este periférico está habilitado no perfil de CPU e na plataforma selecionados. Larguras de hardware, backend de filas, prioridades e endereços são gerados e nunca são argumentos de construtor da aplicação. Sem configuração, os construtores retornam `Error::Unavailable` com segurança.
+
+## 3. Restrições de Uso
+
+A configuração é somente de primeiro plano, portanto esses handles não são `Send` nem `Sync`; serialize o acesso com os tratadores de interrupção. Os orçamentos de polling são contagens, não tempo decorrido. Comandos de flash podem modificar dados armazenados, portanto os exemplos da documentação apenas compilam.
+
+## 4. Verificação
+
+Execute os testes e compile para os dois alvos RV32 com dois jobs paralelos.
+
+```bash
+cargo test --workspace
+cargo test --doc --workspace
+cargo build -j 2 --target riscv32i-unknown-none-elf
+cargo build -j 2 --target riscv32im-unknown-none-elf
+```
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../../LICENSE).

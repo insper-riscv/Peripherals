@@ -1,52 +1,52 @@
-# I2C driver
+# Driver I2C
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-i2c-sys` and a `no_std` safe API in
-`rust/insper-riscv-i2c`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_i2c_new(instance)` or `I2c::instance(instance)`;
-`I2c::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/I2C`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-i2c-sys` e uma API segura `no_std` em `rust/insper-riscv-i2c`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/I2C/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_i2c_new(instance)` ou `I2c::instance(instance)`; `I2c::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com a Plataforma
 
-- `rv32_i2c_enable`: Enable the I2C controller.
-- `rv32_i2c_done_interrupt`: Enable command completion interrupts.
-- `rv32_i2c_error_interrupt`: Enable NACK/arbitration/rejection interrupts.
-- `rv32_i2c_abort`: Abort and release the bus; preserve interrupt enables.
-- `rv32_i2c_busy`: Whether a command is executing.
-- `rv32_i2c_bus_active`: Whether a transaction remains open.
-- `rv32_i2c_done`: Whether the last command completed.
-- `rv32_i2c_nack`: Whether the slave failed to acknowledge.
-- `rv32_i2c_arbitration_lost`: Whether arbitration was lost.
-- `rv32_i2c_rejected`: Whether hardware rejected a command.
-- `rv32_i2c_clear_events`: Clear only sticky completion/error flags (W1C).
-- `rv32_i2c_set_divider`: Configure a validated I2C clock divider.
-- `rv32_i2c_command`: Submit one valid bus action without waiting.
-- `rv32_i2c_start_write`: Queue this I2C bus action; disabled/busy/closed-bus state can block it.
-- `rv32_i2c_write_byte`: Queue this I2C bus action; disabled/busy/closed-bus state can block it.
-- `rv32_i2c_write_stop`: Queue this I2C bus action; disabled/busy/closed-bus state can block it.
-- `rv32_i2c_read_ack`: Queue this I2C bus action; disabled/busy/closed-bus state can block it.
-- `rv32_i2c_read_stop`: Queue this I2C bus action; disabled/busy/closed-bus state can block it.
-- `rv32_i2c_stop`: Queue this I2C bus action; disabled/busy/closed-bus state can block it.
-- `rv32_i2c_received_byte`: Read the byte from the last completed read command.
+O SDK descobre `c/driver.yaml`, associa `kind` (e o `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e de variante em `vendor/I2C`. Para Rust, adiciona só o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no lugar, porque a regeneração se recusa a sobrescrever edições manuais.
+
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e depois usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com outros handles e com tratadores de interrupção, porque esses wrappers não oferecem um lock global do sistema nem um despachante de interrupções.
+
+## 5. Projetos de Exemplo
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/I2C/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidade sem consumir dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_i2c_enable` | Habilita o controlador I2C. |
+| `rv32_i2c_done_interrupt` | Habilita as interrupções de conclusão de comando. |
+| `rv32_i2c_error_interrupt` | Habilita as interrupções de NACK, arbitragem e rejeição. |
+| `rv32_i2c_abort` | Aborta e libera o barramento; preserva as habilitações de interrupção. |
+| `rv32_i2c_busy` | Indica se um comando está em execução. |
+| `rv32_i2c_bus_active` | Indica se uma transação continua aberta. |
+| `rv32_i2c_done` | Indica se o último comando foi concluído. |
+| `rv32_i2c_nack` | Indica se o escravo deixou de confirmar (ACK). |
+| `rv32_i2c_arbitration_lost` | Indica se a arbitragem foi perdida. |
+| `rv32_i2c_rejected` | Indica se o hardware rejeitou um comando. |
+| `rv32_i2c_clear_events` | Limpa somente os flags persistentes de conclusão e de erro (W1C). |
+| `rv32_i2c_set_divider` | Configura um divisor de clock I2C já validado. |
+| `rv32_i2c_command` | Envia uma ação válida de barramento sem aguardar. |
+| `rv32_i2c_start_write` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
+| `rv32_i2c_write_byte` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
+| `rv32_i2c_write_stop` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
+| `rv32_i2c_read_ack` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
+| `rv32_i2c_read_stop` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
+| `rv32_i2c_stop` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
+| `rv32_i2c_received_byte` | Lê o byte do último comando de leitura concluído. |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

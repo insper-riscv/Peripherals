@@ -1,14 +1,21 @@
-# Platform-selected C and Rust drivers
+# Drivers C e Rust selecionados pela plataforma
 
-This branch adds 17 C drivers and their safe Rust/sys pairs, plus a Rust driver
-for the existing USB HPI bridge. Existing GPIO, TIMER, UART, CLINT, PLIC,
-DISPLAY and FLASH APIs remain available. GPIO also gains logical group selection
-for boards such as the MKR Vidor: `GPIO::group(2)?.get(0)?` selects pin zero of
-group two; physical pin numbers and group register strides come from the map.
-The old low-level C constructors retain their names and signatures.
+🌐 [Português](DRIVERS.md) · [English](DRIVERS.en.md)
 
-| Driver | Under `src/` | Canonical kinds |
-| --- | --- | --- |
+## 1. Visão geral
+
+Esta branch adiciona 17 drivers em C e seus pares seguros em Rust/sys, além de um
+driver Rust para a ponte USB HPI existente. As APIs existentes de GPIO, TIMER,
+UART, CLINT, PLIC, DISPLAY e FLASH continuam disponíveis. O GPIO também ganha
+seleção lógica de grupo para placas como a MKR Vidor, em que `GPIO::group(2)?.get(0)?`
+seleciona o pino zero do grupo dois; os números físicos dos pinos e os passos de
+registrador de cada grupo vêm do mapa. Os construtores C de baixo nível antigos
+mantêm nomes e assinaturas.
+
+## 2. Drivers
+
+| Driver | Em `src/` | Tipos canônicos |
+| :--- | :--- | :--- |
 | SPI | `SPI/master/driver` | spi |
 | SD_SPI | `SD/spi/driver` | sd_spi |
 | I2C | `I2C/soc/driver` | i2c |
@@ -28,37 +35,54 @@ The old low-level C constructors retain their names and signatures.
 | WIFI | `WIFI/nina/driver` | wifi |
 | USB | `USB/soc/driver` | usb |
 
-Each driver's README describes capabilities and points to C templates and
-Rust function documentation. The SDK 0.10.0 reads `driver.yaml`, generates
-platform tables and vendors only mapped drivers. Rust applications depend on
-the safe crate, which links the C implementation through generated bindings.
-No base address is passed by application code. Placeholder addresses are zero
-and unavailable until configured; constructors never access hardware.
+## 3. Seleção pela plataforma
 
-Safe Rust handles have private state and validated logical indices. Operations
-that cannot fail after validation return values directly. Busy queues, bounded
-polling, unsupported backend features and hardware errors remain explicit.
-Callers must serialize configuration with interrupt handlers and other handles.
+O README de cada driver descreve as capacidades e aponta para os modelos em C e
+para a documentação das funções Rust. O SDK 0.10.0 lê o `driver.yaml`, gera as
+tabelas da plataforma e inclui apenas os drivers mapeados. As aplicações Rust
+dependem da crate segura, que liga a implementação em C por meio de bindings
+gerados. O código da aplicação não passa nenhum endereço base. Os endereços
+reservados valem zero e ficam indisponíveis até serem configurados; os
+construtores nunca acessam o hardware.
 
-These are controller drivers, not networking/filesystem/device protocol stacks.
-USB wraps the FPGA HPI bridge without relying on the existing unverified BIOS
-constants. Ethernet exposes MAC/MDIO/frame buffers; Wi-Fi exposes NINA transports;
-SD exposes the controller. PHY/card/codec/sensor startup and higher protocols are
-application-specific. Generated smoke examples only inspect non-consuming
-status and do not prove attached-device operation.
+## 4. Handles seguros em Rust
 
-## Reproduce validation
+Os handles seguros em Rust têm estado privado e índices lógicos validados. As
+operações que não podem falhar depois da validação devolvem valores diretamente.
+Filas ocupadas, polling limitado, recursos não suportados pelo backend e erros de
+hardware continuam explícitos. Quem chama deve serializar a configuração com os
+tratadores de interrupção e com os outros handles.
 
-Use the project's pinned CI development image, with at most 8 GiB and no swap.
-`make driver-test new-driver-test usb-driver-test` runs strict C compilation,
-existing driver regressions and side-effect-aware bus models (W1C, consuming
-reads, write-only buffers, bounds, byte packing and busy paths).
-`bash tests/c/check-rust-drivers.sh` checks formatting, native tests,
-compile-fail/no-run documentation, Clippy and RV32I/RV32IM builds.
-Rust 1.85.1 was used for native and target builds; current nightly Clippy was
-used for lint validation because the installed MSRV toolchain lacks Clippy.
-The SDK has additional generation/ownership and complete-project build tests.
+## 5. Escopo
 
-RTL regressions use the existing `tests/python/runner.py` catalog. Driver bus
-models and peripheral RTL tests are separate layers; physical device testing
-and an end-to-end board SoC/device simulation have not been performed.
+Estes são drivers de controlador, não pilhas de rede, de sistema de arquivos ou
+de protocolo de dispositivo. O USB envolve a ponte HPI da FPGA sem depender das
+constantes de BIOS existentes, que não foram verificadas. O Ethernet expõe MAC,
+MDIO e buffers de quadros, o Wi-Fi expõe os transportes do NINA e o SD expõe o
+controlador. A inicialização de PHY, cartão, codec e sensor e os protocolos de
+nível mais alto são específicos de cada aplicação. Os exemplos de fumaça gerados
+apenas inspecionam o status sem consumi-lo e não provam a operação com o
+dispositivo conectado.
+
+## 6. Reproduzir a validação
+
+Use a imagem de desenvolvimento do CI fixada pelo projeto, com no máximo 8 GiB e
+sem swap. `make driver-test new-driver-test usb-driver-test` executa a compilação
+estrita em C, as regressões dos drivers existentes e os modelos de barramento que
+consideram efeitos colaterais (W1C, leituras que consomem, buffers só de escrita,
+limites, empacotamento de bytes e caminhos de ocupado).
+`bash tests/c/check-rust-drivers.sh` confere a formatação, os testes nativos, a
+documentação compile-fail/no-run, o Clippy e as compilações RV32I/RV32IM.
+O Rust 1.85.1 foi usado nas compilações nativas e de destino; o Clippy nightly
+atual foi usado na validação de lint porque a toolchain MSRV instalada não tem
+Clippy. O SDK tem testes adicionais de geração, de posse e de compilação de
+projeto completo.
+
+As regressões de RTL usam o catálogo existente de `tests/python/runner.py`. Os
+modelos de barramento dos drivers e os testes de RTL dos periféricos são camadas
+separadas; o teste em dispositivo físico e a simulação ponta a ponta de SoC e
+dispositivo em placa não foram realizados.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).

@@ -1,6 +1,6 @@
 # GPIO: the read map was shifted by one register
 
-## Symptom
+## 1. Symptom
 
 Reading the GPIO's interrupt registers returned the wrong register:
 
@@ -15,7 +15,7 @@ So the status could not be read at its own address: software polling address 8
 for a pending interrupt got the mask it had just configured. Direction (0),
 output (1 to 4) and pins (9) were not affected.
 
-## Cause
+## 2. Cause
 
 `GPIO_OPERATION_DECODER` decides which register a read selects (`rd_sel`):
 
@@ -44,7 +44,7 @@ the status. The decoder's table, its comments, and the register order of the
 documentation all agree with each other, so the mux wiring is the side that was
 wrong.
 
-## Fix
+## 3. Fix
 
 `src/GPIO/soc/gpio.vhd`: the mux sources follow the decoder.
 
@@ -55,7 +55,7 @@ source_6 => irq_rise_mask,
 source_7 => irq_fall_mask,
 ```
 
-## Tests
+## 4. Tests
 
 - `GPIO.gpio.test_registers_read_back_what_was_written`: writes distinct values
   to direction, output and the three masks, and reads each back at its own
@@ -67,3 +67,7 @@ source_7 => irq_fall_mask,
   contract (address to `rd_sel`), so a change to either side breaks a test.
 
 Reverting only this fix makes the four GPIO tests above fail.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

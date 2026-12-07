@@ -1,44 +1,44 @@
-# LCD driver
+# Driver LCD
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-lcd-sys` and a `no_std` safe API in
-`rust/insper-riscv-lcd`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_lcd_new(instance)` or `Lcd::instance(instance)`;
-`Lcd::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/LCD`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa o bindgen em `rust/insper-riscv-lcd-sys` e uma API segura `no_std` em `rust/insper-riscv-lcd`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/LCD/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_lcd_new(instance)` ou `Lcd::instance(instance)`; `Lcd::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com a Plataforma
 
-- `rv32_lcd_busy`: Whether initialization or a queued LCD operation is active.
-- `rv32_lcd_initializing`: Whether the hardware initialization is active.
-- `rv32_lcd_queue_level`: Queued commands and data bytes.
-- `rv32_lcd_empty_interrupt`: Enable queue-empty interrupts.
-- `rv32_lcd_busy_polling`: Use the LCD busy line when this backend provides it.
-- `rv32_lcd_power`: Control the LCD power output.
-- `rv32_lcd_backlight`: Control the LCD backlight output.
-- `rv32_lcd_clear_errors`: Clear only dropped-write and timeout flags (W1C).
-- `rv32_lcd_try_command`: Queue a controller command without waiting.
-- `rv32_lcd_try_write`: Queue one character without waiting.
-- `rv32_lcd_clear`: Queue clear-display; hardware supplies the required execution delay.
-- `rv32_lcd_cursor`: Queue a position validated for the 16-by-2 display.
+O SDK descobre `c/driver.yaml`, associa `kind` (e o `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e de variante em `vendor/LCD`. Para Rust, adiciona só o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no lugar, porque a regeneração se recusa a sobrescrever edições manuais.
+
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e depois usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com outros handles e com tratadores de interrupção, porque esses wrappers não oferecem um lock global do sistema nem um despachante de interrupções.
+
+## 5. Projetos de Exemplo
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/LCD/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidade sem consumir dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_lcd_busy` | Indica se a inicialização ou uma operação de LCD enfileirada está ativa. |
+| `rv32_lcd_initializing` | Indica se a inicialização do hardware está ativa. |
+| `rv32_lcd_queue_level` | Comandos e bytes de dados enfileirados. |
+| `rv32_lcd_empty_interrupt` | Habilita as interrupções de fila vazia. |
+| `rv32_lcd_busy_polling` | Usa a linha busy do LCD quando este backend a oferece. |
+| `rv32_lcd_power` | Controla a saída de alimentação do LCD. |
+| `rv32_lcd_backlight` | Controla a saída de backlight do LCD. |
+| `rv32_lcd_clear_errors` | Limpa somente os flags de escrita descartada e de timeout (W1C). |
+| `rv32_lcd_try_command` | Enfileira um comando do controlador sem aguardar. |
+| `rv32_lcd_try_write` | Enfileira um caractere sem aguardar. |
+| `rv32_lcd_clear` | Enfileira a limpeza do display; o hardware fornece o atraso de execução necessário. |
+| `rv32_lcd_cursor` | Enfileira uma posição validada para o display de 16 por 2. |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

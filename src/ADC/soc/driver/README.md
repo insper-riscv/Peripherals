@@ -1,44 +1,44 @@
-# ADC driver
+# Driver ADC
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-adc-sys` and a `no_std` safe API in
-`rust/insper-riscv-adc`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_adc_new(instance)` or `Adc::instance(instance)`;
-`Adc::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/ADC`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-adc-sys` e uma API segura `no_std` em `rust/insper-riscv-adc`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/ADC/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_adc_new(instance)` ou `Adc::instance(instance)`; `Adc::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com o SDK
 
-- `rv32_adc_channel_count`: Number of channels of this converter backend.
-- `rv32_adc_busy`: Whether a conversion sweep is active.
-- `rv32_adc_done`: Whether a sweep completed since acknowledgement.
-- `rv32_adc_continuous`: Enable or stop continuous sweeps; an active conversion completes normally.
-- `rv32_adc_enable_interrupt`: Enable the backend-specific sweep-done interrupt.
-- `rv32_adc_start`: Start one sweep without waiting; busy hardware can block the request.
-- `rv32_adc_clear_events`: Acknowledge only backend-defined W1C completion/error flags.
-- `rv32_adc_read_channel`: Read a numbered channel; MAX10 VALID/OVERRUN are consumed by this read.
-- `rv32_adc_channel`: Validate a logical channel once and borrow its originating converter.
-- `rv32_adc_set_mask`: Select MAX10 scan channels while idle; external converters always scan all eight.
-- `rv32_adc_set_period`: Set the MAX10 continuous-scan period while idle.
-- `rv32_adc_set_serial_divider`: Set the external ADC serial divider while idle; unavailable on MAX10.
+O SDK descobre `c/driver.yaml`, associa `kind` (e `device` do PS/2) em `platform.yaml` e gera tabelas de endereços e variantes em `vendor/ADC`. Para Rust, adiciona apenas o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no local, porque a regeneração recusa sobrescrever edições manuais.
+
+## 4. Validação e concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; a prontidão da FIFO, dispositivos ocupados e a espera limitada continuam falíveis. A configuração deve ser serializada com outros handles e tratadores de interrupção, pois esses wrappers não oferecem trava global do sistema nem despachante de interrupções.
+
+## 5. Exemplos
+
+Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/ADC/example/`, com `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e capacidade que não consome dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_adc_channel_count` | Número de canais deste backend de conversor. |
+| `rv32_adc_busy` | Indica se uma varredura de conversão está ativa. |
+| `rv32_adc_done` | Indica se uma varredura terminou desde o último reconhecimento. |
+| `rv32_adc_continuous` | Habilita ou interrompe as varreduras contínuas; uma conversão ativa termina normalmente. |
+| `rv32_adc_enable_interrupt` | Habilita a interrupção de fim de varredura específica do backend. |
+| `rv32_adc_start` | Inicia uma varredura sem esperar; hardware ocupado pode bloquear a requisição. |
+| `rv32_adc_clear_events` | Reconhece apenas os flags W1C de conclusão e erro definidos pelo backend. |
+| `rv32_adc_read_channel` | Lê um canal numerado; uma leitura no MAX10 consome os flags VALID e OVERRUN. |
+| `rv32_adc_channel` | Valida um canal lógico uma vez e empresta o conversor de origem. |
+| `rv32_adc_set_mask` | Seleciona os canais de varredura do MAX10 em repouso; conversores externos sempre varrem os oito. |
+| `rv32_adc_set_period` | Define o período da varredura contínua do MAX10 em repouso. |
+| `rv32_adc_set_serial_divider` | Define o divisor serial do ADC externo em repouso; indisponível no MAX10. |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

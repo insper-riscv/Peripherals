@@ -39,3 +39,7 @@ written as a chain of `xor` of the eight bits instead of the VHDL-2008 unary red
 `(xor vector)`, because Quartus Prime Lite 25.1 rejects the unary reduction operators
 (error 10500). The value is the same.
 
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../../../LICENSE).

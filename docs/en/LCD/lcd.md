@@ -154,3 +154,7 @@ With `auto_init` on, the loop of `lcd_print` starts directly at `LCD_DATA`, beca
 ## 7. Verification
 
 The cocotb tests use a behavioral model of the HD44780 with a 128-position DDRAM, cursor, clear, entry mode and the busy flag. The model checks the bus timings, refuses a write while the chip is busy, requires 15 ms of power-up and requires no conflict on the data bus. The formal proofs cover the physical layer (conflict, setup, hold, pulse, operation length, time limit) and the registers (control, error flags, interrupt, read-back); the queue is the `uart_fifo`, proved with the UART.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

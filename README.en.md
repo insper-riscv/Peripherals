@@ -9,7 +9,7 @@ Memory-mapped peripherals of the RISC-V RV32 SoC: the blocks the core talks to o
 - [AUTHORS.en.md](AUTHORS.en.md): authors with commits in the repository, with name and GitHub account.
 - [CONTRIBUTING.en.md](CONTRIBUTING.en.md): mandatory contribution rules, VHDL-2008 standard, naming, headers, Python standards, and verification before opening a Pull Request.
 - [CITATION.cff](CITATION.cff): software citation metadata.
-- [docs/bugs/](docs/bugs/README.md): bugs found in the first simulation of the peripherals, with their fixes.
+- [docs/en/bugs/](docs/en/bugs/README.md): bugs found in the first simulation of the peripherals, with their fixes.
 - [docs/en/formal/formal.md](docs/en/formal/formal.md): formal proofs of the peripherals, solver engines, and the aggregator rule that decides the `formal` CI check.
 - [docs/en/PLIC/plic.md](docs/en/PLIC/plic.md): the PLIC (`riscv-plic-1.0.0` for one hart and one context: priorities, threshold, enable, claim and complete, level gateways and the `MEIP` output).
 - [docs/en/CLINT/clint.md](docs/en/CLINT/clint.md): the CLINT (64-bit `mtime`, `mtimecmp` and `msip` in the SiFive layout, the `MTIP` and `MSIP` outputs, and the safe `mtimecmp` write).

@@ -1,48 +1,50 @@
-# VIDEO driver
+# Driver VIDEO
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-video-sys` and a `no_std` safe API in
-`rust/insper-riscv-video`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_video_new(instance)` or `Video::instance(instance)`;
-`Video::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão Geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/VIDEO`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-video-sys` e uma API segura `no_std` em `rust/insper-riscv-video`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/VIDEO/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_video_new(instance)` ou `Video::instance(instance)`; `Video::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não executa MMIO nem reset. Cabeçalhos placeholder não configurados reportam, de propósito, nenhum hardware disponível.
 
-## C operations
+## 3. Integração com o SDK
 
-- `rv32_video_enable`: Enable the framebuffer display; mode timing comes from the hardware profile.
-- `rv32_video_vertical_sync`: Current synchronized vertical-sync level.
-- `rv32_video_vertical_blank`: Current synchronized vertical-blank interval.
-- `rv32_video_frame_count`: Frame counter increments at the start of vertical blanking.
-- `rv32_video_width`: Immutable framebuffer width.
-- `rv32_video_height`: Immutable framebuffer height.
-- `rv32_video_pixel_bits`: Framebuffer storage bits per pixel.
-- `rv32_video_channel_bits`: Stored bits per color channel.
-- `rv32_video_indexed`: Whether this hardware provides an indexed palette.
-- `rv32_video_word_count`: Frame capacity checked against both immutable geometry and the platform window.
-- `rv32_video_write_word`: Write one numbered framebuffer word; never read back write-only framebuffer memory.
-- `rv32_video_palette_write`: Write a palette entry using eight-bit RGB components scaled to the hardware channel width.
-- `rv32_video_framebuffer_word`: Validate one framebuffer position once and borrow its display.
-- `rv32_video_palette`: Obtain palette operations only for a validated indexed display.
+O SDK descobre `c/driver.yaml`, associa `kind` (e `device` do PS/2) em `platform.yaml` e gera as tabelas de endereço e variante em `vendor/VIDEO`. Para Rust, adiciona apenas o crate seguro como dependência direta do Cargo; o crate sys compila e linka a mesma implementação em C. Não edite os arquivos gerados no próprio local, pois a regeneração se recusa a sobrescrever edições manuais.
 
-External codec/sensor/transmitter setup remains board/device specific. No undocumented initialization sequence is assumed.
+## 4. Validação e Concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; prontidão de FIFO, dispositivos ocupados e polling limitado continuam falíveis. Serialize a configuração com os outros handles e com os tratadores de interrupção, pois esses wrappers não oferecem nem um lock de sistema nem um despachante de interrupções.
+
+## 5. Exemplos
+
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/VIDEO/example/`, com `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidades que não consome dados, portanto são exemplos de verificação de compilação e de API, e não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_video_enable` | Habilita a exibição do framebuffer; a temporização do modo vem do perfil de hardware. |
+| `rv32_video_vertical_sync` | Nível atual, sincronizado, do sinal de sincronismo vertical. |
+| `rv32_video_vertical_blank` | Intervalo atual, sincronizado, de apagamento vertical. |
+| `rv32_video_frame_count` | O contador de quadros incrementa no início do apagamento vertical. |
+| `rv32_video_width` | Largura imutável do framebuffer. |
+| `rv32_video_height` | Altura imutável do framebuffer. |
+| `rv32_video_pixel_bits` | Bits de armazenamento do framebuffer por pixel. |
+| `rv32_video_channel_bits` | Bits armazenados por canal de cor. |
+| `rv32_video_indexed` | Indica se este hardware oferece paleta indexada. |
+| `rv32_video_word_count` | Capacidade do quadro, conferida contra a geometria imutável e contra a janela da plataforma. |
+| `rv32_video_write_word` | Escreve uma palavra numerada do framebuffer; nunca relê a memória do framebuffer, que é somente de escrita. |
+| `rv32_video_palette_write` | Escreve uma entrada da paleta com componentes RGB de oito bits escalados para a largura de canal do hardware. |
+| `rv32_video_framebuffer_word` | Valida uma posição do framebuffer uma única vez e toma emprestado o seu display. |
+| `rv32_video_palette` | Obtém as operações de paleta somente para um display indexado validado. |
+
+## 7. Escopo
+
+A configuração de codec, sensor e transmissor externos continua específica de cada placa e dispositivo. Nenhuma sequência de inicialização não documentada é assumida.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

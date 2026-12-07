@@ -1,64 +1,64 @@
-# ETH driver
+# Driver ETH
 
-The C implementation is in `c/`. Rust uses bindgen in
-`rust/insper-riscv-eth-sys` and a `no_std` safe API in
-`rust/insper-riscv-eth`. Run `cargo doc --no-deps` in the workspace
-for examples of every public operation.
+🌐 [Português](README.md) · [English](README.en.md)
 
-Construct with `rv32_eth_new(instance)` or `Ethernet::instance(instance)`;
-`Ethernet::new()` selects instance zero. The index selects a platform instance,
-not a physical address. Construction performs no MMIO or reset. Unconfigured
-placeholder headers deliberately report no available hardware.
+## 1. Visão geral
 
-The SDK discovers `c/driver.yaml`, matches `kind` (and PS/2 `device`) in
-`platform.yaml`, and generates address/variant tables under `vendor/ETH`.
-For Rust it adds only the safe crate as a direct Cargo dependency; the sys
-crate builds and links the same C implementation. Do not edit generated files
-in place: regeneration refuses to overwrite hand edits.
+A implementação em C fica em `c/`. O Rust usa bindgen em `rust/insper-riscv-eth-sys` e uma API segura `no_std` em `rust/insper-riscv-eth`. Execute `cargo doc --no-deps` no workspace para ver exemplos de cada operação pública.
 
-C operations validate their handle/arguments. Rust validates handles and
-bounded values at construction, then uses private fields and borrowing handles
-for pins, channels and buffer words. Register accesses with no runtime failure
-are infallible; FIFO readiness, busy devices and bounded polling remain
-fallible. Serialize configuration with other handles and interrupt handlers;
-these wrappers do not provide a system-wide lock or an interrupt dispatcher.
+## 2. Construção
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent
-projects in `vendor/ETH/example/`, including `rv32.toml`, editor tasks and
-Dev Container files. They only inspect non-consuming status/capability state;
-they are compile/API smoke examples, not external-device functional tests.
+Construa com `rv32_eth_new(instance)` ou `Ethernet::instance(instance)`; `Ethernet::new()` seleciona a instância zero. O índice seleciona uma instância da plataforma, não um endereço físico. A construção não realiza MMIO nem reset. Os cabeçalhos de espaço reservado não configurados informam, de propósito, que não há hardware disponível.
 
-## C operations
+## 3. Integração com o SDK
 
-- `rv32_eth_enable_receive`: Control this MAC option while serializing configuration changes.
-- `rv32_eth_promiscuous`: Control this MAC option while serializing configuration changes.
-- `rv32_eth_broadcast`: Control this MAC option while serializing configuration changes.
-- `rv32_eth_multicast`: Control this MAC option while serializing configuration changes.
-- `rv32_eth_accept_errors`: Control this MAC option while serializing configuration changes.
-- `rv32_eth_hold_phy_reset`: Control this MAC option while serializing configuration changes.
-- `rv32_eth_reset`: Request a MAC reset; hardware clears registers and queues.
-- `rv32_eth_tx_busy`: Read the current hardware state without clearing events.
-- `rv32_eth_rx_ready`: Read the current hardware state without clearing events.
-- `rv32_eth_mdio_busy`: Read the current hardware state without clearing events.
-- `rv32_eth_phy_interrupt`: Read the current hardware state without clearing events.
-- `rv32_eth_mdio_no_ack`: Read the current hardware state without clearing events.
-- `rv32_eth_clear_events`: Acknowledge RX/TX/error/MDIO events; PHY level is not W1C.
-- `rv32_eth_receive_interrupt`: Enable this Ethernet interrupt source.
-- `rv32_eth_transmit_interrupt`: Enable this Ethernet interrupt source.
-- `rv32_eth_error_interrupt`: Enable this Ethernet interrupt source.
-- `rv32_eth_mdio_interrupt`: Enable this Ethernet interrupt source.
-- `rv32_eth_phy_irq_enable`: Enable this Ethernet interrupt source.
-- `rv32_eth_transmitted_frames`: Read this hardware frame counter without clearing it.
-- `rv32_eth_received_frames`: Read this hardware frame counter without clearing it.
-- `rv32_eth_crc_errors`: Read this hardware frame counter without clearing it.
-- `rv32_eth_phy_errors`: Read this hardware frame counter without clearing it.
-- `rv32_eth_dropped_frames`: Read this hardware frame counter without clearing it.
-- `rv32_eth_filtered_frames`: Read this hardware frame counter without clearing it.
-- `rv32_eth_receive_length`: Length of the ready frame, excluding FCS.
-- `rv32_eth_mdio_data`: Result of the last completed MDIO read.
-- `rv32_eth_set_mac`: Set the six octets in wire order, without host-endian casts.
-- `rv32_eth_send`: Queue one frame; hardware supplies padding/FCS and does not wait for completion.
-- `rv32_eth_receive`: Copy and release a ready frame; a short destination leaves it pending.
-- `rv32_eth_mdio_start`: Start one Clause-22 MDIO transaction without polling indefinitely.
+O SDK descobre `c/driver.yaml`, associa `kind` (e `device` do PS/2) em `platform.yaml` e gera tabelas de endereços e variantes em `vendor/ETH`. Para Rust, adiciona apenas o crate seguro como dependência direta do Cargo; o crate sys compila e vincula a mesma implementação em C. Os arquivos gerados não devem ser editados no local, porque a regeneração recusa sobrescrever edições manuais.
 
-This is a MAC/MDIO driver, not a TCP/IP stack or board-specific PHY initialization.
+## 4. Validação e concorrência
+
+As operações em C validam o handle e os argumentos. O Rust valida handles e valores limitados na construção e usa campos privados e handles emprestados para pinos, canais e palavras de buffer. Acessos a registradores sem falha em tempo de execução são infalíveis; a prontidão da FIFO, dispositivos ocupados e a espera limitada continuam falíveis. A configuração deve ser serializada com outros handles e tratadores de interrupção, pois esses wrappers não oferecem trava global do sistema nem despachante de interrupções.
+
+## 5. Exemplos
+
+Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/ETH/example/`, com `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e capacidade que não consome dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+
+## 6. Operações em C
+
+| Operação | Descrição |
+| :--- | :--- |
+| `rv32_eth_enable_receive` | Controla a habilitação de recepção; serialize as mudanças de configuração. |
+| `rv32_eth_promiscuous` | Controla o modo promíscuo; serialize as mudanças de configuração. |
+| `rv32_eth_broadcast` | Controla a aceitação de broadcast; serialize as mudanças de configuração. |
+| `rv32_eth_multicast` | Controla a aceitação de multicast; serialize as mudanças de configuração. |
+| `rv32_eth_accept_errors` | Controla a aceitação de quadros com erro; serialize as mudanças de configuração. |
+| `rv32_eth_hold_phy_reset` | Controla a retenção do reset do PHY; serialize as mudanças de configuração. |
+| `rv32_eth_reset` | Requisita um reset do MAC; o hardware limpa registradores e filas. |
+| `rv32_eth_tx_busy` | Lê o estado de transmissão ocupada sem limpar eventos. |
+| `rv32_eth_rx_ready` | Lê o estado de recepção pronta sem limpar eventos. |
+| `rv32_eth_mdio_busy` | Lê o estado de MDIO ocupado sem limpar eventos. |
+| `rv32_eth_phy_interrupt` | Lê o estado de interrupção do PHY sem limpar eventos. |
+| `rv32_eth_mdio_no_ack` | Lê o estado de falta de reconhecimento do MDIO sem limpar eventos. |
+| `rv32_eth_clear_events` | Reconhece eventos de RX, TX, erro e MDIO; o nível do PHY não é W1C. |
+| `rv32_eth_receive_interrupt` | Habilita a fonte de interrupção de recepção. |
+| `rv32_eth_transmit_interrupt` | Habilita a fonte de interrupção de transmissão. |
+| `rv32_eth_error_interrupt` | Habilita a fonte de interrupção de erro. |
+| `rv32_eth_mdio_interrupt` | Habilita a fonte de interrupção do MDIO. |
+| `rv32_eth_phy_irq_enable` | Habilita a fonte de interrupção do PHY. |
+| `rv32_eth_transmitted_frames` | Lê o contador de quadros transmitidos sem zerá-lo. |
+| `rv32_eth_received_frames` | Lê o contador de quadros recebidos sem zerá-lo. |
+| `rv32_eth_crc_errors` | Lê o contador de erros de CRC sem zerá-lo. |
+| `rv32_eth_phy_errors` | Lê o contador de erros do PHY sem zerá-lo. |
+| `rv32_eth_dropped_frames` | Lê o contador de quadros descartados sem zerá-lo. |
+| `rv32_eth_filtered_frames` | Lê o contador de quadros filtrados sem zerá-lo. |
+| `rv32_eth_receive_length` | Comprimento do quadro pronto, sem o FCS. |
+| `rv32_eth_mdio_data` | Resultado da última leitura MDIO concluída. |
+| `rv32_eth_set_mac` | Define os seis octetos na ordem do fio, sem conversões de endianness do host. |
+| `rv32_eth_send` | Enfileira um quadro; o hardware fornece o preenchimento e o FCS e não espera a conclusão. |
+| `rv32_eth_receive` | Copia e libera um quadro pronto; um destino curto o deixa pendente. |
+| `rv32_eth_mdio_start` | Inicia uma transação MDIO Clause-22 sem fazer polling indefinidamente. |
+
+Este é um driver de MAC e MDIO, não uma pilha TCP/IP nem uma inicialização de PHY específica da placa.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../../LICENSE).

@@ -1,6 +1,6 @@
 # TIMER: the overflow register returned the instantaneous level
 
-## Symptom
+## 1. Symptom
 
 Reading the TIMER's overflow register (address 5, "overflow status, read to
 clear") returned the instantaneous comparison `counter >= TOP`, not the status
@@ -8,7 +8,7 @@ that the overflow event had latched. In wrap mode that comparison is true for a
 single cycle (the counter is cleared on the next edge), so software polling the
 register almost never saw 1 even though the interrupt status had been set.
 
-## Cause
+## 2. Cause
 
 The latched status exists and drives the interrupt line:
 
@@ -27,7 +27,7 @@ where `overflow` is the output of `COUNTER_OVERFLOW` (`counter >= TOP`). The
 comment, the decoder's name for the register (`ADDR_OVF_STATUS`, "Read-to-clear
 overflow status") and the clear-on-read wiring all describe the latched status.
 
-## Fix
+## 3. Fix
 
 `src/TIMER/soc/timer.vhd`:
 
@@ -38,7 +38,7 @@ overflow_readback <= (31 downto 1 => '0') & overflow_status;
 Together with the fix of [READ_TO_CLEAR_RACE.md](READ_TO_CLEAR_RACE.md), a read
 returns the pending overflow and clears it.
 
-## Tests
+## 4. Tests
 
 - `TIMER.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it`: in
   saturate mode the counter reaches `TOP` and stays; several cycles later the
@@ -46,3 +46,7 @@ returns the pending overflow and clears it.
   happened once).
 
 Reverting only this fix makes that test fail.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

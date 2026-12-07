@@ -29,3 +29,7 @@ A segunda falha tem a mesma raiz. O lado da JTAG não é reiniciado junto com o 
 ## 4. Como evitar
 
 Um valor que cruza para um clock que não roda livremente só vale depois de esse clock pulsar. Não o capture, e não deixe a sua fonte mudar, até saber que o cruzamento terminou, e antes disso tire uma cópia no lado lento. Todo estado do lado lento que não é reiniciado junto com o lado rápido precisa de uma regra explícita para o que um reset faz com uma transferência em andamento.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).
