@@ -138,7 +138,7 @@ On the Arduino headers of the last four boards the manual labels `Arduino_IO0` a
 The top level declares the four signals as ports and connects them to the UART by named association, with no logic of its own.
 
 ```vhdl
-u_uart : entity work.uart
+inst_uart : entity work.uart
     generic map (
         has_flow_control => true
     )

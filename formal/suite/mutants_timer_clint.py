@@ -240,8 +240,8 @@ STEPS: tuple[Step, ...] = (
         "-DTICK=3",
         20,
         Sub(
-            "unsigned(hi_inc), word_t'length)) when carry = '1' else",
-            "unsigned(hi), word_t'length)) when carry = '1' else",
+            "unsigned(hi_inc), word_st'length)) when carry = '1' else",
+            "unsigned(hi), word_st'length)) when carry = '1' else",
         ),
     ),
     CLINT.mutant(

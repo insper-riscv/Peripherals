@@ -50,7 +50,7 @@ The MDC half period is $\lceil f_{clk} / (2 f_{mdc}) \rceil$ system cycles.
 | `i_clk`, `i_rst` | input | System clock and synchronous reset, active at `'1'` |
 | `i_write`, `i_read` | input | Bus write and read pulses |
 | `i_address` | input | Word address, 6 bits |
-| `i_data_in`, `o_data_out` | input, output | Write and read data, `word_t`; the registers use the low 32 bits |
+| `i_data_in`, `o_data_out` | input, output | Write and read data, `word_st`; the registers use the low 32 bits |
 | `o_irq` | output | Level interrupt, active at `'1'` |
 | `i_mii_rx_clk` | input | `ENETn_RX_CLK` |
 | `i_mii_rxd`, `i_mii_rx_dv`, `i_mii_rx_er` | input | `ENETn_RX_DATA[3:0]`, `ENETn_RX_DV`, `ENETn_RX_ER` |

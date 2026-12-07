@@ -50,7 +50,7 @@ O meio período do MDC vale $\lceil f_{clk} / (2 f_{mdc}) \rceil$ ciclos do sist
 | `i_clk`, `i_rst` | entrada | Clock do sistema e reset síncrono ativo em `'1'` |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura do barramento |
 | `i_address` | entrada | Endereço de palavra, 6 bits |
-| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura, `word_t`; os registradores usam os 32 bits baixos |
+| `i_data_in`, `o_data_out` | entrada, saída | Dado de escrita e de leitura, `word_st`; os registradores usam os 32 bits baixos |
 | `o_irq` | saída | Interrupção em nível, ativa em `'1'` |
 | `i_mii_rx_clk` | entrada | `ENETn_RX_CLK` |
 | `i_mii_rxd`, `i_mii_rx_dv`, `i_mii_rx_er` | entrada | `ENETn_RX_DATA[3:0]`, `ENETn_RX_DV`, `ENETn_RX_ER` |
