@@ -9,7 +9,7 @@ Memory-mapped peripherals of the RISC-V RV32 SoC: the blocks the core talks to o
 - [AUTHORS.en.md](AUTHORS.en.md): authors with commits in the repository, with name and GitHub account.
 - [CONTRIBUTING.en.md](CONTRIBUTING.en.md): mandatory contribution rules, VHDL-2008 standard, naming, headers, Python standards, and verification before opening a Pull Request.
 - [CITATION.cff](CITATION.cff): software citation metadata.
-- [docs/en/bugs/](docs/en/bugs/README.md): bugs found in the first simulation of the peripherals, with their fixes.
+- [docs/en/bugs/bugs.md](docs/en/bugs/bugs.md): bugs found in the first simulation of the peripherals, with their fixes.
 - [docs/en/formal/formal.md](docs/en/formal/formal.md): formal proofs of the peripherals, solver engines, and the aggregator rule that decides the `formal` CI check.
 - [docs/en/PLIC/plic.md](docs/en/PLIC/plic.md): the PLIC (`riscv-plic-1.0.0` for one hart and one context, with priorities, threshold, enable, claim and complete, level gateways and the `MEIP` output).
 - [docs/en/CLINT/clint.md](docs/en/CLINT/clint.md): the CLINT (64-bit `mtime`, `mtimecmp` and `msip` in the SiFive layout, the `MTIP` and `MSIP` outputs, and the safe `mtimecmp` write).
@@ -45,7 +45,7 @@ Memory-mapped peripherals of the RISC-V RV32 SoC: the blocks the core talks to o
 - [docs/en/GPIO/gpio_input.md](docs/en/GPIO/gpio_input.md): the input-only GPIO for pins that Quartus refuses as outputs (`gpio_input`, with the GPIO registers and an optional interrupt).
 - [docs/en/flash-controller/flash_controller.md](docs/en/flash-controller/flash_controller.md): the FLASH controller (command, address, status and page buffer registers).
 - [docs/en/USB/usb_bridge.md](docs/en/USB/usb_bridge.md): the 16-bit parallel bridge to the board USB chip (four access ports, timing per register, interrupts, chip reset and chip identifier read).
-- [docs/en/USB/usb_driver.md](docs/en/USB/usb_driver.md): the C driver for the USB bridge and the CY7C67200 HPI (ports, chip memory, mailbox, code loading, confidence levels and what the datasheet must confirm).
+- [docs/en/USB/usb_driver.md](docs/en/USB/usb_driver.md): the C driver for the USB bridge and the CY7C67200 HPI (ports, chip memory, mailbox, code loading, confidence levels and verification), with the pending datasheet items in [docs/en/USB/usb_pendencias.md](docs/en/USB/usb_pendencias.md).
 - [contracts/01-es-de-placa.md](docs/en/contracts/01-es-de-placa.md) and [contracts/02-console.md](docs/en/contracts/02-console.md): contracts K8 (I/O vectors by role, normalized polarity, zero width) and K9 (`jtag` or `pinos` console).
 - [contracts/02-barramento-e-memoria.md](https://github.com/insper-riscv/Core/blob/main/docs/en/contracts/02-barramento-e-memoria.md): bus protocol adopted by the peripherals.
 

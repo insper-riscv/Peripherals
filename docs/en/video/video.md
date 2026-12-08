@@ -111,7 +111,7 @@ The pulse level is 1 for positive polarity and 0 for negative polarity, and the 
 
 One line of the default mode, with time in pixel cycles. The HS pulse lasts 96 cycles.
 
-```
+```text
  h        0                    640   656      752       800
           |<-- visible 640 --->|<-16->|<- 96 ->|<- 48 ->|
  o_vga_hs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\________/‾‾‾‾‾‾‾
@@ -120,7 +120,7 @@ One line of the default mode, with time in pixel cycles. The HS pulse lasts 96 c
 
 One frame of the default mode, with time in lines. The VS pulse lasts 2 lines, or 1600 cycles.
 
-```
+```text
  v        0                          480  490 492        525
           |<----- visible 480 ------>|<10>|2|<--- 33 ---->|
  o_vga_vs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_/‾‾‾‾‾‾‾‾‾‾‾‾

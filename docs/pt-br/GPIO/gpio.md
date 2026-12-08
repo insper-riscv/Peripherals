@@ -154,7 +154,7 @@ Os fios são dirigidos num só ponto, uma entidade que recebe o valor e a habili
 
 Os testes de entidade cobrem as partições `solo`, `pairs`, explícita (`[[0,1,2,3],[5,6]]` com um pino desligado), um grupo com a ordem dos pinos invertida, `all`, um bloco misto com direções fixas, polaridades e um pino desligado em saída, a célula com direção fixa e o grupo de 32 pinos. A prova formal do bloco (`gpio_props.sv`) compara a leitura de `DIR` e de `OUT`, a leitura dos endereços sem registrador e o valor dirigido a cada pino com um modelo ideal, em duas partições, e a da célula (`gpio_cell_props.sv`) inclui a polaridade, o modo de nível e as duas direções fixas, cada uma com os seus mutantes.
 
-## 6. Driver C23
+## 10. Driver C23
 
 Crie cada instância com `Rv32GpioNew(base, quantidade_de_pinos)`. O construtor
 não aloca memória nem escreve no hardware. Argumentos inválidos geram um handle
@@ -173,7 +173,7 @@ Os pinos usam índices `size_t` a partir de zero. O driver valida o índice e ge
 internamente `1u << pin`: pino 3 significa máscara `0x08`, não endereço `0x03`.
 Set/clear/toggle usam os registradores atômicos do hardware. Direção e configuração
 de IRQ preservam os outros bits, mas exigem serialização entre chamadores.
-A API anterior de máscaras completas continua disponível para operações em grupo.
+A API de máscaras completas atende as operações em grupo.
 
 No bloco com vários grupos, cada grupo tem o seu arquivo de registradores de 64 bytes, e `Rv32GpioGroupNew(base, grupo, pinos_do_grupo)` devolve o handle do grupo `grupo`. O índice de pino do handle é a posição do pino na lista do grupo. O mesmo vale para o display, com `Rv32DisplayGroupNew(base, grupo, digitos_do_grupo)`.
 
@@ -188,8 +188,8 @@ O SDK copia os fontes para `vendor/GPIO` e gera os endereços-base com o resolve
 do `platform.yaml`. Os offsets dos registradores são definidos pelo RTL e ficam
 no arquivo C. Um driver atende GPIO, SWITCHES e KEYS.
 
-Todos os periféricos agora possuem drivers com construtores: GPIO, TIMER, CLINT,
-PLIC, UART (serial/JTAG), DISPLAY e FLASH. CLINT usa leitura coerente de 64 bits
+GPIO, TIMER, CLINT, PLIC, UART (serial/JTAG), DISPLAY e FLASH têm drivers com
+construtores, e os demais drivers estão listados em [DRIVERS.md](../../../DRIVERS.md). CLINT usa leitura coerente de 64 bits
 e escrita segura do comparador; PLIC recebe o número da fonte, com zero reservado;
 DISPLAY recebe o índice do dígito. UART exige backend e capacidade TX reais.
 FLASH usa índice de palavra no buffer, comandos nomeados e confirmação W1C de IRQ.

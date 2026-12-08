@@ -4,12 +4,11 @@
 
 ## 1. Overview
 
-This branch adds 17 C drivers and their safe Rust/sys pairs, plus a Rust driver
-for the existing USB HPI bridge. Existing GPIO, TIMER, UART, CLINT, PLIC,
-DISPLAY and FLASH APIs remain available. GPIO also gains logical group selection
+The repository provides 18 C drivers and their safe Rust/sys pairs, plus a Rust driver
+for the USB HPI bridge. GPIO, TIMER, UART, CLINT, PLIC, DISPLAY and FLASH have
+their own constructor APIs. GPIO offers logical group selection
 for boards such as the MKR Vidor, where `GPIO::group(2)?.get(0)?` selects pin zero of
 group two; physical pin numbers and group register strides come from the map.
-The old low-level C constructors retain their names and signatures.
 
 ## 2. Drivers
 
@@ -75,8 +74,8 @@ name map in each crate documentation.
 The SDK has additional generation/ownership and complete-project build tests.
 
 RTL regressions use the existing `tests/python/runner.py` catalog. Driver bus
-models and peripheral RTL tests are separate layers; physical device testing
-and an end-to-end board SoC/device simulation have not been performed.
+models and peripheral RTL tests are separate layers, and neither covers physical
+devices or an end-to-end board SoC/device simulation.
 
 ---
 

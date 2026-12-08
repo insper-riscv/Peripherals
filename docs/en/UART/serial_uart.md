@@ -97,7 +97,7 @@ With TX empty, the transmitter-empty cause holds as soon as it is enabled, so th
 
 With the `has_flow_control` generic true, the UART has two more lines, `i_uart_cts` (input) and `o_uart_rts` (output). With the generic false, the input is ignored, the output stays active, and the `FLOW_ENABLE`, `RTS_THRESHOLD`, `CTS_ACTIVE`, and `RTS_ACTIVE` fields do not exist (they read zero and writes are ignored). In both cases the control acts only after the software sets `FLOW_ENABLE`, which is zero at reset.
 
-Both lines are active low, the convention of the `RTS#` and `CTS#` signals on the TTL side of an RS-232 transceiver. The DE2-115 manual (section 4.12) names the pins `UART_CTS` and `UART_RTS` but does not state the polarity, which is therefore not confirmed in the board manual. An adapter with the opposite polarity needs an inversion in the top level.
+Both lines are active low, the convention of the `RTS#` and `CTS#` signals on the TTL side of an RS-232 transceiver. The DE2-115 manual (section 4.12) names the pins `UART_CTS` and `UART_RTS` but does not state the polarity. An adapter with the opposite polarity needs an inversion in the top level.
 
 | Rule | Effect |
 | :--- | :--- |

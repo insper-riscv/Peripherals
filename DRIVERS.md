@@ -4,13 +4,12 @@
 
 ## 1. Visão geral
 
-Esta branch adiciona 17 drivers em C e seus pares seguros em Rust/sys, além de um
-driver Rust para a ponte USB HPI existente. As APIs existentes de GPIO, TIMER,
-UART, CLINT, PLIC, DISPLAY e FLASH continuam disponíveis. O GPIO também ganha
+O repositório traz 18 drivers em C e seus pares seguros em Rust/sys, além de um
+driver Rust para a ponte USB HPI. GPIO, TIMER, UART, CLINT, PLIC, DISPLAY e FLASH
+têm as suas próprias APIs de construtor. O GPIO oferece
 seleção lógica de grupo para placas como a MKR Vidor, em que `GPIO::group(2)?.get(0)?`
 seleciona o pino zero do grupo dois; os números físicos dos pinos e os passos de
-registrador de cada grupo vêm do mapa. Os construtores C de baixo nível antigos
-mantêm nomes e assinaturas.
+registrador de cada grupo vêm do mapa.
 
 ## 2. Drivers
 
@@ -82,8 +81,8 @@ projeto completo.
 
 As regressões de RTL usam o catálogo existente de `tests/python/runner.py`. Os
 modelos de barramento dos drivers e os testes de RTL dos periféricos são camadas
-separadas; o teste em dispositivo físico e a simulação ponta a ponta de SoC e
-dispositivo em placa não foram realizados.
+separadas, e nenhuma cobre o dispositivo físico nem a simulação ponta a ponta de
+SoC e dispositivo em placa.
 
 ---
 

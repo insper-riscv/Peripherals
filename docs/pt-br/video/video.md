@@ -111,7 +111,7 @@ O nível do pulso é 1 se a polaridade é positiva e 0 se é negativa, e o repou
 
 Uma linha do modo padrão, com o tempo em ciclos de pixel. O pulso de HS dura 96 ciclos.
 
-```
+```text
  h        0                    640   656      752       800
           |<--- visível 640 -->|<-16->|<- 96 ->|<- 48 ->|
  o_vga_hs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\________/‾‾‾‾‾‾‾
@@ -120,7 +120,7 @@ Uma linha do modo padrão, com o tempo em ciclos de pixel. O pulso de HS dura 96
 
 Um quadro do modo padrão, com o tempo em linhas. O pulso de VS dura 2 linhas, ou 1600 ciclos.
 
-```
+```text
  v        0                          480  490 492        525
           |<------ visível 480 ----->|<10>|2|<--- 33 ---->|
  o_vga_vs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_/‾‾‾‾‾‾‾‾‾‾‾‾
