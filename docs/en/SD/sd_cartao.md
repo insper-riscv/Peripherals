@@ -84,7 +84,7 @@ The write erases the partition table, and the card stops being FAT32.
 
 ### 3.2. FAT32 card
 
-The card is ordinary, with no script. The full guide is `docs/pt-br/CARTAO-FATFS.md` of DOOM, and the summary is this.
+The card is ordinary, with no script. The full guide is [CARTAO-FATFS.md of the DOOM repository](https://github.com/insper-riscv/DOOM/blob/main/docs/pt-br/CARTAO-FATFS.md), and the summary is this.
 
 1. Format as FAT32, with a cluster of 32 KB or more, which keeps the FAT short. On Linux, `sudo mkfs.vfat -F 32 -s 64 -n DOOM /dev/sdX1`. On Windows, allocation unit size 32 KB, or `format fs=fat32 unit=32768 quick` in `diskpart` for cards above 32 GB. Formatting erases the whole card.
 2. Copy `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` and `TNT.WAD` to the root, with names in the 8.3 format.

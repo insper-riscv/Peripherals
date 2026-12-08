@@ -8,7 +8,7 @@ O `insper-riscv-flash` oferece a API `Flash`, `no_std` e sem endereços. O `insp
 
 ## 2. Integração com o SDK
 
-Habilite `generate_drivers = true` em `rv32.toml`. A configuração do SDK copia os dois crates para `vendor/FLASH/rust` e adiciona a dependência por caminho automaticamente quando este periférico está habilitado no perfil de CPU e na plataforma selecionados. Larguras de hardware, backend de fila, prioridades e endereços são gerados, nunca argumentos de construtor da aplicação. Sem configuração, os construtores retornam `Error::Unavailable` com segurança.
+Habilite `generate_drivers = true` em `rv32.toml`. A configuração do SDK copia os dois crates para `vendor/FLASH/rust` e adiciona a dependência por caminho automaticamente quando este periférico está habilitado no perfil de CPU e na plataforma selecionados. O endereço e o tamanho da página em bytes da instância são gerados e nunca são argumentos de construtor da aplicação. Sem configuração, os construtores retornam `Error::Unavailable` com segurança.
 
 ## 3. Restrições
 

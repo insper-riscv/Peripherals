@@ -84,7 +84,7 @@ A gravação apaga a tabela de partições, e o cartão deixa de ser um FAT32.
 
 ### 3.2. Cartão FAT32
 
-O cartão é comum, sem script. O guia completo é o `docs/pt-br/CARTAO-FATFS.md` do DOOM, e o resumo é este.
+O cartão é comum, sem script. O guia completo é o [CARTAO-FATFS.md do repositório DOOM](https://github.com/insper-riscv/DOOM/blob/main/docs/pt-br/CARTAO-FATFS.md), e o resumo é este.
 
 1. Formatar em FAT32, com cluster de 32 KB ou maior, que deixa a FAT curta. No Linux, `sudo mkfs.vfat -F 32 -s 64 -n DOOM /dev/sdX1`. No Windows, tamanho da unidade de alocação 32 KB, ou `format fs=fat32 unit=32768 quick` no `diskpart` para cartões acima de 32 GB. Formatar apaga o cartão inteiro.
 2. Copiar para a raiz `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` e `TNT.WAD`, com nomes no formato 8.3.
