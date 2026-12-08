@@ -174,6 +174,8 @@ Warning no formal é erro. O fluxo de verificação formal varre a saída do GHD
 
 O job `python-static-analysis` do CI roda `ruff`, `pycodestyle`, `pydocstyle` (convenção NumPy), `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python, e o nome do job é o check que o ruleset da branch padrão exige, então não o renomeie.
 
+O job `c-static-analysis` do CI roda `clang-format` e as regras de nomenclatura do `clang-tidy` sobre os drivers em C e os programas de `tests/c/`, e o job `rust-static-analysis` roda `cargo fmt`, `cargo test`, `cargo clippy -D warnings` e os dois builds bare-metal (`riscv32i` e `riscv32im`) de cada workspace de driver Rust. Nenhum dos dois é exigido pelo ruleset ainda.
+
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
 - `paths.yaml`
 - `tests/python/tests.json`

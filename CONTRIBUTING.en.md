@@ -174,6 +174,8 @@ A warning in the formal run is an error. The formal flow scans the GHDL output a
 
 The `python-static-analysis` CI job runs `ruff`, `pycodestyle`, `pydocstyle` (NumPy convention), `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files, and the job name is the check the default-branch ruleset requires, so do not rename it.
 
+The `c-static-analysis` CI job runs `clang-format` and the `clang-tidy` naming rules over the C drivers and the `tests/c/` programs, and the `rust-static-analysis` job runs `cargo fmt`, `cargo test`, `cargo clippy -D warnings` and the two bare-metal builds (`riscv32i` and `riscv32im`) of every Rust driver workspace. Neither is required by the ruleset yet.
+
 When adding, renaming, or removing any versioned file, immediately update:
 - `paths.yaml`
 - `tests/python/tests.json`
