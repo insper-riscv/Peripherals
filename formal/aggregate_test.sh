@@ -9,24 +9,12 @@ WORK="$(mktemp -d)"
 readonly WORK
 failures=0
 
-# Escreve uma linha de arquivo de resultado.
-#
-# Argumentos:
-#   $1: id da prova.
-#   $2: veredito esperado.
-#   $3: veredito do engine.
-row() {
-  printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' "$1" "$2" "$3" "$1"
-}
-
 # Roda o agregador numa pasta e compara o código de saída com o esperado.
 #
 # Argumentos:
 #   $1: nome do caso.
 #   $2: código de saída esperado.
 #   $3: pasta com os arquivos de resultado.
-# Variáveis globais:
-#   failures, incrementada a cada caso errado.
 check() {
   local code=0
   bash "${HERE}/aggregate.sh" "$3" >"${WORK}/out.txt" 2>&1 || code=$?
@@ -39,86 +27,66 @@ check() {
   fi
 }
 
-# Cria a pasta de um caso e devolve o caminho dela.
+# Escreve o arquivo de resultado de um engine numa pasta de caso.
 #
 # Argumentos:
-#   $1: nome da pasta.
-# Saídas:
-#   O caminho da pasta criada.
-new_case() {
-  local d="${WORK}/$1"
-  mkdir "${d}"
-  echo "${d}"
+#   $1: pasta do caso.
+#   $2: nome do engine.
+#   $3...: linhas no formato id:esperado:alcançado (coluna 6 = rótulo).
+result() {
+  local dir="$1" engine="$2" spec id wanted got
+  shift 2
+  mkdir -p "${dir}"
+  for spec in "$@"; do
+    IFS=: read -r id wanted got <<<"${spec}"
+    printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' "${id}" "${wanted}" "${got}" "${id}"
+  done >"${dir}/result-${engine}.tsv"
 }
 
 main() {
   trap 'rm -rf "${WORK}"' EXIT
   local d
-
-  d="$(new_case agree)"
-  {
-    row p1 pass pass
-    row m1 fail fail
-  } >"${d}/result-yices.tsv"
-  {
-    row p1 pass pass
-    row m1 fail fail
-  } >"${d}/result-bitwuzla.tsv"
+  d="${WORK}/agree"
+  result "${d}" yices p1:pass:pass m1:fail:fail
+  result "${d}" bitwuzla p1:pass:pass m1:fail:fail
   check "every engine agrees with what is wanted" 0 "${d}"
 
-  d="$(new_case one-error)"
-  {
-    row p1 pass pass
-    row m1 fail fail
-  } >"${d}/result-bitwuzla.tsv"
-  {
-    row p1 pass error
-    row m1 fail error
-  } >"${d}/result-yices.tsv"
+  d="${WORK}/one-error"
+  result "${d}" bitwuzla p1:pass:pass m1:fail:fail
+  result "${d}" yices p1:pass:error m1:fail:error
   check "an engine with an error does not stop another from deciding" 0 "${d}"
 
-  d="$(new_case skip)"
-  {
-    row p1 pass pass
-    row c1 pass pass
-  } >"${d}/result-bitwuzla.tsv"
-  {
-    row p1 pass pass
-    row c1 pass skip
-  } >"${d}/result-abc-bmc3.tsv"
+  d="${WORK}/skip"
+  result "${d}" bitwuzla p1:pass:pass c1:pass:pass
+  result "${d}" abc-bmc3 p1:pass:pass c1:pass:skip
   check "a skip is not an answer, and the other engine decides" 0 "${d}"
 
-  d="$(new_case disagree)"
-  row p1 pass pass >"${d}/result-bitwuzla.tsv"
-  row p1 pass fail >"${d}/result-yices.tsv"
+  d="${WORK}/disagree"
+  result "${d}" bitwuzla p1:pass:pass
+  result "${d}" yices p1:pass:fail
   check "one engine says pass and another says fail" 1 "${d}"
 
-  d="$(new_case nobody)"
-  row p1 pass error >"${d}/result-bitwuzla.tsv"
-  row p1 pass skip >"${d}/result-abc-bmc3.tsv"
+  d="${WORK}/nobody"
+  result "${d}" bitwuzla p1:pass:error
+  result "${d}" abc-bmc3 p1:pass:skip
   check "no engine answered a proof" 1 "${d}"
 
-  d="$(new_case only-broken)"
-  {
-    row p1 pass error
-    row m1 fail error
-  } >"${d}/result-yices.tsv"
+  d="${WORK}/only-broken"
+  result "${d}" yices p1:pass:error m1:fail:error
   check "the only engine is broken" 1 "${d}"
 
-  d="$(new_case wanted-fail-passed)"
-  row m1 fail pass >"${d}/result-bitwuzla.tsv"
-  row m1 fail pass >"${d}/result-yices.tsv"
+  d="${WORK}/wanted-fail-passed"
+  result "${d}" bitwuzla m1:fail:pass
+  result "${d}" yices m1:fail:pass
   check "the engines agree on pass where fail is wanted" 1 "${d}"
 
-  d="$(new_case missing-engine)"
-  {
-    row p1 pass pass
-    row p2 pass pass
-  } >"${d}/result-bitwuzla.tsv"
-  row p1 pass pass >"${d}/result-yices.tsv"
+  d="${WORK}/missing-engine"
+  result "${d}" bitwuzla p1:pass:pass p2:pass:pass
+  result "${d}" yices p1:pass:pass
   check "an engine that lacks a proof leaves it to the others" 0 "${d}"
 
-  d="$(new_case empty)"
+  d="${WORK}/empty"
+  mkdir "${d}"
   check "no result file at all" 1 "${d}"
 
   if ((failures == 0)); then
