@@ -38,8 +38,6 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32HdmiWordCount` | Frame capacity checked against both immutable geometry and the platform window. |
 | `Rv32HdmiWriteWord` | Write one numbered framebuffer word; never read back write-only framebuffer memory. |
 | `Rv32HdmiPaletteWrite` | Write a palette entry using eight-bit RGB components scaled to the hardware channel width. |
-| `rv32_hdmi_framebuffer_word` | Validate one framebuffer position once and borrow its display. |
-| `rv32_hdmi_palette` | Obtain palette operations only for a validated indexed display. |
 | `Rv32HdmiMode` | Read the hardware video mode and sync-polarity information. |
 | `Rv32HdmiPixelClockKhz` | Read the declared mode clock; this is not a measured FPGA clock. |
 | `Rv32HdmiTransmitterInterrupt` | External transmitter interrupt, or HPD for direct TMDS. |
@@ -52,7 +50,14 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32HdmiClearEvents` | Clear only frame and transmitter edge interrupt events. |
 | `Rv32HdmiRestartInitialization` | Restart the platform-provided table; direct TMDS has no external transmitter to initialize. |
 
-## 7. Device Setup
+## 7. Rust operations
+
+| Method | Description |
+| :--- | :--- |
+| `Hdmi::framebuffer_word` | Validate one framebuffer position once and borrow its display. |
+| `Hdmi::palette` | Obtain palette operations only for a validated indexed display. |
+
+## 8. Device Setup
 
 External codec, sensor and transmitter setup remains board and device specific, and no undocumented initialization sequence is assumed.
 

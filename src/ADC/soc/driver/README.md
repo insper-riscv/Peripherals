@@ -34,10 +34,15 @@ Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em
 | `Rv32AdcStart` | Inicia uma varredura sem esperar; hardware ocupado pode bloquear a requisição. |
 | `Rv32AdcClearEvents` | Reconhece apenas os flags W1C de conclusão e erro definidos pelo backend. |
 | `Rv32AdcReadChannel` | Lê um canal numerado; uma leitura no MAX10 consome os flags VALID e OVERRUN. |
-| `rv32_adc_channel` | Valida um canal lógico uma vez e empresta o conversor de origem. |
 | `Rv32AdcSetMask` | Seleciona os canais de varredura do MAX10 em repouso; conversores externos sempre varrem os oito. |
 | `Rv32AdcSetPeriod` | Define o período da varredura contínua do MAX10 em repouso. |
 | `Rv32AdcSetSerialDivider` | Define o divisor serial do ADC externo em repouso; indisponível no MAX10. |
+
+## 7. Operações em Rust
+
+| Método | Descrição |
+| :--- | :--- |
+| `Adc::channel` | Valida um canal lógico uma vez e empresta o conversor de origem. |
 
 ---
 
