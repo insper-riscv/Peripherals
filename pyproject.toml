@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-# Tools of the python-static-analysis job that run with `uv run`, in the environment of the project.
+# Tools of the `Python: Lint` job that run with `uv run`, in the environment of the project.
 dev = [
     "deptry>=0.20",
     "pylint>=4.1.3",
@@ -34,7 +34,7 @@ known_first_party = ["flow", "suite"]
 [tool.codeclone]
 golden_fixture_paths = ["tests/python/runner.py"]
 
-# Static analysis of the Python (runner and tests), as run by the python-static-analysis job of the CI.
+# Static analysis of the Python (runner and tests), as run by the `Python: Lint` job of the CI.
 [tool.ruff]
 target-version = "py314"
 line-length = 79
