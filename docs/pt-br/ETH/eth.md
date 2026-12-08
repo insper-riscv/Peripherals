@@ -54,7 +54,9 @@ O meio período do MDC vale $\lceil f_{clk} / (2 f_{mdc}) \rceil$ ciclos do sist
 | `o_irq` | saída | Interrupção em nível, ativa em `'1'` |
 | `i_mii_rx_clk` | entrada | `ENETn_RX_CLK` |
 | `i_mii_rxd`, `i_mii_rx_dv`, `i_mii_rx_er` | entrada | `ENETn_RX_DATA[3:0]`, `ENETn_RX_DV`, `ENETn_RX_ER` |
-| `i_mii_tx_clk` | entrada | `ENETn_TX_CLK` |
+| `i_mii_tx_clk` | entrada | `ENETn_TX_CLK`, ou o clock livre de 125 MHz do GMII com `gigabit` |
+| `i_tx_ce` | entrada | Habilitação de avanço do transmissor, com padrão `'1'`. No MII fica em `'1'`. No GMII o transmissor avança só com ela, um byte por ciclo a 1000 Mbit/s e um nibble a cada habilitação a 100 e 10 Mbit/s |
+| `o_tx_speed` | saída | Velocidade em uso, de 2 bits, sincronizada ao clock de envio, com os códigos de `SPEED` (`00` para 10, `01` para 100 e `10` para 1000 Mbit/s). Sem `gigabit` vale `01` |
 | `o_mii_txd`, `o_mii_tx_en`, `o_mii_tx_er` | saída | `ENETn_TX_DATA[3:0]`, `ENETn_TX_EN`, `ENETn_TX_ER` (sempre `'0'`) |
 | `o_mdc` | saída | `ENETn_MDC` |
 | `i_mdio`, `o_mdio_out`, `o_mdio_oe` | entrada, saída, saída | Pino `ENETn_MDIO`, separado em entrada, saída e habilitação para a camada de tristate do topo da plataforma |

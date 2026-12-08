@@ -34,10 +34,15 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32AdcStart` | Start one sweep without waiting; busy hardware can block the request. |
 | `Rv32AdcClearEvents` | Acknowledge only backend-defined W1C completion and error flags. |
 | `Rv32AdcReadChannel` | Read a numbered channel; a MAX10 read consumes the VALID and OVERRUN flags. |
-| `rv32_adc_channel` | Validate a logical channel once and borrow its originating converter. |
 | `Rv32AdcSetMask` | Select MAX10 scan channels while idle; external converters always scan all eight. |
 | `Rv32AdcSetPeriod` | Set the MAX10 continuous-scan period while idle. |
 | `Rv32AdcSetSerialDivider` | Set the external ADC serial divider while idle; unavailable on MAX10. |
+
+## 7. Rust operations
+
+| Method | Description |
+| :--- | :--- |
+| `Adc::channel` | Validate a logical channel once and borrow its originating converter. |
 
 ---
 

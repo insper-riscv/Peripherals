@@ -136,7 +136,7 @@ A saída é `build/adc-ip/max10_adc_core/synthesis/max10_adc_core.qip`, que o pr
 
 O IP gerado e a megafunção `altpll` não têm entidade visível ao VHDL do projeto, e entram como `component`, no padrão do `sld_virtual_jtag`. O `max10_adc_ip.vhd` declara e instancia o componente `max10_adc_core`, com o nome e as portas que o gerador escreve. O `max10_adc_pll.v` instancia a `altpll` em Verilog, porque a mesma instanciação em VHDL deixa os contadores do PLL em zero no `quartus_map` 25.1 (erro 14024), e o `max10_adc_shell.vhd` o instancia como `component`.
 
-Os nomes `max10_adc_core` e `max10_adc_pll` não constam da lista `vendor_primitives.yaml` do `riscv-tools` (hoje `altsyncram`, `sld_virtual_jtag` e `sdram_platform_pll`), e por isso os arquivos da pasta `max10/` ficam fora da análise do GHDL e fora das regras de estilo dos componentes.
+Os nomes `max10_adc_core` e `max10_adc_pll` não constam da lista `vendor_primitives.yaml` do `riscv-tools`, que traz `altsyncram`, `sld_virtual_jtag` e `sdram_platform_pll`, e por isso os arquivos da pasta `max10/` ficam fora da análise do GHDL e fora das regras de estilo dos componentes.
 
 ### 5.4. Verificação de síntese
 

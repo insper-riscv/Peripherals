@@ -21,6 +21,7 @@ O processador escreve pixels em um framebuffer, e uma varredura independente os 
 | `channel_bits` | 4 | Bits de cada canal de cor, de 1 a 10 (4 na DE0-CV, 8 na DE2-115) |
 | `pixel_format` | `"indexed"` | Formato do pixel, `"indexed"` ou `"direct"` (seção 5) |
 | `scale` | 2 | Fator de ampliação em x e em y; a imagem ampliada deve caber na área visível |
+| `v_scale_num`, `v_scale_den` | 0, 1 | Ampliação vertical racional de `v_scale_num` / `v_scale_den` vezes, com 0 em `v_scale_num` para a ampliação inteira de `scale`; o numerador vai até 15, o denominador até 7 e não passa do numerador |
 | `addr_width` | 16 | Largura do endereço de palavra da janela, no mínimo 11 e maior que o endereço do framebuffer |
 | `h_visible`, `v_visible` | 640, 480 | Pixels visíveis por linha e linhas visíveis por quadro |
 | `h_front_porch`, `v_front_porch` | 16, 10 | Pórticos frontais, entre o fim da área visível e o pulso de sincronismo |
@@ -59,7 +60,7 @@ Os acessos são de 32 bits, e os endereços abaixo são de palavra. O bit mais s
 | 1 | Estado, bit 0 vale 1 durante o pulso de sincronismo vertical e bit 1 vale 1 durante o apagamento vertical | L |
 | 2 | Contador de quadros, uma unidade a cada início de apagamento vertical, zerado no reset | L |
 | 3 | Geometria, largura do framebuffer nos bits 15:0 e altura nos bits 31:16 | L |
-| 4 | Formato, bits por pixel nos bits 7:0, fator de ampliação nos bits 15:8, bits por canal nos bits 23:16 e bit 24 em 1 no formato indexado | L |
+| 4 | Formato, bits por pixel nos bits 7:0, fator de ampliação nos bits 15:8, bits por canal nos bits 23:16, bit 24 em 1 no formato indexado, e, com `v_scale_num` diferente de 0, o numerador nos bits 28:25 e o denominador nos bits 31:29 (zero com `v_scale_num` em 0) | L |
 | 256 a 511 | Paleta de 256 entradas de $3 \cdot$ `channel_bits` bits, existe só no formato indexado | E |
 | `2^(addr_width-1)` em diante | Framebuffer, uma palavra por endereço | E |
 
@@ -111,7 +112,7 @@ O nível do pulso é 1 se a polaridade é positiva e 0 se é negativa, e o repou
 
 Uma linha do modo padrão, com o tempo em ciclos de pixel. O pulso de HS dura 96 ciclos.
 
-```
+```text
  h        0                    640   656      752       800
           |<--- visível 640 -->|<-16->|<- 96 ->|<- 48 ->|
  o_vga_hs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\________/‾‾‾‾‾‾‾
@@ -120,7 +121,7 @@ Uma linha do modo padrão, com o tempo em ciclos de pixel. O pulso de HS dura 96
 
 Um quadro do modo padrão, com o tempo em linhas. O pulso de VS dura 2 linhas, ou 1600 ciclos.
 
-```
+```text
  v        0                          480  490 492        525
           |<------ visível 480 ----->|<10>|2|<--- 33 ---->|
  o_vga_vs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_/‾‾‾‾‾‾‾‾‾‾‾‾
@@ -137,6 +138,8 @@ A imagem ampliada tem $W = \text{fb\_width} \cdot \text{scale}$ colunas e $H = \
 $$x_0 = \frac{h\_visible - W}{2} \qquad y_0 = \frac{v\_visible - H}{2}$$
 
 O pixel da tela $(x, y)$ dentro da imagem mostra o pixel do framebuffer de coluna $\lfloor (x - x_0) / \text{scale} \rfloor$ e linha $\lfloor (y - y_0) / \text{scale} \rfloor$. Fora da imagem as três cores valem zero. Uma imagem de 320x200 com `scale` 2 em um modo 16:9 de 1280x720 ($W = 640$, $H = 400$) fica com faixas laterais de 320 colunas e faixas de 160 linhas no alto e embaixo, e com `scale` 3 ocupa 960x600.
+
+Com `v_scale_num` diferente de 0 a ampliação em x continua sendo `scale`, e em y a altura da imagem é $H = \lceil \text{fb\_height} \cdot v\_scale\_num / v\_scale\_den \rceil$. A linha do framebuffer que a linha $n$ da imagem mostra é $\lfloor n \cdot v\_scale\_den / v\_scale\_num \rfloor$, o que repete cada linha de origem 2 ou 3 vezes. Com 12 / 5, ou seja 2,4 vezes, as linhas se repetem 3, 2, 3, 2 e 2 vezes, e uma imagem de 320x200 com `scale` 2 ocupa as 480 linhas de um modo 640x480 sem faixas no alto e embaixo.
 
 ### 6.4. Latência
 

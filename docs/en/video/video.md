@@ -21,6 +21,7 @@ The processor writes pixels into a framebuffer, and an independent scan-out read
 | `channel_bits` | 4 | Bits of each color channel, from 1 to 10 (4 on the DE0-CV, 8 on the DE2-115) |
 | `pixel_format` | `"indexed"` | Pixel format, `"indexed"` or `"direct"` (section 5) |
 | `scale` | 2 | Magnification in x and in y; the magnified image must fit in the visible area |
+| `v_scale_num`, `v_scale_den` | 0, 1 | Rational vertical magnification of `v_scale_num` / `v_scale_den` times, with 0 in `v_scale_num` for the integer magnification of `scale`; the numerator goes up to 15, the denominator up to 7 and does not exceed the numerator |
 | `addr_width` | 16 | Width of the window word address, at least 11 and larger than the framebuffer address |
 | `h_visible`, `v_visible` | 640, 480 | Visible pixels per line and visible lines per frame |
 | `h_front_porch`, `v_front_porch` | 16, 10 | Front porches, between the end of the visible area and the sync pulse |
@@ -59,7 +60,7 @@ Accesses are 32 bits wide, and the addresses below are word addresses. The most 
 | 1 | Status, bit 0 is 1 during the vertical sync pulse and bit 1 is 1 during vertical blanking | R |
 | 2 | Frame counter, one unit at each start of vertical blanking, cleared on reset | R |
 | 3 | Geometry, framebuffer width in bits 15:0 and height in bits 31:16 | R |
-| 4 | Format, bits per pixel in bits 7:0, magnification in bits 15:8, bits per channel in bits 23:16 and bit 24 at 1 in the indexed format | R |
+| 4 | Format, bits per pixel in bits 7:0, magnification in bits 15:8, bits per channel in bits 23:16, bit 24 at 1 in the indexed format, and, with `v_scale_num` other than 0, the numerator in bits 28:25 and the denominator in bits 31:29 (zero with `v_scale_num` at 0) | R |
 | 256 to 511 | Palette of 256 entries of $3 \cdot$ `channel_bits` bits, exists only in the indexed format | W |
 | `2^(addr_width-1)` onward | Framebuffer, one word per address | W |
 
@@ -111,7 +112,7 @@ The pulse level is 1 for positive polarity and 0 for negative polarity, and the 
 
 One line of the default mode, with time in pixel cycles. The HS pulse lasts 96 cycles.
 
-```
+```text
  h        0                    640   656      752       800
           |<-- visible 640 --->|<-16->|<- 96 ->|<- 48 ->|
  o_vga_hs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\________/‾‾‾‾‾‾‾
@@ -120,7 +121,7 @@ One line of the default mode, with time in pixel cycles. The HS pulse lasts 96 c
 
 One frame of the default mode, with time in lines. The VS pulse lasts 2 lines, or 1600 cycles.
 
-```
+```text
  v        0                          480  490 492        525
           |<----- visible 480 ------>|<10>|2|<--- 33 ---->|
  o_vga_vs ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_/‾‾‾‾‾‾‾‾‾‾‾‾
@@ -137,6 +138,8 @@ The magnified image has $W = \text{fb\_width} \cdot \text{scale}$ columns and $H
 $$x_0 = \frac{h\_visible - W}{2} \qquad y_0 = \frac{v\_visible - H}{2}$$
 
 The screen pixel $(x, y)$ inside the image shows the framebuffer pixel of column $\lfloor (x - x_0) / \text{scale} \rfloor$ and line $\lfloor (y - y_0) / \text{scale} \rfloor$. Outside the image the three colors are zero. A 320x200 image with `scale` 2 in a 1280x720 16:9 mode ($W = 640$, $H = 400$) has side bars of 320 columns and bars of 160 lines at the top and bottom, and with `scale` 3 it fills 960x600.
+
+With `v_scale_num` other than 0 the magnification in x stays `scale`, and in y the image height is $H = \lceil \text{fb\_height} \cdot v\_scale\_num / v\_scale\_den \rceil$. The framebuffer line that image line $n$ shows is $\lfloor n \cdot v\_scale\_den / v\_scale\_num \rfloor$, which repeats each source line 2 or 3 times. With 12 / 5, that is 2.4 times, the lines repeat 3, 2, 3, 2 and 2 times, and a 320x200 image with `scale` 2 fills the 480 lines of a 640x480 mode with no bars at the top and bottom.
 
 ### 6.4. Latency
 

@@ -8,11 +8,11 @@
 
 ## 2. SDK integration
 
-Enable `generate_drivers = true` in `rv32.toml`. SDK setup copies both crates into `vendor/DISPLAY/rust` and adds the path dependency automatically when this peripheral is enabled in the selected CPU profile and platform. Hardware widths, queue backend, priorities and addresses are generated, never application constructor arguments. Without configuration, constructors safely return `Error::Unavailable`.
+Enable `generate_drivers = true` in `rv32.toml`. SDK setup copies both crates into `vendor/DISPLAY/rust` and adds the path dependency automatically when this peripheral is enabled in the selected CPU profile and platform. The address and the digit count of the instance are generated and are never application constructor arguments. Without configuration, constructors safely return `Error::Unavailable`.
 
 ## 3. Constraints
 
-Configuration is foreground-only, so the handles are not `Send` or `Sync` and access must be serialized with interrupt handlers. Polling budgets are counts, not elapsed time. Flash commands can modify stored data, so documentation examples are compile-only.
+Configuration is foreground-only, so the handles are not `Send` or `Sync` and access must be serialized with interrupt handlers. Documentation examples are compile-only.
 
 ## 4. Verification
 

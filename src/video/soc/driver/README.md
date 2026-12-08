@@ -38,10 +38,15 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32VideoWordCount` | Capacidade do quadro, conferida contra a geometria imutável e contra a janela da plataforma. |
 | `Rv32VideoWriteWord` | Escreve uma palavra numerada do framebuffer; nunca relê a memória do framebuffer, que é somente de escrita. |
 | `Rv32VideoPaletteWrite` | Escreve uma entrada da paleta com componentes RGB de oito bits escalados para a largura de canal do hardware. |
-| `rv32_video_framebuffer_word` | Valida uma posição do framebuffer uma única vez e toma emprestado o seu display. |
-| `rv32_video_palette` | Obtém as operações de paleta somente para um display indexado validado. |
 
-## 7. Escopo
+## 7. Operações em Rust
+
+| Método | Descrição |
+| :--- | :--- |
+| `Video::framebuffer_word` | Valida uma posição do framebuffer uma única vez e toma emprestado o seu display. |
+| `Video::palette` | Obtém as operações de paleta somente para um display indexado validado. |
+
+## 8. Escopo
 
 A configuração de codec, sensor e transmissor externos continua específica de cada placa e dispositivo. Nenhuma sequência de inicialização não documentada é assumida.
 

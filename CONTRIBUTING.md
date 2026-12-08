@@ -58,12 +58,11 @@ A metodologia de projeto para reuso de blocos de hardware segue o livro *Reuse M
 
 ## 2. Norma C e Programas de Teste
 
-Todo código em C do projeto, onde quer que esteja (programas de teste, runtime e código de inicialização das plataformas), é escrito sob a norma **ISO/IEC 9899:2024 (C23)** e compilado com a flag `-std=c23`. O C é a linguagem dos programas que exercitam o processador, e é por meio deles que os módulos de hardware são verificados na simulação e na placa.
+Todo código em C do projeto segue o [guia de C da organização](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md), que define a norma (C23 compilado com `-std=gnu23`), os avisos, a nomenclatura e as extensões permitidas. O C é a linguagem dos programas que exercitam o processador e dos drivers dos periféricos, e é por meio deles que os módulos de hardware são verificados na simulação e na placa.
 
 | Regra | Especificação |
 | :--- | :--- |
-| Norma da linguagem | C23 (`-std=c23`) em todos os arquivos `.c` e `.h` |
-| Extensões do compilador | Não utilizar extensões GNU quando houver equivalente na norma |
+| Compilação dos drivers | `make driver-test` usa `DRIVER_CFLAGS` do `Makefile` (`-std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow`) |
 | Biblioteca padrão | picolibc, conforme a imagem de toolchain do Infra |
 
 A norma de referência é a [ISO/IEC 9899:2024, Programming languages: C](https://www.iso.org/standard/82075.html). Em trabalhos acadêmicos, cite-a com a entrada BibTeX abaixo:

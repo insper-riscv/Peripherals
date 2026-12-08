@@ -38,10 +38,15 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32VideoWordCount` | Frame capacity checked against both immutable geometry and the platform window. |
 | `Rv32VideoWriteWord` | Write one numbered framebuffer word; never read back write-only framebuffer memory. |
 | `Rv32VideoPaletteWrite` | Write a palette entry using eight-bit RGB components scaled to the hardware channel width. |
-| `rv32_video_framebuffer_word` | Validate one framebuffer position once and borrow its display. |
-| `rv32_video_palette` | Obtain palette operations only for a validated indexed display. |
 
-## 7. Scope
+## 7. Rust operations
+
+| Method | Description |
+| :--- | :--- |
+| `Video::framebuffer_word` | Validate one framebuffer position once and borrow its display. |
+| `Video::palette` | Obtain palette operations only for a validated indexed display. |
+
+## 8. Scope
 
 External codec, sensor and transmitter setup remains board and device specific. No undocumented initialization sequence is assumed.
 

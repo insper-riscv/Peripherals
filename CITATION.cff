@@ -3,9 +3,11 @@ message: "Se você usar este software, cite-o com os metadados abaixo. / If you 
 type: software
 title: "Peripherals: periféricos mapeados em memória do SoC RISC-V RV32"
 abstract: >-
-  Periféricos mapeados em memória (GPIO e TIMER/PWM) do SoC RISC-V RV32 em
-  VHDL-2008, com testes por entidade em cocotb/GHDL. Desenvolvido no Capstone
-  do Insper, financiado pelo CTI Renato Archer.
+  Periféricos mapeados em memória do SoC RISC-V RV32 em VHDL-2008 (GPIO,
+  TIMER/PWM, CLINT, PLIC, UART, SPI, I2C, cartão SD, vídeo, HDMI, Ethernet,
+  áudio, ADC e outros), com drivers em C e Rust, testes por entidade em
+  cocotb/GHDL e provas formais. Desenvolvido no Capstone do Insper, financiado
+  pelo CTI Renato Archer.
 authors:
   - family-names: Hix
     given-names: Lucas
@@ -45,4 +47,7 @@ keywords:
   - VHDL
   - GPIO
   - timer
+  - CLINT
+  - PLIC
+  - UART
   - peripherals
