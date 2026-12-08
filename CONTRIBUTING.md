@@ -173,6 +173,8 @@ Warning no formal é erro. O fluxo de verificação formal varre a saída do GHD
 
 O job `Python: Lint` do CI roda `ruff`, `pycodestyle`, `pydocstyle` (convenção NumPy), `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python, e o nome do job é o check que o ruleset da branch padrão exige, então renomeá-lo exige atualizar o ruleset Only-PR junto.
 
+Os jobs `Repository: Guides` e `Repository: Tree` rodam nos workflows `lint.yml` e `tree.yml`, sem passar pelo `CI: Reuse`, e o ruleset ainda não os exige. O `Repository: Guides` roda o `riscv-tools check-guides` sobre o Markdown e os scripts Bash (shellcheck, shfmt e o limite de 100 linhas por script), e o `Python: Lint` segue como o job do Python. O `Repository: Tree` roda o `riscv-tools check-tree --kind peripherals`, que confere os arquivos padrão, o espelho entre `docs/pt-br` e `docs/en` e o `paths.yaml`. Antes do push, rode `riscv-tools --root . check-guides --lang markdown,bash` e corrija o que aparecer, sem suprimir o aviso.
+
 O job `C: Lint` do CI roda `clang-format` e as regras de nomenclatura do `clang-tidy` sobre os drivers em C e os programas de `tests/c/`, e o job `Rust: Lint` roda `cargo fmt`, `cargo test`, `cargo clippy -D warnings` e os dois builds bare-metal (`riscv32i` e `riscv32im`) de cada workspace de driver Rust. Nenhum dos dois é exigido pelo ruleset ainda.
 
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
