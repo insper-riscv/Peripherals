@@ -154,7 +154,7 @@ The wires are driven in a single place, an entity that takes the value and the e
 
 The entity tests cover the partitions `solo`, `pairs`, explicit (`[[0,1,2,3],[5,6]]` with one pin off), a group with the order of its pins reversed, `all`, a mixed block with fixed directions, polarities and an output pin that is off, the cell with a fixed direction and the group of 32 pins. The formal proof of the block (`gpio_props.sv`) compares the read of `DIR` and `OUT`, the read of the addresses without a register and the value driven on each pin with an ideal model, in two partitions, and the proof of the cell (`gpio_cell_props.sv`) includes the polarity, the level mode and both fixed directions, each with its mutants.
 
-## 6. C23 driver
+## 10. C23 driver
 
 Construct instances with `Rv32GpioNew(base, pin_count)`. Constructors allocate
 no memory and do not configure hardware. Invalid arguments produce an invalid
@@ -172,8 +172,8 @@ Rv32GpioPinToggle(gpio, 3);
 Pins are zero-based `size_t` indices. The driver checks bounds and builds
 `1u << pin` internally: pin 3 selects mask `0x08`, not address `0x03`.
 Set/clear/toggle use atomic hardware registers. Direction/IRQ configuration
-preserves other bits but callers must serialize configuration. The previous
-whole-mask API remains available for grouped operations.
+preserves other bits but callers must serialize configuration. The whole-mask
+API serves the grouped operations.
 
 In the block with several groups, each group has its own 64-byte register file, and `Rv32GpioGroupNew(base, group, group_pins)` returns the handle of group `group`. The pin index of the handle is the position of the pin in the list of the group. The same holds for the display, with `Rv32DisplayGroupNew(base, group, group_digits)`.
 
@@ -187,8 +187,8 @@ The SDK vendors the reusable sources into `vendor/GPIO` and resolves instance
 base addresses from `platform.yaml`. Internal register offsets follow the RTL
 and remain in the C implementation. One driver serves GPIO, SWITCHES and KEYS.
 
-Constructor-based drivers now cover GPIO, TIMER, CLINT, PLIC, UART (serial/JTAG),
-DISPLAY and FLASH. CLINT performs coherent 64-bit reads and safe deadline writes;
+GPIO, TIMER, CLINT, PLIC, UART (serial/JTAG), DISPLAY and FLASH have
+constructor-based drivers, and the other drivers are listed in [DRIVERS.en.md](../../../DRIVERS.en.md). CLINT performs coherent 64-bit reads and safe deadline writes;
 PLIC takes source numbers (zero reserved); DISPLAY takes digit indices. UART
 requires the actual backend and TX capacity. FLASH uses buffer word indices,
 named commands and W1C IRQ acknowledgement. Each header documents side effects.

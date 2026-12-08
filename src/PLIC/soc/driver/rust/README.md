@@ -8,11 +8,11 @@
 
 ## 2. Configuração
 
-Habilite `generate_drivers = true` em rv32.toml. A preparação do SDK copia os dois crates para vendor/PLIC/rust e adiciona a dependência de caminho automaticamente quando este periférico está habilitado no perfil de CPU e na plataforma selecionados. Larguras de hardware, backend de fila, prioridades e endereços são gerados e nunca são argumentos de construtor da aplicação. Sem configuração, os construtores retornam Error::Unavailable com segurança.
+Habilite `generate_drivers = true` em rv32.toml. A preparação do SDK copia os dois crates para vendor/PLIC/rust e adiciona a dependência de caminho automaticamente quando este periférico está habilitado no perfil de CPU e na plataforma selecionados. O endereço, o número de fontes e a largura da prioridade da instância são gerados e nunca são argumentos de construtor da aplicação. Sem configuração, os construtores retornam `Error::Unavailable` com segurança.
 
 ## 3. Concorrência e Segurança
 
-A configuração ocorre somente em primeiro plano, então estes handles não são Send nem Sync e o acesso deve ser serializado com os tratadores de interrupção. Os orçamentos de polling são contagens, não tempo decorrido. Comandos de flash podem modificar dados armazenados, e os exemplos da documentação só compilam, sem executar.
+A configuração ocorre somente em primeiro plano, então estes handles não são Send nem Sync e o acesso deve ser serializado com os tratadores de interrupção. Os exemplos da documentação só compilam, sem executar.
 
 ## 4. Verificações
 

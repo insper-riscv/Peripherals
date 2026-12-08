@@ -97,7 +97,7 @@ Com TX vazia a causa de transmissor vazio vale logo ao ser habilitada, então o 
 
 Com o generic `has_flow_control` verdadeiro a UART tem duas linhas a mais, `i_uart_cts` (entrada) e `o_uart_rts` (saída). Com o generic falso a entrada é ignorada, a saída fica ativa e os campos `FLOW_ENABLE`, `RTS_THRESHOLD`, `CTS_ACTIVE` e `RTS_ACTIVE` não existem (leem zero e a escrita é ignorada). Nos dois casos o controle só age depois que o software liga `FLOW_ENABLE`, que vale zero no reset.
 
-As duas linhas são de nível baixo ativo, a convenção dos sinais `RTS#` e `CTS#` no lado TTL de um transceptor RS-232. O manual da DE2-115 (seção 4.12) nomeia os pinos `UART_CTS` e `UART_RTS`, mas não diz a polaridade, que então não está confirmada no manual da placa. Um adaptador que use a polaridade oposta pede uma inversão no topo.
+As duas linhas são de nível baixo ativo, a convenção dos sinais `RTS#` e `CTS#` no lado TTL de um transceptor RS-232. O manual da DE2-115 (seção 4.12) nomeia os pinos `UART_CTS` e `UART_RTS`, mas não informa a polaridade. Um adaptador que use a polaridade oposta pede uma inversão no topo.
 
 | Regra | Efeito |
 | :--- | :--- |

@@ -1,42 +1,51 @@
-# Rust driver invariants and migration
+# Rust driver invariants
 
 🌐 [Português](RUST-DRIVER-INVARIANTS.md) · [English](RUST-DRIVER-INVARIANTS.en.md)
 
 ## 1. Overview
 
-The safe wrappers validate platform availability in their constructors and keep raw C handles private. C ABI validation remains intact for C and `-sys` users. Safe Rust operations no longer report failure merely because the already-validated peripheral or index could theoretically be invalid in C.
+The safe Rust wrappers validate platform availability in their constructors and keep the raw C handles private. The C ABI validation applies to C and `-sys` users. A safe Rust operation reports a failure only when the condition depends on the hardware state or on a newly supplied value, never because an already validated peripheral or index could be invalid in C.
+
+| Guarantee | Effect |
+| :--- | :--- |
+| Constructor | Returns `Unavailable` when the peripheral is not in the platform or the profile, and never accesses the hardware |
+| Borrowed handle | An index, digit, source or buffer position is validated once on creation and borrows the originating peripheral |
+| Enum argument or restricted type | Excludes invalid values, so the operation cannot fail because of them |
+| Hardware state | Busy, full queue and pin direction appear in the result and are never cached |
+
+The caller serializes the configuration with the interrupt handlers and with the other handles of the same peripheral, because the handles give no global ownership against independent C or raw-binding access.
 
 ## 2. GPIO
 
-`GPIO::get(index)` validates the immutable index once. `Pin::set_direction` and `Pin::configure_interrupt` now return `()`. `read`, `is_high`, and `is_low` return `bool`. Remove their old `?`, `unwrap`, or `expect` calls. The enum arguments exclude invalid direction and interrupt-mode constants. `OperationFailed` is removed.
+`GPIO::get(index)` validates the immutable index once and returns a `Pin`. `Pin::set_direction` and `Pin::configure_interrupt` return `()`, and `read`, `is_high` and `is_low` return `bool`. The `Direction` and `InterruptMode` arguments exclude invalid constants.
 
-`write`, `set_high`, `set_low`, and `toggle` still return `Result<(), GPIOError>` with `NotOutput`. This is a real hardware-state condition, because the API permits multiple handles for one pin and another handle can reconfigure its direction. An output typestate or cached direction would be unsound as a promise about that hardware state under the current aliasing model. The wrapper checks the current hardware direction and never caches it. Access from interrupts, C or raw bindings must still be serialized with Rust configuration operations; `NotOutput` is not a lock.
+`write`, `set_high`, `set_low` and `toggle` return `Result<(), GPIOError>` with `NotOutput`. The API allows several handles for the same pin, and another handle can reconfigure the direction, so the wrapper checks the direction in the hardware on every call and never caches it. `NotOutput` is not a lock. Access from interrupts, from C or from raw bindings must be serialized with the Rust configuration operations.
 
 ## 3. TIMER
 
-`set_divider` accepts `core::num::NonZeroU32` and returns `()`. Convert external numeric input to `NonZeroU32` once at its boundary. A zero value cannot reach the operation. TIMER errors now describe only unavailable hardware.
+`Timer::set_divider` accepts `core::num::NonZeroU32` and returns `()`. Convert external numeric input to `NonZeroU32` once, at the boundary, and a zero value cannot reach the operation. The other operations (`start`, `stop`, `one_shot`, `enable_interrupt`, `enable_pwm`, `set_top`, `set_duty`, `load`, `reset`, `count`, `take_overflow` and `pwm_high`) do not fail. TIMER errors describe only unavailable hardware.
 
 ## 4. DISPLAY
 
-Use `display.digit(index)?` (or `Digit::new`) to obtain a validated handle borrowing its originating display. Use `HexDigit::new(value)?` to validate 0 through 15 once. `digit.write(value)` returns `()` and `digit.read()` returns `HexDigit`, and `.value()` exposes its number. These replace `write_digit(index, raw_value)` and `read_digit(index)`.
+`Display::digit(index)?` (or `Digit::new`) returns a validated handle that borrows the originating display. `HexDigit::new(value)?` validates the range 0 through 15 once. `Digit::write(value)` takes a `HexDigit` and returns `()`, and `Digit::read()` returns `HexDigit`, whose number comes from `.value()`. Writing and reading always go through the `Digit`, with no raw index or value.
 
 ## 5. PLIC
 
-Use `plic.source(id)?` (or `Source::new`) to bind a validated source to its controller. `source.enable(bool)` and `source.pending()` are infallible. `source.set_priority(new_value)` and `plic.set_threshold(new_value)` still validate newly supplied numeric input against the platform-dependent maximum and report `InvalidPriority`; they do not revalidate a handle in Rust.
+`Plic::source(id)?` (or `Source::new`) binds a validated source to its controller. `Source::enable(bool)` and `Source::pending()` do not fail. `Source::set_priority(value)` and `Plic::set_threshold(value)` validate the newly supplied value against the platform-dependent maximum and report `InvalidPriority`; they do not revalidate the handle.
 
-`plic.claim()` returns an optional non-cloneable claim token. Service the interrupt, then call `claim.complete()`, which consumes that token. The safe interface no longer accepts arbitrary source numbers for completion. A claim exclusively borrows its controller, preventing another claim through that handle until it is completed or released. Dropping a claim does not complete hardware, so callers must service and complete it explicitly. Handles do not provide global ownership against independent C/raw access or separately constructed controller handles, so such accesses must be serialized.
+`Plic::claim()` returns an `Option` with a non-cloneable claim token. Service the interrupt, then call `Claim::complete()`, which consumes the token, so the safe interface does not accept arbitrary source numbers for completion. A claim exclusively borrows the controller, which prevents another claim through that handle until it is completed or released. Dropping a claim does not complete the hardware, so the caller must service and complete it explicitly.
 
 ## 6. FLASH
 
-`flash.buffer_word(index)?` (or `BufferWord::new`) validates a page-buffer slot once. Its `.write(value)` returns only `Busy` if hardware is occupied. The same slot can be retried when busy clears. `submit` also retains `Busy`, because construction cannot predict the progress of an asynchronous flash operation. Invalid slots have their own constructor error, `InvalidWord`. Flash examples remain read-only on attached hardware.
+`Flash::buffer_word(index)?` (or `BufferWord::new`) validates a page buffer position once, and an invalid position gives `InvalidWord`. `BufferWord::write(value)` returns only `Busy` when the hardware is busy, and the same position can be tried again when the busy state ends. `Flash::submit` also reports `Busy`, because the construction cannot predict the progress of an asynchronous flash operation. The flash examples are read-only on the connected hardware.
 
 ## 7. CLINT and UART
 
-Their operations already had appropriate infallible/readiness semantics. The unused catch-all `Rejected` errors are removed. UART's `false`, `None`, and partial writes continue to represent actual queue availability, not invalid handles.
+The CLINT operations (`time`, `set_deadline`, `set_software_interrupt` and `software_interrupt_pending`) do not fail once the constructor has validated the platform. On the UART, `try_write` returns `false`, `try_read` returns `None` and `write` returns a partial count when the queue does not allow the operation. These values represent the real availability of the queue, not an invalid handle. The wait of `write` is bounded by `poll_budget`, which is a count of attempts and not a time.
 
-## 8. Versions and tests
+## 8. Tests
 
-All seven safe crates move to 0.2.0 for the breaking API changes; the C ABI and sys crate versions remain unchanged. The SDK's generated examples and standalone Rust peripheral project use the new interfaces. Documentation tests include compiler-rejected examples for forging a hexadecimal value, outliving a display, supplying a raw zero divider, and completing one interrupt twice.
+The documentation tests include examples that the compiler must reject, for forging a hexadecimal value, keeping a display beyond its lifetime, supplying a raw zero divider and completing the same interrupt twice. The examples generated by the SDK and the standalone Rust peripheral project use these interfaces.
 
 ---
 

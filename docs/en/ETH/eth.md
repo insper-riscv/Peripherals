@@ -54,7 +54,9 @@ The MDC half period is $\lceil f_{clk} / (2 f_{mdc}) \rceil$ system cycles.
 | `o_irq` | output | Level interrupt, active at `'1'` |
 | `i_mii_rx_clk` | input | `ENETn_RX_CLK` |
 | `i_mii_rxd`, `i_mii_rx_dv`, `i_mii_rx_er` | input | `ENETn_RX_DATA[3:0]`, `ENETn_RX_DV`, `ENETn_RX_ER` |
-| `i_mii_tx_clk` | input | `ENETn_TX_CLK` |
+| `i_mii_tx_clk` | input | `ENETn_TX_CLK`, or the free-running 125 MHz GMII clock with `gigabit` |
+| `i_tx_ce` | input | Transmitter advance enable, default `'1'`. In MII it stays at `'1'`. In GMII the transmitter advances only with it, one byte per cycle at 1000 Mbit/s and one nibble per enable at 100 and 10 Mbit/s |
+| `o_tx_speed` | output | Speed in use, 2 bits, synchronized to the transmit clock, with the `SPEED` codes (`00` for 10, `01` for 100 and `10` for 1000 Mbit/s). Without `gigabit` it is `01` |
 | `o_mii_txd`, `o_mii_tx_en`, `o_mii_tx_er` | output | `ENETn_TX_DATA[3:0]`, `ENETn_TX_EN`, `ENETn_TX_ER` (always `'0'`) |
 | `o_mdc` | output | `ENETn_MDC` |
 | `i_mdio`, `o_mdio_out`, `o_mdio_oe` | input, output, output | The `ENETn_MDIO` pin split into input, output and output enable for the tristate layer of the platform top |

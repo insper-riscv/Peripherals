@@ -58,12 +58,11 @@ The design-for-reuse methodology for hardware blocks follows the book *Reuse Met
 
 ## 2. C Standard and Test Programs
 
-All C code in the project, wherever it lives (test programs, runtime, and platform startup code), is written under the **ISO/IEC 9899:2024 (C23)** standard and compiled with the `-std=c23` flag. C is the language of the programs that exercise the processor, and it is through them that the hardware modules are verified in simulation and on the board.
+All C code in the project follows the [organization C guide](https://github.com/insper-riscv/.github/blob/main/contributing/en/c.md), which defines the standard (C23 compiled with `-std=gnu23`), the warnings, the naming and the allowed extensions. C is the language of the programs that exercise the processor and of the peripheral drivers, and it is through them that the hardware modules are verified in simulation and on the board.
 
 | Rule | Specification |
 | :--- | :--- |
-| Language standard | C23 (`-std=c23`) across all `.c` and `.h` files |
-| Compiler extensions | Do not use GNU extensions when the standard has an equivalent |
+| Driver build | `make driver-test` uses `DRIVER_CFLAGS` from the `Makefile` (`-std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow`) |
 | Standard library | picolibc, as provided by the Infra toolchain image |
 
 The reference standard is [ISO/IEC 9899:2024, Programming languages: C](https://www.iso.org/standard/82075.html). In academic work, cite it with the BibTeX entry below:

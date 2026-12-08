@@ -17,7 +17,7 @@ logic of the physical blocks is preserved as downloaded, apart from the local
 changes listed at the end of this file. Line endings and
 trailing whitespace were normalized, and unused `uartParser`/`uart2BusTop`
 component declarations were removed from `uart2BusTop_pkg.vhd`; no physical
-UART behavior was changed. Project-specific behavior lives in `UART/UART.vhd`.
+UART behavior was changed. Project-specific behavior lives in `src/UART/serial/uart.vhd`.
 
 Local change in `baudGen.vhd`: the comparison between the two `std_logic_vector`
 values (`counter >= baudLimit`) is made between `unsigned(counter)` and

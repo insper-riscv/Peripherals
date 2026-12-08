@@ -8,7 +8,7 @@
 
 ## 2. SDK integration
 
-Enable `generate_drivers = true` in `rv32.toml`. SDK setup copies both crates into `vendor/FLASH/rust` and adds the path dependency automatically when this peripheral is enabled in the selected CPU profile and platform. Hardware widths, queue backend, priorities and addresses are generated, never application constructor arguments. Without configuration, constructors safely return `Error::Unavailable`.
+Enable `generate_drivers = true` in `rv32.toml`. SDK setup copies both crates into `vendor/FLASH/rust` and adds the path dependency automatically when this peripheral is enabled in the selected CPU profile and platform. The address and the page size in bytes of the instance are generated and are never application constructor arguments. Without configuration, constructors safely return `Error::Unavailable`.
 
 ## 3. Constraints
 

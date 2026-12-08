@@ -38,8 +38,6 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32HdmiWordCount` | Capacidade do quadro, verificada contra a geometria imutável e contra a janela da plataforma. |
 | `Rv32HdmiWriteWord` | Escreve uma palavra numerada do framebuffer; nunca lê de volta a memória do framebuffer, que é somente de escrita. |
 | `Rv32HdmiPaletteWrite` | Escreve uma entrada da paleta com componentes RGB de oito bits, escalados para a largura de canal do hardware. |
-| `rv32_hdmi_framebuffer_word` | Valida uma vez uma posição do framebuffer e empresta o display correspondente. |
-| `rv32_hdmi_palette` | Obtém as operações de paleta somente para um display indexado já validado. |
 | `Rv32HdmiMode` | Lê o modo de vídeo do hardware e a polaridade dos sincronismos. |
 | `Rv32HdmiPixelClockKhz` | Lê o clock de modo declarado; não é um clock medido da FPGA. |
 | `Rv32HdmiTransmitterInterrupt` | Interrupção do transmissor externo, ou HPD no caso de TMDS direto. |
@@ -52,7 +50,14 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32HdmiClearEvents` | Limpa somente os eventos de interrupção de quadro e de borda do transmissor. |
 | `Rv32HdmiRestartInitialization` | Reinicia a tabela fornecida pela plataforma; TMDS direto não tem transmissor externo a inicializar. |
 
-## 7. Configuração do Dispositivo
+## 7. Operações em Rust
+
+| Método | Descrição |
+| :--- | :--- |
+| `Hdmi::framebuffer_word` | Valida uma vez uma posição do framebuffer e empresta o display correspondente. |
+| `Hdmi::palette` | Obtém as operações de paleta somente para um display indexado já validado. |
+
+## 8. Configuração do Dispositivo
 
 A configuração de codec, sensor e transmissor externos continua específica da placa e do dispositivo, e nenhuma sequência de inicialização não documentada é assumida.
 
