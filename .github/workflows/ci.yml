@@ -43,6 +43,7 @@ jobs:
           gates: |
             formal|ci-vhdl|!docs/** !**/*.md !LICENSE !AUTHORS* !CITATION.cff !codeclone.baseline.json !.github/workflows/version-bump.yml !.github/workflows/tree.yml !pyproject.toml !uv.lock
             unit-tests|ci-vhdl|!docs/** !**/*.md !LICENSE !AUTHORS* !CITATION.cff !codeclone.baseline.json !.github/workflows/version-bump.yml !.github/workflows/tree.yml !formal/**
+            rust|ci-elf|**/*.rs **/Cargo.toml **/Cargo.lock rust-toolchain.toml rustfmt.toml clippy.toml tests/c/**
 
       - name: Look for a passed pull request run of the same tree
         id: lookup
@@ -275,3 +276,49 @@ jobs:
       - name: uv audit
         if: ${{ !cancelled() }}
         run: uv audit
+
+  # Style of the C drivers and of the tests/c programs (clang-format and the naming rules of
+  # clang-tidy, with the .clang-format and .clang-tidy files of the organization). Not required yet.
+  c-static-analysis:
+    name: c-static-analysis
+    needs: reuse
+    if: ${{ needs.reuse.outputs.skip != 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # clang-format and clang-tidy come from uvx (PyPI wheels), so the image only provides uv.
+    container:
+      image: ${{ fromJSON(needs.reuse.outputs.images)['ci-vhdl'] }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: safe.directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: clang-format
+        run: git ls-files -z -- '*.c' '*.h' ':!:src/common' | xargs -0 uvx clang-format --dry-run --Werror
+
+      - name: clang-tidy (naming)
+        run: bash tests/c/check-c-tidy.sh
+
+  # Format, tests, clippy and the two bare-metal builds of the 25 Rust driver workspaces. Not
+  # required yet. rust-toolchain.toml installs the stable channel, clippy, rustfmt and the riscv32i and riscv32im targets.
+  rust-static-analysis:
+    name: rust-static-analysis
+    needs: reuse
+    if: ${{ needs.reuse.outputs.skip != 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    # The image ci-elf (rustup, cargo and the clang package whose libclang the bindgen needs). The
+    # gate `rust` of the reuse job only makes the plan resolve this image; its skip is not used.
+    container:
+      image: ${{ fromJSON(needs.reuse.outputs.images)['ci-elf'] }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: safe.directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: cargo fmt, test, clippy -D warnings and release builds (i and im)
+        run: bash tests/c/check-rust-drivers.sh
