@@ -138,11 +138,11 @@ O `yices` pula as provas limitadas que ele não fecha dentro do `FORMAL_TIMEOUT`
 
 ## 5. Onde o formal roda
 
-Os três jobs `formal - <engine>` do CI (`yices`, `bitwuzla` e `abc-bmc3`) rodam por padrão nos runners self-hosted com o rótulo `formal`, dentro do contêiner da imagem `ci-vhdl`. O job `formal`, que reúne os resultados, e os demais jobs rodam no runner hospedado `ubuntu-26.04`.
+Os três jobs `VHDL: Formal (<engine>)` do CI (`yices`, `bitwuzla` e `abc-bmc3`) rodam por padrão nos runners self-hosted com o rótulo `formal`, dentro do contêiner da imagem `ci-vhdl`. O job `VHDL: Formal`, que reúne os resultados, e os demais jobs rodam no runner hospedado `ubuntu-26.04`.
 
 A variável de repositório `RUNNERS_FORMAL` escolhe o runner dos jobs de engine.
 
-| `RUNNERS_FORMAL` | Runner dos jobs `formal - <engine>` |
+| `RUNNERS_FORMAL` | Runner dos jobs `VHDL: Formal (<engine>)` |
 | :--- | :--- |
 | ausente ou qualquer valor diferente de `hosted` | self-hosted com o rótulo `formal` |
 | `hosted` | `ubuntu-26.04` |

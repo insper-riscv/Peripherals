@@ -138,11 +138,11 @@ make formal FORMAL_ENGINE=yices      # another engine
 
 ## 5. Where the formal runs
 
-The three `formal - <engine>` jobs of the CI (`yices`, `bitwuzla` and `abc-bmc3`) run by default on the self-hosted runners with the `formal` label, inside the container of the `ci-vhdl` image. The `formal` job, which joins the results, and the other jobs run on the hosted `ubuntu-26.04` runner.
+The three `VHDL: Formal (<engine>)` jobs of the CI (`yices`, `bitwuzla` and `abc-bmc3`) run by default on the self-hosted runners with the `formal` label, inside the container of the `ci-vhdl` image. The `VHDL: Formal` job, which joins the results, and the other jobs run on the hosted `ubuntu-26.04` runner.
 
 The repository variable `RUNNERS_FORMAL` chooses the runner of the engine jobs.
 
-| `RUNNERS_FORMAL` | Runner of the `formal - <engine>` jobs |
+| `RUNNERS_FORMAL` | Runner of the `VHDL: Formal (<engine>)` jobs |
 | :--- | :--- |
 | unset or any value other than `hosted` | self-hosted with the `formal` label |
 | `hosted` | `ubuntu-26.04` |

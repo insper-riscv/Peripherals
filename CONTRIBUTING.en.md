@@ -167,11 +167,13 @@ make paths     # Verify the paths of paths.yaml and the repository tree (riscv-t
 make formal    # Run the formal proofs (SymbiYosys) with the engine of FORMAL_ENGINE (bitwuzla by default)
 ```
 
-The `formal` CI job runs the proofs once per engine (`formal - yices`, `formal - bitwuzla`, and `formal - abc-bmc3`) and the aggregator job `formal` decides from the results: every proof must have an answer, and the engines that answered must agree with each other and with the expected result. The name `formal` is the check the default-branch ruleset requires, so do not rename it; the `formal - <engine>` jobs are not required. Each `formal - <engine>` job has a limit of 90 minutes in CI, because the full proofs take more than an hour on a local machine.
+The CI runs the proofs once per engine, in the jobs (`VHDL: Formal (yices)`, `VHDL: Formal (bitwuzla)`, and `VHDL: Formal (abc-bmc3)`) and the aggregator job `VHDL: Formal` decides from the results: every proof must have an answer, and the engines that answered must agree with each other and with the expected result. The name `VHDL: Formal` is the check the default-branch ruleset requires, so renaming it requires updating the Only-PR ruleset together; the `VHDL: Formal (<engine>)` jobs are not required. Each `VHDL: Formal (<engine>)` job has a limit of 90 minutes in CI, because the full proofs take more than an hour on a local machine.
 
 A warning in the formal run is an error. The formal flow scans the GHDL output and the Yosys and SymbiYosys logs after every step, including on the mutants, and fails pointing at the file and line of the warning. The fix is always in the code or in the properties, never in an option that hides the warning (`-Wno-*`). The details are in [docs/en/formal/formal.md](docs/en/formal/formal.md).
 
-The `python-static-analysis` CI job runs `ruff`, `pycodestyle`, `pydocstyle` (NumPy convention), `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files, and the job name is the check the default-branch ruleset requires, so do not rename it.
+The `Python: Lint` CI job runs `ruff`, `pycodestyle`, `pydocstyle` (NumPy convention), `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files, and the job name is the check the default-branch ruleset requires, so renaming it requires updating the Only-PR ruleset together.
+
+The `C: Lint` CI job runs `clang-format` and the `clang-tidy` naming rules over the C drivers and the `tests/c/` programs, and the `Rust: Lint` job runs `cargo fmt`, `cargo test`, `cargo clippy -D warnings` and the two bare-metal builds (`riscv32i` and `riscv32im`) of every Rust driver workspace. Neither is required by the ruleset yet.
 
 When adding, renaming, or removing any versioned file, immediately update:
 - `paths.yaml`
