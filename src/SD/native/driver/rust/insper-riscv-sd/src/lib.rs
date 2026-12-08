@@ -1,17 +1,24 @@
-//! Platform-selected SD; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! Periférico selecionado pela plataforma; nenhum endereço MMIO da aplicação é necessário.
+//! A configuração deve ser serializada com os tratadores de interrupção e os outros usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_sd_sys as sys;
 
+/// Erros devolvidos pela API do periférico.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar esta operação.
     WouldBlock,
+    /// O orçamento limitado de espera por polling esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +37,8 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Uma instância do controlador SD selecionada pela plataforma.
+/// Não é Send nem Sync: a configuração exige serialização com as interrupções.
 #[derive(Debug)]
 pub struct Sd {
     inner: sys::Rv32Sd,
@@ -37,7 +46,11 @@ pub struct Sd {
 }
 
 impl Sd {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver o periférico.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -51,7 +64,11 @@ impl Sd {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma numerada a partir de zero, nunca um endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a instância não existir.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -62,9 +79,13 @@ impl Sd {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32SdNew(index) };
+        // SAFETY: o construtor C só valida o índice contra o mapa de plataforma e nunca
+        // acessa o MMIO; um índice inválido resulta num handle inválido, rejeitado abaixo.
+        let inner = unsafe { sys::rv32_sd_new(index) };
 
-        if !unsafe { sys::Rv32SdValid(inner) } {
+        // SAFETY: `inner` acabou de sair do construtor C e a função apenas inspeciona
+        // os campos do handle, sem acessar o MMIO.
+        if !unsafe { sys::rv32_sd_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -74,7 +95,7 @@ impl Sd {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa de plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -85,10 +106,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::Rv32SdInstanceCount() }
+        // SAFETY: a função C só devolve a quantidade de instâncias do mapa de
+        // plataforma, sem argumentos e sem acessar o MMIO.
+        unsafe { sys::rv32_sd_instance_count() }
     }
 
-    /// Read the current command/data engine state.
+    /// Indica se o motor de comandos está ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -99,10 +122,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn command_busy(&mut self) -> bool {
-        unsafe { sys::Rv32SdCommandBusy(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_command_busy` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_command_busy(self.inner) }
     }
 
-    /// Read the current command/data engine state.
+    /// Indica se o motor de dados está ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -113,10 +138,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn data_busy(&mut self) -> bool {
-        unsafe { sys::Rv32SdDataBusy(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_data_busy` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_data_busy(self.inner) }
     }
 
-    /// Read the current command/data engine state.
+    /// Indica se o último comando terminou.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -127,10 +154,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn command_done(&mut self) -> bool {
-        unsafe { sys::Rv32SdCommandDone(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_command_done` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_command_done(self.inner) }
     }
 
-    /// Read the current command/data engine state.
+    /// Indica se a última transferência de dados terminou.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -141,10 +170,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn data_done(&mut self) -> bool {
-        unsafe { sys::Rv32SdDataDone(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_data_done` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_data_done(self.inner) }
     }
 
-    /// Read the current command/data engine state.
+    /// Indica se o cartão sinaliza ocupado na linha de dados.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -155,10 +186,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn card_busy(&mut self) -> bool {
-        unsafe { sys::Rv32SdCardBusy(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_card_busy` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_card_busy(self.inner) }
     }
 
-    /// Read sticky command and data error flags.
+    /// Lê as flags persistentes de erro de comando e dados.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -169,10 +202,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn errors(&mut self) -> u32 {
-        unsafe { sys::Rv32SdErrors(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_errors` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_errors(self.inner) }
     }
 
-    /// Clear only CMD_DONE and DATA_DONE flags (W1C).
+    /// Limpa somente as flags CMD_DONE e DATA_DONE (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -183,10 +218,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::Rv32SdClearEvents(self.inner) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_clear_events` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_clear_events(self.inner) };
     }
 
-    /// Clear only defined command/data error flags (W1C).
+    /// Limpa somente as flags de erro de comando e dados definidas (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -197,10 +234,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn clear_errors(&mut self) {
-        unsafe { sys::Rv32SdClearErrors(self.inner) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_clear_errors` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_clear_errors(self.inner) };
     }
 
-    /// Configure this SD controller option; card negotiation is separate.
+    /// Liga ou desliga o clock do cartão SD. A negociação com o cartão é separada.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -211,10 +250,13 @@ impl Sd {
     /// # }
     /// ```
     pub fn clock_enable(&mut self, enabled: bool) {
-        unsafe { sys::Rv32SdClockEnable(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_clock_enable` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_clock_enable(self.inner, enabled) };
     }
 
-    /// Configure this SD controller option; card negotiation is separate.
+    /// Liga ou desliga o barramento largo de dados (4 bits). A negociação com o cartão é
+    /// separada.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -225,10 +267,13 @@ impl Sd {
     /// # }
     /// ```
     pub fn wide_bus(&mut self, enabled: bool) {
-        unsafe { sys::Rv32SdWideBus(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_wide_bus` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_wide_bus(self.inner, enabled) };
     }
 
-    /// Configure this SD controller option; card negotiation is separate.
+    /// Habilita ou desabilita a interrupção de comando concluído. A negociação com o cartão
+    /// é separada.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -239,10 +284,13 @@ impl Sd {
     /// # }
     /// ```
     pub fn command_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32SdCommandInterrupt(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_command_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_command_interrupt(self.inner, enabled) };
     }
 
-    /// Configure this SD controller option; card negotiation is separate.
+    /// Habilita ou desabilita a interrupção de dados concluídos. A negociação com o cartão é
+    /// separada.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -253,10 +301,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn data_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32SdDataInterrupt(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_data_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_data_interrupt(self.inner, enabled) };
     }
 
-    /// Configure this SD controller option; card negotiation is separate.
+    /// Habilita ou desabilita a interrupção de erro. A negociação com o cartão é separada.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -267,10 +317,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32SdErrorInterrupt(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_error_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_error_interrupt(self.inner, enabled) };
     }
 
-    /// Abort the command/data engine and release the lines.
+    /// Aborta o motor de comando e dados e libera as linhas.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -281,10 +333,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn abort(&mut self) {
-        unsafe { sys::Rv32SdAbort(self.inner) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_abort` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_abort(self.inner) };
     }
 
-    /// Set the SD clock divider for the current negotiation stage.
+    /// Define o divisor do clock do SD para a etapa atual de negociação.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -295,10 +349,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn set_divider(&mut self, value: u16) {
-        unsafe { sys::Rv32SdSetDivider(self.inner, value) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_set_divider` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_set_divider(self.inner, value) };
     }
 
-    /// Set a validated hardware wait limit in SD clocks.
+    /// Define um limite de espera do hardware, já validado, em clocks do SD.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -309,10 +365,18 @@ impl Sd {
     /// # }
     /// ```
     pub fn set_timeout(&mut self, clocks: TimeoutCycles) {
-        unsafe { sys::Rv32SdSetTimeout(self.inner, clocks.value()) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_set_timeout` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_set_timeout(self.inner, clocks.value()) };
     }
 
-    /// Submit one typed command; no filesystem/card-protocol assumptions are hidden.
+    /// Envia um comando tipado; nenhuma suposição de sistema de arquivos ou de protocolo do
+    /// cartão
+    /// fica escondida.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o motor ainda não puder aceitar o comando.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -343,8 +407,11 @@ impl Sd {
             DataDirection::Write => 2,
         };
 
+        // SAFETY: o handle `self.inner` foi validado em `instance`, `&mut self` impede acesso
+        // concorrente a ele, e o índice do comando, a resposta e a direção dos dados já foram
+        // validados ou convertidos de enums.
         if unsafe {
-            sys::Rv32SdCommand(
+            sys::rv32_sd_command(
                 self.inner,
                 index.value(),
                 argument,
@@ -359,7 +426,7 @@ impl Sd {
         }
     }
 
-    /// Read this word of the last response.
+    /// Lê a palavra 0 da última resposta.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -370,10 +437,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn response0(&mut self) -> u32 {
-        unsafe { sys::Rv32SdResponse0(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_response0` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_response0(self.inner) }
     }
 
-    /// Read this word of the last response.
+    /// Lê a palavra 1 da última resposta.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -384,10 +453,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn response1(&mut self) -> u32 {
-        unsafe { sys::Rv32SdResponse1(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_response1` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_response1(self.inner) }
     }
 
-    /// Read this word of the last response.
+    /// Lê a palavra 2 da última resposta.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -398,10 +469,12 @@ impl Sd {
     /// # }
     /// ```
     pub fn response2(&mut self) -> u32 {
-        unsafe { sys::Rv32SdResponse2(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_response2` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_response2(self.inner) }
     }
 
-    /// Read this word of the last response.
+    /// Lê a palavra 3 da última resposta.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -412,10 +485,17 @@ impl Sd {
     /// # }
     /// ```
     pub fn response3(&mut self) -> u32 {
-        unsafe { sys::Rv32SdResponse3(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_sd_response3` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_sd_response3(self.inner) }
     }
 
-    /// Access a bounded range of the 128-word block buffer while the engine is idle.
+    /// Lê uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se a faixa passar das 128 palavras e
+    /// [`Error::WouldBlock`] se o motor não estiver ocioso.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -431,14 +511,21 @@ impl Sd {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::Rv32SdReadBuffer(self.inner, first, words.as_mut_ptr(), words.len()) } {
+        // SAFETY: `words` é um empréstimo exclusivo, então `as_mut_ptr` é válido para `words.len()`
+        // palavras, e a faixa `first..first + len` foi conferida contra as 128 palavras do buffer.
+        if unsafe { sys::rv32_sd_read_buffer(self.inner, first, words.as_mut_ptr(), words.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Access a bounded range of the 128-word block buffer while the engine is idle.
+    /// Escreve uma faixa limitada do buffer de bloco de 128 palavras enquanto o motor está ocioso.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se a faixa passar das 128 palavras e
+    /// [`Error::WouldBlock`] se o motor não estiver ocioso.
     ///
     /// ```no_run
     /// use insper_riscv_sd::{Sd, Error};
@@ -454,7 +541,9 @@ impl Sd {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::Rv32SdWriteBuffer(self.inner, first, words.as_ptr(), words.len()) } {
+        // SAFETY: `words` é um empréstimo válido, então `as_ptr` é legível por `words.len()`
+        // palavras, e a faixa `first..first + len` foi conferida contra as 128 palavras do buffer.
+        if unsafe { sys::rv32_sd_write_buffer(self.inner, first, words.as_ptr(), words.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -462,7 +551,7 @@ impl Sd {
     }
 }
 
-/// A value validated once before configuring hardware.
+/// Um índice de comando validado uma vez antes de configurar o hardware.
 /// ```compile_fail
 /// let _ = insper_riscv_sd::CommandIndex(0);
 /// ```
@@ -470,10 +559,18 @@ impl Sd {
 pub struct CommandIndex(u8);
 
 impl CommandIndex {
-    /// Validate the supported inclusive range.
+    /// Valida a faixa suportada, de 0 a 63, com limites inclusivos.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o valor passar de 63.
+    ///
     /// ```
-    /// let value = insper_riscv_sd::CommandIndex::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_sd::Error> {
+    /// let value = insper_riscv_sd::CommandIndex::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn new(value: u8) -> Result<Self, Error> {
         if value <= 63 {
@@ -483,17 +580,21 @@ impl CommandIndex {
         }
     }
 
-    /// Return the validated numeric value.
+    /// Devolve o valor numérico validado.
+    ///
     /// ```
-    /// let value = insper_riscv_sd::CommandIndex::new(0).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_sd::Error> {
+    /// let value = insper_riscv_sd::CommandIndex::new(0)?;
     /// assert_eq!(value.value(), 0);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn value(self) -> u8 {
         self.0
     }
 }
 
-/// A value validated once before configuring hardware.
+/// Um limite de espera em clocks do SD, validado uma vez antes de configurar o hardware.
 /// ```compile_fail
 /// let _ = insper_riscv_sd::TimeoutCycles(0);
 /// ```
@@ -501,10 +602,18 @@ impl CommandIndex {
 pub struct TimeoutCycles(u32);
 
 impl TimeoutCycles {
-    /// Validate the supported inclusive range.
+    /// Valida a faixa suportada, de 1 a 16777215 clocks, com limites inclusivos.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o valor estiver fora dessa faixa.
+    ///
     /// ```
-    /// let value = insper_riscv_sd::TimeoutCycles::new(1).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_sd::Error> {
+    /// let value = insper_riscv_sd::TimeoutCycles::new(1)?;
     /// assert_eq!(value.value(), 1);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn new(value: u32) -> Result<Self, Error> {
         if value >= 1 && value <= 16777215 {
@@ -514,30 +623,41 @@ impl TimeoutCycles {
         }
     }
 
-    /// Return the validated numeric value.
+    /// Devolve o valor numérico validado.
+    ///
     /// ```
-    /// let value = insper_riscv_sd::TimeoutCycles::new(1).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_sd::Error> {
+    /// let value = insper_riscv_sd::TimeoutCycles::new(1)?;
     /// assert_eq!(value.value(), 1);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn value(self) -> u32 {
         self.0
     }
 }
 
-/// Response format accepted by the SD command engine.
+/// Formato de resposta aceito pelo motor de comando SD.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Response {
+    /// Nenhuma resposta é esperada.
     None,
+    /// Resposta curta com verificação de CRC.
     ShortChecked,
+    /// Resposta curta sem verificação de CRC.
     ShortUnchecked,
+    /// Resposta longa de 136 bits.
     Long,
 }
 
-/// Optional 512-byte data stage direction.
+/// Direção opcional da etapa de dados de 512 bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DataDirection {
+    /// Sem etapa de dados.
     None,
+    /// A etapa de dados lê do cartão.
     Read,
+    /// A etapa de dados escreve no cartão.
     Write,
 }
 
@@ -565,17 +685,25 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::Rv32SdNew(usize::MAX) };
+        // SAFETY: o construtor C só valida o índice e nunca acessa o MMIO; `usize::MAX`
+        // é inválido de propósito e a base é trocada abaixo pelo vetor local.
+        let mut inner = unsafe { sys::rv32_sd_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::Rv32SdValid(inner) });
+        // SAFETY: `inner` é um handle local cuja base aponta para o vetor `registers`,
+        // vivo durante todo o teste; a função apenas inspeciona os campos do handle.
+        assert!(unsafe { sys::rv32_sd_valid(inner) });
         let mut device = Sd {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.command_busy());
+        // SAFETY: o deslocamento fica dentro do vetor `registers` de 64 palavras, que
+        // está alinhado e vivo; a escrita simula o registrador de hardware.
         unsafe { registers.as_mut_ptr().add(6).write_volatile(u32::MAX) };
         assert!(device.command_busy());
+        // SAFETY: o deslocamento fica dentro do vetor `registers` de 64 palavras, que
+        // está alinhado e vivo; a escrita simula o registrador de hardware.
         unsafe { registers.as_mut_ptr().add(6).write_volatile(0) };
         assert!(!device.command_busy());
     }

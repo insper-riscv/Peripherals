@@ -1,17 +1,25 @@
-//! Platform-selected I2C; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! I2C escolhido pela plataforma; nenhum endereço MMIO é necessário na aplicação.
+//!
+//! A configuração deve ser serializada com os tratadores de interrupção e com os demais usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_i2c_sys as sys;
 
+/// Erro das operações do I2C.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// A plataforma não possui a instância pedida.
     Unavailable,
+    /// A operação não é suportada por esta variante do hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas se esgotou.
     Timeout,
+    /// O hardware reportou erro na operação.
     Hardware,
 }
 
@@ -30,14 +38,21 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Handle de uma instância do I2C da plataforma.
 #[derive(Debug)]
 pub struct I2c {
+    /// Descritor validado pelo construtor, usado em toda chamada ao driver em C.
     inner: sys::Rv32I2c,
+    /// Marcador que torna o handle `!Send` e `!Sync`.
     _single_thread: PhantomData<*mut ()>,
 }
 
 impl I2c {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver o I2C.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -51,7 +66,11 @@ impl I2c {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice a partir de zero, nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existir na plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -62,9 +81,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32I2cNew(index) };
+        // SAFETY: a função em C só consulta a tabela da plataforma com o índice e devolve um
+        // descritor por valor; um índice inexistente produz um descritor inválido, sem acesso MMIO.
+        let inner = unsafe { sys::rv32_i2c_new(index) };
 
-        if !unsafe { sys::Rv32I2cValid(inner) } {
+        // SAFETY: `inner` acabou de ser produzido por `rv32_i2c_new` e é só lido.
+        if !unsafe { sys::rv32_i2c_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -74,7 +96,7 @@ impl I2c {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -85,10 +107,11 @@ impl I2c {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::Rv32I2cInstanceCount() }
+        // SAFETY: a função em C não recebe argumentos e só lê a tabela constante da plataforma.
+        unsafe { sys::rv32_i2c_instance_count() }
     }
 
-    /// Enable the I2C controller.
+    /// Habilita o controlador I2C.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -99,10 +122,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::Rv32I2cEnable(self.inner, enabled) };
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_enable(self.inner, enabled) };
     }
 
-    /// Enable command completion interrupts.
+    /// Habilita as interrupções de conclusão de comando.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -113,10 +138,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn done_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32I2cDoneInterrupt(self.inner, enabled) };
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_done_interrupt(self.inner, enabled) };
     }
 
-    /// Enable NACK/arbitration/rejection interrupts.
+    /// Habilita as interrupções de NACK, perda de arbitragem e rejeição.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -127,10 +154,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32I2cErrorInterrupt(self.inner, enabled) };
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_error_interrupt(self.inner, enabled) };
     }
 
-    /// Abort and release the bus; preserve interrupt enables.
+    /// Aborta e libera o barramento, preservando as habilitações de interrupção.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -141,10 +170,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn abort(&mut self) {
-        unsafe { sys::Rv32I2cAbort(self.inner) };
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_abort(self.inner) };
     }
 
-    /// Whether a command is executing.
+    /// Informa se um comando está em execução.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -155,10 +186,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::Rv32I2cBusy(self.inner) }
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_busy(self.inner) }
     }
 
-    /// Whether a transaction remains open.
+    /// Informa se uma transação continua aberta.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -169,10 +202,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn bus_active(&mut self) -> bool {
-        unsafe { sys::Rv32I2cBusActive(self.inner) }
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_bus_active(self.inner) }
     }
 
-    /// Whether the last command completed.
+    /// Informa se o último comando foi concluído.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -183,10 +218,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn done(&mut self) -> bool {
-        unsafe { sys::Rv32I2cDone(self.inner) }
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_done(self.inner) }
     }
 
-    /// Whether the slave failed to acknowledge.
+    /// Informa se o escravo deixou de confirmar (NACK).
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -197,10 +234,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn nack(&mut self) -> bool {
-        unsafe { sys::Rv32I2cNack(self.inner) }
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_nack(self.inner) }
     }
 
-    /// Whether arbitration was lost.
+    /// Informa se a arbitragem foi perdida.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -211,10 +250,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn arbitration_lost(&mut self) -> bool {
-        unsafe { sys::Rv32I2cArbitrationLost(self.inner) }
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_arbitration_lost(self.inner) }
     }
 
-    /// Whether hardware rejected a command.
+    /// Informa se o hardware rejeitou um comando.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -225,10 +266,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn rejected(&mut self) -> bool {
-        unsafe { sys::Rv32I2cRejected(self.inner) }
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_rejected(self.inner) }
     }
 
-    /// Clear only sticky completion/error flags (W1C).
+    /// Limpa apenas os sinalizadores persistentes de conclusão e de erro (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -239,10 +282,12 @@ impl I2c {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::Rv32I2cClearEvents(self.inner) };
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_clear_events(self.inner) };
     }
 
-    /// Configure a validated I2C clock divider.
+    /// Configura um divisor de clock do I2C já validado.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -253,10 +298,17 @@ impl I2c {
     /// # }
     /// ```
     pub fn set_divider(&mut self, divider: Divider) {
-        unsafe { sys::Rv32I2cSetDivider(self.inner, divider.value()) };
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e `divider.value()`
+        // já foi conferido em `Divider::new`; o `&mut self` serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_set_divider(self.inner, divider.value()) };
     }
 
-    /// Queue this I2C bus action; disabled/busy/closed-bus state can block it.
+    /// Enfileira esta ação no barramento I2C; o estado desabilitado, ocupado ou de barramento
+    /// fechado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o hardware não puder aceitar o comando agora.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -267,14 +319,21 @@ impl I2c {
     /// # }
     /// ```
     pub fn start_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::Rv32I2cStartWrite(self.inner, value) } {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        if unsafe { sys::rv32_i2c_start_write(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Queue this I2C bus action; disabled/busy/closed-bus state can block it.
+    /// Enfileira esta ação no barramento I2C; o estado desabilitado, ocupado ou de barramento
+    /// fechado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o hardware não puder aceitar o comando agora.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -285,14 +344,21 @@ impl I2c {
     /// # }
     /// ```
     pub fn write_byte(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::Rv32I2cWriteByte(self.inner, value) } {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        if unsafe { sys::rv32_i2c_write_byte(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Queue this I2C bus action; disabled/busy/closed-bus state can block it.
+    /// Enfileira esta ação no barramento I2C; o estado desabilitado, ocupado ou de barramento
+    /// fechado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o hardware não puder aceitar o comando agora.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -303,14 +369,21 @@ impl I2c {
     /// # }
     /// ```
     pub fn write_stop(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::Rv32I2cWriteStop(self.inner, value) } {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        if unsafe { sys::rv32_i2c_write_stop(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Queue this I2C bus action; disabled/busy/closed-bus state can block it.
+    /// Enfileira esta ação no barramento I2C; o estado desabilitado, ocupado ou de barramento
+    /// fechado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o hardware não puder aceitar o comando agora.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -321,14 +394,21 @@ impl I2c {
     /// # }
     /// ```
     pub fn read_ack(&mut self) -> Result<(), Error> {
-        if unsafe { sys::Rv32I2cReadAck(self.inner) } {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        if unsafe { sys::rv32_i2c_read_ack(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Queue this I2C bus action; disabled/busy/closed-bus state can block it.
+    /// Enfileira esta ação no barramento I2C; o estado desabilitado, ocupado ou de barramento
+    /// fechado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o hardware não puder aceitar o comando agora.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -339,14 +419,21 @@ impl I2c {
     /// # }
     /// ```
     pub fn read_stop(&mut self) -> Result<(), Error> {
-        if unsafe { sys::Rv32I2cReadStop(self.inner) } {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        if unsafe { sys::rv32_i2c_read_stop(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Queue this I2C bus action; disabled/busy/closed-bus state can block it.
+    /// Enfileira esta ação no barramento I2C; o estado desabilitado, ocupado ou de barramento
+    /// fechado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o hardware não puder aceitar o comando agora.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -357,14 +444,16 @@ impl I2c {
     /// # }
     /// ```
     pub fn stop(&mut self) -> Result<(), Error> {
-        if unsafe { sys::Rv32I2cStop(self.inner) } {
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        if unsafe { sys::rv32_i2c_stop(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Read the byte from the last completed read command.
+    /// Lê o byte do último comando de leitura concluído.
     ///
     /// ```no_run
     /// use insper_riscv_i2c::{I2c, Error};
@@ -375,11 +464,14 @@ impl I2c {
     /// # }
     /// ```
     pub fn received_byte(&mut self) -> u8 {
-        unsafe { sys::Rv32I2cReceivedByte(self.inner) }
+        // SAFETY: `self.inner` vem de `instance`, que validou o descritor, e o `&mut self`
+        // serializa o acesso aos registradores.
+        unsafe { sys::rv32_i2c_received_byte(self.inner) }
     }
 }
 
-/// A value validated once before configuring hardware.
+/// Valor validado uma única vez antes de configurar o hardware.
+///
 /// ```compile_fail
 /// let _ = insper_riscv_i2c::Divider(0);
 /// ```
@@ -387,10 +479,19 @@ impl I2c {
 pub struct Divider(u16);
 
 impl Divider {
-    /// Validate the supported inclusive range.
+    /// Valida a faixa suportada, com limites inclusivos.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o valor for menor que 2.
+    ///
     /// ```
-    /// let value = insper_riscv_i2c::Divider::new(2).unwrap();
+    /// # fn example() -> Result<(), insper_riscv_i2c::Error> {
+    /// let value = insper_riscv_i2c::Divider::new(2)?;
     /// assert_eq!(value.value(), 2);
+    /// # Ok(())
+    /// # }
+    /// # example().unwrap();
     /// ```
     pub const fn new(value: u16) -> Result<Self, Error> {
         if value >= 2 {
@@ -400,10 +501,15 @@ impl Divider {
         }
     }
 
-    /// Return the validated numeric value.
+    /// Devolve o valor numérico já validado.
+    ///
     /// ```
-    /// let value = insper_riscv_i2c::Divider::new(2).unwrap();
+    /// # fn example() -> Result<(), insper_riscv_i2c::Error> {
+    /// let value = insper_riscv_i2c::Divider::new(2)?;
     /// assert_eq!(value.value(), 2);
+    /// # Ok(())
+    /// # }
+    /// # example().unwrap();
     /// ```
     pub const fn value(self) -> u16 {
         self.0
@@ -434,17 +540,23 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::Rv32I2cNew(usize::MAX) };
+        // SAFETY: o índice máximo não existe na plataforma; a função em C devolve um descritor
+        // por valor, sem acesso MMIO, e a base é redirecionada logo abaixo.
+        let mut inner = unsafe { sys::rv32_i2c_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::Rv32I2cValid(inner) });
+        // SAFETY: `inner` é só lido e sua base aponta para `registers`, que vive até o fim do teste.
+        assert!(unsafe { sys::rv32_i2c_valid(inner) });
         let mut device = I2c {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.busy());
+        // SAFETY: o deslocamento 5 está dentro das 64 palavras de `registers`, alinhado e válido
+        // para escrita.
         unsafe { registers.as_mut_ptr().add(5).write_volatile(u32::MAX) };
         assert!(device.busy());
+        // SAFETY: mesmo ponteiro e mesma justificativa da escrita anterior.
         unsafe { registers.as_mut_ptr().add(5).write_volatile(0) };
         assert!(!device.busy());
     }

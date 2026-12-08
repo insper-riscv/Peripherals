@@ -8,3 +8,10 @@ publish = false
 
 [dependencies]
 insper-riscv-mipi-sys = { path = "../insper-riscv-mipi-sys" }
+
+[lints.rust]
+missing_docs = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+missing_safety_doc = "deny"

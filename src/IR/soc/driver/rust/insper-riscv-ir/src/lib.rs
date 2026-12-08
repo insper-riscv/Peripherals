@@ -1,17 +1,24 @@
-//! Platform-selected IR; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! Periférico selecionado pela plataforma; nenhum endereço MMIO da aplicação é necessário.
+//! A configuração deve ser serializada com os tratadores de interrupção e os outros usuários.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_ir_sys as sys;
 
+/// Erros devolvidos pela API do periférico.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A operação não é suportada por esta variante de hardware.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar esta operação.
     WouldBlock,
+    /// O orçamento limitado de espera por polling esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +37,8 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Uma instância do receptor infravermelho NEC selecionada pela plataforma.
+/// Não é Send nem Sync: a configuração exige serialização com as interrupções.
 #[derive(Debug)]
 pub struct Ir {
     inner: sys::Rv32Ir,
@@ -37,7 +46,11 @@ pub struct Ir {
 }
 
 impl Ir {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver o periférico.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -51,7 +64,11 @@ impl Ir {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma numerada a partir de zero, nunca um endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a instância não existir.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -62,9 +79,13 @@ impl Ir {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32IrNew(index) };
+        // SAFETY: o construtor C só valida o índice contra o mapa de plataforma e nunca
+        // acessa o MMIO; um índice inválido resulta num handle inválido, rejeitado abaixo.
+        let inner = unsafe { sys::rv32_ir_new(index) };
 
-        if !unsafe { sys::Rv32IrValid(inner) } {
+        // SAFETY: `inner` acabou de sair do construtor C e a função apenas inspeciona
+        // os campos do handle, sem acessar o MMIO.
+        if !unsafe { sys::rv32_ir_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -74,7 +95,7 @@ impl Ir {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa de plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -85,10 +106,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::Rv32IrInstanceCount() }
+        // SAFETY: a função C só devolve a quantidade de instâncias do mapa de
+        // plataforma, sem argumentos e sem acessar o MMIO.
+        unsafe { sys::rv32_ir_instance_count() }
     }
 
-    /// Enable reception without flushing pending frames.
+    /// Habilita ou desabilita a recepção sem descartar os quadros pendentes.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -99,10 +122,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::Rv32IrEnable(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_enable` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_enable(self.inner, enabled) };
     }
 
-    /// Enable frame-available interrupts.
+    /// Habilita as interrupções de quadro disponível.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -113,10 +138,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32IrFrameInterrupt(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_frame_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_frame_interrupt(self.inner, enabled) };
     }
 
-    /// Enable malformed-frame and overflow interrupts.
+    /// Habilita as interrupções de quadro malformado e de estouro.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -127,10 +154,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32IrErrorInterrupt(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_error_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_error_interrupt(self.inner, enabled) };
     }
 
-    /// Accept extended 16-bit NEC addresses.
+    /// Aceita os endereços NEC estendidos de 16 bits.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -141,10 +170,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn extended_addresses(&mut self, enabled: bool) {
-        unsafe { sys::Rv32IrExtendedAddresses(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_extended_addresses` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_extended_addresses(self.inner, enabled) };
     }
 
-    /// Enable raw timing measurement interrupts.
+    /// Habilita as interrupções de medição bruta de tempo.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -155,10 +186,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn raw_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32IrRawInterrupt(self.inner, enabled) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_raw_interrupt` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_raw_interrupt(self.inner, enabled) };
     }
 
-    /// Discard queued frames without altering enables.
+    /// Descarta os quadros enfileirados sem alterar as habilitações.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -169,10 +202,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn flush(&mut self) {
-        unsafe { sys::Rv32IrFlush(self.inner) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_flush` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_flush(self.inner) };
     }
 
-    /// Whether a complete NEC frame is queued.
+    /// Indica se há um quadro NEC completo na fila.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -183,10 +218,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn ready(&mut self) -> bool {
-        unsafe { sys::Rv32IrReady(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_ready` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_ready(self.inner) }
     }
 
-    /// Clear frame error, overflow and raw-new flags (W1C).
+    /// Limpa as flags de erro de quadro, estouro e nova medição bruta (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -197,10 +234,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::Rv32IrClearEvents(self.inner) };
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_clear_events` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_clear_events(self.inner) };
     }
 
-    /// Pop one packed NEC frame; None means the FIFO is empty.
+    /// Retira um quadro NEC empacotado; `None` significa que a FIFO está vazia.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -215,14 +254,16 @@ impl Ir {
     pub fn try_read(&mut self) -> Option<Frame> {
         let mut value = 0;
 
-        if unsafe { sys::Rv32IrTryRead(self.inner, &mut value) } {
+        // SAFETY: `&mut value` é um ponteiro de saída válido e exclusivo durante a chamada; o handle
+        // `self.inner` foi validado em `instance`.
+        if unsafe { sys::rv32_ir_try_read(self.inner, &mut value) } {
             Some(Frame::new(value))
         } else {
             None
         }
     }
 
-    /// Duration of the most recent infrared mark.
+    /// Duração da marca infravermelha mais recente.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -233,10 +274,12 @@ impl Ir {
     /// # }
     /// ```
     pub fn raw_mark_cycles(&mut self) -> u32 {
-        unsafe { sys::Rv32IrRawMarkCycles(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_raw_mark_cycles` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_raw_mark_cycles(self.inner) }
     }
 
-    /// Duration of the most recent infrared space.
+    /// Duração do espaço infravermelho mais recente.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
@@ -247,11 +290,13 @@ impl Ir {
     /// # }
     /// ```
     pub fn raw_space_cycles(&mut self) -> u32 {
-        unsafe { sys::Rv32IrRawSpaceCycles(self.inner) }
+        // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
+        // concorrente a ele; `rv32_ir_raw_space_cycles` só acessa o MMIO desse handle.
+        unsafe { sys::rv32_ir_raw_space_cycles(self.inner) }
     }
 }
 
-/// A decoded NEC frame, returned only when a complete record was queued.
+/// Um quadro NEC decodificado, devolvido somente quando um registro completo estava na fila.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Frame(u32);
 
@@ -260,7 +305,7 @@ impl Frame {
         Self(value)
     }
 
-    /// Read the decoded address field without consuming another hardware frame.
+    /// Lê o campo de endereço decodificado sem consumir outro quadro do hardware.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_ir::Error> {
     /// let mut ir = insper_riscv_ir::Ir::new()?;
@@ -274,7 +319,7 @@ impl Frame {
         self.0 as u16
     }
 
-    /// Read the decoded command field without consuming another hardware frame.
+    /// Lê o campo de comando decodificado sem consumir outro quadro do hardware.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_ir::Error> {
     /// let mut ir = insper_riscv_ir::Ir::new()?;
@@ -288,7 +333,7 @@ impl Frame {
         (self.0 >> 16) as u8
     }
 
-    /// Read the decoded repeated field without consuming another hardware frame.
+    /// Lê o campo de repetição decodificado sem consumir outro quadro do hardware.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_ir::Error> {
     /// let mut ir = insper_riscv_ir::Ir::new()?;
@@ -302,7 +347,7 @@ impl Frame {
         self.0 & (1 << 24) != 0
     }
 
-    /// Read the decoded extended field without consuming another hardware frame.
+    /// Lê o campo estendido decodificado sem consumir outro quadro do hardware.
     /// ```no_run
     /// # fn example() -> Result<(), insper_riscv_ir::Error> {
     /// let mut ir = insper_riscv_ir::Ir::new()?;
@@ -341,17 +386,25 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::Rv32IrNew(usize::MAX) };
+        // SAFETY: o construtor C só valida o índice e nunca acessa o MMIO; `usize::MAX`
+        // é inválido de propósito e a base é trocada abaixo pelo vetor local.
+        let mut inner = unsafe { sys::rv32_ir_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::Rv32IrValid(inner) });
+        // SAFETY: `inner` é um handle local cuja base aponta para o vetor `registers`,
+        // vivo durante todo o teste; a função apenas inspeciona os campos do handle.
+        assert!(unsafe { sys::rv32_ir_valid(inner) });
         let mut device = Ir {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.ready());
+        // SAFETY: o deslocamento fica dentro do vetor `registers` de 64 palavras, que
+        // está alinhado e vivo; a escrita simula o registrador de hardware.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(u32::MAX) };
         assert!(device.ready());
+        // SAFETY: o deslocamento fica dentro do vetor `registers` de 64 palavras, que
+        // está alinhado e vivo; a escrita simula o registrador de hardware.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(0) };
         assert!(!device.ready());
     }

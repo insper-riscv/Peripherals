@@ -9,3 +9,10 @@ description = "Allocation-free GPIO and numbered pin API for Insper RISC-V"
 
 [dependencies]
 insper-riscv-gpio-sys = { version = "0.1.0", path = "../insper-riscv-gpio-sys" }
+
+[lints.rust]
+missing_docs = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+missing_safety_doc = "deny"

@@ -1,17 +1,27 @@
-//! Platform-selected WIFI; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! Módulo Wi-Fi NINA selecionado pela plataforma; a aplicação não precisa
+//! conhecer endereços MMIO.
+//!
+//! A configuração deve ser serializada com os tratadores de interrupção e com
+//! os demais usuários do periférico.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_wifi_sys as sys;
 
+/// Erros que as operações do Wi-Fi podem devolver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A variante de hardware não suporta a operação.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +40,10 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Alça de uma instância do módulo Wi-Fi.
+///
+/// Não é `Send` nem `Sync`: o acesso aos registradores é de uma única linha de
+/// execução.
 #[derive(Debug)]
 pub struct Wifi {
     inner: sys::Rv32Wifi,
@@ -37,7 +51,11 @@ pub struct Wifi {
 }
 
 impl Wifi {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tem instância 0.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -51,7 +69,13 @@ impl Wifi {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice a partir de zero,
+    /// nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existe no mapa da
+    /// plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -62,9 +86,14 @@ impl Wifi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32WifiNew(index) };
+        // SAFETY: `rv32_wifi_new` só consulta a tabela de bases da plataforma e
+        // não acessa MMIO; um índice inexistente produz uma alça inválida, que
+        // a validação logo abaixo rejeita.
+        let inner = unsafe { sys::rv32_wifi_new(index) };
 
-        if !unsafe { sys::Rv32WifiValid(inner) } {
+        // SAFETY: `inner` é um valor devolvido por `rv32_wifi_new` nesta mesma
+        // função; `rv32_wifi_valid` só inspeciona a base da alça e não acessa MMIO.
+        if !unsafe { sys::rv32_wifi_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -74,7 +103,7 @@ impl Wifi {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -85,10 +114,12 @@ impl Wifi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::Rv32WifiInstanceCount() }
+        // SAFETY: a função só devolve o tamanho da tabela constante da
+        // plataforma, sem argumentos e sem acesso a MMIO.
+        unsafe { sys::rv32_wifi_instance_count() }
     }
 
-    /// Release or hold module reset; firmware startup is asynchronous.
+    /// Libera ou mantém o reset do módulo; a partida do firmware é assíncrona.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -99,10 +130,12 @@ impl Wifi {
     /// # }
     /// ```
     pub fn run(&mut self, enabled: bool) {
-        unsafe { sys::Rv32WifiRun(self.inner, enabled) };
+        // SAFETY: `self.inner` veio de `instance`, que validou a alça, e
+        // `&mut self` garante que nenhuma outra referência a usa agora.
+        unsafe { sys::rv32_wifi_run(self.inner, enabled) };
     }
 
-    /// Drive GPIO0 low for the external firmware bootloader.
+    /// Mantém o GPIO0 em nível baixo para o bootloader externo do firmware.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -113,10 +146,12 @@ impl Wifi {
     /// # }
     /// ```
     pub fn bootloader_mode(&mut self, enabled: bool) {
-        unsafe { sys::Rv32WifiBootloaderMode(self.inner, enabled) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_bootloader_mode(self.inner, enabled) };
     }
 
-    /// Enable rising ACK edge interrupts.
+    /// Habilita as interrupções de borda de subida do sinal ACK.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -127,10 +162,12 @@ impl Wifi {
     /// # }
     /// ```
     pub fn rise_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32WifiRiseInterrupt(self.inner, enabled) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_rise_interrupt(self.inner, enabled) };
     }
 
-    /// Enable falling ACK edge interrupts.
+    /// Habilita as interrupções de borda de descida do sinal ACK.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -141,10 +178,12 @@ impl Wifi {
     /// # }
     /// ```
     pub fn fall_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32WifiFallInterrupt(self.inner, enabled) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_fall_interrupt(self.inner, enabled) };
     }
 
-    /// Read the synchronized module ACK line.
+    /// Lê a linha ACK do módulo, já sincronizada.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -155,10 +194,12 @@ impl Wifi {
     /// # }
     /// ```
     pub fn acknowledge(&mut self) -> bool {
-        unsafe { sys::Rv32WifiAcknowledge(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de estado.
+        unsafe { sys::rv32_wifi_acknowledge(self.inner) }
     }
 
-    /// Whether a timed module reset pulse is active.
+    /// Informa se um pulso temporizado de reset do módulo está ativo.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -169,10 +210,13 @@ impl Wifi {
     /// # }
     /// ```
     pub fn resetting(&mut self) -> bool {
-        unsafe { sys::Rv32WifiResetting(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de estado.
+        unsafe { sys::rv32_wifi_resetting(self.inner) }
     }
 
-    /// Clear ACK rising/falling edge flags with W1C writes.
+    /// Limpa as bandeiras de borda de subida e de descida do ACK com escritas
+    /// W1C.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -183,10 +227,13 @@ impl Wifi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::Rv32WifiClearEvents(self.inner) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_clear_events(self.inner) };
     }
 
-    /// Request the hardware-timed reset pulse; no software delay is invented.
+    /// Pede o pulso de reset temporizado pelo hardware; nenhum atraso é
+    /// inventado em software.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -197,10 +244,12 @@ impl Wifi {
     /// # }
     /// ```
     pub fn reset_pulse(&mut self) {
-        unsafe { sys::Rv32WifiResetPulse(self.inner) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_reset_pulse(self.inner) };
     }
 
-    /// Whether the SPI transport still has pending work.
+    /// Informa se o transporte SPI ainda tem trabalho pendente.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -211,10 +260,13 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_busy(&mut self) -> bool {
-        unsafe { sys::Rv32WifiSpiBusy(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de estado do SPI.
+        unsafe { sys::rv32_wifi_spi_busy(self.inner) }
     }
 
-    /// Pop one SPI transport byte.
+    /// Retira um byte do transporte SPI; `None` indica que não há byte
+    /// disponível.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -229,14 +281,21 @@ impl Wifi {
     pub fn spi_try_read(&mut self) -> Option<u8> {
         let mut value = 0;
 
-        if unsafe { sys::Rv32WifiSpiTryRead(self.inner, &mut value) } {
+        // SAFETY: alça validada em `instance`; `&mut value` é um ponteiro
+        // válido e exclusivo para um `u8` local, vivo durante a chamada.
+        if unsafe { sys::rv32_wifi_spi_try_read(self.inner, &mut value) } {
             Some(value)
         } else {
             None
         }
     }
 
-    /// Queue one SPI transport byte.
+    /// Enfileira um byte no transporte SPI.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila de transmissão não aceita o
+    /// byte agora.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -247,14 +306,16 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_try_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::Rv32WifiSpiTryWrite(self.inner, value) } {
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        if unsafe { sys::rv32_wifi_spi_try_write(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Set the SPI half-clock divider.
+    /// Define o divisor de meio ciclo do clock do SPI.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -265,10 +326,16 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_set_divider(&mut self, value: u16) {
-        unsafe { sys::Rv32WifiSpiSetDivider(self.inner, value) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_spi_set_divider(self.inner, value) };
     }
 
-    /// Change chip select only while the SPI transport is idle.
+    /// Altera o chip select somente com o transporte SPI ocioso.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o transporte SPI está ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -279,14 +346,17 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_select(&mut self, selected: bool) -> Result<(), Error> {
-        if unsafe { sys::Rv32WifiSpiSelect(self.inner, selected) } {
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        if unsafe { sys::rv32_wifi_spi_select(self.inner, selected) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Pop one UART transport byte.
+    /// Retira um byte do transporte UART; `None` indica que não há byte
+    /// disponível.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -301,14 +371,21 @@ impl Wifi {
     pub fn uart_try_read(&mut self) -> Option<u8> {
         let mut value = 0;
 
-        if unsafe { sys::Rv32WifiUartTryRead(self.inner, &mut value) } {
+        // SAFETY: alça validada em `instance`; `&mut value` é um ponteiro
+        // válido e exclusivo para um `u8` local, vivo durante a chamada.
+        if unsafe { sys::rv32_wifi_uart_try_read(self.inner, &mut value) } {
             Some(value)
         } else {
             None
         }
     }
 
-    /// Queue one UART transport byte.
+    /// Enfileira um byte no transporte UART.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se a fila de transmissão não aceita o
+    /// byte agora.
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -319,14 +396,16 @@ impl Wifi {
     /// # }
     /// ```
     pub fn uart_try_write(&mut self, value: u8) -> Result<(), Error> {
-        if unsafe { sys::Rv32WifiUartTryWrite(self.inner, value) } {
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        if unsafe { sys::rv32_wifi_uart_try_write(self.inner, value) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Clear the SPI transport sticky events (W1C).
+    /// Limpa os eventos persistentes do transporte SPI (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -337,10 +416,13 @@ impl Wifi {
     /// # }
     /// ```
     pub fn spi_clear_events(&mut self) {
-        unsafe { sys::Rv32WifiSpiClearEvents(self.inner) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_spi_clear_events(self.inner) };
     }
 
-    /// Clear UART receive-overflow and transmit-drop flags (W1C).
+    /// Limpa as bandeiras de estouro de recepção e de descarte de transmissão
+    /// da UART (W1C).
     ///
     /// ```no_run
     /// use insper_riscv_wifi::{Wifi, Error};
@@ -351,7 +433,9 @@ impl Wifi {
     /// # }
     /// ```
     pub fn uart_clear_errors(&mut self) {
-        unsafe { sys::Rv32WifiUartClearErrors(self.inner) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_wifi_uart_clear_errors(self.inner) };
     }
 }
 
@@ -382,17 +466,24 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::Rv32WifiNew(usize::MAX) };
+        // SAFETY: `rv32_wifi_new` só consulta a tabela da plataforma e não acessa
+        // MMIO; a base é trocada logo abaixo por um vetor local.
+        let mut inner = unsafe { sys::rv32_wifi_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::Rv32WifiValid(inner) });
+        // SAFETY: `rv32_wifi_valid` só inspeciona a base da alça, que aponta para
+        // o vetor local alinhado.
+        assert!(unsafe { sys::rv32_wifi_valid(inner) });
         let mut device = Wifi {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.acknowledge());
+        // SAFETY: o índice 1 está dentro do vetor de 64 palavras, que vive até o
+        // fim do teste e não é referenciado por outra referência mutável.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(u32::MAX) };
         assert!(device.acknowledge());
+        // SAFETY: mesmo vetor e mesmo índice válido da escrita anterior.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(0) };
         assert!(!device.acknowledge());
     }

@@ -1,9 +1,13 @@
 use core::{error::Error, fmt};
 
+/// Erros devolvidos pela API de GPIO.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GPIOError {
+    /// O GPIO está indisponível na plataforma ou a quantidade de pinos é inválida.
     InvalidBuilder,
+    /// O índice do pino está fora dos limites do GPIO.
     InvalidPinIndex,
+    /// O pino não está configurado como saída e a escrita foi recusada.
     NotOutput,
 }
 

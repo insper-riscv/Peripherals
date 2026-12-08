@@ -1,13 +1,18 @@
-//! Validated display digits. Hardware indices and hexadecimal values are checked once.
+//! Dígitos do display validados. Índices de hardware e valores hexadecimais são conferidos uma
+//! única vez.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_display_sys as sys;
 
+/// Erro das operações do display.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// A plataforma não possui o display.
     Unavailable,
+    /// O índice do dígito está fora dos limites do display.
     InvalidDigit,
+    /// O valor não é um dígito hexadecimal, isto é, não está entre 0 e 15.
     InvalidValue,
 }
 
@@ -23,7 +28,7 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
-/// A hexadecimal value whose private representation is always in 0..=15.
+/// Valor hexadecimal cuja representação privada está sempre em 0..=15.
 ///
 /// ```compile_fail
 /// let invalid = insper_riscv_display::HexDigit(16);
@@ -32,7 +37,11 @@ impl core::error::Error for Error {}
 pub struct HexDigit(u8);
 
 impl HexDigit {
-    /// Validate an external value before using it in a digit write.
+    /// Valida um valor externo antes de usá-lo na escrita de um dígito.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidValue`] se o valor for maior que 15.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -48,7 +57,7 @@ impl HexDigit {
         Ok(Self(value))
     }
 
-    /// Return the validated hexadecimal value.
+    /// Devolve o valor hexadecimal já validado.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -63,15 +72,21 @@ impl HexDigit {
     }
 }
 
-/// A display selected by generated platform metadata. Not Send/Sync.
+/// Display escolhido pelos metadados gerados da plataforma. Não é `Send` nem `Sync`.
 #[derive(Debug)]
 pub struct Display {
+    /// Descritor validado pelo construtor, usado em toda chamada ao driver em C.
     inner: sys::Rv32Display,
+    /// Marcador que torna o handle `!Send` e `!Sync`.
     _single_thread: PhantomData<*mut ()>,
 }
 
 impl Display {
-    /// Validate the generated platform metadata without accessing MMIO.
+    /// Valida os metadados gerados da plataforma sem acessar o MMIO.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tiver o display.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -81,8 +96,11 @@ impl Display {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32DisplayPlatformNew() };
-        if !unsafe { sys::Rv32DisplayValid(inner) } {
+        // SAFETY: a função em C só lê os metadados constantes da plataforma e devolve um
+        // descritor por valor, sem acessar ponteiros do chamador nem o MMIO.
+        let inner = unsafe { sys::rv32_display_platform_new() };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_display_platform_new` e é só lido.
+        if !unsafe { sys::rv32_display_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -91,7 +109,7 @@ impl Display {
         })
     }
 
-    /// Return the generated hardware width.
+    /// Devolve a largura do hardware, em dígitos, vinda dos metadados gerados.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -105,7 +123,11 @@ impl Display {
         self.inner.digit_count
     }
 
-    /// Validate an index and exclusively borrow its display until the digit is released.
+    /// Valida um índice e empresta o display de forma exclusiva até o dígito ser liberado.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidDigit`] se o índice não existir no display.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -120,7 +142,7 @@ impl Display {
         Digit::new(self, index)
     }
 
-    /// Write the complete logical display word.
+    /// Escreve a palavra lógica completa do display.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -131,10 +153,12 @@ impl Display {
     /// # }
     /// ```
     pub fn write(&mut self, value: u32) {
-        unsafe { sys::Rv32DisplayWrite(self.inner, value) };
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // serializa o acesso ao registrador do display.
+        unsafe { sys::rv32_display_write(self.inner, value) };
     }
 
-    /// Read the complete logical display word.
+    /// Lê a palavra lógica completa do display.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -145,28 +169,39 @@ impl Display {
     /// # }
     /// ```
     pub fn read(&self) -> u32 {
-        unsafe { sys::Rv32DisplayRead(self.inner) }
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor, e a leitura do
+        // registrador não altera o estado do hardware.
+        unsafe { sys::rv32_display_read(self.inner) }
     }
 }
 
-/// A valid digit tied to the display which validated its index.
+/// Dígito válido atrelado ao display que validou seu índice.
 ///
 /// ```compile_fail
 /// use insper_riscv_display::Display;
+/// # fn example() -> Result<(), insper_riscv_display::Error> {
 /// let digit = {
-///     let mut display = Display::new().unwrap();
-///     display.digit(0).unwrap()
+///     let mut display = Display::new()?;
+///     display.digit(0)?
 /// };
 /// let value = digit.read();
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug)]
 pub struct Digit<'a> {
+    /// Display emprestado de forma exclusiva enquanto o dígito existir.
     display: &'a mut Display,
+    /// Índice já conferido contra a largura do display.
     index: usize,
 }
 
 impl<'a> Digit<'a> {
-    /// Construct a validated digit. Zero is the least significant digit.
+    /// Constrói um dígito validado. Zero é o dígito menos significativo.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidDigit`] se o índice não existir no display.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -183,7 +218,7 @@ impl<'a> Digit<'a> {
         Ok(Self { display, index })
     }
 
-    /// Return the already validated index.
+    /// Devolve o índice já validado.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -197,7 +232,7 @@ impl<'a> Digit<'a> {
         self.index
     }
 
-    /// Write a valid digit; neither its index nor its value can be invalid.
+    /// Escreve um dígito válido; nem o índice nem o valor podem ser inválidos.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -209,10 +244,12 @@ impl<'a> Digit<'a> {
     /// # }
     /// ```
     pub fn write(&mut self, value: HexDigit) {
-        unsafe { sys::Rv32DisplayWriteDigit(self.display.inner, self.index, value.0) };
+        // SAFETY: o descritor em `self.display.inner` foi validado no construtor, `self.index`
+        // foi conferido contra `digit_count` em `new` e `value.0` está em 0..=15 por `HexDigit`.
+        unsafe { sys::rv32_display_write_digit(self.display.inner, self.index, value.0) };
     }
 
-    /// Read a hexadecimal value; the hardware field is exactly four bits.
+    /// Lê um valor hexadecimal; o campo do hardware tem exatamente quatro bits.
     ///
     /// ```no_run
     /// use insper_riscv_display::{Display, Error, HexDigit};
@@ -224,7 +261,9 @@ impl<'a> Digit<'a> {
     /// ```
     pub fn read(&self) -> HexDigit {
         let mut value = 0;
-        unsafe { sys::Rv32DisplayReadDigit(self.display.inner, self.index, &mut value) };
+        // SAFETY: o descritor em `self.display.inner` foi validado no construtor, `self.index`
+        // foi conferido em `new` e `&mut value` é um ponteiro de saída válido durante a chamada.
+        unsafe { sys::rv32_display_read_digit(self.display.inner, self.index, &mut value) };
         HexDigit(value)
     }
 }
@@ -244,7 +283,9 @@ mod tests {
     fn validated_digit_access_preserves_other_digits() {
         let mut words = [0_u32; 1];
         let mut display = Display {
-            inner: unsafe { sys::Rv32DisplayNew(words.as_mut_ptr() as usize, 6) },
+            // SAFETY: `words` tem uma palavra, suficiente para o registrador do display, e vive
+            // até o fim do teste, depois de todos os usos do descritor.
+            inner: unsafe { sys::rv32_display_new(words.as_mut_ptr() as usize, 6) },
             _single_thread: PhantomData,
         };
         display.write(0xff123456);

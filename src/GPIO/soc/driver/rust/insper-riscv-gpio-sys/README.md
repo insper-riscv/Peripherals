@@ -58,7 +58,7 @@ Depois importe a camada bruta.
 use insper_riscv_gpio_sys as sys;
 ```
 
-Os nomes exportados seguem o C, por exemplo `sys::Rv32Gpio`, `sys::Rv32GpioNew`, `sys::Rv32GpioPinWrite`, `sys::kRv32GpioOutputPin` e `sys::kRv32GpioIrqBothEdges`. Os `size_t` e `uintptr_t` do C mapeiam para tipos Rust do tamanho de ponteiro, e o argumento de pino usa `usize`. Os typedefs de enum do C continuam tipos inteiros e seus valores são constantes, de modo que os bindings não inventam uma invariante de validade de enum Rust.
+Os nomes exportados seguem o C, por exemplo `sys::Rv32Gpio`, `sys::rv32_gpio_new`, `sys::rv32_gpio_pin_write`, `sys::RV32_GPIO_OUTPUT_PIN` e `sys::RV32_GPIO_IRQ_BOTH_EDGES`. Os `size_t` e `uintptr_t` do C mapeiam para tipos Rust do tamanho de ponteiro, e o argumento de pino usa `usize`. Os typedefs de enum do C continuam tipos inteiros e seus valores são constantes, de modo que os bindings não inventam uma invariante de validade de enum Rust.
 
 ## 6. Segurança
 
@@ -66,7 +66,7 @@ Chamar estas funções exige `unsafe`. O wrapper decide como validar a base MMIO
 
 ## 7. Integração com o SDK
 
-Este crate é dono da compilação e da vinculação do driver GPIO em C, portanto esse código C não deve ser adicionado também às fontes do SDK da aplicação final. Para um projeto Rust que usa este crate, habilite `generate_drivers = true`. O SDK então gera os cabeçalhos sem adicionar o código C aos objetos de runtime e passa o diretório GPIO gerado por `RV32_GPIO_CONFIG_DIR`. Sem essa configuração, `Rv32GpioPlatformNew` retorna com segurança um handle inválido. Em builds diretos do Cargo, exporte você mesmo o diretório gerado absoluto. O build acompanha mudanças em `rv32_gpio_platform.h` e em seu pai `rv32_platform.h`.
+Este crate é dono da compilação e da vinculação do driver GPIO em C, portanto esse código C não deve ser adicionado também às fontes do SDK da aplicação final. Para um projeto Rust que usa este crate, habilite `generate_drivers = true`. O SDK então gera os cabeçalhos sem adicionar o código C aos objetos de runtime e passa o diretório GPIO gerado por `RV32_GPIO_CONFIG_DIR`. Sem essa configuração, `rv32_gpio_platform_new` retorna com segurança um handle inválido. Em builds diretos do Cargo, exporte você mesmo o diretório gerado absoluto. O build acompanha mudanças em `rv32_gpio_platform.h` e em seu pai `rv32_platform.h`.
 
 `publish = false` está definido porque o build usa fontes C vizinhas deste checkout.
 

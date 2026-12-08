@@ -1,17 +1,27 @@
-//! Platform-selected TV; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! Captura de TV selecionada pela plataforma; a aplicação não precisa
+//! conhecer endereços MMIO.
+//!
+//! A configuração deve ser serializada com os tratadores de interrupção e com
+//! os demais usuários do periférico.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_tv_sys as sys;
 
+/// Erros que as operações da captura de TV podem devolver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A variante de hardware não suporta a operação.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +40,10 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Alça de uma instância da captura de TV.
+///
+/// Não é `Send` nem `Sync`: o acesso aos registradores é de uma única linha de
+/// execução.
 #[derive(Debug)]
 pub struct Tv {
     inner: sys::Rv32Tv,
@@ -37,7 +51,11 @@ pub struct Tv {
 }
 
 impl Tv {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tem instância 0.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -51,7 +69,13 @@ impl Tv {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice a partir de zero,
+    /// nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existe no mapa da
+    /// plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -62,9 +86,14 @@ impl Tv {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32TvNew(index) };
+        // SAFETY: `rv32_tv_new` só consulta a tabela de bases da plataforma e não
+        // acessa MMIO; um índice inexistente produz uma alça inválida, que a
+        // validação logo abaixo rejeita.
+        let inner = unsafe { sys::rv32_tv_new(index) };
 
-        if !unsafe { sys::Rv32TvValid(inner) } {
+        // SAFETY: `inner` é um valor devolvido por `rv32_tv_new` nesta mesma
+        // função; `rv32_tv_valid` só inspeciona a base da alça e não acessa MMIO.
+        if !unsafe { sys::rv32_tv_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -74,7 +103,7 @@ impl Tv {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -85,10 +114,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::Rv32TvInstanceCount() }
+        // SAFETY: a função só devolve o tamanho da tabela constante da
+        // plataforma, sem argumentos e sem acesso a MMIO.
+        unsafe { sys::rv32_tv_instance_count() }
     }
 
-    /// Release the external receiver reset and enable its clock domain.
+    /// Libera o reset do receptor externo e habilita o seu domínio de clock.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -99,10 +130,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::Rv32TvEnable(self.inner, enabled) };
+        // SAFETY: `self.inner` veio de `instance`, que validou a alça, e
+        // `&mut self` garante que nenhuma outra referência a usa agora.
+        unsafe { sys::rv32_tv_enable(self.inner, enabled) };
     }
 
-    /// Enable frame-ready interrupts.
+    /// Habilita as interrupções de quadro pronto.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -113,10 +146,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32TvFrameInterrupt(self.inner, enabled) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_tv_frame_interrupt(self.inner, enabled) };
     }
 
-    /// Enable receiver-error interrupts.
+    /// Habilita as interrupções de erro do receptor.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -127,10 +162,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32TvErrorInterrupt(self.inner, enabled) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_tv_error_interrupt(self.inner, enabled) };
     }
 
-    /// Whether a capture is in progress.
+    /// Informa se há uma captura em andamento.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -141,10 +178,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::Rv32TvBusy(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de controle.
+        unsafe { sys::rv32_tv_busy(self.inner) }
     }
 
-    /// Whether a completed frame is available.
+    /// Informa se há um quadro completo disponível.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -155,10 +194,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn ready(&mut self) -> bool {
-        unsafe { sys::Rv32TvReady(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de estado.
+        unsafe { sys::rv32_tv_ready(self.inner) }
     }
 
-    /// Whether a capture error is pending.
+    /// Informa se há um erro de captura pendente.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -169,10 +210,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn has_error(&mut self) -> bool {
-        unsafe { sys::Rv32TvHasError(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de estado.
+        unsafe { sys::rv32_tv_has_error(self.inner) }
     }
 
-    /// Acknowledge frame-ready and error flags with W1C writes.
+    /// Reconhece as bandeiras de quadro pronto e de erro com escritas W1C.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -183,10 +226,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::Rv32TvClearEvents(self.inner) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_tv_clear_events(self.inner) };
     }
 
-    /// Number of completed frames.
+    /// Número de quadros completos.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -197,10 +242,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn frame_count(&mut self) -> u32 {
-        unsafe { sys::Rv32TvFrameCount(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o contador de
+        // quadros.
+        unsafe { sys::rv32_tv_frame_count(self.inner) }
     }
 
-    /// Frame width (TV pixels or MIPI bytes per line).
+    /// Largura do quadro em pixels de TV.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -211,10 +258,12 @@ impl Tv {
     /// # }
     /// ```
     pub fn width(&mut self) -> u16 {
-        unsafe { sys::Rv32TvWidth(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de geometria.
+        unsafe { sys::rv32_tv_width(self.inner) }
     }
 
-    /// Frame height in lines.
+    /// Altura do quadro em linhas.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -225,10 +274,17 @@ impl Tv {
     /// # }
     /// ```
     pub fn height(&mut self) -> u16 {
-        unsafe { sys::Rv32TvHeight(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de geometria.
+        unsafe { sys::rv32_tv_height(self.inner) }
     }
 
-    /// Request one capture; disabled/busy receiver state can block it.
+    /// Pede uma captura; receptor desabilitado ou ocupado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o receptor está desabilitado ou
+    /// ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -239,14 +295,16 @@ impl Tv {
     /// # }
     /// ```
     pub fn start(&mut self) -> Result<(), Error> {
-        if unsafe { sys::Rv32TvStart(self.inner) } {
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        if unsafe { sys::rv32_tv_start(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Read the immutable frame-memory capacity in 32-bit words.
+    /// Lê a capacidade imutável da memória de quadro, em palavras de 32 bits.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -257,10 +315,18 @@ impl Tv {
     /// # }
     /// ```
     pub fn word_count(&mut self) -> usize {
-        unsafe { sys::Rv32TvWordCount(self.inner) }
+        // SAFETY: alça validada em `instance`; a função só calcula a capacidade
+        // a partir dos registradores de geometria.
+        unsafe { sys::rv32_tv_word_count(self.inner) }
     }
 
-    /// Read a bounded frame range while capture is idle; no invented settle delay.
+    /// Lê um intervalo limitado do quadro com a captura parada, sem inventar
+    /// tempo de acomodação.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o intervalo ultrapassa a capacidade do
+    /// quadro e [`Error::WouldBlock`] se há captura em andamento.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
@@ -278,20 +344,28 @@ impl Tv {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::Rv32TvReadWords(self.inner, first, words.as_mut_ptr(), words.len()) } {
+        // SAFETY: alça validada em `instance`; `words` é uma fatia exclusiva,
+        // então o ponteiro é válido para escrita de `words.len()` palavras, e o
+        // intervalo já foi verificado contra a capacidade do quadro.
+        if unsafe { sys::rv32_tv_read_words(self.inner, first, words.as_mut_ptr(), words.len()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Set nonzero X/Y decimation factors while idle.
+    /// Define os fatores de decimação em X e em Y, ambos diferentes de zero,
+    /// com a captura parada.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o receptor está ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_tv::{Tv, Error};
     /// # fn example() -> Result<(), Error> {
     /// let mut device = Tv::new()?;
-    /// let one = core::num::NonZeroU8::new(1).unwrap();
+    /// let one = core::num::NonZeroU8::new(1).ok_or(Error::OutOfRange)?;
     /// device.set_decimation(one, one)?;
     /// # Ok(())
     /// # }
@@ -301,7 +375,9 @@ impl Tv {
         x: core::num::NonZeroU8,
         y: core::num::NonZeroU8,
     ) -> Result<(), Error> {
-        if unsafe { sys::Rv32TvSetDecimation(self.inner, x.get(), y.get()) } {
+        // SAFETY: alça validada em `instance`; `NonZeroU8` garante os fatores
+        // diferentes de zero que o driver C exige.
+        if unsafe { sys::rv32_tv_set_decimation(self.inner, x.get(), y.get()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -333,17 +409,24 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::Rv32TvNew(usize::MAX) };
+        // SAFETY: `rv32_tv_new` só consulta a tabela da plataforma e não acessa
+        // MMIO; a base é trocada logo abaixo por um vetor local.
+        let mut inner = unsafe { sys::rv32_tv_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::Rv32TvValid(inner) });
+        // SAFETY: `rv32_tv_valid` só inspeciona a base da alça, que aponta para o
+        // vetor local alinhado.
+        assert!(unsafe { sys::rv32_tv_valid(inner) });
         let mut device = Tv {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.busy());
+        // SAFETY: o índice 1 está dentro do vetor de 64 palavras, que vive até o
+        // fim do teste e não é referenciado por outra referência mutável.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(u32::MAX) };
         assert!(device.busy());
+        // SAFETY: mesmo vetor e mesmo índice válido da escrita anterior.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(0) };
         assert!(!device.busy());
     }

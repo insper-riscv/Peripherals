@@ -1,14 +1,20 @@
-//! PLIC source and claim handles keep validated source IDs private.
-//! Handles are not Send/Sync; serialize access with any C or interrupt callers.
+//! Os handles de fonte e de claim do PLIC mantêm privados os IDs de fonte já validados.
+//!
+//! Os handles não são `Send` nem `Sync`; o acesso deve ser serializado com qualquer
+//! chamador em C ou em interrupção.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_plic_sys as sys;
 
+/// Erros devolvidos pelo driver do PLIC.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O PLIC não existe na plataforma selecionada.
     Unavailable,
+    /// O ID de fonte é zero ou excede a quantidade de fontes da plataforma.
     InvalidSource,
+    /// A prioridade excede o máximo suportado pela plataforma.
     InvalidPriority,
 }
 
@@ -24,14 +30,21 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Handle do controlador PLIC da plataforma.
 #[derive(Debug)]
 pub struct Plic {
+    /// Handle C validado pelo construtor, com a quantidade de fontes e a prioridade máxima.
     inner: sys::Rv32Plic,
+    /// Marca o tipo como não `Send` nem `Sync`, pois o hardware é único.
     _single_thread: PhantomData<*mut ()>,
 }
 
 impl Plic {
-    /// Validate the generated PLIC configuration.
+    /// Valida a configuração do PLIC gerada para a plataforma.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] quando o PLIC não existe na plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -41,8 +54,12 @@ impl Plic {
     /// # }
     /// ```
     pub fn new() -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32PlicPlatformNew() };
-        if !unsafe { sys::Rv32PlicValid(inner) } {
+        // SAFETY: a função C só lê os metadados de plataforma gerados em tempo de compilação
+        // e devolve um handle por valor, sem ponteiros que o chamador precise manter válidos.
+        let inner = unsafe { sys::rv32_plic_platform_new() };
+        // SAFETY: `inner` acabou de ser produzido por `rv32_plic_platform_new`, que é o handle
+        // que `rv32_plic_valid` espera inspecionar.
+        if !unsafe { sys::rv32_plic_valid(inner) } {
             return Err(Error::Unavailable);
         }
         Ok(Self {
@@ -51,7 +68,7 @@ impl Plic {
         })
     }
 
-    /// Return the number of sources; valid IDs start at one.
+    /// Devolve o número de fontes; os IDs válidos começam em um.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -65,7 +82,11 @@ impl Plic {
         self.inner.source_count
     }
 
-    /// Validate an ID once and borrow the controller for source operations.
+    /// Valida um ID uma única vez e empresta o controlador para operações de fonte.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidSource`] quando `id` é zero ou maior que [`Plic::source_count`].
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -80,7 +101,11 @@ impl Plic {
         Source::new(self, id)
     }
 
-    /// Accept a new threshold, checking its platform-dependent numeric range.
+    /// Aceita um novo limiar, verificando sua faixa numérica, que depende da plataforma.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidPriority`] quando `priority` excede a prioridade máxima.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -94,11 +119,13 @@ impl Plic {
         if priority > self.inner.max_priority {
             return Err(Error::InvalidPriority);
         }
-        unsafe { sys::Rv32PlicSetThreshold(self.inner, priority) };
+        // SAFETY: `self.inner` veio do construtor validado, `priority` foi verificada contra
+        // `max_priority` acima e `&mut self` serializa a escrita no registrador de limiar.
+        unsafe { sys::rv32_plic_set_threshold(self.inner, priority) };
         Ok(())
     }
 
-    /// Claim a pending request. The returned token can be completed exactly once.
+    /// Faz o claim de uma requisição pendente. O token devolvido só pode ser concluído uma vez.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -106,14 +133,16 @@ impl Plic {
     /// let mut plic = Plic::new()?;
     /// if let Some(claim) = plic.claim() {
     ///     let source_id = claim.id();
-    ///     // Service the peripheral before completing its interrupt.
+    ///     // Atenda o periférico antes de concluir a interrupção.
     ///     claim.complete();
     /// }
     /// # Ok(())
     /// # }
     /// ```
     pub fn claim(&mut self) -> Option<Claim<'_>> {
-        let id = unsafe { sys::Rv32PlicClaim(self.inner) };
+        // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a leitura
+        // do registrador de claim, que tem efeito colateral no hardware.
+        let id = unsafe { sys::rv32_plic_claim(self.inner) };
         if id == 0 || id > self.source_count() {
             return None;
         }
@@ -121,15 +150,21 @@ impl Plic {
     }
 }
 
-/// A validated source, inseparable from its controller.
+/// Uma fonte validada, inseparável do seu controlador.
 #[derive(Debug)]
 pub struct Source<'a> {
+    /// Controlador emprestado de forma exclusiva enquanto a fonte existir.
     plic: &'a mut Plic,
+    /// ID da fonte, já validado no intervalo de um até a quantidade de fontes.
     id: usize,
 }
 
 impl<'a> Source<'a> {
-    /// Validate an external ID at the construction boundary.
+    /// Valida um ID externo na fronteira de construção.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidSource`] quando `id` é zero ou maior que a quantidade de fontes.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -146,7 +181,7 @@ impl<'a> Source<'a> {
         Ok(Self { plic, id })
     }
 
-    /// Return the source ID.
+    /// Devolve o ID da fonte.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -160,7 +195,11 @@ impl<'a> Source<'a> {
         self.id
     }
 
-    /// Set a new priority. Zero disables priority; new values are range checked.
+    /// Define uma nova prioridade. Zero desabilita a prioridade; os valores são verificados.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::InvalidPriority`] quando `priority` excede a prioridade máxima.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -174,11 +213,13 @@ impl<'a> Source<'a> {
         if priority > self.plic.inner.max_priority {
             return Err(Error::InvalidPriority);
         }
-        unsafe { sys::Rv32PlicSetPriority(self.plic.inner, self.id, priority) };
+        // SAFETY: o handle do controlador veio do construtor validado, `self.id` foi validado
+        // em `Source::new` e `priority` foi verificada contra `max_priority` acima.
+        unsafe { sys::rv32_plic_set_priority(self.plic.inner, self.id, priority) };
         Ok(())
     }
 
-    /// Enable or disable a valid source.
+    /// Habilita ou desabilita uma fonte válida.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -189,10 +230,12 @@ impl<'a> Source<'a> {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::Rv32PlicEnable(self.plic.inner, self.id, enabled) };
+        // SAFETY: o handle do controlador veio do construtor validado, `self.id` foi validado
+        // em `Source::new` e `&mut self` serializa a modificação do registrador de habilitação.
+        unsafe { sys::rv32_plic_enable(self.plic.inner, self.id, enabled) };
     }
 
-    /// Read the source pending bit without claiming it.
+    /// Lê o bit de pendência da fonte sem fazer o claim.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -203,33 +246,41 @@ impl<'a> Source<'a> {
     /// # }
     /// ```
     pub fn pending(&self) -> bool {
-        unsafe { sys::Rv32PlicPending(self.plic.inner, self.id) }
+        // SAFETY: o handle do controlador veio do construtor validado, `self.id` foi validado
+        // em `Source::new` e a leitura do registrador de pendência não tem efeito colateral.
+        unsafe { sys::rv32_plic_pending(self.plic.inner, self.id) }
     }
 }
 
-/// A non-cloneable claim borrowed from its controller. Call complete after servicing.
-/// Dropping it does not complete the hardware request.
+/// Um claim não clonável emprestado do seu controlador. Chame `complete` após o atendimento.
+/// Descartá-lo não conclui a requisição no hardware.
 ///
 /// ```compile_fail
 /// use insper_riscv_plic::Plic;
-/// let mut plic = Plic::new().unwrap();
-/// let claim = plic.claim().unwrap();
+/// # fn example() -> Result<(), insper_riscv_plic::Error> {
+/// let mut plic = Plic::new()?;
+/// let Some(claim) = plic.claim() else { return Ok(()) };
 /// claim.complete();
-/// claim.complete(); // The token was consumed, so double completion is impossible.
+/// claim.complete(); // O token foi consumido, então concluir duas vezes é impossível.
+/// # Ok(())
+/// # }
 /// ```
 #[must_use = "service the interrupt and complete the claim"]
 #[derive(Debug)]
 pub struct Claim<'a> {
+    /// Controlador emprestado de forma exclusiva até a conclusão do claim.
     plic: &'a mut Plic,
+    /// ID da fonte que recebeu o claim, já validado contra a quantidade de fontes.
     id: usize,
 }
 
 impl<'a> Claim<'a> {
+    /// Cria o token a partir de um ID já validado por `Plic::claim`.
     fn new(plic: &'a mut Plic, id: usize) -> Self {
         Self { plic, id }
     }
 
-    /// Return the claimed source ID.
+    /// Devolve o ID da fonte que recebeu o claim.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -246,7 +297,7 @@ impl<'a> Claim<'a> {
         self.id
     }
 
-    /// Consume the claim and complete only that request.
+    /// Consome o claim e conclui somente aquela requisição.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};
@@ -259,7 +310,10 @@ impl<'a> Claim<'a> {
     /// # }
     /// ```
     pub fn complete(self) {
-        unsafe { sys::Rv32PlicComplete(self.plic.inner, self.id) };
+        // SAFETY: o handle do controlador veio do construtor validado e `self.id` é o ID que o
+        // próprio `Plic::claim` devolveu e validou; `self` é consumido, então a conclusão
+        // ocorre uma única vez para este claim.
+        unsafe { sys::rv32_plic_complete(self.plic.inner, self.id) };
     }
 }
 
@@ -277,7 +331,9 @@ mod tests {
         extern crate std;
         let mut words = std::vec![0_u32; 0x200008 / 4];
         let mut plic = Plic {
-            inner: unsafe { sys::Rv32PlicNew(words.as_mut_ptr() as usize, 40, 3) },
+            // SAFETY: `words` cobre os 0x200008 bytes do bloco do PLIC (40 fontes, 3 bits de
+            // prioridade), está alinhado a 4 bytes e vive mais que `plic`.
+            inner: unsafe { sys::rv32_plic_new(words.as_mut_ptr() as usize, 40, 3) },
             _single_thread: PhantomData,
         };
         assert!(matches!(plic.source(0), Err(Error::InvalidSource)));

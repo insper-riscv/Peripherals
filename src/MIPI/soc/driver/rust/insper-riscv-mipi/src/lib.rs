@@ -1,17 +1,27 @@
-//! Platform-selected MIPI; no application MMIO addresses are needed.
-//! Configuration must be serialized with interrupt handlers and other users.
+//! MIPI selecionado pela plataforma; a aplicação não precisa conhecer
+//! endereços MMIO.
+//!
+//! A configuração deve ser serializada com os tratadores de interrupção e com
+//! os demais usuários do periférico.
 #![no_std]
 
 use core::{fmt, marker::PhantomData};
 use insper_riscv_mipi_sys as sys;
 
+/// Erros que as operações do MIPI podem devolver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// O periférico não existe nesta plataforma.
     Unavailable,
+    /// A variante de hardware não suporta a operação.
     Unsupported,
+    /// O valor está fora da faixa suportada.
     OutOfRange,
+    /// O hardware ainda não pode aceitar a operação.
     WouldBlock,
+    /// O orçamento limitado de consultas esgotou.
     Timeout,
+    /// O hardware reportou um erro de operação.
     Hardware,
 }
 
@@ -30,6 +40,10 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
+/// Alça de uma instância do receptor MIPI.
+///
+/// Não é `Send` nem `Sync`: o acesso aos registradores é de uma única linha de
+/// execução.
 #[derive(Debug)]
 pub struct Mipi {
     inner: sys::Rv32Mipi,
@@ -37,7 +51,11 @@ pub struct Mipi {
 }
 
 impl Mipi {
-    /// Construct the default platform instance without enabling hardware.
+    /// Constrói a instância padrão da plataforma sem habilitar o hardware.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se a plataforma não tem instância 0.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -51,7 +69,13 @@ impl Mipi {
         Self::instance(0)
     }
 
-    /// Select a zero-based platform instance, never an address.
+    /// Seleciona uma instância da plataforma pelo índice a partir de zero,
+    /// nunca por endereço.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::Unavailable`] se o índice não existe no mapa da
+    /// plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -62,9 +86,14 @@ impl Mipi {
     /// # }
     /// ```
     pub fn instance(index: usize) -> Result<Self, Error> {
-        let inner = unsafe { sys::Rv32MipiNew(index) };
+        // SAFETY: `rv32_mipi_new` só consulta a tabela de bases da plataforma e
+        // não acessa MMIO; um índice inexistente produz uma alça inválida, que
+        // a validação logo abaixo rejeita.
+        let inner = unsafe { sys::rv32_mipi_new(index) };
 
-        if !unsafe { sys::Rv32MipiValid(inner) } {
+        // SAFETY: `inner` é um valor devolvido por `rv32_mipi_new` nesta mesma
+        // função; `rv32_mipi_valid` só inspeciona a base da alça e não acessa MMIO.
+        if !unsafe { sys::rv32_mipi_valid(inner) } {
             return Err(Error::Unavailable);
         }
 
@@ -74,7 +103,7 @@ impl Mipi {
         })
     }
 
-    /// Count the instances generated from the platform map.
+    /// Conta as instâncias geradas a partir do mapa da plataforma.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -85,10 +114,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn instance_count() -> usize {
-        unsafe { sys::Rv32MipiInstanceCount() }
+        // SAFETY: a função só devolve o tamanho da tabela constante da
+        // plataforma, sem argumentos e sem acesso a MMIO.
+        unsafe { sys::rv32_mipi_instance_count() }
     }
 
-    /// Release the external receiver reset and enable its clock domain.
+    /// Libera o reset do receptor externo e habilita o seu domínio de clock.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -99,10 +130,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn enable(&mut self, enabled: bool) {
-        unsafe { sys::Rv32MipiEnable(self.inner, enabled) };
+        // SAFETY: `self.inner` veio de `instance`, que validou a alça, e
+        // `&mut self` garante que nenhuma outra referência a usa agora.
+        unsafe { sys::rv32_mipi_enable(self.inner, enabled) };
     }
 
-    /// Enable frame-ready interrupts.
+    /// Habilita as interrupções de quadro pronto.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -113,10 +146,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn frame_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32MipiFrameInterrupt(self.inner, enabled) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_mipi_frame_interrupt(self.inner, enabled) };
     }
 
-    /// Enable receiver-error interrupts.
+    /// Habilita as interrupções de erro do receptor.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -127,10 +162,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn error_interrupt(&mut self, enabled: bool) {
-        unsafe { sys::Rv32MipiErrorInterrupt(self.inner, enabled) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_mipi_error_interrupt(self.inner, enabled) };
     }
 
-    /// Whether a capture is in progress.
+    /// Informa se há uma captura em andamento.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -141,10 +178,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn busy(&mut self) -> bool {
-        unsafe { sys::Rv32MipiBusy(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de controle.
+        unsafe { sys::rv32_mipi_busy(self.inner) }
     }
 
-    /// Whether a completed frame is available.
+    /// Informa se há um quadro completo disponível.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -155,10 +194,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn ready(&mut self) -> bool {
-        unsafe { sys::Rv32MipiReady(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de estado.
+        unsafe { sys::rv32_mipi_ready(self.inner) }
     }
 
-    /// Whether a capture error is pending.
+    /// Informa se há um erro de captura pendente.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -169,10 +210,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn has_error(&mut self) -> bool {
-        unsafe { sys::Rv32MipiHasError(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de estado.
+        unsafe { sys::rv32_mipi_has_error(self.inner) }
     }
 
-    /// Acknowledge frame-ready and error flags with W1C writes.
+    /// Reconhece as bandeiras de quadro pronto e de erro com escritas W1C.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -183,10 +226,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn clear_events(&mut self) {
-        unsafe { sys::Rv32MipiClearEvents(self.inner) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_mipi_clear_events(self.inner) };
     }
 
-    /// Number of completed frames.
+    /// Número de quadros completos.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -197,10 +242,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn frame_count(&mut self) -> u32 {
-        unsafe { sys::Rv32MipiFrameCount(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o contador de
+        // quadros.
+        unsafe { sys::rv32_mipi_frame_count(self.inner) }
     }
 
-    /// Frame width (TV pixels or MIPI bytes per line).
+    /// Largura do quadro (bytes por linha no MIPI).
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -211,10 +258,12 @@ impl Mipi {
     /// # }
     /// ```
     pub fn width(&mut self) -> u16 {
-        unsafe { sys::Rv32MipiWidth(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de geometria.
+        unsafe { sys::rv32_mipi_width(self.inner) }
     }
 
-    /// Frame height in lines.
+    /// Altura do quadro em linhas.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -225,10 +274,17 @@ impl Mipi {
     /// # }
     /// ```
     pub fn height(&mut self) -> u16 {
-        unsafe { sys::Rv32MipiHeight(self.inner) }
+        // SAFETY: alça validada em `instance`; a função apenas lê o registrador
+        // de geometria.
+        unsafe { sys::rv32_mipi_height(self.inner) }
     }
 
-    /// Request one capture; disabled/busy receiver state can block it.
+    /// Pede uma captura; receptor desabilitado ou ocupado pode bloqueá-la.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o receptor está desabilitado ou
+    /// ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -239,14 +295,16 @@ impl Mipi {
     /// # }
     /// ```
     pub fn start(&mut self) -> Result<(), Error> {
-        if unsafe { sys::Rv32MipiStart(self.inner) } {
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        if unsafe { sys::rv32_mipi_start(self.inner) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Read the immutable frame-memory capacity in 32-bit words.
+    /// Lê a capacidade imutável da memória de quadro, em palavras de 32 bits.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -257,10 +315,18 @@ impl Mipi {
     /// # }
     /// ```
     pub fn word_count(&mut self) -> usize {
-        unsafe { sys::Rv32MipiWordCount(self.inner) }
+        // SAFETY: alça validada em `instance`; a função só calcula a capacidade
+        // a partir dos registradores de geometria.
+        unsafe { sys::rv32_mipi_word_count(self.inner) }
     }
 
-    /// Read a bounded frame range while capture is idle; no invented settle delay.
+    /// Lê um intervalo limitado do quadro com a captura parada, sem inventar
+    /// tempo de acomodação.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o intervalo ultrapassa a capacidade do
+    /// quadro e [`Error::WouldBlock`] se há captura em andamento.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -278,7 +344,10 @@ impl Mipi {
             return Err(Error::OutOfRange);
         }
 
-        if unsafe { sys::Rv32MipiReadWords(self.inner, first, words.as_mut_ptr(), words.len()) }
+        // SAFETY: alça validada em `instance`; `words` é uma fatia exclusiva,
+        // então o ponteiro é válido para escrita de `words.len()` palavras, e o
+        // intervalo já foi verificado contra a capacidade do quadro.
+        if unsafe { sys::rv32_mipi_read_words(self.inner, first, words.as_mut_ptr(), words.len()) }
         {
             Ok(())
         } else {
@@ -286,13 +355,19 @@ impl Mipi {
         }
     }
 
-    /// Choose a validated long-packet data type and a nonzero line step while idle.
+    /// Escolhe um tipo de dado de pacote longo já validado e um passo de linha
+    /// diferente de zero, com a captura parada.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::WouldBlock`] se o receptor está ocupado.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
     /// # fn example() -> Result<(), Error> {
     /// let mut device = Mipi::new()?;
-    /// device.configure(insper_riscv_mipi::DataType::new(0x2A)?, core::num::NonZeroU8::new(1).unwrap())?;
+    /// let step = core::num::NonZeroU8::new(1).ok_or(Error::OutOfRange)?;
+    /// device.configure(insper_riscv_mipi::DataType::new(0x2A)?, step)?;
     /// # Ok(())
     /// # }
     /// ```
@@ -301,14 +376,18 @@ impl Mipi {
         data_type: DataType,
         line_step: core::num::NonZeroU8,
     ) -> Result<(), Error> {
-        if unsafe { sys::Rv32MipiConfigure(self.inner, data_type.value(), line_step.get()) } {
+        // SAFETY: alça validada em `instance`; `DataType` e `NonZeroU8` já
+        // garantem os argumentos aceitos pelo driver C (tipo de 16 a 63 e passo
+        // diferente de zero).
+        if unsafe { sys::rv32_mipi_configure(self.inner, data_type.value(), line_step.get()) } {
             Ok(())
         } else {
             Err(Error::WouldBlock)
         }
     }
 
-    /// Clear saturating ECC/CRC/drop counters with a zero write.
+    /// Zera os contadores saturantes de ECC, CRC e descartes com uma escrita
+    /// de zero.
     ///
     /// ```no_run
     /// use insper_riscv_mipi::{Mipi, Error};
@@ -319,11 +398,14 @@ impl Mipi {
     /// # }
     /// ```
     pub fn clear_error_counts(&mut self) {
-        unsafe { sys::Rv32MipiClearErrorCounts(self.inner) };
+        // SAFETY: alça validada em `instance`; o acesso exclusivo vem de
+        // `&mut self`.
+        unsafe { sys::rv32_mipi_clear_error_counts(self.inner) };
     }
 }
 
-/// A value validated once before configuring hardware.
+/// Valor validado uma única vez antes de configurar o hardware.
+///
 /// ```compile_fail
 /// let _ = insper_riscv_mipi::DataType(0);
 /// ```
@@ -331,10 +413,18 @@ impl Mipi {
 pub struct DataType(u8);
 
 impl DataType {
-    /// Validate the supported inclusive range.
+    /// Valida a faixa inclusiva suportada, de 16 a 63.
+    ///
+    /// # Errors
+    ///
+    /// Devolve [`Error::OutOfRange`] se o valor está fora da faixa.
+    ///
     /// ```
-    /// let value = insper_riscv_mipi::DataType::new(16).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_mipi::Error> {
+    /// let value = insper_riscv_mipi::DataType::new(16)?;
     /// assert_eq!(value.value(), 16);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn new(value: u8) -> Result<Self, Error> {
         if value >= 16 && value <= 63 {
@@ -344,10 +434,14 @@ impl DataType {
         }
     }
 
-    /// Return the validated numeric value.
+    /// Devolve o valor numérico já validado.
+    ///
     /// ```
-    /// let value = insper_riscv_mipi::DataType::new(16).unwrap();
+    /// # fn main() -> Result<(), insper_riscv_mipi::Error> {
+    /// let value = insper_riscv_mipi::DataType::new(16)?;
     /// assert_eq!(value.value(), 16);
+    /// # Ok(())
+    /// # }
     /// ```
     pub const fn value(self) -> u8 {
         self.0
@@ -381,17 +475,24 @@ mod register_contract {
     #[test]
     fn valid_handle_reads_the_bound_hardware_register() {
         let mut registers = [0u32; 64];
-        let mut inner = unsafe { sys::Rv32MipiNew(usize::MAX) };
+        // SAFETY: `rv32_mipi_new` só consulta a tabela da plataforma e não
+        // acessa MMIO; a base é trocada logo abaixo por um vetor local.
+        let mut inner = unsafe { sys::rv32_mipi_new(usize::MAX) };
         inner.base = registers.as_mut_ptr() as usize;
 
-        assert!(unsafe { sys::Rv32MipiValid(inner) });
+        // SAFETY: `rv32_mipi_valid` só inspeciona a base da alça, que aponta para
+        // o vetor local alinhado.
+        assert!(unsafe { sys::rv32_mipi_valid(inner) });
         let mut device = Mipi {
             inner,
             _single_thread: PhantomData,
         };
         assert!(!device.busy());
+        // SAFETY: o índice 1 está dentro do vetor de 64 palavras, que vive até o
+        // fim do teste e não é referenciado por outra referência mutável.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(u32::MAX) };
         assert!(device.busy());
+        // SAFETY: mesmo vetor e mesmo índice válido da escrita anterior.
         unsafe { registers.as_mut_ptr().add(1).write_volatile(0) };
         assert!(!device.busy());
     }
