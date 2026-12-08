@@ -9,7 +9,7 @@ Periféricos mapeados em memória do SoC RISC-V RV32: os blocos com que o núcle
 - [AUTHORS.md](AUTHORS.md): autores com commits no repositório, com nome e conta do GitHub.
 - [CONTRIBUTING.md](CONTRIBUTING.md): regras obrigatórias de contribuição, norma VHDL-2008, nomenclatura, cabeçalhos, normas Python e verificação antes de abrir Pull Request.
 - [CITATION.cff](CITATION.cff): metadados para citação do software.
-- [docs/pt-br/bugs/bugs.md](docs/pt-br/bugs/bugs.md): bugs encontrados na primeira simulação dos periféricos, com as correções.
+- [docs/pt-br/bugs/](docs/pt-br/bugs/README.md): bugs encontrados na primeira simulação dos periféricos, com as correções.
 - [docs/pt-br/formal/formal.md](docs/pt-br/formal/formal.md): provas formais dos periféricos, engines de solver e a regra do agregador que decide o check `formal` do CI.
 - [docs/pt-br/PLIC/plic.md](docs/pt-br/PLIC/plic.md): o PLIC (`riscv-plic-1.0.0` de um hart e um contexto, com prioridades, limiar, habilitação, claim e complete, gateway de nível e a saída `MEIP`).
 - [docs/pt-br/TIMER/timer.md](docs/pt-br/TIMER/timer.md): o temporizador e PWM (`timer`, com prescaler, contador com `TOP`, status de estouro, interrupção, comparador do PWM, registradores e drivers).
@@ -46,7 +46,7 @@ Periféricos mapeados em memória do SoC RISC-V RV32: os blocos com que o núcle
 - [docs/pt-br/GPIO/gpio_input.md](docs/pt-br/GPIO/gpio_input.md): o GPIO só de entrada para pinos que o Quartus recusa como saída (`gpio_input`, com os registradores do GPIO e interrupção opcional).
 - [docs/pt-br/flash-controller/flash_controller.md](docs/pt-br/flash-controller/flash_controller.md): o controlador de FLASH (registradores de comando, endereço, estado e buffer de página).
 - [docs/pt-br/USB/usb_bridge.md](docs/pt-br/USB/usb_bridge.md): a ponte paralela de 16 bits para o chip USB da placa (quatro portas de acesso, temporização por registrador, interrupções, reset do chip e leitura do identificador).
-- [docs/pt-br/USB/usb_driver.md](docs/pt-br/USB/usb_driver.md): o driver C da ponte USB e da HPI do CY7C67200 (portas, memória do chip, mailbox, carga de código, níveis de confiança e verificação), com os itens pendentes do datasheet em [docs/pt-br/USB/usb_pendencias.md](docs/pt-br/USB/usb_pendencias.md).
+- [docs/pt-br/USB/usb_driver.md](docs/pt-br/USB/usb_driver.md): o driver C da ponte USB e da HPI do CY7C67200 (portas, memória do chip, mailbox, carga de código, níveis de confiança e verificação).
 - [contracts/01-es-de-placa.md](docs/pt-br/contracts/01-es-de-placa.md) e [contracts/02-console.md](docs/pt-br/contracts/02-console.md): contratos K8 (vetores de E/S por papel, polaridade normalizada, largura zero) e K9 (console `jtag` ou `pinos`).
 - [contracts/02-barramento-e-memoria.md](https://github.com/insper-riscv/Core/blob/main/docs/pt-br/contracts/02-barramento-e-memoria.md): protocolo de barramento adotado pelos periféricos.
 

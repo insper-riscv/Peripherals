@@ -1,6 +1,6 @@
 # Bugs encontrados nos periféricos
 
-🌐 [Português](bugs.md) · [English](../../en/bugs/bugs.md)
+🌐 [Português](README.md) · [English](../../en/bugs/README.md)
 
 O GPIO e o TIMER vieram de `insper-riscv/RV32` (`src/GPIO`, `src/TIMER`).
 Até a mudança para este repositório eles só tinham sido compilados pelo Quartus.

@@ -111,7 +111,7 @@ O driver C23 fica em `src/TIMER/soc/driver/c/`, com o descritor `driver.yaml` (j
 
 Os testes de entidade em `tests/python/unittests/TIMER/` cobrem o estado de reset, a escrita e a leitura de cada registrador, o contador parado, a volta a zero e a saturação no topo, a carga e o reset do contador, o prescaler, o PWM e a alta impedância do pino, o estouro que persiste até a leitura e a interrupção com a sua máscara. O decodificador, o prescaler, o detector de estouro e o comparador têm testes próprios.
 
-A prova formal `formal/timer_props.sv` compara o bloco com um modelo dos registradores e do contador, em conjunto com as provas do prescaler, do detector de estouro e do comparador; o detalhe está em [formal.md](../formal/formal.md). Veja também [bugs.md](../bugs/bugs.md), com os defeitos do status de estouro encontrados na primeira simulação.
+A prova formal `formal/timer_props.sv` compara o bloco com um modelo dos registradores e do contador, em conjunto com as provas do prescaler, do detector de estouro e do comparador; o detalhe está em [formal.md](../formal/formal.md). Veja também [bugs](../bugs/README.md), com os defeitos do status de estouro encontrados na primeira simulação.
 
 ---
 

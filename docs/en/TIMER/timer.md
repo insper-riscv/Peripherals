@@ -111,7 +111,7 @@ The C23 driver is in `src/TIMER/soc/driver/c/`, with the `driver.yaml` descripto
 
 The entity tests in `tests/python/unittests/TIMER/` cover the reset state, the write and read of each register, the stopped counter, the return to zero and the saturation at the top, the load and reset of the counter, the prescaler, the PWM and the high impedance of the pin, the overflow that persists until it is read, and the interrupt with its mask. The decoder, the prescaler, the overflow detector and the comparator have their own tests.
 
-The formal proof `formal/timer_props.sv` compares the block with a model of the registers and of the counter, together with the proofs of the prescaler, of the overflow detector and of the comparator; the detail is in [formal.md](../formal/formal.md). See also [bugs.md](../bugs/bugs.md), with the overflow status defects found in the first simulation.
+The formal proof `formal/timer_props.sv` compares the block with a model of the registers and of the counter, together with the proofs of the prescaler, of the overflow detector and of the comparator; the detail is in [formal.md](../formal/formal.md). See also [bugs](../bugs/README.md), with the overflow status defects found in the first simulation.
 
 ---
 
