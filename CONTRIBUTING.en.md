@@ -162,6 +162,7 @@ Any change to code, configuration, or documentation must pass the commands below
 
 ```bash
 make check     # Check the VHDL-2008 syntax of all sources in topological order
+riscv-tools --root . check-vhdl-style  # Checks VHDL headers, ports, comments and names
 make test      # Run the per-entity tests (cocotb + GHDL)
 make paths     # Verify the paths of paths.yaml and the repository tree (riscv-tools check-tree)
 make formal    # Run the formal proofs (SymbiYosys) with the engine of FORMAL_ENGINE (bitwuzla by default)
