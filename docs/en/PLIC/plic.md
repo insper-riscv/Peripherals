@@ -27,7 +27,7 @@ Priority 0 never interrupts. The address window is at least `0x200008` bytes, wh
 | `i_data_in`, `i_address` | input | `word_st` write data (`XLEN` bits) and word address of `addr_width` bits |
 | `i_write`, `i_read` | input | Write and read pulses |
 | `o_data_out` | output | Read data, combinational on the address |
-| `o_meip` | output | `MEIP`, 1 when a candidate source exists |
+| `o_meip` | output | `MEIP`, 1 when a candidate source above the threshold exists |
 
 Reading the claim register has a side effect, and the other reads do not.
 
@@ -51,11 +51,11 @@ Each source has a level gateway. When the line is 1 and the source is not being 
 
 ## 6. Arbitration, claim and complete
 
-A source is a candidate when it is pending, enabled and its priority is strictly above the threshold. The winner is the candidate of highest priority, and on a tie the lowest identifier wins. So
+A source is a candidate when it is pending, enabled and its priority is not zero. The winner is the candidate of highest priority, and on a tie the lowest identifier wins. The threshold masks the notification to the core, and only that, for the candidates whose priority is less than or equal to it. So
 
 $$o\_meip = \bigvee_{n=1}^{n\_sources} \left( pend_n \wedge en_n \wedge prio_n > thr \right)$$
 
-Reading the claim returns the identifier of the winner, or 0 with no candidate, and clears its pending bit. A read with no candidate changes nothing. Writing the claim with the identifier of an existing, enabled source unmasks that source. An identifier of 0, outside `1..n_sources`, of a source that is not enabled, or of a source other than the one written changes no gateway. The write does not check that the identifier is the last one claimed, as the specification defines.
+Reading the claim returns the identifier of the winner, or 0 with no candidate, and clears its pending bit, whatever the threshold. With the threshold at its maximum, `MEIP` stays at 0 and software serves the sources by polling the claim periodically. A read with no candidate changes nothing. A pending bit of priority 0 only leaves through a claim after the source gets a nonzero priority. Writing the claim with the identifier of an existing, enabled source unmasks that source. An identifier of 0, outside `1..n_sources`, of a source that is not enabled, or of a source other than the one written changes no gateway. The write does not check that the identifier is the last one claimed, as the specification defines.
 
 ## 7. Timing
 
@@ -67,9 +67,9 @@ The priority, enable, threshold, pending and in-service registers are zero at po
 
 | Check | Coverage |
 | :--- | :--- |
-| Entity tests `PLIC`, `PlicOneSource`, `PlicWide` and `PlicMax` | Reset, registers with extreme widths (1 source and 1 bit; 70 sources and 8 bits with a larger window; 1023 sources and 32 bits), priority zero, strict threshold, enable, tie by id, complete rules, independent gateways, claim with no candidate, every source and 3000 random cycles against a reference model |
+| Entity tests `PLIC`, `PlicOneSource`, `PlicWide` and `PlicMax` | Reset, registers with extreme widths (1 source and 1 bit; 70 sources and 8 bits with a larger window; 1023 sources and 32 bits), priority zero, strict threshold on `MEIP`, claim with the threshold at its maximum, enable, tie by id, complete rules, independent gateways, claim with no candidate, every source and 3000 random cycles against a reference model |
 | Entity tests `PlicGateway` and `PlicArbiter` | The gateway against the pending and in-service model, and the arbiter over every pending and enable mask, with random thresholds and priorities |
-| Formal proofs `plic_gateway`, `plic_arbiter` and `plic` | The ideal gateway, the arbiter against its definition (highest priority above the threshold, lowest id on a tie), `o_meip` equal to the existence of a candidate, the claim, the complete that unmasks only the source written, and the read of every address against the model, with mutants and covers |
+| Formal proofs `plic_gateway`, `plic_arbiter` and `plic` | The ideal gateway, the arbiter against its definition (highest priority, lowest id on a tie, request only above the threshold), `o_meip` equal to the existence of a candidate above the threshold, the claim, the complete that unmasks only the source written, and the read of every address against the model, with mutants and covers |
 
 The mutants and the method are in [formal.md](../formal/formal.md).
 

@@ -1,4 +1,4 @@
-"""Testa o PLIC_ARBITER: maior prioridade acima do limiar, menor id."""
+"""Testa o PLIC_ARBITER: maior prioridade, menor id, limiar e o_irq."""
 
 import itertools
 
@@ -17,8 +17,8 @@ SEED = 0xA2B1
 
 def expected(
     pending: int, enable: int, levels: list[int], threshold: int
-) -> int:
-    """Devolve o id que o árbitro deve escolher.
+) -> tuple[int, int]:
+    """Devolve o id e o pedido de interrupção que o árbitro deve dar.
 
     Parameters
     ----------
@@ -33,15 +33,18 @@ def expected(
 
     Returns
     -------
-    int
-        O vencedor, ou 0 sem candidato.
+    tuple[int, int]
+        O vencedor (0 sem candidato), que não depende do limiar, e 1 se
+        alguma fonte viva passa do limiar.
     """
-    best, winner = threshold, 0
+    best, winner, irq = 0, 0, 0
     for n in range(1, SOURCES + 1):
         live = (pending >> (n - 1)) & (enable >> (n - 1)) & 1
         if live and levels[n - 1] > best:
             best, winner = levels[n - 1], n
-    return winner
+        if live and levels[n - 1] > threshold:
+            irq = 1
+    return winner, irq
 
 
 async def apply(
@@ -69,14 +72,14 @@ async def apply(
     Returns
     -------
     tuple[int, int]
-        O id e a saída valid.
+        O id e a saída o_irq.
     """
     dut.i_pending.value = pending
     dut.i_enable.value = enable
     dut.i_priorities.value = sum(p << (BITS * k) for k, p in enumerate(levels))
     dut.i_threshold.value = threshold
     await Timer(1, unit="ns")
-    return int(dut.o_id.value), int(dut.o_valid.value)
+    return int(dut.o_id.value), int(dut.o_irq.value)
 
 
 @cocotb.test()
@@ -89,14 +92,19 @@ async def test_no_candidate(dut: PlicArbiterDut) -> None:
         await apply(dut, 0x3F, 0x3F, [0] * SOURCES, 0) == (0, 0),
         "priority zero",
     )
+    check(
+        await apply(dut, 0x3F, 0x3F, [0] * SOURCES, 7) == (0, 0),
+        "priority zero, maximum threshold",
+    )
 
 
 @cocotb.test()
-async def test_threshold_is_strict(dut: PlicArbiterDut) -> None:
-    """Verifica que uma prioridade igual ao limiar não qualifica."""
+async def test_threshold_masks_only_irq(dut: PlicArbiterDut) -> None:
+    """Verifica que o limiar estrito mascara o_irq e não o vencedor."""
     levels = [3] * SOURCES
-    check(await apply(dut, 0x20, 0x20, levels, 3) == (0, 0))
+    check(await apply(dut, 0x20, 0x20, levels, 3) == (6, 0))
     check(await apply(dut, 0x20, 0x20, levels, 2) == (6, 1))
+    check(await apply(dut, 0x20, 0x20, levels, 7) == (6, 0))
 
 
 @cocotb.test()
@@ -113,11 +121,11 @@ async def test_exhaustive_masks(dut: PlicArbiterDut) -> None:
     """Verifica todo par pending e enable com prioridades fixas."""
     levels = [3, 5, 5, 1, 7, 5]
     for pending, enable in itertools.product(range(1 << SOURCES), repeat=2):
-        for threshold in (0, 5):
+        for threshold in (0, 5, 7):
             got = await apply(dut, pending, enable, levels, threshold)
             want = expected(pending, enable, levels, threshold)
             check(
-                got == (want, int(want != 0)),
+                got == want,
                 f"{pending:b} {enable:b} {threshold}: {got} != {want}",
             )
 
@@ -133,4 +141,4 @@ async def test_random(dut: PlicArbiterDut) -> None:
         threshold = rng.randrange(1 << BITS)
         got = await apply(dut, pending, enable, levels, threshold)
         want = expected(pending, enable, levels, threshold)
-        check(got == (want, int(want != 0)), f"{got} != {want}")
+        check(got == want, f"{got} != {want}")

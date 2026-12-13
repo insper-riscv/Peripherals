@@ -4,8 +4,9 @@
 -- Um hart e um contexto (modo máquina), fontes 1 a n_sources (a fonte 0 não
 -- existe). Cada fonte tem um gateway de nível (plic_gateway), uma prioridade de
 -- priority_bits bits (0 = nunca interrompe) e um bit de habilitação. O limiar
--- é do contexto. A saída o_meip vale '1' exatamente quando há uma fonte
--- pendente, habilitada e com prioridade estritamente acima do limiar.
+-- é do contexto e só mascara a notificação: a saída o_meip vale '1' exatamente
+-- quando há uma fonte pendente, habilitada e com prioridade estritamente acima
+-- do limiar.
 --
 -- Registradores (deslocamento em bytes, acessos de 32 bits):
 --   0x000000 + 4*id   prioridade da fonte id (leitura e escrita); o id 0 lê zero
@@ -13,8 +14,9 @@
 --   0x002000 + 4*k    habilitação do contexto 0 das fontes 32k a 32k+31
 --   0x200000          limiar do contexto 0
 --   0x200004          claim (leitura) e complete (escrita) do contexto 0
--- A leitura do claim devolve a fonte vencedora (zero sem candidata) e limpa o
--- seu pendente, a fonte segue mascarada no gateway até o complete. A escrita do
+-- A leitura do claim devolve a fonte pendente e habilitada de maior prioridade
+-- diferente de zero, mesmo que não passe do limiar (zero sem candidata), e limpa
+-- o seu pendente, a fonte segue mascarada no gateway até o complete. A escrita do
 -- claim com um id habilitado desmascara essa fonte; com um id inválido ou não
 -- habilitado é ignorada. Endereços fora do mapa leem zero e ignoram a escrita.
 -- A janela mínima é de 0x200008 bytes (addr_width = 20 bits de palavra); os bits
@@ -75,8 +77,8 @@ architecture rtl of plic is
     signal pending     : std_logic_vector(n_sources downto 1);
     -- Fonte vencedora do árbitro.
     signal winner_id   : std_logic_vector(ID_WIDTH - 1 downto 0);
-    -- Existe candidata.
-    signal winner_ok   : std_logic;
+    -- Há candidata acima do limiar.
+    signal notify      : std_logic;
     -- Pulso de claim de cada fonte.
     signal claim_hit   : std_logic_vector(n_sources downto 1);
     -- Pulso de complete de cada fonte.
@@ -107,7 +109,7 @@ begin
 
     gen_sources : for n in 1 to n_sources generate
         -- A fonte é reclamada quando é a vencedora e o claim é lido.
-        claim_hit(n) <= '1' when claim_read = '1' and winner_ok = '1' and to_integer(unsigned(winner_id)) = n else '0';
+        claim_hit(n) <= '1' when claim_read = '1' and to_integer(unsigned(winner_id)) = n else '0';
         -- O complete só vale para uma fonte habilitada no contexto.
         compl_hit(n) <= '1' when compl_write = '1' and enable_reg(n) = '1'
                                  and unsigned(i_data_in) = to_unsigned(n, 32) else
@@ -137,10 +139,10 @@ begin
             i_priorities => priorities,
             i_threshold  => threshold,
             o_id         => winner_id,
-            o_valid      => winner_ok
+            o_irq        => notify
         );
 
-    o_meip <= winner_ok;
+    o_meip <= notify;
 
     -- ---------------------------------------------------------------------------
     -- Escrita de prioridade, habilitação e limiar
