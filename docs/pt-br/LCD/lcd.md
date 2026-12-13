@@ -22,7 +22,7 @@ Periférico de barramento que conduz o módulo LCD alfanumérico 16x2 da DE2-115
 | `o_lcd_data` | saída | `LCD_DATA[7:0]` | Valor conduzido nos pinos de dados |
 | `o_lcd_data_oe` | saída | `LCD_DATA[7:0]` | Habilitação do driver, para a camada de três estados do topo da placa |
 | `o_lcd_rs` | saída | `LCD_RS` | 0 comando, 1 dado |
-| `o_lcd_rw` | saída | `LCD_RW` | 0 escrita, 1 leitura; fixo em 0 sem `has_rw` |
+| `o_lcd_rw` | saída | `LCD_RW` | 0 escrita, 1 leitura; fixo em 0 sem `opt_rw` |
 | `o_lcd_en` | saída | `LCD_EN` | Habilitação do chip |
 | `o_lcd_on` | saída | `LCD_ON` | Alimentação do módulo, controlada por `CONTROL` |
 | `o_lcd_blon` | saída | `LCD_BLON` | Luz de fundo, controlada por `CONTROL`; os módulos atuais da DE2-115 não têm luz de fundo |
@@ -38,7 +38,7 @@ O endereço é de palavra, com 3 bits, e o bloco ocupa 8 palavras. Os endereços
 | 0 | `COMMAND` | W | n/a | Bits 7:0 entram na fila com RS = 0; a leitura devolve zero |
 | 1 | `DATA` | W | n/a | Bits 7:0 entram na fila com RS = 1; a leitura devolve zero |
 | 2 | `STATUS` | R/W1C | `0x4` | Flags da tabela abaixo; escrever 1 em `DROPPED` ou `TIMEOUT` o limpa |
-| 3 | `CONTROL` | R/W | `0x6` com `has_rw`, `0x4` sem | Bits da tabela abaixo |
+| 3 | `CONTROL` | R/W | `0x6` com `opt_rw`, `0x4` sem | Bits da tabela abaixo |
 | 4 | `DELAY` | R/W | 50 µs em ciclos | Bits 23:0, ciclos de espera depois de um comando comum ou de um dado |
 | 5 | `DELAY_LONG` | R/W | 2 ms em ciclos | Bits 23:0, ciclos de espera depois de limpar a tela (`0x01`) ou de levar o cursor ao início (`0x02`, `0x03`) |
 
@@ -59,7 +59,7 @@ O endereço é de palavra, com 3 bits, e o bloco ocupa 8 palavras. Os endereços
 | Bit | Nome | Significado |
 | ---: | :--- | :--- |
 | 0 | `EMPTY_IRQ_ENABLE` | Habilita a interrupção de fila vazia |
-| 1 | `POLL_ENABLE` | Espera pelo flag de ocupado em vez de usar `DELAY`; só existe com `has_rw`, e sem ele o bit lê 0 e ignora a escrita |
+| 1 | `POLL_ENABLE` | Espera pelo flag de ocupado em vez de usar `DELAY`; só existe com `opt_rw`, e sem ele o bit lê 0 e ignora a escrita |
 | 2 | `LCD_ON` | Nível do pino `LCD_ON` |
 | 3 | `BACKLIGHT_ON` | Nível do pino `LCD_BLON` |
 
@@ -85,8 +85,8 @@ Depois da escrita o chip fica ocupado. A camada física espera de uma entre duas
 
 | Modo | Quando | Como |
 | :--- | :--- | :--- |
-| Flag de ocupado | `has_rw` e `POLL_ENABLE` ligado | Repete leituras com RW = 1 e RS = 0 e amostra o bit 7 do dado no último ciclo do pulso de EN, até ele valer 0 ou o tempo `busy_timeout_us` acabar (então `TIMEOUT` acende e a camada segue adiante) |
-| Atraso fixo | Sem `has_rw` ou com `POLL_ENABLE` desligado | Espera `DELAY` ciclos depois de comandos comuns e de dados, e `DELAY_LONG` ciclos depois de limpar a tela e de levar o cursor ao início |
+| Flag de ocupado | `opt_rw` e `POLL_ENABLE` ligado | Repete leituras com RW = 1 e RS = 0 e amostra o bit 7 do dado no último ciclo do pulso de EN, até ele valer 0 ou o tempo `busy_timeout_us` acabar (então `TIMEOUT` acende e a camada segue adiante) |
+| Atraso fixo | Sem `opt_rw` ou com `POLL_ENABLE` desligado | Espera `DELAY` ciclos depois de comandos comuns e de dados, e `DELAY_LONG` ciclos depois de limpar a tela e de levar o cursor ao início |
 
 O bit 7 passa por um sincronizador de dois estágios. O pulso de EN deve durar mais que o atraso de dados do chip (160 ns) somado aos dois ciclos do sincronizador; os 300 ns padrão cobrem isso a partir de 50 MHz, e para clocks mais lentos aumente `pulse_ns`.
 
@@ -110,7 +110,7 @@ Com `auto_init` ligado, depois do reset o periférico espera `power_up_us` e env
 | `data_width` | 32 | Largura do barramento, no mínimo 24 |
 | `clk_freq_hz` | 50000000 | Frequência do clock |
 | `fifo_depth` | 16 | Profundidade da fila, até 255 |
-| `has_rw` | verdadeiro | O pino `LCD_RW` é ligado ao periférico |
+| `opt_rw` | verdadeiro | O pino `LCD_RW` é ligado ao periférico |
 | `auto_init` | falso | Liga a inicialização em hardware |
 | `setup_ns`, `pulse_ns`, `hold_ns` | 100, 300, 100 | Tempos do barramento |
 | `power_up_us` | 20000 | Espera de energização antes da inicialização |

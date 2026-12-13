@@ -43,7 +43,7 @@ O topo `wifi` só decodifica o endereço, escolhe o dado de leitura e soma as in
 | `spi_rx_fifo_depth`, `spi_tx_fifo_depth` | 16 | Palavras das filas do SPI |
 | `uart_baud_freq`, `uart_baud_limit` | `0x240`, `0x3AC9` | Constantes do gerador de baud (115200 baud em 50 MHz) |
 | `uart_rx_fifo_depth`, `uart_tx_fifo_depth` | 16 | Bytes das filas da UART |
-| `has_flow_control` | `false` | Inclui o controle de fluxo RTS e CTS na UART |
+| `opt_flow_control` | `false` | Inclui o controle de fluxo RTS e CTS na UART |
 
 ## 3. Interface
 
@@ -59,7 +59,7 @@ O topo `wifi` só decodifica o endereço, escolhe o dado de leitura e soma as in
 | `i_wm_ack` | entrada | ACK do módulo, assíncrono; passa por um sincronizador de dois estágios |
 | `o_wm_sck`, `o_wm_copi`, `i_wm_cipo`, `o_wm_cs_n` | saída, saída, entrada, saída | SPI para o módulo; a seleção é ativa em 0 |
 | `i_wm_tx`, `o_wm_rx` | entrada, saída | UART para o módulo; `i_wm_tx` é a saída serial do módulo |
-| `i_wm_rts`, `o_wm_cts` | entrada, saída | Controle de fluxo, ativo em 0; só valem com `has_flow_control` |
+| `i_wm_rts`, `o_wm_cts` | entrada, saída | Controle de fluxo, ativo em 0; só valem com `opt_flow_control` |
 
 ## 4. Mapa de endereços
 

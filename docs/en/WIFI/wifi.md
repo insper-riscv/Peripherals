@@ -43,7 +43,7 @@ The `wifi` top only decodes the address, picks the read data and adds the interr
 | `spi_rx_fifo_depth`, `spi_tx_fifo_depth` | 16 | Words of the SPI queues |
 | `uart_baud_freq`, `uart_baud_limit` | `0x240`, `0x3AC9` | Baud generator constants (115200 baud at 50 MHz) |
 | `uart_rx_fifo_depth`, `uart_tx_fifo_depth` | 16 | Bytes of the UART queues |
-| `has_flow_control` | `false` | Includes RTS and CTS flow control in the UART |
+| `opt_flow_control` | `false` | Includes RTS and CTS flow control in the UART |
 
 ## 3. Interface
 
@@ -59,7 +59,7 @@ The `wifi` top only decodes the address, picks the read data and adds the interr
 | `i_wm_ack` | input | Module ACK, asynchronous; goes through a two-stage synchronizer |
 | `o_wm_sck`, `o_wm_copi`, `i_wm_cipo`, `o_wm_cs_n` | output, output, input, output | SPI to the module; the select is active at 0 |
 | `i_wm_tx`, `o_wm_rx` | input, output | UART to the module; `i_wm_tx` is the serial output of the module |
-| `i_wm_rts`, `o_wm_cts` | input, output | Flow control, active at 0; valid only with `has_flow_control` |
+| `i_wm_rts`, `o_wm_cts` | input, output | Flow control, active at 0; valid only with `opt_flow_control` |
 
 ## 4. Address map
 

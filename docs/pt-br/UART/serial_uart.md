@@ -9,7 +9,7 @@ A UART serial mapeada em memória liga o barramento do núcleo a linhas físicas
 | Baud rate | 115200 |
 | Clock | 50 MHz |
 | Formato | 8 bits de dados, sem paridade e 1 bit de parada |
-| Controle de fluxo | Ausente (generic `has_flow_control` falso) |
+| Controle de fluxo | Ausente (generic `opt_flow_control` falso) |
 | Profundidade de TX | 16 bytes |
 | Profundidade de RX | 16 bytes |
 | Acesso mapeado | 1 ciclo, sem espera do barramento |
@@ -44,8 +44,8 @@ Cada quadro recebido adiciona um byte à cauda de RX. Uma leitura de `RX_DATA` d
 | 15:8 | `RX_LEVEL` | Quantidade de bytes na fila de recepção |
 | 23:16 | `TX_LEVEL` | Quantidade de bytes na fila de transmissão |
 | 24 | `PARITY_ERROR` | O bit de paridade de um quadro recebido não confere com o byte |
-| 25 | `CTS_ACTIVE` | Só leitura. A linha `i_uart_cts` está ativa (só com `has_flow_control`, senão zero) |
-| 26 | `RTS_ACTIVE` | Só leitura. A linha `o_uart_rts` está ativa (só com `has_flow_control`, senão zero) |
+| 25 | `CTS_ACTIVE` | Só leitura. A linha `i_uart_cts` está ativa (só com `opt_flow_control`, senão zero) |
+| 26 | `RTS_ACTIVE` | Só leitura. A linha `o_uart_rts` está ativa (só com `opt_flow_control`, senão zero) |
 
 | Bits de `CONTROL` | Nome | Significado |
 | :--- | :--- | :--- |
@@ -56,8 +56,8 @@ Cada quadro recebido adiciona um byte à cauda de RX. Uma leitura de `RX_DATA` d
 | 4 | `PARITY_ODD` | Paridade ímpar quando um, par quando zero (vale com `PARITY_ENABLE`) |
 | 5 | `STOP_BITS_2` | Dois bits de parada na transmissão |
 | 6 | `LINE_ERROR_IRQ_ENABLE` | Interrupção por `FRAME_ERROR` ou `PARITY_ERROR` |
-| 7 | `FLOW_ENABLE` | Liga o controle de fluxo (só com `has_flow_control`, senão zero) |
-| 15:8 | `RTS_THRESHOLD` | Limiar de RTS em bytes (só com `has_flow_control`, senão zero) |
+| 7 | `FLOW_ENABLE` | Liga o controle de fluxo (só com `opt_flow_control`, senão zero) |
+| 15:8 | `RTS_THRESHOLD` | Limiar de RTS em bytes (só com `opt_flow_control`, senão zero) |
 
 `TX_READY` permite continuar produzindo bytes sem esperar o término do quadro atual. Um software que precisa garantir que o último bit chegou ao pino espera `TX_IDLE`.
 
@@ -95,7 +95,7 @@ Com TX vazia a causa de transmissor vazio vale logo ao ser habilitada, então o 
 
 ## 6. Controle de fluxo por hardware
 
-Com o generic `has_flow_control` verdadeiro a UART tem duas linhas a mais, `i_uart_cts` (entrada) e `o_uart_rts` (saída). Com o generic falso a entrada é ignorada, a saída fica ativa e os campos `FLOW_ENABLE`, `RTS_THRESHOLD`, `CTS_ACTIVE` e `RTS_ACTIVE` não existem (leem zero e a escrita é ignorada). Nos dois casos o controle só age depois que o software liga `FLOW_ENABLE`, que vale zero no reset.
+Com o generic `opt_flow_control` verdadeiro a UART tem duas linhas a mais, `i_uart_cts` (entrada) e `o_uart_rts` (saída). Com o generic falso a entrada é ignorada, a saída fica ativa e os campos `FLOW_ENABLE`, `RTS_THRESHOLD`, `CTS_ACTIVE` e `RTS_ACTIVE` não existem (leem zero e a escrita é ignorada). Nos dois casos o controle só age depois que o software liga `FLOW_ENABLE`, que vale zero no reset.
 
 As duas linhas são de nível baixo ativo, a convenção dos sinais `RTS#` e `CTS#` no lado TTL de um transceptor RS-232. O manual da DE2-115 (seção 4.12) nomeia os pinos `UART_CTS` e `UART_RTS`, mas não informa a polaridade. Um adaptador que use a polaridade oposta pede uma inversão no topo.
 
@@ -140,7 +140,7 @@ O topo declara os quatro sinais como portas e os liga à UART por associação p
 ```vhdl
 inst_uart : entity work.uart
     generic map (
-        has_flow_control => true
+        opt_flow_control => true
     )
     port map (
         i_clk      => i_clk,
@@ -160,14 +160,14 @@ inst_uart : entity work.uart
 
 Os sinais `uart_rxd`, `uart_txd`, `uart_cts` e `uart_rts` são as portas do topo ligadas aos pinos da tabela, e os mesmos pinos não entram em nenhum grupo de GPIO do SoC. Sem controle de fluxo o topo omite o generic e as duas portas.
 
-O console da plataforma usa a UART pelo backend `pinos`, que repassa `has_flow_control`, `i_cts` e `o_rts` (veja `console.md`).
+O console da plataforma usa a UART pelo backend `pinos`, que repassa `opt_flow_control`, `i_cts` e `o_rts` (veja `console.md`).
 
 ## 8. Interface para a integração
 
 | Item | Valor |
 | :--- | :--- |
 | Entidade | `uart` |
-| Generics | `data_width` (mínimo 32), `baud_freq`, `baud_limit`, `rx_fifo_depth`, `tx_fifo_depth`, `has_flow_control` (falso por padrão) |
+| Generics | `data_width` (mínimo 32), `baud_freq`, `baud_limit`, `rx_fifo_depth`, `tx_fifo_depth`, `opt_flow_control` (falso por padrão) |
 | Portas de barramento | `i_clk`, `i_rst`, `i_data_in`, `i_address` (2 bits), `i_write`, `i_read`, `o_data_out`, `o_irq` |
 | Portas de linha | `i_uart_rx`, `o_uart_tx`, `i_uart_cts` (valor padrão `'0'`, ativa), `o_uart_rts` |
 | Registradores | `TX_DATA` 0, `RX_DATA` 1, `STATUS` 2, `CONTROL` 3 |

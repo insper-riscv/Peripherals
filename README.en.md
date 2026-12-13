@@ -144,7 +144,7 @@ The UART does not require bus backpressure: software polls `TX_READY` and `RX_VA
 | 2 | `STATUS`: bits 0 `RX_VALID`, 1 `TX_READY`, 2 `RX_OVERRUN`, 3 `TX_DROPPED`, 4 `RX_FULL`, 5 `TX_EMPTY`, 6 `TX_IDLE`, 7 `FRAME_ERROR`, 15:8 `RX_LEVEL`, 23:16 `TX_LEVEL`, 24 `PARITY_ERROR`, 25 `CTS_ACTIVE`, and 26 `RTS_ACTIVE`; writing 1 to bits 2, 3, 7 and 24 clears them |
 | 3 | `CONTROL`: bits 0 `RX_IRQ_ENABLE`, 1 `TX_EMPTY_IRQ_ENABLE`, 2 `ERROR_IRQ_ENABLE`, 3 `PARITY_ENABLE`, 4 `PARITY_ODD`, 5 `STOP_BITS_2`, 6 `LINE_ERROR_IRQ_ENABLE`, 7 `FLOW_ENABLE`, and 15:8 `RTS_THRESHOLD` |
 
-Bits 25 and 26 of `STATUS` and bits 7 and 15:8 of `CONTROL` only apply with the `has_flow_control` generic. The meaning of each bit is in [docs/en/UART/serial_uart.md](docs/en/UART/serial_uart.md).
+Bits 25 and 26 of `STATUS` and bits 7 and 15:8 of `CONTROL` only apply with the `opt_flow_control` generic. The meaning of each bit is in [docs/en/UART/serial_uart.md](docs/en/UART/serial_uart.md).
 
 ## 4. Verification and Execution
 

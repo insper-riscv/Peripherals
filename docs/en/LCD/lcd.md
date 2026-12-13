@@ -22,7 +22,7 @@ A bus peripheral that drives the 16x2 alphanumeric LCD module of the DE2-115, co
 | `o_lcd_data` | output | `LCD_DATA[7:0]` | Value driven on the data pins |
 | `o_lcd_data_oe` | output | `LCD_DATA[7:0]` | Driver enable, for the tristate layer of the board top |
 | `o_lcd_rs` | output | `LCD_RS` | 0 command, 1 data |
-| `o_lcd_rw` | output | `LCD_RW` | 0 write, 1 read; fixed at 0 without `has_rw` |
+| `o_lcd_rw` | output | `LCD_RW` | 0 write, 1 read; fixed at 0 without `opt_rw` |
 | `o_lcd_en` | output | `LCD_EN` | Chip enable |
 | `o_lcd_on` | output | `LCD_ON` | Module power, set by `CONTROL` |
 | `o_lcd_blon` | output | `LCD_BLON` | Backlight, set by `CONTROL`; the current DE2-115 modules have no backlight |
@@ -38,7 +38,7 @@ The address is a word address of 3 bits and the block takes 8 words. Addresses 6
 | 0 | `COMMAND` | W | n/a | Bits 7:0 enter the queue with RS = 0; a read returns zero |
 | 1 | `DATA` | W | n/a | Bits 7:0 enter the queue with RS = 1; a read returns zero |
 | 2 | `STATUS` | R/W1C | `0x4` | Flags in the table below; writing 1 to `DROPPED` or `TIMEOUT` clears it |
-| 3 | `CONTROL` | R/W | `0x6` with `has_rw`, `0x4` without | Bits in the table below |
+| 3 | `CONTROL` | R/W | `0x6` with `opt_rw`, `0x4` without | Bits in the table below |
 | 4 | `DELAY` | R/W | 50 µs in cycles | Bits 23:0, wait cycles after an ordinary command or a data byte |
 | 5 | `DELAY_LONG` | R/W | 2 ms in cycles | Bits 23:0, wait cycles after clear (`0x01`) or return home (`0x02`, `0x03`) |
 
@@ -59,7 +59,7 @@ The address is a word address of 3 bits and the block takes 8 words. Addresses 6
 | Bit | Name | Meaning |
 | ---: | :--- | :--- |
 | 0 | `EMPTY_IRQ_ENABLE` | Enables the queue-empty interrupt |
-| 1 | `POLL_ENABLE` | Wait for the busy flag instead of using `DELAY`; only exists with `has_rw`, and without it the bit reads 0 and ignores writes |
+| 1 | `POLL_ENABLE` | Wait for the busy flag instead of using `DELAY`; only exists with `opt_rw`, and without it the bit reads 0 and ignores writes |
 | 2 | `LCD_ON` | Level of the `LCD_ON` pin |
 | 3 | `BACKLIGHT_ON` | Level of the `LCD_BLON` pin |
 
@@ -85,8 +85,8 @@ After the write the chip is busy. The physical layer waits in one of two ways.
 
 | Mode | When | How |
 | :--- | :--- | :--- |
-| Busy flag | `has_rw` and `POLL_ENABLE` on | Repeats reads with RW = 1 and RS = 0 and samples data bit 7 in the last cycle of the EN pulse, until it is 0 or the `busy_timeout_us` time runs out (then `TIMEOUT` lights and the layer moves on) |
-| Fixed delay | Without `has_rw`, or with `POLL_ENABLE` off | Waits `DELAY` cycles after ordinary commands and data, and `DELAY_LONG` cycles after clear and return home |
+| Busy flag | `opt_rw` and `POLL_ENABLE` on | Repeats reads with RW = 1 and RS = 0 and samples data bit 7 in the last cycle of the EN pulse, until it is 0 or the `busy_timeout_us` time runs out (then `TIMEOUT` lights and the layer moves on) |
+| Fixed delay | Without `opt_rw`, or with `POLL_ENABLE` off | Waits `DELAY` cycles after ordinary commands and data, and `DELAY_LONG` cycles after clear and return home |
 
 Bit 7 goes through a two-stage synchronizer. The EN pulse must last longer than the chip data delay (160 ns) plus the two synchronizer cycles; the 300 ns default covers this from 50 MHz, and for slower clocks raise `pulse_ns`.
 
@@ -110,7 +110,7 @@ With `auto_init` on, after reset the peripheral waits `power_up_us` and sends th
 | `data_width` | 32 | Bus width, at least 24 |
 | `clk_freq_hz` | 50000000 | Clock frequency |
 | `fifo_depth` | 16 | Queue depth, up to 255 |
-| `has_rw` | true | The `LCD_RW` pin is connected to the peripheral |
+| `opt_rw` | true | The `LCD_RW` pin is connected to the peripheral |
 | `auto_init` | false | Turns on the hardware initialization |
 | `setup_ns`, `pulse_ns`, `hold_ns` | 100, 300, 100 | Bus timings |
 | `power_up_us` | 20000 | Power-up wait before the initialization |

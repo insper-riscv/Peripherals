@@ -16,7 +16,7 @@ A register that holds 4 bits per digit and shows them in hexadecimal on the seve
 | `member_count` | 6 | Total of digit indices listed in `group_members`, equal to the sum of the sizes |
 | `group_sizes` | `x"06"` | `std_logic_vector` of `8 * group_count` bits; field $g$ is the number of digits of group $g$ |
 | `group_members` | digits 0 to 5 | `std_logic_vector` of `8 * member_count` bits; digit indices of all groups in sequence, in the written order |
-| `has_dp` | false | Eight-segment digits, with the decimal point. True makes `o_hex` `8 * digits` bits wide and enables word 1 of each group (section 6); false keeps `7 * digits` bits and the behavior without a point |
+| `opt_dp` | false | Eight-segment digits, with the decimal point. True makes `o_hex` `8 * digits` bits wide and enables word 1 of each group (section 6); false keeps `7 * digits` bits and the behavior without a point |
 
 The fields of the lists have 8 bits, with element $k$ in bits $8k+7$ to $8k$, like the partition generic of the GPIO (`docs/en/GPIO/gpio.md`). A digit that is in the list of no group is blank, with every segment at the inactive level of the board, and `o_value` keeps its 4 bits for the host.
 The polarity is only on the `o_hex` output. The converter lights at the low level and the generic picks the pin level, so the rest of the module does not depend on the board.
@@ -36,8 +36,8 @@ The ports follow the bus of the other peripherals, with `o_rdata` as the read ou
 | JTAG | `i_state_cdr`, `i_state_sdr`, `i_state_udr`, `i_state_uir` | input | Capture-DR, Shift-DR, Update-DR and Update-IR states |
 | Board | `o_value` | output | Stored value, `4 * digits` bits |
 | Board | `o_fail` | output | Failure flag written by the host |
-| Board | `o_hex` | output | Segments, `7 * digits` bits (`8 * digits` with `has_dp`), with the polarity of `active_low` |
-| Board | `o_dp` | output | Stored point bit of each digit, `digits` bits, 1 = lit; zero without `has_dp` |
+| Board | `o_hex` | output | Segments, `7 * digits` bits (`8 * digits` with `opt_dp`), with the polarity of `active_low` |
+| Board | `o_dp` | output | Stored point bit of each digit, `digits` bits, 1 = lit; zero without `opt_dp` |
 
 ## 4. Core side
 
@@ -49,9 +49,9 @@ Virtual JTAG instruction 1 selects a register of `4 * digits + 1` bits. The low 
 
 ## 6. Decimal point
 
-With `has_dp` true, each digit of `o_hex` has 8 bits. Digit $n$ takes bits $8n+7$ to $8n$, with the seven segments `gfedcba` in the low bits and the point in bit 7, like `HEXn[7]` of the DE10-Lite. The point bit of each digit of the group is in word 1 of the group (word $16g+1$), with digit $k$ of the list of the group in bit $k$ and 1 for a lit point. Word 0 keeps the format of section 4, so a program that writes only digits does not change.
+With `opt_dp` true, each digit of `o_hex` has 8 bits. Digit $n$ takes bits $8n+7$ to $8n$, with the seven segments `gfedcba` in the low bits and the point in bit 7, like `HEXn[7]` of the DE10-Lite. The point bit of each digit of the group is in word 1 of the group (word $16g+1$), with digit $k$ of the list of the group in bit $k$ and 1 for a lit point. Word 0 keeps the format of section 4, so a program that writes only digits does not change.
 
-| Group word | `has_dp` false | `has_dp` true |
+| Group word | `opt_dp` false | `opt_dp` true |
 | :--- | :--- | :--- |
 | 0 | Digits, nibble $k$ at bit $4k$ | Same |
 | 1 | Reads zero, ignores the write | Points, bit $k$ = point of digit $k$ of the group; the bits above the size of the group read zero and ignore the write |
@@ -93,7 +93,7 @@ void seg_dot_off(uintptr_t base)
 
 ## 7. Verification
 
-The entity tests cover the pattern of each digit, the core and host access, the decimal point (eight digits in two groups with blank digits, three active-high digits, a lit and a cleared point, digits outside any group, the reset and the host having no effect on the point, and the default without `has_dp` with a silent word 1),  the three-digit variant with active-high segments (12-bit register and 13-bit scan) and the zero-digit module, which stores nothing and reads zero, and the partitions with a single digit, an explicit one (`[[0,1,2,3],[5,6]]` over 8 digits) and one with the digits in reverse order. The formal proof (`seg_display_props.sv`) compares the read, the stored value, the points and the segments of every digit with an ideal model, in four partitions (A and B without a point, C and D with `has_dp`), and five point mutants are caught.
+The entity tests cover the pattern of each digit, the core and host access, the decimal point (eight digits in two groups with blank digits, three active-high digits, a lit and a cleared point, digits outside any group, the reset and the host having no effect on the point, and the default without `opt_dp` with a silent word 1),  the three-digit variant with active-high segments (12-bit register and 13-bit scan) and the zero-digit module, which stores nothing and reads zero, and the partitions with a single digit, an explicit one (`[[0,1,2,3],[5,6]]` over 8 digits) and one with the digits in reverse order. The formal proof (`seg_display_props.sv`) compares the read, the stored value, the points and the segments of every digit with an ideal model, in four partitions (A and B without a point, C and D with `opt_dp`), and five point mutants are caught.
 
 ---
 

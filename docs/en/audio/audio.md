@@ -41,7 +41,7 @@ The three bidirectional pins follow the pattern of the other interfaces, where t
 | `word_bits` | 24 | Word width at reset (16, 24 or 32) |
 | `tx_fifo_depth`, `rx_fifo_depth` | 32 | Queue depth in words, from 2 to 65535 |
 | `master` | true | Master mode for `BCLK` and `LRCK` |
-| `has_tone` | true | Includes the tone generator |
+| `opt_tone` | true | Includes the tone generator |
 | `tone_freq`, `tone_amp` | 1000 and 8192 | Tone frequency in Hz and 16-bit amplitude at reset |
 | `autostart` | false | Reset with clocks, playback and tone on |
 
@@ -94,7 +94,7 @@ With `autostart` false, `CONTROL` clears every enable and the `WORD` field holds
 | 3 | `RX_IRQ_EN` | Enables the recording queue interrupt |
 | 4 | `ERR_IRQ_EN` | Enables the error interrupt |
 | 5 | `CLK_EN` | Generates `AUD_XCK` and, in master mode, `BCLK` and `LRCK` |
-| 6 | `TONE_EN` | Replaces the playback queue with the test tone (only with `has_tone`) |
+| 6 | `TONE_EN` | Replaces the playback queue with the test tone (only with `opt_tone`) |
 | 9:8 | `WORD` | Word width, 0 for 16, 1 for 24, 2 or 3 for 32 bits |
 
 | `STATUS` bits | Name | Meaning |
