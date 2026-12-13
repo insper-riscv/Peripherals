@@ -10,6 +10,7 @@ This repository is part of the Computer Engineering and Computer Science Capston
 | :--- | :--- | :--- |
 | 2026.2 | Lucas Hix | [@Peng1104](https://github.com/Peng1104) |
 | 2026.2 | Breno Schneider Salles de Oliveira | [@brnoschsaloli](https://github.com/brnoschsaloli) |
+| 2026.2 | Artur Alvares Cruz | [@arturacruz](https://github.com/arturacruz) |
 | 2026.1 | Henrique Rocha Bomfim | [@HenriqueRBomfim](https://github.com/HenriqueRBomfim) |
 | 2026.1 | Pedro Carvalho Ribeiro Neto | [@Ribs2004](https://github.com/Ribs2004) |
 | 2026.1 | Luiz Felipe Borelli Durand | [@LuizDurand](https://github.com/LuizDurand) |
