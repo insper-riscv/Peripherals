@@ -4,9 +4,10 @@
 
 ## 1. Visão geral
 
-O repositório traz 18 drivers em C e seus pares seguros em Rust/sys, além de um
-driver Rust para a ponte USB HPI. GPIO, TIMER, UART, CLINT, PLIC, DISPLAY e FLASH
-têm as suas próprias APIs de construtor. O GPIO oferece
+O repositório traz 25 drivers em C, cada um com o seu par seguro em Rust e a sua
+crate `-sys`. A tabela da seção 2 lista 18 deles, e os outros sete (GPIO, TIMER,
+UART, CLINT, PLIC, DISPLAY e FLASH) têm as suas próprias APIs de construtor. O
+GPIO oferece
 seleção lógica de grupo para placas como a MKR Vidor, em que `GPIO::group(2)?.get(0)?`
 seleciona o pino zero do grupo dois; os números físicos dos pinos e os passos de
 registrador de cada grupo vêm do mapa.
