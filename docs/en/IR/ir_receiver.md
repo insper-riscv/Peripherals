@@ -12,7 +12,7 @@ This peripheral measures every pulse and every space of the line in clock cycles
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |
-| `clk_freq_hz` | 50000000 | Clock frequency in Hz, below 238 MHz. Every NEC time derives from it |
+| `clk_freq_hz` | 50000000 | Clock frequency in Hz, up to 178 MHz with the default `timeout_us`. Every NEC time derives from it |
 | `tolerance_percent` | 25 | Tolerance of each width around its nominal value, in percent, from 0 to 30 |
 | `glitch_us` | 20 | Minimum time, in microseconds, that the line must stay stable for a change to count |
 | `timeout_us` | 12000 | Maximum time, in microseconds, of one level inside a frame, longer than the 9 ms leading pulse |
@@ -130,11 +130,13 @@ The output is a level. The first term drops when software removes the last frame
 
 ## 8. C example
 
-The program turns the receiver on with the extended address and prints every frame received. The window base comes from the header generated from `platform.yaml`.
+The program turns the receiver on with the extended address and prints every frame received. The window base is the one `platform.yaml` gives the `IR` peripheral.
 
 ```c
 #include <stdint.h>
 #include <stdio.h>
+
+#define IR_WINDOW_BASE 0x80009000u /* IR window defined by the platform */
 
 enum { IR_CTRL, IR_STATUS, IR_DATA, IR_RAW_MARK, IR_RAW_SPACE };
 

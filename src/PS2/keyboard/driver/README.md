@@ -20,13 +20,13 @@ As operações em C validam o handle e os argumentos. O Rust valida handles e va
 
 ## 5. Projetos de Exemplo
 
-Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/KEYBOARD/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles apenas inspecionam o estado de status e de capacidade sem consumir dados, portanto são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
+Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em `vendor/KEYBOARD/example/`, incluindo `rv32.toml`, tarefas do editor e arquivos de Dev Container. Eles tentam ler um byte de scan code, o que o retira da fila se houver um, e são exemplos de compilação e de API, não testes funcionais de dispositivo externo.
 
 ## 6. Operações em C
 
 | Operação | Descrição |
 | :--- | :--- |
-| `Rv32KeyboardTryRead` | Retira um byte de scan code do conjunto 2; None indica que não há byte na fila. |
+| `Rv32KeyboardTryRead` | Retira um byte de scan code do conjunto 2; devolve falso se não há byte na fila. |
 | `Rv32KeyboardTryCommand` | Envia um comando ao teclado somente quando o transmissor está pronto. |
 | `Rv32KeyboardQueueLevel` | Bytes de scan code enfileirados. |
 | `Rv32KeyboardReady` | Indica se há um byte de scan code disponível. |

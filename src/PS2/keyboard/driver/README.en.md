@@ -20,13 +20,13 @@ C operations validate their handle/arguments. Rust validates handles and bounded
 
 ## 5. Example Projects
 
-The `c/examples/main.c.in` and `main.rs.in` templates become independent projects in `vendor/KEYBOARD/example/`, including `rv32.toml`, editor tasks and Dev Container files. They only inspect non-consuming status/capability state, so they are compile/API smoke examples and not external-device functional tests.
+The `c/examples/main.c.in` and `main.rs.in` templates become independent projects in `vendor/KEYBOARD/example/`, including `rv32.toml`, editor tasks and Dev Container files. They try to read one scan-code byte, which removes it from the queue if there is one, and are compile/API smoke examples and not external-device functional tests.
 
 ## 6. C Operations
 
 | Operation | Description |
 | :--- | :--- |
-| `Rv32KeyboardTryRead` | Pop one set-2 scan-code byte; None means no queued byte. |
+| `Rv32KeyboardTryRead` | Pop one set-2 scan-code byte; returns false with no queued byte. |
 | `Rv32KeyboardTryCommand` | Send a keyboard command only when the transmitter is ready. |
 | `Rv32KeyboardQueueLevel` | Queued scan-code bytes. |
 | `Rv32KeyboardReady` | Whether a scan-code byte is available. |

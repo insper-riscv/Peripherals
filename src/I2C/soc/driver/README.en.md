@@ -39,12 +39,12 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32I2cClearEvents` | Clear only sticky completion/error flags (W1C). |
 | `Rv32I2cSetDivider` | Configure a validated I2C clock divider. |
 | `Rv32I2cCommand` | Submit one valid bus action without waiting. |
-| `Rv32I2cStartWrite` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `Rv32I2cWriteByte` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `Rv32I2cWriteStop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `Rv32I2cReadAck` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `Rv32I2cReadStop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
-| `Rv32I2cStop` | Queue this I2C bus action; disabled/busy/closed-bus state can block it. |
+| `Rv32I2cStartWrite` | Send the start and the byte; returns false with the controller disabled or busy. |
+| `Rv32I2cWriteByte` | Send one byte in an open transaction. |
+| `Rv32I2cWriteStop` | Send one byte and the stop in an open transaction. |
+| `Rv32I2cReadAck` | Receive one byte in an open transaction and answer ACK. |
+| `Rv32I2cReadStop` | Receive the last byte, answer NACK and send the stop. |
+| `Rv32I2cStop` | Send the stop of an open transaction. |
 | `Rv32I2cReceivedByte` | Read the byte from the last completed read command. |
 
 ---
