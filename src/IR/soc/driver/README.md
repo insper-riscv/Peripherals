@@ -34,7 +34,7 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32IrFlush` | Descarta os quadros enfileirados sem alterar as habilitações. |
 | `Rv32IrReady` | Indica se há um quadro NEC completo na fila. |
 | `Rv32IrClearEvents` | Limpa os flags de erro de quadro, de overflow e de nova medição bruta (W1C). |
-| `Rv32IrTryRead` | Retira um quadro NEC empacotado; None indica que a FIFO está vazia. |
+| `Rv32IrTryRead` | Retira um quadro NEC empacotado; devolve falso se a FIFO está vazia. |
 | `Rv32IrRawMarkCycles` | Duração da marca infravermelha mais recente. |
 | `Rv32IrRawSpaceCycles` | Duração do espaço infravermelho mais recente. |
 

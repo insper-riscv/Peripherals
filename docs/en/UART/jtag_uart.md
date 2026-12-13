@@ -2,7 +2,7 @@
 
 ## 1. What it is
 
-A UART whose other end is a host on JTAG instead of a serial line: the core writes bytes that the host reads, and the host writes bytes that the core reads. It is the peripheral at id 4 (window `0xC0000000`) of the external bus of the core. The VHDL is `src/UART/jtag/jtag_uart.vhd`, and the Virtual JTAG shell of the board is `src/UART/jtag/cyclone-v/jtag_uart_shell.vhd`.
+A UART whose other end is a host on JTAG instead of a serial line: the core writes bytes that the host reads, and the host writes bytes that the core reads. It sits at window `0xC0000000` of the external bus of the core on the Insper-RISC-V platforms. The VHDL is `src/UART/jtag/jtag_uart.vhd`, and the Virtual JTAG shell of the board is `src/UART/jtag/cyclone-v/jtag_uart_shell.vhd`.
 
 | Part | Role |
 | :--- | :--- |
@@ -10,7 +10,7 @@ A UART whose other end is a host on JTAG instead of a serial line: the core writ
 | Queues | Transmit and receive, 64 bytes each |
 | Host side | The logic behind a Virtual JTAG instance (the Common-Components `virtual_jtag` entity, which instantiates Intel's `sld_virtual_jtag` on the board and is driven by the testbench in simulation), on the JTAG clock (section 3) |
 
-The interconnect that decodes the address and gives the core the `ready` is in Insper-RISC-V (`src/interconnect/`, see its `ext_interconnect.md`).
+The interconnect that decodes the address and gives the core the `ready` is in the Platform repository (`src/interconnect/`) and is described in [ext_interconnect.md](https://github.com/insper-riscv/Insper-RISC-V/blob/main/docs/en/interconnect/ext_interconnect.md), in Insper-RISC-V.
 
 ## 2. The registers (core side)
 

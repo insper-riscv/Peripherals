@@ -4,9 +4,10 @@
 
 ## 1. Overview
 
-The repository provides 18 C drivers and their safe Rust/sys pairs, plus a Rust driver
-for the USB HPI bridge. GPIO, TIMER, UART, CLINT, PLIC, DISPLAY and FLASH have
-their own constructor APIs. GPIO offers logical group selection
+The repository provides 25 C drivers, each with its safe Rust pair and its `-sys`
+crate. The table in section 2 lists 18 of them, and the other seven (GPIO, TIMER,
+UART, CLINT, PLIC, DISPLAY and FLASH) have their own constructor APIs. GPIO offers
+logical group selection
 for boards such as the MKR Vidor, where `GPIO::group(2)?.get(0)?` selects pin zero of
 group two; physical pin numbers and group register strides come from the map.
 

@@ -45,7 +45,7 @@ and the SCLK frequency is
 
 $$ f_{SCLK} = \frac{\text{clock\_hz}}{2 \cdot (\text{DIVIDER} + 1)} $$
 
-The smallest accepted divider is 1, because the MISO line crosses two synchronizer flip-flops and is sampled on the falling edge of SCLK.
+The smallest supported divider is 1, because the MISO line crosses two synchronizer flip-flops and is sampled on the falling edge of SCLK; the `DIVIDER` register accepts a write of 0, and software must not do it.
 
 The bus ports are `i_clk`, `i_rst` (synchronous, active high), `i_write`, `i_read`, `i_address` (3 bits, word address), `i_data_in`, `o_data_out` and `o_irq`, plus the four pin ports of section 2. The registers are 32 bits wide and the block window spans 5 words.
 

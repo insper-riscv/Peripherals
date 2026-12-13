@@ -85,7 +85,7 @@ C example, with the peripheral base defined by the platform:
 ```c
 #include <stdint.h>
 
-#define USB_BASE   0x40000000u
+#define USB_BASE   0x8000B000u
 #define USB_REG(n) (*(volatile uint32_t *)(USB_BASE + 4u * (n)))
 
 enum { HC_DATA, HC_CMD, DC_DATA, DC_CMD, RDATA, CTRL, STATUS, IRQ_MASK, TIMING };

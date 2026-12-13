@@ -181,7 +181,7 @@ A DE2-115 (Cyclone IV E) tem 432 blocos M9K.
 
 ## 10. Uso pelo software
 
-O exemplo captura um quadro RGB565 decimado por 4 em x e em y (180x120) e o copia para um vetor. A configuração do ADV7180 por I2C vem antes, com o periférico I2C da plataforma, e não faz parte deste periférico.
+O exemplo captura um quadro RGB565 decimado por 4 em x e em y e o copia para um vetor. Essa decimação produz 180x120 pixels, e a memória de 160x120 dos generics padrão descarta as 20 colunas da direita. A configuração do ADV7180 por I2C vem antes, com o periférico I2C da plataforma, e não faz parte deste periférico.
 
 ```c
 #include <stdint.h>

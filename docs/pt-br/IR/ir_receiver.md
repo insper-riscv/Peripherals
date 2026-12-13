@@ -12,7 +12,7 @@ Este periférico mede cada pulso e cada espaço da linha em ciclos de clock, rec
 
 | Generic | Padrão | Significado |
 | :--- | :--- | :--- |
-| `clk_freq_hz` | 50000000 | Frequência do clock em Hz, abaixo de 238 MHz. Todos os tempos do NEC saem dela |
+| `clk_freq_hz` | 50000000 | Frequência do clock em Hz, até 178 MHz com o `timeout_us` padrão. Todos os tempos do NEC saem dela |
 | `tolerance_percent` | 25 | Tolerância de cada largura em torno do valor nominal, em por cento, de 0 a 30 |
 | `glitch_us` | 20 | Tempo mínimo, em microssegundos, que a linha precisa ficar estável para uma mudança valer |
 | `timeout_us` | 12000 | Tempo máximo, em microssegundos, de um mesmo nível dentro de um quadro, maior que os 9 ms do pulso inicial |
@@ -130,11 +130,13 @@ A saída é de nível. A primeira parcela cai quando o software remove o último
 
 ## 8. Exemplo em C
 
-O programa liga o receptor com o endereço estendido e imprime cada quadro recebido. A base da janela vem do cabeçalho gerado a partir do `platform.yaml`.
+O programa liga o receptor com o endereço estendido e imprime cada quadro recebido. A base da janela é a que o `platform.yaml` dá ao periférico `IR`.
 
 ```c
 #include <stdint.h>
 #include <stdio.h>
+
+#define IR_WINDOW_BASE 0x80009000u /* janela IR definida pela plataforma */
 
 enum { IR_CTRL, IR_STATUS, IR_DATA, IR_RAW_MARK, IR_RAW_SPACE };
 

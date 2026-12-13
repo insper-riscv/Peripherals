@@ -42,9 +42,9 @@ encerra o limpa.
 
 ```vhdl
 -- src/GPIO/soc/gpio_cell.vhd
-U_IRQ_STATUS : entity work.clearable_register
+inst_irq_status : entity work.clearable_register
 -- src/TIMER/soc/timer.vhd
-U_IRQ_STATUS_REG : entity work.clearable_register
+inst_irq_status_reg : entity work.clearable_register
 ```
 
 O `clearable_register` fica em Common-Components. Há duas consequências, ambas
@@ -55,13 +55,13 @@ perde (o clear vence o set).
 
 ## 4. Testes
 
-- `GPIO.gpio.test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`
+- `GPIO.gpio.test_rising_edge_interrupt_is_cleared_by_reading_the_status`
   e `test_falling_edge_interrupt` verificam que a leitura devolve o pino pendente,
   que a linha de interrupção fica baixa depois e que uma segunda leitura devolve 0.
 - `GPIO.gpio.test_masked_pin_raises_nothing` verifica que a leitura do status
   devolve só o pino não mascarado.
 - `TIMER.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` e
-  `test_interrupt_needs_the_mask_and_is_cleared_by_reading_the_status` verificam
+  `test_interrupt_needs_the_mask_and_is_cleared_by_reading` verificam
   que a leitura devolve 1, o limpa e derruba a interrupção.
 
 Reverter apenas esta correção faz os três primeiros testes e o teste de status

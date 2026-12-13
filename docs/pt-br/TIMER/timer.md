@@ -20,7 +20,7 @@ O endereço tem 3 bits de palavra, o que dá oito registradores de 32 bits.
 | `o_irq` | saída | Pedido de interrupção, nível ativo em 1 |
 | `o_pwm` | saída | Saída PWM, em alta impedância (`'Z'`) com o PWM desabilitado |
 
-O registrador do prescaler tem sempre 32 bits.
+O registrador do prescaler é instanciado com 32 bits fixos, de modo que o bloco só elabora com `data_width` igual a 32.
 
 ## 3. Registradores
 

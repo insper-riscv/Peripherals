@@ -2,9 +2,9 @@
 
 C23 library that operates the DE2-115 USB chip through the `usb_bridge` peripheral: accesses to the four HPI ports, reading and writing the chip memory, mailbox, reset and code loading. It includes no USB stack (enumeration, mass-storage or keyboard host), which depends on the chip firmware and on the datasheet.
 
-## 1. Location and rationale
+## 1. Location
 
-The C drivers of [Peripherals #47](https://github.com/insper-riscv/Peripherals/pull/47) follow `src/<peripheral>/<layer>/driver/c/` with `driver.yaml`, `rv32_<name>.h`, `rv32_<name>.c`, `rv32_<name>_platform.h` and `examples/main.c.in`. This driver follows the same structure in `src/USB/soc/driver/c/`, so the SDK finds it through `driver.yaml` with no change. It fits there because the driver only knows the nine words of the bridge, not the platform top, and the base comes from the generated `rv32_usb_platform.h`.
+The driver lives in `src/USB/soc/driver/c/`, with `driver.yaml`, `rv32_usb.h`, `rv32_usb.c`, `rv32_usb_platform.h` and `examples/main.c.in`, and the SDK finds it through `driver.yaml`. It only knows the nine words of the bridge, not the platform top, and the peripheral base comes from the generated `rv32_usb_platform.h`.
 
 | File | Content |
 | :--- | :--- |
@@ -16,7 +16,7 @@ The C drivers of [Peripherals #47](https://github.com/insper-riscv/Peripherals/p
 
 ## 2. Confidence levels
 
-The CY7C67200 datasheet and programming guide are not in `Docs`. The DE2-115 manual (section 4.17) only cites both documents. Each statement of the driver has one of the levels below, and the header marks the level on each group.
+The CY7C67200 datasheet and programming guide are not a source of this driver. The DE2-115 manual (section 4.17) only cites both documents. Each statement of the driver has one of the levels below, and the header marks the level on each group.
 
 | Level | Meaning | Items |
 | :--- | :--- | :--- |

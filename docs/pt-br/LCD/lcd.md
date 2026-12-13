@@ -118,7 +118,7 @@ Com `auto_init` ligado, depois do reset o periférico espera `power_up_us` e env
 | `exec_long_us` | 2000 | Valor de reset de `DELAY_LONG` e espera de limpar na inicialização |
 | `busy_timeout_us` | 10000 | Tempo limite da espera pelo flag de ocupado |
 
-Os tempos do chip citados neste documento (40 ns, 230 ns, 10 ns, 160 ns, ciclo de 500 ns, 37 µs por comando, 1,52 ms para limpar, 15 ms de energização, 4,1 ms e 100 µs de acordar) vêm do que se conhece do HD44780 e não foram conferidos no datasheet, que não está em `Docs`; os padrões têm folga sobre eles.
+Os tempos do chip citados neste documento (40 ns, 230 ns, 10 ns, 160 ns, ciclo de 500 ns, 37 µs por comando, 1,52 ms para limpar, 15 ms de energização, 4,1 ms e 100 µs de acordar) vêm do que se conhece do HD44780 e não foram conferidos no datasheet; os padrões têm folga sobre eles.
 
 ## 6. Sequência de uso
 

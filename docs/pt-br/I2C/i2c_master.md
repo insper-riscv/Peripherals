@@ -140,7 +140,7 @@ Leitura aleatória:
 #include <stddef.h>
 #include <stdint.h>
 
-#define I2C_BASE       0x10002000u  /* base da janela do periférico na plataforma */
+#define I2C_BASE       0x8000C000u  /* base da janela do periférico na plataforma */
 #define I2C_REG(n)     (*(volatile uint32_t *)(I2C_BASE + 4u * (n)))
 #define I2C_CTRL       I2C_REG(0)
 #define I2C_DIVIDER    I2C_REG(1)

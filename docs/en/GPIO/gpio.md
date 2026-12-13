@@ -13,6 +13,7 @@ A general-purpose I/O block with an adaptive partition. The block gathers `pin_c
 | `gpio_cell` | One pin, with direction, output, synchronized input and interrupt |
 | `gpio_operation_decoder` | The word address of a group into write enables and a read selector |
 | `gpio_pkg` | Elaboration functions that read the lists of the generics |
+| `gpio_pads` | Drive of the physical pins, the single tri-state point (section 8) |
 
 ## 2. Interface of the `gpio` block
 

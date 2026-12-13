@@ -46,13 +46,13 @@ wrong.
 
 ## 3. Fix
 
-`src/GPIO/soc/gpio.vhd`: the mux sources follow the decoder.
+`src/GPIO/soc/gpio_group.vhd`: the inputs of the read mux follow the decoder.
 
 ```vhdl
-source_4 => irq_status,
-source_5 => irq_mask,
-source_6 => irq_rise_mask,
-source_7 => irq_fall_mask,
+i_d3 => irq_status,
+i_d4 => irq_mask,
+i_d5 => irq_rise_mask,
+i_d6 => irq_fall_mask,
 ```
 
 ## 4. Tests
@@ -60,7 +60,7 @@ source_7 => irq_fall_mask,
 - `GPIO.gpio.test_registers_read_back_what_was_written`: writes distinct values
   to direction, output and the three masks, and reads each back at its own
   address.
-- `GPIO.gpio.test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`,
+- `GPIO.gpio.test_rising_edge_interrupt_is_cleared_by_reading_the_status`,
   `test_falling_edge_interrupt`, `test_an_edge_that_is_not_enabled_raises_nothing`:
   read the pending pin at address 8.
 - `GPIO.gpio_operation_decoder.test_read_select`: pins the decoder side of the

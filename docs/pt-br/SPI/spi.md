@@ -123,7 +123,7 @@ O exemplo em C troca palavras de 12 bits com um escravo de modo 3 na linha 2, e 
 #include <stdint.h>
 
 /* Base do periférico, definida pela plataforma. */
-#define SPI_BASE ((volatile uint32_t *)0x40000000u)
+#define SPI_BASE ((volatile uint32_t *)0x80011000u)
 
 enum { TX_DATA, RX_DATA, STATUS, CONTROL, DIVIDER, TX_LISTEN };
 enum { RX_VALID = 1u << 0, BUSY = 1u << 3 };

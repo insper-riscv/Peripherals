@@ -108,11 +108,11 @@ O mapa é o do periférico de áudio, em endereços de palavra de 4 bits (`docs/
 
 | Palavra | Nome | Valor de reset | Uso |
 | :--- | :--- | :--- | :--- |
-| 0 | `CONTROL` | 0, ou ligado com `autostart` | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 e 1 = 24 bits) |
+| 0 | `CONTROL` | `WORD` com o código de `word_bits` e habilitações em 0 (`TX_EN`, `CLK_EN` e `TONE_EN` em 1 com `autostart`) | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 e 1 = 24 bits) |
 | 1 | `STATUS` | `TX_NOT_FULL` e `TX_EMPTY` | Fila de reprodução, subfluxo e escrita descartada |
 | 2 | `LEVELS` | 0 | Nível da fila de reprodução nos bits 15:0 |
 | 3 | `TX_DATA` | | Empilha uma amostra, esquerda e direita alternadas, nos `word_bits` bits baixos |
-| 5 | `IRQ_LEVEL` | 0 | Limiar da interrupção da fila de reprodução, nos bits 15:0 |
+| 5 | `IRQ_LEVEL` | `0x0001_0000` | Limiar da interrupção da fila de reprodução, nos bits 15:0 |
 | 6 | `XCK_STEP` | $2 \cdot R \cdot f_s$ | Passo do acumulador do MCLK |
 | 7 | `XCK_MOD` | `clk_freq` | Módulo do acumulador do MCLK |
 | 8 | `BCLK_DIV` | $R / 64$ | Inversões do MCLK por inversão do SCLK |

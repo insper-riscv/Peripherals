@@ -39,12 +39,12 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32I2cClearEvents` | Limpa somente os flags persistentes de conclusão e de erro (W1C). |
 | `Rv32I2cSetDivider` | Configura um divisor de clock I2C já validado. |
 | `Rv32I2cCommand` | Envia uma ação válida de barramento sem aguardar. |
-| `Rv32I2cStartWrite` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
-| `Rv32I2cWriteByte` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
-| `Rv32I2cWriteStop` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
-| `Rv32I2cReadAck` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
-| `Rv32I2cReadStop` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
-| `Rv32I2cStop` | Enfileira esta ação de barramento I2C; estado desabilitado, ocupado ou de barramento fechado pode bloqueá-la. |
+| `Rv32I2cStartWrite` | Envia o início e o byte; devolve falso com o controlador desabilitado ou ocupado. |
+| `Rv32I2cWriteByte` | Envia um byte numa transação aberta. |
+| `Rv32I2cWriteStop` | Envia um byte e a parada numa transação aberta. |
+| `Rv32I2cReadAck` | Recebe um byte numa transação aberta e responde ACK. |
+| `Rv32I2cReadStop` | Recebe o último byte, responde NACK e envia a parada. |
+| `Rv32I2cStop` | Envia a parada de uma transação aberta. |
 | `Rv32I2cReceivedByte` | Lê o byte do último comando de leitura concluído. |
 
 ---

@@ -123,7 +123,7 @@ The C example exchanges 12-bit words with a mode 3 slave on line 2, and reads by
 #include <stdint.h>
 
 /* Base of the peripheral, defined by the platform. */
-#define SPI_BASE ((volatile uint32_t *)0x40000000u)
+#define SPI_BASE ((volatile uint32_t *)0x80011000u)
 
 enum { TX_DATA, RX_DATA, STATUS, CONTROL, DIVIDER, TX_LISTEN };
 enum { RX_VALID = 1u << 0, BUSY = 1u << 3 };

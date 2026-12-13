@@ -83,7 +83,7 @@ A saída `o_irq` vale um enquanto algum bit pendente estiver habilitado. O softw
 | Porta | Direção | Largura | Significado |
 | :--- | :--- | ---: | :--- |
 | `i_clk` | entrada | 1 | Clock do módulo |
-| `i_rst` | entrada | 1 | Reset, ativo em `'1'`; zera `ADDR` e `BUF_PTR` |
+| `i_rst` | entrada | 1 | Reset, ativo em `'1'`; zera `ADDR`, `BUF_PTR`, `IRQ_ENABLE` e `IRQ_STATUS` |
 | `i_data_in` | entrada | `XLEN` (`word_st`) | Dado de escrita |
 | `i_address` | entrada | 3 | Endereço de palavra |
 | `i_write` | entrada | 1 | Pulso de escrita |
@@ -103,9 +103,9 @@ A saída `o_irq` vale um enquanto algum bit pendente estiver habilitado. O softw
 
 | Entrada de `tests/python/tests.json` | Módulo cocotb | O que cobre |
 | :--- | :--- | :--- |
-| `FlashController` | `tests.python.unittests.flash_controller.flash_controller` | Valores de reset; `ADDR` guarda a palavra inteira e só muda por escrita nele; o pulso de comando com o código e o endereço, só pela escrita em `CMD` e só no ciclo dela; `STATUS` nas oito combinações; `BUF_DATA` com avanço e volta de `BUF_PTR`; `BUF_PTR` definido por escrita; leitura do buffer uma borda depois; reset |
+| `FlashController` | `tests.python.unittests.flash_controller.flash_controller` | Valores de reset; `ADDR` guarda a palavra inteira e só muda por escrita nele; o pulso de comando com o código e o endereço, só pela escrita em `CMD` e só no ciclo dela; `STATUS` nas oito combinações; `BUF_DATA` com avanço e volta de `BUF_PTR`; `BUF_PTR` definido por escrita; leitura do buffer uma borda depois; reset; interrupções de conclusão e de recusa, com habilitação e limpeza W1C |
 
-A prova formal está em `formal/flash_controller_props.sv` (ver [formal](../formal/formal.md)), com uma página de 16 bytes e nove mutantes do VHDL.
+A prova formal está em `formal/flash_controller_props.sv` (ver [formal](../formal/formal.md)), com uma página de 16 bytes e mutantes do VHDL que ela precisa reprovar.
 
 ---
 

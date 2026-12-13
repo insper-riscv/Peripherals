@@ -26,7 +26,7 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `Rv32TvEnable` | Libera o reset do receptor externo e habilita seu domínio de clock. |
+| `Rv32TvEnable` | Libera ou segura o reset do decodificador externo (bit `DECODER_RUN`). |
 | `Rv32TvFrameInterrupt` | Habilita as interrupções de quadro pronto. |
 | `Rv32TvErrorInterrupt` | Habilita as interrupções de erro do receptor. |
 | `Rv32TvBusy` | Indica se uma captura está em andamento. |
@@ -34,7 +34,7 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32TvHasError` | Indica se há um erro de captura pendente. |
 | `Rv32TvClearEvents` | Reconhece as flags de quadro pronto e de erro com escritas W1C. |
 | `Rv32TvFrameCount` | Número de quadros completos. |
-| `Rv32TvWidth` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
+| `Rv32TvWidth` | Largura da memória do quadro em pixels. |
 | `Rv32TvHeight` | Altura do quadro em linhas. |
 | `Rv32TvStart` | Solicita uma captura; um receptor desabilitado ou ocupado pode bloqueá-la. |
 | `Rv32TvWordCount` | Lê a capacidade imutável da memória de quadro em palavras de 32 bits. |

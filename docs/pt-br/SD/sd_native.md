@@ -368,7 +368,7 @@ A especificação SD Physical Layer não está nos documentos do repositório, e
 | Esperas de 74 clocks, 400 kHz, 25 MHz, NCR 64, NCC 8, NWR 2 e estado de CRC | Especificação SD, de memória; os valores de projeto (8, 4, 16 e 2 clocks) são do periférico |
 | Estados de CRC 010, 101 e 110 e o ocupado em `DAT0` | Especificação SD, de memória |
 | Pinos, tensão e modos do socket | Manuais da DE0-CV e da DE2-115 em `Docs` |
-| Teste em cartão real | Não confirmado; a verificação usa só o modelo de cartão do teste |
+| Teste em cartão real | A verificação do repositório usa o modelo de cartão do teste; a leitura num cartão real está em [sd_cartao.md](sd_cartao.md), seção 7 |
 
 ## 8. Verificação
 

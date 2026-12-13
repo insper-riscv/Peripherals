@@ -4,7 +4,7 @@
 
 ## 1. Referência
 
-A Arduino MKR Vidor 4000 (ABX00022) tem um conector de câmera MIPI ligado a pinos LVDS do FPGA 10CL016YU256C8G (Cyclone 10 LP). O esquemático da placa termina cada par diferencial com um resistor de 100 ohms (R38, R39 e R40) e não traz rede de decodificação dos estados de baixo consumo do D-PHY. Os pinos abaixo vêm do catálogo de placas do Insper-RISC-V (`boards/mkr-vidor-4000/pins.yaml`), que os leu do arquivo de pinos do projeto de referência da Arduino (`vidor_s_pins.qsf`, VidorBitstream) e os conferiu com o esquemático.
+A Arduino MKR Vidor 4000 (ABX00022) tem um conector de câmera MIPI ligado a pinos LVDS do FPGA 10CL016YU256C8G (Cyclone 10 LP). O esquemático da placa termina cada par diferencial com um resistor de 100 ohms (R38, R39 e R40) e não traz rede de decodificação dos estados de baixo consumo do D-PHY. Os pinos abaixo vêm do catálogo de placas do repositório `insper-riscv/Platform` (`boards/mkr-vidor-4000/pins.yaml`), que os leu do arquivo de pinos do projeto de referência da Arduino (`vidor_s_pins.qsf`, VidorBitstream) e os conferiu com o esquemático.
 
 | Sinal | Pino | Padrão elétrico | Sentido, visto do FPGA | Função |
 | :--- | :--- | :--- | :--- | :--- |

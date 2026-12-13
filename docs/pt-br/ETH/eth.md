@@ -24,6 +24,7 @@ A entidade `eth` é um topo estrutural. A lógica fica em blocos de função ún
 | `eth_pulse_cdc` | dois clocks | Leva um pulso de um domínio a outro (início do envio e fim do envio) |
 | `eth_reset_stretch` | sistema | Alonga o reset para que os domínios lentos do PHY o vejam |
 | `eth_mdio` | sistema | Mestre MDIO da cláusula 22 |
+| `eth_speed` | sistema | Registrador `SPEED` e consulta da velocidade ao PHY, presente só com `gigabit` |
 
 O buffer de envio é uma `eth_dpram` escrita no clock do sistema e lida no `TX_CLK`; o buffer de recepção é uma `eth_dpram` escrita e lida no clock do sistema. O programa só escreve no buffer de envio com o transmissor livre, e só lê o buffer de recepção depois de o quadro estar pronto, de modo que nenhum endereço é lido e escrito ao mesmo tempo.
 
@@ -33,6 +34,9 @@ O buffer de envio é uma `eth_dpram` escrita no clock do sistema e lida no `TX_C
 
 | Generic | Padrão | Significado |
 | :--- | :--- | :--- |
+| `gigabit` | `false` | Com `true`, os dados do PHY têm 8 bits (GMII) e o registrador `SPEED` existe, como descrito em `eth_rgmii.md` |
+| `phy_addr` | 16 | Endereço MDIO do PHY consultado pela velocidade automática, usado só com `gigabit` |
+| `poll_cycles` | 50000 | Ciclos do sistema entre duas consultas de velocidade, usado só com `gigabit` |
 | `clk_freq_hz` | 50000000 | Frequência do clock do sistema, para derivar o MDC |
 | `mdc_freq_hz` | 2500000 | Frequência do MDC; o manual da DE2-115 usa 2,5 MHz |
 | `tx_buffer_addr_bits` | 9 | O buffer de envio tem $2^n$ palavras (2 KiB com 9) |
@@ -67,7 +71,7 @@ Os pinos `ENETn_GTX_CLK`, `ENETn_RX_COL`, `ENETn_RX_CRS`, `ENETn_LINK100` e `ENE
 
 ## 4. Registradores
 
-O endereço é de palavra, com 6 bits, e o bloco ocupa 64 palavras (256 bytes). O deslocamento em bytes é quatro vezes o número da palavra. Endereços não listados leem zero e ignoram a escrita.
+O endereço é de palavra, com 6 bits, e o bloco ocupa 64 palavras (256 bytes). O deslocamento em bytes é quatro vezes o número da palavra. Endereços não listados leem zero e ignoram a escrita, com exceção de `SPEED` (palavra 14) com `gigabit`.
 
 | Palavra | Nome | Acesso | Reset | Descrição |
 | ---: | :--- | :--- | :--- | :--- |

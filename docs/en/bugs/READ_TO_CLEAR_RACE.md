@@ -41,9 +41,9 @@ status during the cycle and the clock edge that ends the read clears it:
 
 ```vhdl
 -- src/GPIO/soc/gpio_cell.vhd
-U_IRQ_STATUS : entity work.clearable_register
+inst_irq_status : entity work.clearable_register
 -- src/TIMER/soc/timer.vhd
-U_IRQ_STATUS_REG : entity work.clearable_register
+inst_irq_status_reg : entity work.clearable_register
 ```
 
 `clearable_register` lives in Common-Components. Two consequences, both acceptable: the
@@ -53,13 +53,13 @@ the very edge a read clears the status is lost (the clear wins over the set).
 
 ## 4. Tests
 
-- `GPIO.gpio.test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`
+- `GPIO.gpio.test_rising_edge_interrupt_is_cleared_by_reading_the_status`
   and `test_falling_edge_interrupt`: the read returns the pending pin, the
   interrupt line is low afterwards, and a second read returns 0.
 - `GPIO.gpio.test_masked_pin_raises_nothing`: the status read returns only the
   unmasked pin.
 - `TIMER.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` and
-  `test_interrupt_needs_the_mask_and_is_cleared_by_reading_the_status`: the read
+  `test_interrupt_needs_the_mask_and_is_cleared_by_reading`: the read
   returns 1, clears it, and drops the interrupt.
 
 Reverting only this fix makes the first three and the sticky-status TIMER test fail.

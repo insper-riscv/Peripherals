@@ -47,20 +47,20 @@ ligação do mux.
 
 ## 3. Correção
 
-Em `src/GPIO/soc/gpio.vhd`, as fontes do mux seguem o decodificador.
+Em `src/GPIO/soc/gpio_group.vhd`, as entradas do mux de leitura seguem o decodificador.
 
 ```vhdl
-source_4 => irq_status,
-source_5 => irq_mask,
-source_6 => irq_rise_mask,
-source_7 => irq_fall_mask,
+i_d3 => irq_status,
+i_d4 => irq_mask,
+i_d5 => irq_rise_mask,
+i_d6 => irq_fall_mask,
 ```
 
 ## 4. Testes
 
 - `GPIO.gpio.test_registers_read_back_what_was_written` escreve valores distintos
   na direção, na saída e nas três máscaras, e lê cada um no seu próprio endereço.
-- `GPIO.gpio.test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`,
+- `GPIO.gpio.test_rising_edge_interrupt_is_cleared_by_reading_the_status`,
   `test_falling_edge_interrupt` e `test_an_edge_that_is_not_enabled_raises_nothing`
   leem o pino pendente no endereço 8.
 - `GPIO.gpio_operation_decoder.test_read_select` fixa o lado do decodificador do
