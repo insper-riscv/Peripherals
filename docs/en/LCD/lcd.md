@@ -118,7 +118,7 @@ With `auto_init` on, after reset the peripheral waits `power_up_us` and sends th
 | `exec_long_us` | 2000 | Reset value of `DELAY_LONG` and clear wait of the initialization |
 | `busy_timeout_us` | 10000 | Time limit of the busy-flag wait |
 
-The chip timings quoted in this document (40 ns, 230 ns, 10 ns, 160 ns, 500 ns cycle, 37 µs per command, 1.52 ms for clear, 15 ms power-up, 4.1 ms and 100 µs wake-up) come from what is known of the HD44780 and were not checked against the datasheet, which is not in `Docs`; the defaults leave margin over them.
+The chip timings quoted in this document (40 ns, 230 ns, 10 ns, 160 ns, 500 ns cycle, 37 µs per command, 1.52 ms for clear, 15 ms power-up, 4.1 ms and 100 µs wake-up) come from what is known of the HD44780 and were not checked against the datasheet; the defaults leave margin over them.
 
 ## 6. Usage sequence
 

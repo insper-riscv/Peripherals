@@ -26,7 +26,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `Rv32TvEnable` | Release the external receiver reset and enable its clock domain. |
+| `Rv32TvEnable` | Release or hold the reset of the external decoder (`DECODER_RUN` bit). |
 | `Rv32TvFrameInterrupt` | Enable frame-ready interrupts. |
 | `Rv32TvErrorInterrupt` | Enable receiver-error interrupts. |
 | `Rv32TvBusy` | Whether a capture is in progress. |
@@ -34,7 +34,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32TvHasError` | Whether a capture error is pending. |
 | `Rv32TvClearEvents` | Acknowledge frame-ready and error flags with W1C writes. |
 | `Rv32TvFrameCount` | Number of completed frames. |
-| `Rv32TvWidth` | Frame width (TV pixels or MIPI bytes per line). |
+| `Rv32TvWidth` | Width of the frame memory in pixels. |
 | `Rv32TvHeight` | Frame height in lines. |
 | `Rv32TvStart` | Request one capture; disabled/busy receiver state can block it. |
 | `Rv32TvWordCount` | Read the immutable frame-memory capacity in 32-bit words. |

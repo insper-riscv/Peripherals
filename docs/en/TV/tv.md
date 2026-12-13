@@ -181,7 +181,7 @@ The DE2-115 (Cyclone IV E) has 432 M9K blocks.
 
 ## 10. Software use
 
-The example captures an RGB565 frame decimated by 4 in x and in y (180x120) and copies it to an array. The ADV7180 configuration over I2C comes before, with the platform's I2C peripheral, and is not part of this peripheral.
+The example captures an RGB565 frame decimated by 4 in x and in y and copies it to an array. That decimation yields 180x120 pixels, and the 160x120 memory of the default generics drops the 20 rightmost columns. The ADV7180 configuration over I2C comes before, with the platform's I2C peripheral, and is not part of this peripheral.
 
 ```c
 #include <stdint.h>

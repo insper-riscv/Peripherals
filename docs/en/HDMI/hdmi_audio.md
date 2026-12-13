@@ -108,11 +108,11 @@ The map is that of the audio peripheral, in 4-bit word addresses (`docs/en/audio
 
 | Word | Name | Reset value | Use |
 | :--- | :--- | :--- | :--- |
-| 0 | `CONTROL` | 0, or on with `autostart` | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 and 1 = 24 bits) |
+| 0 | `CONTROL` | `WORD` with the code of `word_bits` and enables at 0 (`TX_EN`, `CLK_EN` and `TONE_EN` at 1 with `autostart`) | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 and 1 = 24 bits) |
 | 1 | `STATUS` | `TX_NOT_FULL` and `TX_EMPTY` | Playback queue, underflow and dropped write |
 | 2 | `LEVELS` | 0 | Playback queue level in bits 15:0 |
 | 3 | `TX_DATA` | | Pushes one sample, left and right alternating, in the low `word_bits` bits |
-| 5 | `IRQ_LEVEL` | 0 | Playback queue interrupt threshold, in bits 15:0 |
+| 5 | `IRQ_LEVEL` | `0x0001_0000` | Playback queue interrupt threshold, in bits 15:0 |
 | 6 | `XCK_STEP` | $2 \cdot R \cdot f_s$ | Step of the MCLK accumulator |
 | 7 | `XCK_MOD` | `clk_freq` | Modulus of the MCLK accumulator |
 | 8 | `BCLK_DIV` | $R / 64$ | MCLK flips per SCLK flip |
