@@ -52,7 +52,7 @@ The record queue and the deserializer of the audio peripheral stay unused, with 
 | `mclk_ratio` | 256 | MCLK/LRCLK ratio at reset: 128 or 256 |
 | `word_bits` | 24 | Word width at reset: 16 or 24 bits |
 | `tx_fifo_depth` | 32 | Playback queue depth in words, at least 2 |
-| `has_tone` | true | Includes the test tone generator |
+| `opt_tone` | true | Includes the test tone generator |
 | `tone_freq` | 1000 | Tone frequency at reset in Hz |
 | `tone_amp` | 8192 | Tone amplitude at reset on a 16-bit scale |
 | `autostart` | false | The reset already turns on the clocks, the playback and the tone, to play without software |

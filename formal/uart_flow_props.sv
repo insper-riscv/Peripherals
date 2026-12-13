@@ -1,4 +1,4 @@
-// Propriedades do controle de fluxo do uart (has_flow_control = true), verificadas na netlist Verilog que o GHDL
+// Propriedades do controle de fluxo do uart (opt_flow_control = true), verificadas na netlist Verilog que o GHDL
 // sintetiza do VHDL, com a netlist expondo como saídas os registradores do fluxo e os sinais do PHY. Como em
 // uart_props.sv, baud_freq = 0 e baud_limit = 0 fazem o ce16 pulsar em todo ciclo (um bit dura 16 ciclos) e as
 // filas têm DEPTH posições. O barramento e o pino i_uart_cts são livres. As linhas são de nível baixo ativo.

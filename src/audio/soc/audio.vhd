@@ -63,7 +63,7 @@ entity audio is
         -- Modo mestre (verdadeiro) ou escravo (falso) para BCLK e LRCK.
         master        : boolean  := true;
         -- Inclui o gerador de tom de teste.
-        has_tone      : boolean  := true;
+        opt_tone      : boolean  := true;
         -- Frequência do tom no reset, em Hz.
         tone_freq     : positive := 1000;
         -- Amplitude do tom no reset, em escala de 16 bits.
@@ -371,7 +371,7 @@ begin
 
     tone_sel <= tone_en;
 
-    g_tone : if has_tone generate
+    g_tone : if opt_tone generate
 
         inst_tone : entity work.audio_tone
             port map (
@@ -385,7 +385,7 @@ begin
 
     end generate g_tone;
 
-    g_no_tone : if not has_tone generate
+    g_no_tone : if not opt_tone generate
 
         tone_level <= '0';
 
@@ -496,7 +496,7 @@ begin
                 tx_irq_en         <= '0';
                 rx_irq_en         <= '0';
                 err_irq_en        <= '0';
-                tone_en           <= to_sl(autostart and has_tone);
+                tone_en           <= to_sl(autostart and opt_tone);
                 word_sel          <= std_logic_vector(to_unsigned(RESET_WORD, 2));
                 tx_underflow_flag <= '0';
                 rx_overflow_flag  <= '0';
@@ -522,7 +522,7 @@ begin
                             rx_irq_en  <= i_data_in(CTRL_RX_IRQ_EN);
                             err_irq_en <= i_data_in(CTRL_ERR_IRQ_EN);
                             clk_en     <= i_data_in(CTRL_CLK_EN);
-                            tone_en    <= i_data_in(CTRL_TONE_EN) and to_sl(has_tone);
+                            tone_en    <= i_data_in(CTRL_TONE_EN) and to_sl(opt_tone);
                             word_sel   <= i_data_in(9 downto 8);
 
                         when ADDR_IRQ_LEVEL =>
@@ -677,7 +677,7 @@ begin
             when ADDR_CAPS =>
 
                 value(0) := to_sl(master);
-                value(1) := to_sl(has_tone);
+                value(1) := to_sl(opt_tone);
 
             when others =>
 

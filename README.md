@@ -144,7 +144,7 @@ A UART não exige espera do barramento: o software consulta `TX_READY` e `RX_VAL
 | 2 | `STATUS`: bits 0 `RX_VALID`, 1 `TX_READY`, 2 `RX_OVERRUN`, 3 `TX_DROPPED`, 4 `RX_FULL`, 5 `TX_EMPTY`, 6 `TX_IDLE`, 7 `FRAME_ERROR`, 15:8 `RX_LEVEL`, 23:16 `TX_LEVEL`, 24 `PARITY_ERROR`, 25 `CTS_ACTIVE` e 26 `RTS_ACTIVE`; escrever 1 nos bits 2, 3, 7 e 24 os limpa |
 | 3 | `CONTROL`: bits 0 `RX_IRQ_ENABLE`, 1 `TX_EMPTY_IRQ_ENABLE`, 2 `ERROR_IRQ_ENABLE`, 3 `PARITY_ENABLE`, 4 `PARITY_ODD`, 5 `STOP_BITS_2`, 6 `LINE_ERROR_IRQ_ENABLE`, 7 `FLOW_ENABLE` e 15:8 `RTS_THRESHOLD` |
 
-Os bits 25 e 26 de `STATUS` e os bits 7 e 15:8 de `CONTROL` só valem com o generic `has_flow_control`. O significado de cada bit está em [docs/pt-br/UART/serial_uart.md](docs/pt-br/UART/serial_uart.md).
+Os bits 25 e 26 de `STATUS` e os bits 7 e 15:8 de `CONTROL` só valem com o generic `opt_flow_control`. O significado de cada bit está em [docs/pt-br/UART/serial_uart.md](docs/pt-br/UART/serial_uart.md).
 
 ## 4. Verificação e Execução
 

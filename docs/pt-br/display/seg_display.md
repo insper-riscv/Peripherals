@@ -16,7 +16,7 @@ Registrador que guarda 4 bits por dígito e os mostra em hexadecimal nos display
 | `member_count` | 6 | Total de índices de dígito listados em `group_members`, igual à soma dos tamanhos |
 | `group_sizes` | `x"06"` | `std_logic_vector` de `8 * group_count` bits; o campo $g$ é o número de dígitos do grupo $g$ |
 | `group_members` | dígitos 0 a 5 | `std_logic_vector` de `8 * member_count` bits; índices de dígito de todos os grupos em sequência, na ordem escrita |
-| `has_dp` | falso | Dígitos de oito segmentos, com o ponto decimal. Verdadeiro leva `o_hex` a `8 * digits` bits e habilita a palavra 1 de cada grupo (seção 6); falso mantém `7 * digits` bits e o comportamento sem ponto |
+| `opt_dp` | falso | Dígitos de oito segmentos, com o ponto decimal. Verdadeiro leva `o_hex` a `8 * digits` bits e habilita a palavra 1 de cada grupo (seção 6); falso mantém `7 * digits` bits e o comportamento sem ponto |
 
 Os campos das listas têm 8 bits, com o elemento $k$ nos bits $8k+7$ a $8k$, como no generic de partição do GPIO (`docs/pt-br/GPIO/gpio.md`). Um dígito que não está na lista de nenhum grupo fica apagado, com todos os segmentos no nível inativo da placa, e o `o_value` continua com os 4 bits dele para o hospedeiro.
 A polaridade fica só na saída `o_hex`. O conversor acende em nível baixo e o generic escolhe o nível do pino, de modo que o resto do módulo não depende da placa.
@@ -36,8 +36,8 @@ As portas seguem o barramento dos demais periféricos, com `o_rdata` como saída
 | JTAG | `i_state_cdr`, `i_state_sdr`, `i_state_udr`, `i_state_uir` | entrada | Estados Capture-DR, Shift-DR, Update-DR e Update-IR |
 | Placa | `o_value` | saída | Valor guardado, `4 * digits` bits |
 | Placa | `o_fail` | saída | Bandeira de falha gravada pelo hospedeiro |
-| Placa | `o_hex` | saída | Segmentos, `7 * digits` bits (`8 * digits` com `has_dp`), com a polaridade de `active_low` |
-| Placa | `o_dp` | saída | Bit guardado do ponto de cada dígito, `digits` bits, 1 = aceso; zero sem `has_dp` |
+| Placa | `o_hex` | saída | Segmentos, `7 * digits` bits (`8 * digits` com `opt_dp`), com a polaridade de `active_low` |
+| Placa | `o_dp` | saída | Bit guardado do ponto de cada dígito, `digits` bits, 1 = aceso; zero sem `opt_dp` |
 
 ## 4. Lado do core
 
@@ -49,9 +49,9 @@ A instrução 1 do Virtual JTAG seleciona um registrador de `4 * digits + 1` bit
 
 ## 6. Ponto decimal
 
-Com `has_dp` verdadeiro, cada dígito de `o_hex` tem 8 bits. O dígito $n$ ocupa os bits $8n+7$ a $8n$, com os sete segmentos `gfedcba` nos bits baixos e o ponto no bit 7, como o `HEXn[7]` da DE10-Lite. O bit do ponto de cada dígito do grupo fica na palavra 1 do grupo (palavra $16g+1$), com o dígito $k$ da lista do grupo no bit $k$ e 1 para ponto aceso. A palavra 0 mantém o formato da seção 4, de modo que um programa que só escreve dígitos não muda.
+Com `opt_dp` verdadeiro, cada dígito de `o_hex` tem 8 bits. O dígito $n$ ocupa os bits $8n+7$ a $8n$, com os sete segmentos `gfedcba` nos bits baixos e o ponto no bit 7, como o `HEXn[7]` da DE10-Lite. O bit do ponto de cada dígito do grupo fica na palavra 1 do grupo (palavra $16g+1$), com o dígito $k$ da lista do grupo no bit $k$ e 1 para ponto aceso. A palavra 0 mantém o formato da seção 4, de modo que um programa que só escreve dígitos não muda.
 
-| Palavra do grupo | Com `has_dp` falso | Com `has_dp` verdadeiro |
+| Palavra do grupo | Com `opt_dp` falso | Com `opt_dp` verdadeiro |
 | :--- | :--- | :--- |
 | 0 | Dígitos, nibble $k$ no bit $4k$ | Igual |
 | 1 | Lê zero, ignora a escrita | Pontos, bit $k$ = ponto do dígito $k$ do grupo; os bits acima do tamanho do grupo leem zero e ignoram a escrita |
@@ -93,7 +93,7 @@ void seg_dot_off(uintptr_t base)
 
 ## 7. Verificação
 
-Os testes de entidade cobrem o padrão de cada dígito, o acesso do core e do hospedeiro, o ponto decimal (oito dígitos em dois grupos com dígitos apagados, três dígitos ativos em nível alto, o ponto aceso e apagado, os dígitos fora de grupo, o reset e o hospedeiro sem efeito sobre o ponto, e o padrão sem `has_dp` com a palavra 1 muda), a variante de três dígitos com segmentos ativos em nível alto (registrador de 12 bits e varredura de 13 bits) e o módulo de zero dígito, que não guarda nada e lê zero, e as partições com um dígito só, explícita (`[[0,1,2,3],[5,6]]` em 8 dígitos) e com a ordem dos dígitos invertida. A prova formal (`seg_display_props.sv`) compara a leitura, o valor guardado, os pontos e os segmentos de todos os dígitos com um modelo ideal, em quatro partições (A e B sem ponto, C e D com `has_dp`), e cinco mutantes do ponto são pegos.
+Os testes de entidade cobrem o padrão de cada dígito, o acesso do core e do hospedeiro, o ponto decimal (oito dígitos em dois grupos com dígitos apagados, três dígitos ativos em nível alto, o ponto aceso e apagado, os dígitos fora de grupo, o reset e o hospedeiro sem efeito sobre o ponto, e o padrão sem `opt_dp` com a palavra 1 muda), a variante de três dígitos com segmentos ativos em nível alto (registrador de 12 bits e varredura de 13 bits) e o módulo de zero dígito, que não guarda nada e lê zero, e as partições com um dígito só, explícita (`[[0,1,2,3],[5,6]]` em 8 dígitos) e com a ordem dos dígitos invertida. A prova formal (`seg_display_props.sv`) compara a leitura, o valor guardado, os pontos e os segmentos de todos os dígitos com um modelo ideal, em quatro partições (A e B sem ponto, C e D com `opt_dp`), e cinco mutantes do ponto são pegos.
 
 ---
 

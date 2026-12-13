@@ -41,7 +41,7 @@ Os três pinos bidirecionais seguem o padrão das demais interfaces, em que a ca
 | `word_bits` | 24 | Largura da palavra no reset (16, 24 ou 32) |
 | `tx_fifo_depth`, `rx_fifo_depth` | 32 | Profundidade das filas em palavras, de 2 a 65535 |
 | `master` | verdadeiro | Modo mestre para `BCLK` e `LRCK` |
-| `has_tone` | verdadeiro | Inclui o gerador de tom |
+| `opt_tone` | verdadeiro | Inclui o gerador de tom |
 | `tone_freq`, `tone_amp` | 1000 e 8192 | Frequência em Hz e amplitude de 16 bits do tom no reset |
 | `autostart` | falso | Reset com clocks, reprodução e tom ligados |
 
@@ -94,7 +94,7 @@ Com `autostart` falso, `CONTROL` zera todas as habilitações e o campo `WORD` v
 | 3 | `RX_IRQ_EN` | Habilita a interrupção da fila de gravação |
 | 4 | `ERR_IRQ_EN` | Habilita a interrupção por erro |
 | 5 | `CLK_EN` | Gera `AUD_XCK` e, no modo mestre, `BCLK` e `LRCK` |
-| 6 | `TONE_EN` | Troca a fila de reprodução pelo tom de teste (só com `has_tone`) |
+| 6 | `TONE_EN` | Troca a fila de reprodução pelo tom de teste (só com `opt_tone`) |
 | 9:8 | `WORD` | Largura da palavra, 0 para 16, 1 para 24, 2 ou 3 para 32 bits |
 
 | Bits de `STATUS` | Nome | Significado |

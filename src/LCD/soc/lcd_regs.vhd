@@ -26,7 +26,7 @@ entity lcd_regs is
         -- Profundidade da fila de escrita.
         fifo_depth       : positive := 16;
         -- Verdadeiro quando o pino RW da placa é ligado ao periférico.
-        has_rw           : boolean  := true;
+        opt_rw           : boolean  := true;
         -- Valor de reset de DELAY, em ciclos.
         delay_reset      : natural  := 2500;
         -- Valor de reset de DELAY_LONG, em ciclos.
@@ -86,7 +86,7 @@ architecture rtl of lcd_regs is
     function poll_reset return std_logic is
     begin
 
-        if has_rw then
+        if opt_rw then
             return '1';
         end if;
 
@@ -151,7 +151,7 @@ begin
             else
                 if i_write = '1' and i_address = CONTROL_ADDRESS then
                     irq_enable <= i_data_in(CONTROL_IRQ_ENABLE);
-                    if has_rw then
+                    if opt_rw then
                         poll_enable <= i_data_in(CONTROL_POLL_ENABLE);
                     end if;
                     lcd_on   <= i_data_in(CONTROL_LCD_ON);

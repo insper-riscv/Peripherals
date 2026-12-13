@@ -1,7 +1,7 @@
 """UART serial com controle de fluxo por hardware (RTS e CTS).
 
 A configuração do teste usa ``BAUD_FREQ=1`` e ``BAUD_LIMIT=0`` (cada bit
-serial dura 16 ciclos), filas de quatro bytes e ``HAS_FLOW_CONTROL``. As
+serial dura 16 ciclos), filas de quatro bytes e ``OPT_FLOW_CONTROL``. As
 duas linhas são de nível baixo ativo. O limiar de RTS do reset é a
 metade da fila de recepção, dois bytes. Um modelo do outro lado do
 cabo envia bytes só enquanto o RTS da UART está ativo.

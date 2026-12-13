@@ -33,17 +33,17 @@ class Layout:
         Dígitos do display.
     groups : tuple[tuple[int, ...], ...]
         Índices dos dígitos de cada grupo, na ordem escrita.
-    has_dp : bool
+    opt_dp : bool
         Dígitos têm o oitavo segmento (o ponto decimal).
     """
 
     digits: int
     groups: tuple[tuple[int, ...], ...]
-    has_dp: bool = False
+    opt_dp: bool = False
 
     def width(self) -> int:
         """Retorna os bits de o_hex por dígito."""
-        return 8 if self.has_dp else 7
+        return 8 if self.opt_dp else 7
 
     def blank(self) -> int:
         """Retorna o padrão de um dígito apagado, ativo em baixo."""
@@ -61,7 +61,7 @@ def segments(layout: Layout, value: int) -> int:
         pattern = PATTERNS[(value >> (4 * n)) & 0xF]
         if n not in layout.listed():
             pattern = layout.blank() & 0x7F
-        if layout.has_dp:
+        if layout.opt_dp:
             pattern |= 0x80
         out |= pattern << (layout.width() * n)
     return out

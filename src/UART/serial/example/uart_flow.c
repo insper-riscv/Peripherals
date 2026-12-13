@@ -4,7 +4,7 @@
 // Configura 8E1 (paridade par, um bit de parada), liga o controle de fluxo
 // com o limiar de RTS em 8 bytes, envia uma linha e ecoa o que recebe,
 // contando os erros de linha. Serve a uma UART instanciada com
-// has_flow_control = true; sem o generic, kUartControlFlowEnable e o
+// opt_flow_control = true; sem o generic, kUartControlFlowEnable e o
 // limiar não existem (escritas ignoradas, leituras em zero) e o resto do
 // programa funciona igual.
 //

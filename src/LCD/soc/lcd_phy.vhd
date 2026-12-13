@@ -4,7 +4,7 @@
 -- Executa uma operação de escrita por vez: apresenta RS, RW e o dado, espera o
 -- tempo de setup, mantém EN alto pelo tempo do pulso, espera o tempo de hold e
 -- então espera o chip terminar. A espera é um atraso fixo em ciclos ou, com
--- i_poll e has_rw, a leitura repetida do flag de ocupado (bit 7 do dado, com
+-- i_poll e opt_rw, a leitura repetida do flag de ocupado (bit 7 do dado, com
 -- RW alto e RS baixo) até ele baixar ou até o tempo limite estourar.
 --
 -- Os pinos de dado são o par saída e habilitação: o_lcd_data_oe vale '1' só
@@ -33,7 +33,7 @@ entity lcd_phy is
         -- Ciclos de espera pelo flag de ocupado antes de desistir.
         timeout_cycles : positive := 500000;
         -- Verdadeiro quando o pino RW da placa é ligado ao periférico.
-        has_rw         : boolean  := true
+        opt_rw         : boolean  := true
     );
     port (
         -- Clock do módulo.
@@ -46,7 +46,7 @@ entity lcd_phy is
         i_rs           : in    std_logic;
         -- Byte escrito no barramento de dados do chip.
         i_data         : in    std_logic_vector(7 downto 0);
-        -- Pede a espera pelo flag de ocupado (ignorado sem has_rw).
+        -- Pede a espera pelo flag de ocupado (ignorado sem opt_rw).
         i_poll         : in    std_logic;
         -- Ciclos de espera depois da escrita quando não há leitura do flag.
         i_delay        : in    std_logic_vector(DELAY_BITS - 1 downto 0);
@@ -163,7 +163,7 @@ begin
                             data_reg  <= i_data;
                             oe_reg    <= '1';
                             delay_reg <= unsigned(i_delay);
-                            if has_rw then
+                            if opt_rw then
                                 poll_reg <= i_poll;
                             else
                                 poll_reg <= '0';

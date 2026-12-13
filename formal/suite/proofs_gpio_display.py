@@ -180,7 +180,7 @@ STEPS: tuple[Step, ...] = (
     Build("seg_display", "disp_c", DISPLAY_SRCS, DISPLAY_GEN_C),
     DISP_C.bmc(
         (
-            "partition C (has_dp): the point of the digit k of a "
+            "partition C (opt_dp): the point of the digit k of a "
             "group is the bit k of its word 1, o_hex has the point "
             "at bit 7 of each digit, blank digits keep it off "
             "(bounded, 8 cycles)"
@@ -201,7 +201,7 @@ STEPS: tuple[Step, ...] = (
     Build("seg_display", "disp_d", DISPLAY_SRCS, DISPLAY_GEN_D),
     DISP_D.bmc(
         (
-            "partition D (has_dp): a single digit in a group, the "
+            "partition D (opt_dp): a single digit in a group, the "
             "other five digits and their points blank (bounded, 8 "
             "cycles)"
         ),

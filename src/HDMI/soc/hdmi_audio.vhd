@@ -44,7 +44,7 @@ entity hdmi_audio is
         -- Profundidade da fila de reprodução, em palavras (no mínimo 2).
         tx_fifo_depth : positive := 32;
         -- Inclui o gerador de tom de teste.
-        has_tone      : boolean  := true;
+        opt_tone      : boolean  := true;
         -- Frequência do tom no reset, em Hz.
         tone_freq     : positive := 1000;
         -- Amplitude do tom no reset, em escala de 16 bits.
@@ -110,7 +110,7 @@ begin
             tx_fifo_depth => tx_fifo_depth,
             rx_fifo_depth => 2,
             master        => true,
-            has_tone      => has_tone,
+            opt_tone      => opt_tone,
             tone_freq     => tone_freq,
             tone_amp      => tone_amp,
             autostart     => autostart

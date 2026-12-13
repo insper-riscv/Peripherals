@@ -52,7 +52,7 @@ A fila e o desserializador de gravação do periférico de áudio ficam sem uso,
 | `mclk_ratio` | 256 | Razão MCLK/LRCLK do reset: 128 ou 256 |
 | `word_bits` | 24 | Largura da palavra do reset: 16 ou 24 bits |
 | `tx_fifo_depth` | 32 | Profundidade da fila de reprodução em palavras, no mínimo 2 |
-| `has_tone` | verdadeiro | Inclui o gerador de tom de teste |
+| `opt_tone` | verdadeiro | Inclui o gerador de tom de teste |
 | `tone_freq` | 1000 | Frequência do tom do reset em Hz |
 | `tone_amp` | 8192 | Amplitude do tom do reset em escala de 16 bits |
 | `autostart` | falso | O reset já liga os clocks, a reprodução e o tom, para tocar sem software |

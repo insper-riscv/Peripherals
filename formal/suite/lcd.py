@@ -4,7 +4,7 @@ Cobre lcd_regs e lcd_phy.
 """
 
 from flow.model import Build, Heading, Prover, ReSub, Step, Sub, Target
-from suite.sets import LCD_PHY_GEN, LCD_REGS_GEN, LCD_REGS_GEN_HAS_RW_FALSE
+from suite.sets import LCD_PHY_GEN, LCD_REGS_GEN, LCD_REGS_GEN_OPT_RW_FALSE
 
 LCDR = Prover("lcdr.v", "lcd_regs_props.sv")
 LCDR_NORW = Prover("lcdr_norw.v", "lcd_regs_props.sv")
@@ -16,7 +16,7 @@ LCD_REGS_2 = Target(
     "lcd_regs",
     "lcd_regs_props.sv",
     ("lcd_consts", "lcd_regs"),
-    LCD_REGS_GEN_HAS_RW_FALSE,
+    LCD_REGS_GEN_OPT_RW_FALSE,
 )
 LCD_PHY = Target(
     "lcd_phy", "lcd_phy_props.sv", ("lcd_consts", "lcd_phy"), LCD_PHY_GEN
@@ -52,7 +52,7 @@ STEPS: tuple[Step, ...] = (
         "lcd_regs",
         "lcdr_norw",
         ("lcd_consts", "lcd_regs"),
-        LCD_REGS_GEN_HAS_RW_FALSE,
+        LCD_REGS_GEN_OPT_RW_FALSE,
     ),
     LCDR_NORW.bmc(
         (
@@ -200,7 +200,7 @@ STEPS: tuple[Step, ...] = (
         "lcd_regs",
         "-DNORW",
         14,
-        ReSub("if has_rw then$", "if true then"),
+        ReSub("if opt_rw then$", "if true then"),
     ),
     LCD_REGS.mutant(
         "lcdr_busy_ignores_queue",

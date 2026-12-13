@@ -17,7 +17,7 @@ The console has no logic of its own. It only chooses the instance from the `back
 | :--- | :--- | :--- |
 | Peripheral bus | `i_clk`, `i_rst`, `i_addr` (8 bits), `i_wdata`, `i_we`, `i_re`, `o_rdata`, `o_irq` | Both |
 | Pins | `i_rx` (default `'1'`), `o_tx` | `pinos`; in `jtag`, `o_tx` stays idle and `i_rx` is ignored |
-| Flow | `i_cts` (default `'0'`, active), `o_rts` | `pinos` with `has_flow_control`; without it the input is ignored and `o_rts` stays active (low) |
+| Flow | `i_cts` (default `'0'`, active), `o_rts` | `pinos` with `opt_flow_control`; without it the input is ignored and `o_rts` stays active (low) |
 | Virtual JTAG node | `i_tck`, `i_tdi`, `o_tdo`, `i_ir_in`, `i_state_cdr`, `i_state_sdr`, `i_state_udr`, `i_state_uir` | `jtag`; in `pinos`, `o_tdo` stays at zero and the inputs are ignored |
 
 | Generic | Default | Effect |
@@ -27,7 +27,7 @@ The console has no logic of its own. It only chooses the instance from the `back
 | `rx_fifo_depth`, `tx_fifo_depth` | 16 | Queues of the `uart` |
 | `log2_depth` | 6 | Queues of the `jtag_uart`, 64 bytes each |
 | `tx_invert`, `rx_invert` | `false` | Inverts the transmit or the receive pin of the `pinos` backend |
-| `has_flow_control` | `false` | Adds the `i_cts` and `o_rts` lines to the UART of the `pinos` backend (see `serial_uart.md`); in `jtag`, `o_rts` stays active |
+| `opt_flow_control` | `false` | Adds the `i_cts` and `o_rts` lines to the UART of the `pinos` backend (see `serial_uart.md`); in `jtag`, `o_rts` stays active |
 
 The inversion exists for the polarity resolved by the I/O role of the board (for example an RS-232 adapter with no level converter that inverts the signal). The peripheral itself always works with the line idle high.
 
@@ -50,7 +50,7 @@ The Virtual JTAG is a vendor primitive and is not part of the console. The struc
 
 ### 4.1. Console over RS-232
 
-A board with an RS-232 port, such as the DE2-115 (DB9 connector behind the ZT3232 transceiver), uses the `pinos` backend with no adaptation in the peripheral. The transceiver of the board converts the 3.3 V levels to RS-232 levels and inverts the polarity, so the FPGA pin has the line idle high, as the peripheral expects, and `tx_invert` and `rx_invert` stay `false`. The default `baud_freq` and `baud_limit` generate 115200 baud with the 50 MHz clock (test `uart_default_baud.py`), and another clock needs new constants in the same ratio $\text{baud\_freq} / \text{baud\_limit} \approx 16 \, f_{baud} / f_{clk}$. The frame is 8N1 until the software writes `CONTROL`, and flow control (`CTS` and `RTS`) exists only with the `has_flow_control` generic, which connects the UART to the `i_cts` and `o_rts` ports of the console (active low, see `serial_uart.md`). Only an adapter with no level converter that inverts the signal needs `tx_invert` or `rx_invert` set to `true`.
+A board with an RS-232 port, such as the DE2-115 (DB9 connector behind the ZT3232 transceiver), uses the `pinos` backend with no adaptation in the peripheral. The transceiver of the board converts the 3.3 V levels to RS-232 levels and inverts the polarity, so the FPGA pin has the line idle high, as the peripheral expects, and `tx_invert` and `rx_invert` stay `false`. The default `baud_freq` and `baud_limit` generate 115200 baud with the 50 MHz clock (test `uart_default_baud.py`), and another clock needs new constants in the same ratio $\text{baud\_freq} / \text{baud\_limit} \approx 16 \, f_{baud} / f_{clk}$. The frame is 8N1 until the software writes `CONTROL`, and flow control (`CTS` and `RTS`) exists only with the `opt_flow_control` generic, which connects the UART to the `i_cts` and `o_rts` ports of the console (active low, see `serial_uart.md`). Only an adapter with no level converter that inverts the signal needs `tx_invert` or `rx_invert` set to `true`.
 
 ## 5. Verification
 

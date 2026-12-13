@@ -5,7 +5,7 @@
 // filas têm DEPTH posições (3 na prova, o menor valor com ponteiros que dão a volta fora de uma potência de dois),
 // o que deixa o enchimento ao alcance da indução e dos covers. A ordem dos bytes e o conteúdo das filas são
 // propriedades do uart_fifo, provadas em uart_fifo_props.sv.
-// Cada prova usa o uart sem controle de fluxo (has_flow_control = false, o padrão), com i_uart_cts em zero; o
+// Cada prova usa o uart sem controle de fluxo (opt_flow_control = false, o padrão), com i_uart_cts em zero; o
 // controle de fluxo tem as suas provas em uart_flow_props.sv.
 // Três modos, escolhidos por define:
 //   REGS  níveis das filas, flags, interrupção e leitura de cada registrador contra um modelo, com o PHY livre;
