@@ -29,7 +29,7 @@ bool Rv32PlicEnable(Rv32Plic plic, size_t source, bool enabled);
 // Lê se a fonte está pendente, sem consumir o pedido.
 bool Rv32PlicPending(Rv32Plic plic, size_t source);
 // Reivindica o pedido pendente vencedor e o consome; zero indica que não há
-// candidato.
+// candidato. O limiar não afeta o claim.
 size_t Rv32PlicClaim(Rv32Plic plic);
 // Informa a conclusão do atendimento da fonte reivindicada.
 bool Rv32PlicComplete(Rv32Plic plic, size_t source);

@@ -27,7 +27,7 @@ A prioridade 0 nunca interrompe. A janela de endereços tem no mínimo `0x200008
 | `i_data_in`, `i_address` | entrada | Dado de escrita de `XLEN` bits (`word_st`) e endereço de palavra de `addr_width` bits |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura |
 | `o_data_out` | saída | Dado de leitura, combinacional no endereço |
-| `o_meip` | saída | `MEIP`, 1 quando existe uma fonte candidata |
+| `o_meip` | saída | `MEIP`, 1 quando existe uma fonte candidata acima do limiar |
 
 A leitura do registrador de claim tem efeito colateral, e as demais leituras não têm.
 
@@ -51,11 +51,11 @@ Cada fonte tem um gateway de nível. Quando a linha vale 1 e a fonte não está 
 
 ## 6. Arbitragem, claim e complete
 
-Uma fonte é candidata quando está pendente, habilitada e com prioridade estritamente maior que o limiar. A vencedora é a candidata de maior prioridade, e na igualdade vence o menor identificador. Então
+Uma fonte é candidata quando está pendente, habilitada e com prioridade diferente de zero. A vencedora é a candidata de maior prioridade, e na igualdade vence o menor identificador. O limiar mascara a notificação ao núcleo, e só ela, para as candidatas de prioridade menor ou igual a ele. Então
 
 $$o\_meip = \bigvee_{n=1}^{n\_sources} \left( pend_n \wedge en_n \wedge prio_n > thr \right)$$
 
-A leitura do claim devolve o identificador da vencedora, ou 0 sem candidata, e limpa o pendente dela. A leitura sem candidata não altera nada. A escrita no claim com um identificador de uma fonte existente e habilitada desmascara essa fonte. Um identificador 0, fora de `1..n_sources`, de fonte não habilitada ou de outra fonte que não a escrita não altera nenhum gateway. A escrita não confere se o identificador é o último reclamado, como a especificação define.
+A leitura do claim devolve o identificador da vencedora, ou 0 sem candidata, e limpa o pendente dela, qualquer que seja o limiar. Com o limiar no máximo, `MEIP` fica em 0 e o software atende as fontes por consulta periódica ao claim. A leitura sem candidata não altera nada. Um pendente de prioridade 0 só sai pelo claim depois que a fonte recebe uma prioridade diferente de zero. A escrita no claim com um identificador de uma fonte existente e habilitada desmascara essa fonte. Um identificador 0, fora de `1..n_sources`, de fonte não habilitada ou de outra fonte que não a escrita não altera nenhum gateway. A escrita não confere se o identificador é o último reclamado, como a especificação define.
 
 ## 7. Temporização
 
@@ -67,9 +67,9 @@ Os registradores de prioridade, habilitação, limiar, pendente e atendimento va
 
 | Verificação | Cobertura |
 | :--- | :--- |
-| Testes de entidade `PLIC`, `PlicOneSource`, `PlicWide` e `PlicMax` | Reset, registradores com larguras extremas (1 fonte e 1 bit; 70 fontes e 8 bits com janela maior; 1023 fontes e 32 bits), prioridade zero, limiar estrito, habilitação, desempate por id, regras do complete, gateways independentes, claim sem candidata, todas as fontes e 3000 ciclos aleatórios contra um modelo de referência |
+| Testes de entidade `PLIC`, `PlicOneSource`, `PlicWide` e `PlicMax` | Reset, registradores com larguras extremas (1 fonte e 1 bit; 70 fontes e 8 bits com janela maior; 1023 fontes e 32 bits), prioridade zero, limiar estrito sobre `MEIP`, claim com o limiar no máximo, habilitação, desempate por id, regras do complete, gateways independentes, claim sem candidata, todas as fontes e 3000 ciclos aleatórios contra um modelo de referência |
 | Testes de entidade `PlicGateway` e `PlicArbiter` | O gateway contra o modelo de pendente e atendimento, e o árbitro em todas as máscaras de pendência e habilitação, com limiares e prioridades aleatórias |
-| Provas formais `plic_gateway`, `plic_arbiter` e `plic` | O gateway ideal, o árbitro contra a definição (maior prioridade acima do limiar, menor id no empate), `o_meip` igual a existir candidata, o claim, o complete que desmascara só a fonte escrita e a leitura de cada endereço contra o modelo, com mutantes e covers |
+| Provas formais `plic_gateway`, `plic_arbiter` e `plic` | O gateway ideal, o árbitro contra a definição (maior prioridade, menor id no empate, pedido só acima do limiar), `o_meip` igual a existir candidata acima do limiar, o claim, o complete que desmascara só a fonte escrita e a leitura de cada endereço contra o modelo, com mutantes e covers |
 
 Os mutantes e o método estão em [formal.md](../formal/formal.md).
 

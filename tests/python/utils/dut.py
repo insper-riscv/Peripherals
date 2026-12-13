@@ -70,7 +70,7 @@ class PlicArbiterDut(Protocol):
     i_priorities: LogicArrayObject
     i_threshold: LogicArrayObject
     o_id: LogicArrayObject
-    o_valid: LogicObject
+    o_irq: LogicObject
 
 
 class GpioGroupDut(IrqDut, Protocol):
