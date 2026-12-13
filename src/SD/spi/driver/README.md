@@ -39,7 +39,7 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32SdSpiEmptyInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
 | `Rv32SdSpiDoneInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
 | `Rv32SdSpiErrorInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
-| `Rv32SdSpiSelect` | Ativa a linha de chip-select do SD; aguarde o estado ocioso antes de alterá-la. |
+| `Rv32SdSpiSelect` | Ativa ou solta a linha de chip-select do SD; devolve falso com o mestre ocupado. |
 
 ## 7. Escopo
 

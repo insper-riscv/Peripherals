@@ -26,7 +26,7 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 
 | Operação | Descrição |
 | :--- | :--- |
-| `Rv32MipiEnable` | Libera o reset do receptor externo e habilita o seu domínio de clock. |
+| `Rv32MipiEnable` | Habilita o receptor, liberando o reset do domínio do clock da câmera, ou o desabilita. |
 | `Rv32MipiFrameInterrupt` | Habilita as interrupções de quadro pronto. |
 | `Rv32MipiErrorInterrupt` | Habilita as interrupções de erro do receptor. |
 | `Rv32MipiBusy` | Indica se uma captura está em andamento. |
@@ -34,7 +34,7 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32MipiHasError` | Indica se há um erro de captura pendente. |
 | `Rv32MipiClearEvents` | Confirma os flags de quadro pronto e de erro com escritas W1C. |
 | `Rv32MipiFrameCount` | Número de quadros completos. |
-| `Rv32MipiWidth` | Largura do quadro (pixels de TV ou bytes MIPI por linha). |
+| `Rv32MipiWidth` | Largura da memória do quadro, em bytes por linha. |
 | `Rv32MipiHeight` | Altura do quadro em linhas. |
 | `Rv32MipiStart` | Solicita uma captura; estado desabilitado ou ocupado do receptor pode bloqueá-la. |
 | `Rv32MipiWordCount` | Lê a capacidade imutável da memória de quadro, em palavras de 32 bits. |

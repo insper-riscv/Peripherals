@@ -45,7 +45,7 @@ e a frequência de SCLK é
 
 $$ f_{SCLK} = \frac{\text{clock\_hz}}{2 \cdot (\text{DIVIDER} + 1)} $$
 
-O menor divisor aceito é 1, porque a linha MISO atravessa dois flip-flops de sincronização e é amostrada na borda de descida de SCLK.
+O menor divisor suportado é 1, porque a linha MISO atravessa dois flip-flops de sincronização e é amostrada na borda de descida de SCLK; o registrador `DIVIDER` aceita a escrita de 0, e o software não a deve fazer.
 
 As portas do barramento são `i_clk`, `i_rst` (síncrono, nível alto), `i_write`, `i_read`, `i_address` (3 bits, endereço de palavra), `i_data_in`, `o_data_out` e `o_irq`, mais as quatro portas de pino da seção 2. Os registradores têm 32 bits e a janela do bloco ocupa 5 palavras.
 

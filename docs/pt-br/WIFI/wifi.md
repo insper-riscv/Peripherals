@@ -4,7 +4,7 @@
 
 ## 1. Referência
 
-A Arduino MKR Vidor 4000 (ABX00022) tem o módulo Wi-Fi e Bluetooth NINA-W102 da u-blox, baseado no ESP32, ligado ao FPGA 10CL016YU256C8G pelos pinos `WM_*`. O número de cada rede `WM_PIO` é o do pino do módulo. Os pinos vêm do catálogo de placas do Insper-RISC-V (`boards/mkr-vidor-4000/pins.yaml`), lido do arquivo de pinos do projeto de referência da Arduino (`vidor_s_pins.qsf`, VidorBitstream) e conferido com o esquemático ABX00022 e com o datasheet da placa.
+A Arduino MKR Vidor 4000 (ABX00022) tem o módulo Wi-Fi e Bluetooth NINA-W102 da u-blox, baseado no ESP32, ligado ao FPGA 10CL016YU256C8G pelos pinos `WM_*`. O número de cada rede `WM_PIO` é o do pino do módulo. Os pinos vêm do catálogo de placas do repositório `insper-riscv/Platform` (`boards/mkr-vidor-4000/pins.yaml`), lido do arquivo de pinos do projeto de referência da Arduino (`vidor_s_pins.qsf`, VidorBitstream) e conferido com o esquemático ABX00022 e com o datasheet da placa.
 
 | Sinal da placa | Pino do FPGA | Padrão elétrico | Função no módulo | Porta da ponte |
 | :--- | :--- | :--- | :--- | :--- |
@@ -111,9 +111,11 @@ $$o\_wm\_reset\_n = RUN \wedge \neg PULSE$$
 | Passo | Ação |
 | :--- | :--- |
 | 1 | Escrever `CTRL` com `BOOT_LOW` em 1 e `RUN` em 0 |
-| 2 | Escrever `CTRL` com `BOOT_LOW` em 1 e `RUN` em 1, ou escrever 1 em `RESET_PULSE` |
+| 2 | Escrever `CTRL` com `BOOT_LOW` em 1 e `RUN` em 1 |
 | 3 | Gravar o firmware pela UART com o protocolo do carregador do ESP32 |
 | 4 | Escrever `CTRL` com `BOOT_LOW` em 0 e repetir o passo 2 do boot normal |
+
+Com o módulo já fora de reset (`RUN` em 1), escrever `CTRL` com `BOOT_LOW` em 1 e depois 1 em `RESET_PULSE` substitui os passos 1 e 2.
 
 ### 6.3. Troca pelo SPI
 

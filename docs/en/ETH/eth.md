@@ -24,6 +24,7 @@ The `eth` entity is a structural top. The logic lives in single-purpose blocks, 
 | `eth_pulse_cdc` | two clocks | Carries a pulse from one domain to the other (start of send and end of send) |
 | `eth_reset_stretch` | system | Stretches the reset so the slow PHY domains see it |
 | `eth_mdio` | system | Clause 22 MDIO master |
+| `eth_speed` | system | `SPEED` register and query of the speed to the PHY, present only with `gigabit` |
 
 The send buffer is an `eth_dpram` written at the system clock and read at `TX_CLK`; the receive buffer is an `eth_dpram` written and read at the system clock. The program writes the send buffer only while the transmitter is idle, and reads the receive buffer only after the frame is ready, so no address is read and written at the same time.
 
@@ -33,6 +34,9 @@ The send buffer is an `eth_dpram` written at the system clock and read at `TX_CL
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |
+| `gigabit` | `false` | With `true`, the PHY data is 8 bits wide (GMII) and the `SPEED` register exists, as described in `eth_rgmii.md` |
+| `phy_addr` | 16 | MDIO address of the PHY queried by the automatic speed, used only with `gigabit` |
+| `poll_cycles` | 50000 | System cycles between two speed queries, used only with `gigabit` |
 | `clk_freq_hz` | 50000000 | System clock frequency, used to derive MDC |
 | `mdc_freq_hz` | 2500000 | MDC frequency; the DE2-115 manual uses 2.5 MHz |
 | `tx_buffer_addr_bits` | 9 | The send buffer has $2^n$ words (2 KiB with 9) |
@@ -67,7 +71,7 @@ The pins `ENETn_GTX_CLK`, `ENETn_RX_COL`, `ENETn_RX_CRS`, `ENETn_LINK100` and `E
 
 ## 4. Registers
 
-The address is a word address with 6 bits, and the block takes 64 words (256 bytes). The byte offset is four times the word number. Addresses not listed read zero and ignore writes.
+The address is a word address with 6 bits, and the block takes 64 words (256 bytes). The byte offset is four times the word number. Addresses not listed read zero and ignore writes, except `SPEED` (word 14) with `gigabit`.
 
 | Word | Name | Access | Reset | Description |
 | ---: | :--- | :--- | :--- | :--- |

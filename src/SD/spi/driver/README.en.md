@@ -39,7 +39,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32SdSpiEmptyInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
 | `Rv32SdSpiDoneInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
 | `Rv32SdSpiErrorInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
-| `Rv32SdSpiSelect` | Assert the SD chip-select line; wait for idle before changing it. |
+| `Rv32SdSpiSelect` | Assert or release the SD chip-select line; returns false while the master is busy. |
 
 ## 7. Scope
 

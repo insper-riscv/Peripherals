@@ -368,7 +368,7 @@ The SD Physical Layer specification is not among the documents of the repository
 | Waits of 74 clocks, 400 kHz, 25 MHz, NCR 64, NCC 8, NWR 2 and the CRC status | SD specification, from memory; the design values (8, 4, 16 and 2 clocks) belong to the peripheral |
 | CRC statuses 010, 101 and 110 and the busy signal on `DAT0` | SD specification, from memory |
 | Pins, voltage and modes of the socket | DE0-CV and DE2-115 manuals in `Docs` |
-| Test on a real card | Not confirmed; the verification uses only the card model of the test |
+| Test on a real card | The verification of the repository uses the card model of the test; reading a real card is covered in [sd_cartao.md](sd_cartao.md), section 7 |
 
 ## 8. Verification
 

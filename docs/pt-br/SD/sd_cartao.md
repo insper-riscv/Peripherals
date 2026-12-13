@@ -13,7 +13,7 @@ O controlador [sd_native](sd_native.md) transfere um bloco de 512 bytes por coma
 
 | Critério | Cru | FatFs |
 | :--- | :--- | :--- |
-| Preparar o cartão | Um script apaga a tabela de partições e grava a imagem; o cartão deixa de ser FAT32 | Formatar e copiar arquivos, sem script |
+| Preparar o cartão | Um script grava a imagem em setores fixos e, com `--destroy-existing`, apaga a tabela de partições; o cartão deixa de ser FAT32 | Formatar e copiar arquivos, sem script |
 | Código no SoC | Só o driver do sd_native, o cabeçalho e o índice | Driver, FatFs do ChaN e uma camada de disco fina |
 | Trocar ou acrescentar um arquivo | Regravar o cartão inteiro | Copiar o arquivo |
 | Leitura de um byte de um arquivo | Conta setor e deslocamento direto, sem percorrer a FAT | Percorre a FAT, com `FF_USE_FASTSEEK` para saltos longos |
@@ -71,6 +71,7 @@ O `scripts/sdwrite.py` do DOOM monta a imagem e a grava, sempre com Python pelo 
 ```bash
 uv run --no-project scripts/sdwrite.py --dry-run --target /dev/mmcblk0
 uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
+uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0 --destroy-existing --confirm /dev/mmcblk0
 ```
 
 | Cuidado | Motivo |
@@ -80,7 +81,7 @@ uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 | Confirmar o nome digitando ou com `--confirm` | Evita apagar o disco errado |
 | Arquivo de imagem como alvo | Dispensa as travas de disco, para testar sem cartão |
 
-A gravação apaga a tabela de partições, e o cartão deixa de ser um FAT32.
+O script recusa a gravação quando a região cruza uma partição existente, como a de um FAT32 recém-formatado. Com `--destroy-existing` ele grava mesmo assim e zera o setor 0, que guarda a tabela de partições, e o cartão deixa de ser um FAT32.
 
 ### 3.2. Cartão FAT32
 
@@ -97,7 +98,7 @@ O menu mostra só o que achar no cartão.
 
 ### 4.1. Driver do sd_native
 
-O mesmo driver (`port/doom_sd.c` do DOOM) serve às duas formas. Ele inicializa o cartão, lê setores com CMD17 por polling, repete até 3 vezes uma leitura que falha e guarda 8 setores numa pequena cache para leituras que não cobrem um setor inteiro. Não usa interrupção: os bits de habilitação de `CONTROL` ficam em 0.
+O mesmo driver (`port/doom_sd.c` do DOOM) serve às duas formas. Ele inicializa o cartão, lê setores com CMD17 por polling, faz até 3 tentativas de cada leitura e guarda 8 setores numa pequena cache para leituras que não cobrem um setor inteiro. Não usa interrupção: os bits de habilitação de `CONTROL` ficam em 0.
 
 ### 4.2. Forma crua
 

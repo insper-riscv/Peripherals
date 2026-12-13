@@ -26,7 +26,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 
 | Operation | Description |
 | :--- | :--- |
-| `Rv32MipiEnable` | Release the external receiver reset and enable its clock domain. |
+| `Rv32MipiEnable` | Enable the receiver, releasing the reset of the camera clock domain, or disable it. |
 | `Rv32MipiFrameInterrupt` | Enable frame-ready interrupts. |
 | `Rv32MipiErrorInterrupt` | Enable receiver-error interrupts. |
 | `Rv32MipiBusy` | Whether a capture is in progress. |
@@ -34,7 +34,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32MipiHasError` | Whether a capture error is pending. |
 | `Rv32MipiClearEvents` | Acknowledge frame-ready and error flags with W1C writes. |
 | `Rv32MipiFrameCount` | Number of completed frames. |
-| `Rv32MipiWidth` | Frame width (TV pixels or MIPI bytes per line). |
+| `Rv32MipiWidth` | Width of the frame memory, in bytes per line. |
 | `Rv32MipiHeight` | Frame height in lines. |
 | `Rv32MipiStart` | Request one capture; disabled/busy receiver state can block it. |
 | `Rv32MipiWordCount` | Read the immutable frame-memory capacity in 32-bit words. |

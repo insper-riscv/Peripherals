@@ -13,7 +13,7 @@ The [sd_native](sd_native.md) controller moves one 512-byte block per command, b
 
 | Criterion | Raw | FatFs |
 | :--- | :--- | :--- |
-| Preparing the card | A script erases the partition table and writes the image; the card stops being FAT32 | Format and copy files, no script |
+| Preparing the card | A script writes the image at fixed sectors and, with `--destroy-existing`, erases the partition table; the card stops being FAT32 | Format and copy files, no script |
 | Code in the SoC | Only the sd_native driver, the header and the index | Driver, ChaN FatFs and a thin disk layer |
 | Replacing or adding a file | Rewrite the whole card | Copy the file |
 | Reading a byte of a file | Sector and offset computed directly, no FAT walk | Walks the FAT, with `FF_USE_FASTSEEK` for long jumps |
@@ -71,6 +71,7 @@ The `scripts/sdwrite.py` of DOOM builds the image and writes it, always with Pyt
 ```bash
 uv run --no-project scripts/sdwrite.py --dry-run --target /dev/mmcblk0
 uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
+uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0 --destroy-existing --confirm /dev/mmcblk0
 ```
 
 | Safeguard | Reason |
@@ -80,7 +81,7 @@ uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 | Confirm the name by typing it or with `--confirm` | Avoids erasing the wrong disk |
 | Image file as target | Skips the disk safeguards, to test without a card |
 
-The write erases the partition table, and the card stops being FAT32.
+The script refuses to write when the region crosses an existing partition, such as the one of a freshly formatted FAT32 card. With `--destroy-existing` it writes anyway and zeroes sector 0, which holds the partition table, and the card stops being FAT32.
 
 ### 3.2. FAT32 card
 
@@ -97,7 +98,7 @@ The menu shows only what it finds on the card.
 
 ### 4.1. sd_native driver
 
-The same driver (`port/doom_sd.c` of DOOM) serves both forms. It initializes the card, reads sectors with CMD17 by polling, retries a failed read up to 3 times and keeps 8 sectors in a small cache for reads that do not cover a whole sector. It uses no interrupt: the enable bits of `CONTROL` stay at 0.
+The same driver (`port/doom_sd.c` of DOOM) serves both forms. It initializes the card, reads sectors with CMD17 by polling, makes up to 3 attempts at each read and keeps 8 sectors in a small cache for reads that do not cover a whole sector. It uses no interrupt: the enable bits of `CONTROL` stay at 0.
 
 ### 4.2. Raw form
 
