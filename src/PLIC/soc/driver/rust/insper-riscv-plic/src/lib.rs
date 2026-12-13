@@ -125,7 +125,8 @@ impl Plic {
         Ok(())
     }
 
-    /// Faz o claim de uma requisição pendente. O token devolvido só pode ser concluído uma vez.
+    /// Faz o claim de uma requisição pendente, mesmo abaixo do limiar. O token devolvido só
+    /// pode ser concluído uma vez.
     ///
     /// ```no_run
     /// use insper_riscv_plic::{Plic, Error};

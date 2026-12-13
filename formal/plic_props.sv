@@ -2,7 +2,8 @@
 // prioridade e endereço de 20 bits de palavra. Um modelo guarda prioridades, habilitação, limiar, pendentes e
 // as fontes em atendimento. Seja qual for a sequência de acessos e de linhas, a saída e a leitura de cada
 // endereço são as do modelo, e o claim obedece à especificação: a fonte pendente e habilitada de maior
-// prioridade acima do limiar, com desempate pelo menor id, ou zero. O complete só desmascara a fonte escrita.
+// prioridade diferente de zero, com desempate pelo menor id, ou zero, sem olhar o limiar, que mascara só o
+// pedido ao núcleo. O complete só desmascara a fonte escrita.
 `ifndef SOURCES
 `define SOURCES 4
 `endif
@@ -63,11 +64,15 @@ module props (input clk);
     end
   end
 
-  // Candidatas do estado do modelo, escritas direto da definição da especificação.
-  reg [N:1] cand;
+  // Candidatas do estado do modelo, escritas direto da definição da especificação: ao claim e, acima do limiar,
+  // ao pedido de interrupção.
+  reg [N:1] cand, above;
   always @(*) begin : cand_block
     integer c;
-    for (c = 1; c <= N; c = c + 1) cand[c] = m_pend[c] && m_en[c] && (m_pri[(c-1)*P +: P] > m_thr);
+    for (c = 1; c <= N; c = c + 1) begin
+      cand[c] = m_pend[c] && m_en[c] && (m_pri[(c-1)*P +: P] != 0);
+      above[c] = m_pend[c] && m_en[c] && (m_pri[(c-1)*P +: P] > m_thr);
+    end
   end
 
   // Leitura esperada de cada endereço, exceto o claim.
@@ -98,8 +103,8 @@ module props (input clk);
     assert (dbg_threshold == m_thr);
   end
 
-  // O pedido ao núcleo existe exatamente quando há uma candidata.
-  always @(*) if (f_past) assert (meip == (cand != 0));
+  // O pedido ao núcleo existe exatamente quando há uma candidata acima do limiar.
+  always @(*) if (f_past) assert (meip == (above != 0));
 
   // A leitura de cada endereço, exceto o claim, devolve o registrador do modelo; fora do mapa lê zero.
   always @(*) if (f_past && addr != A_CLAIM) assert (dout == expect_dout);
@@ -131,7 +136,8 @@ module props (input clk);
     cover (|(m_fly & lines) && (cand == 0) && m_pend == 0);
     cover (|(m_fly_prev & complete_prev) && |arm);
     cover (m_pend != 0 && m_en == 0);
-    cover (m_pend != 0 && m_thr != 0 && cand == 0);
+    cover (m_pend != 0 && m_thr != 0 && above == 0);
+    cover (is_claim_rd && dout != 0 && !meip && m_thr == {P{1'b1}});
   end
 `endif
 endmodule

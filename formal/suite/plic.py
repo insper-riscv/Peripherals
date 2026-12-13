@@ -46,9 +46,10 @@ STEPS: tuple[Step, ...] = (
     Build("plic_arbiter", "plicarb", ("plic_arbiter",), PLIC_ARBITER_GEN),
     PLICARB.prove(
         (
-            "o_id is the pending enabled source of highest priority "
-            "above the threshold, lowest id on a tie; zero and not "
-            "valid otherwise (6 sources, 3 bits, induction)"
+            "o_id is the pending enabled source of highest nonzero "
+            "priority, lowest id on a tie, else zero, at any "
+            "threshold; o_irq iff one is above the threshold (6 "
+            "sources, 3 bits, induction)"
         ),
         2,
         "",
@@ -56,8 +57,8 @@ STEPS: tuple[Step, ...] = (
     ),
     PLICARB.cover(
         (
-            "cover: the first and the last source win, a pending "
-            "source is below the threshold, and a tie goes to the "
+            "cover: the first and the last source win, a winner is "
+            "masked by the maximum threshold, and a tie goes to the "
             "lowest id"
         ),
         2,
@@ -68,11 +69,12 @@ STEPS: tuple[Step, ...] = (
     Build("plic", "plic", PLIC_SRCS, PLIC_GEN, PLIC_EXP),
     PLIC.bmc(
         (
-            "MEIP exists exactly when there is a candidate; claim is "
-            "the pending enabled source of highest priority above "
-            "the threshold, lowest id on a tie, else zero; complete "
-            "unmasks only the id written; every register reads as "
-            "the model (bounded, 14 cycles, 4 sources, 2 bits)"
+            "MEIP exists exactly when a candidate is above the "
+            "threshold; claim is the pending enabled source of "
+            "highest nonzero priority at any threshold, lowest id on "
+            "a tie, else zero; complete unmasks only the id written; "
+            "every register reads as the model (bounded, 14 cycles, "
+            "4 sources, 2 bits)"
         ),
         14,
         "",
@@ -81,8 +83,8 @@ STEPS: tuple[Step, ...] = (
     PLIC.cover(
         (
             "cover: MEIP rises, the last source is claimed among "
-            "all, a masked line stays quiet, a complete re-arms and "
-            "a threshold hides a pending source"
+            "all, a masked line stays quiet, a complete re-arms, a "
+            "threshold hides a pending source and it is still claimed"
         ),
         14,
         "-DCOVER",
@@ -132,11 +134,8 @@ STEPS: tuple[Step, ...] = (
         "",
         2,
         Sub(
-            "and pri > best_pri then",
-            (
-                "and (pri > best_pri or (best_id = 0 and pri = best_pri "
-                "and pri /= 0)) then"
-            ),
+            "if pri > unsigned(i_threshold) then",
+            "if pri >= unsigned(i_threshold) then",
         ),
     ),
     PLIC_ARBITER.mutant(
@@ -144,23 +143,40 @@ STEPS: tuple[Step, ...] = (
         "plic_arbiter",
         "",
         2,
-        Sub(" and i_enable(n) = '1'", ""),
+        Sub(" or i_enable(n) /= '1'", ""),
     ),
     PLIC_ARBITER.mutant(
         "plicarb_pending_ignored",
         "plic_arbiter",
         "",
         2,
-        Sub("i_pending(n) = '1' and ", ""),
+        Sub("i_pending(n) /= '1' or ", ""),
     ),
     PLIC_ARBITER.mutant(
         "plicarb_threshold_ignored",
         "plic_arbiter",
         "",
         2,
+        Sub("pri > unsigned(i_threshold)", "pri > 0"),
+    ),
+    PLIC_ARBITER.mutant(
+        "plicarb_threshold_masks_claim",
+        "plic_arbiter",
+        "",
+        2,
         Sub(
-            "best_pri := unsigned(i_threshold);",
             "best_pri := (others => '0');",
+            "best_pri := unsigned(i_threshold);",
+        ),
+    ),
+    PLIC_ARBITER.mutant(
+        "plicarb_priority_zero_claimed",
+        "plic_arbiter",
+        "",
+        2,
+        Sub(
+            "if pri > best_pri then",
+            "if pri > best_pri or best_id = 0 then",
         ),
     ),
     PLIC_ARBITER.mutant(
@@ -241,7 +257,17 @@ STEPS: tuple[Step, ...] = (
         "plic",
         "",
         14,
-        Sub("o_meip <= winner_ok;", "o_meip <= '1';"),
+        Sub("o_meip <= notify;", "o_meip <= '1';"),
+    ),
+    PLIC_2.mutant(
+        "plic_meip_ignores_threshold",
+        "plic",
+        "",
+        14,
+        Sub(
+            "o_meip <= notify;",
+            "o_meip <= '1' when unsigned(winner_id) /= 0 else '0';",
+        ),
     ),
     PLIC_2.mutant(
         "plic_threshold_shifted",

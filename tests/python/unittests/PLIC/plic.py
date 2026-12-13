@@ -245,13 +245,24 @@ async def test_priority_zero_never_interrupts(dut: PlicDut) -> None:
     eq(await bus.read(dut, pending_word(count)), 1 << (count % 32), "pending")
     eq(int(dut.o_meip.value), 0, "meip")
     eq(await bus.read(dut, CLAIM), 0, "claim")
+    await bus.write(dut, THRESHOLD, MASK32)
+    eq(await bus.read(dut, CLAIM), 0, "claim with the maximum threshold")
+    eq(await bus.read(dut, pending_word(count)), 1 << (count % 32), "kept")
+    await bus.write(dut, THRESHOLD, 0)
     await bus.write(dut, priority(count), 1)
     eq(int(dut.o_meip.value), 1, "meip with priority 1")
+    if count >= MIN_SOURCES_PAIR:
+        # A fonte de prioridade 0 não toma o claim de uma fonte ativa.
+        await bus.write(dut, priority(count), 0)
+        await program(dut, 1, 1)
+        await line(dut, 1, 1)
+        eq(await bus.read(dut, CLAIM), 1, "claim skips priority zero")
+        eq(await bus.read(dut, CLAIM), 0, "priority zero left")
 
 
 @cocotb.test()
 async def test_threshold(dut: PlicDut) -> None:
-    """Verifica que só prioridade acima do limiar interrompe."""
+    """Verifica que o limiar mascara só o MEIP, não o claim."""
     count, bits = await start(dut)
     top = (1 << bits) - 1
     await program(dut, 1, top)
@@ -259,12 +270,37 @@ async def test_threshold(dut: PlicDut) -> None:
     eq(int(dut.o_meip.value), 1, "above a zero threshold")
     await bus.write(dut, THRESHOLD, top)
     eq(int(dut.o_meip.value), 0, "equal to the threshold")
-    eq(await bus.read(dut, CLAIM), 0, "claim at the threshold")
+    eq(await bus.read(dut, CLAIM), 1, "claim at the threshold")
+    eq(await bus.read(dut, pending_word(1)), 0, "pending after claim")
+    eq(await bus.read(dut, CLAIM), 0, "claim while masked")
+    await bus.write(dut, CLAIM, 1)
+    await bus.cycles(dut, 1)
+    eq(int(dut.o_meip.value), 0, "new request at the threshold")
     if top > 1:
         await bus.write(dut, THRESHOLD, top - 1)
         eq(int(dut.o_meip.value), 1, "one above the threshold")
         eq(await bus.read(dut, CLAIM), 1, "claim above the threshold")
     eq(count >= 1, True)
+
+
+@cocotb.test()
+async def test_claim_polling_with_maximum_threshold(dut: PlicDut) -> None:
+    """Verifica o polling por claim com o limiar no máximo."""
+    count, bits = await start(dut)
+    top = (1 << bits) - 1
+    await bus.write(dut, THRESHOLD, top)
+    levels = {1: 1}
+    if count >= MIN_SOURCES_PAIR:
+        levels[count] = top
+    for source, level in levels.items():
+        await program(dut, source, level)
+        await line(dut, source, 1)
+    eq(int(dut.o_meip.value), 0, "meip masked by the threshold")
+    # Maior prioridade primeiro e, no empate, o menor id.
+    for source in sorted(levels, key=lambda n: (-levels[n], n)):
+        eq(await bus.read(dut, CLAIM), source, f"claim {source}")
+        eq(int(dut.o_meip.value), 0, "meip while polling")
+    eq(await bus.read(dut, CLAIM), 0, "nothing left")
 
 
 @cocotb.test()
@@ -389,12 +425,17 @@ class Model:
         self.fly = [False] * (count + 1)
 
     def winner(self) -> int:
-        """Devolve a fonte reclamável ou 0."""
-        best, best_id = self.thr, 0
+        """Devolve a fonte reclamável ou 0, sem olhar o limiar."""
+        best, best_id = 0, 0
         for n in range(1, self.count + 1):
             if self.pend[n] and self.enable[n] and self.prio[n] > best:
                 best, best_id = self.prio[n], n
         return best_id
+
+    def notify(self) -> bool:
+        """Diz se há pedido ao núcleo, que o limiar mascara."""
+        best_id = self.winner()
+        return best_id != 0 and self.prio[best_id] > self.thr
 
     def read(self, address: int) -> int:
         """Devolve o dado que a leitura do endereço mostra agora."""
@@ -492,7 +533,7 @@ async def test_random_against_model(dut: PlicDut) -> None:
         dut.i_write.value = int(write)
         dut.i_read.value = int(read)
         await Timer(1, unit="ns")
-        eq(int(dut.o_meip.value), int(model.winner() != 0), "meip")
+        eq(int(dut.o_meip.value), int(model.notify()), "meip")
         eq(
             int(dut.o_data_out.value),
             model.read(address),
