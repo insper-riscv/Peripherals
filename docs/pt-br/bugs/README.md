@@ -14,11 +14,12 @@ os testes que a detectam.
 
 | Documento | Onde | Efeito |
 | :--- | :--- | :--- |
-| [GPIO_READ_MAP_SHIFTED.md](GPIO_READ_MAP_SHIFTED.md) | `src/GPIO/soc/gpio.vhd` | a leitura do status, da máscara, da máscara de subida ou da máscara de descida da interrupção devolvia o registrador seguinte |
+| [GPIO_READ_MAP_SHIFTED.md](GPIO_READ_MAP_SHIFTED.md) | `src/GPIO/soc/gpio_group.vhd` | a leitura do status, da máscara, da máscara de subida ou da máscara de descida da interrupção devolvia o registrador seguinte |
 | [READ_TO_CLEAR_RACE.md](READ_TO_CLEAR_RACE.md) | `src/GPIO/soc/gpio_cell.vhd`, `src/TIMER/soc/timer.vhd` | um status que se limpa na leitura sumia enquanto era lido |
 | [TIMER_OVERFLOW_READBACK_LEVEL.md](TIMER_OVERFLOW_READBACK_LEVEL.md) | `src/TIMER/soc/timer.vhd` | o registrador de overflow devolvia o nível instantâneo, não o status travado |
+| [JTAG_UART_RESPOSTA_PERDIDA.md](JTAG_UART_RESPOSTA_PERDIDA.md) | UART sobre JTAG | bytes perdidos ou repetidos, e um comando de antes do reset executado depois dele |
 
-As três correções estão em um único commit (`a206414`, "Fix the read-to-clear
+As correções do GPIO e do TIMER estão em um único commit (`a206414`, "Fix the read-to-clear
 statuses and the GPIO read map; add the entity tests"), exceto a mudança de
 compatibilidade com o GHDL, o que facilita revisá-las ou revertê-las. Nenhum
 código deste projeto usava os registradores afetados. O único software que tocou
@@ -37,13 +38,13 @@ mapeiam os sinais, e a lógica não mudou (commit `56f524b`).
 
 ## 3. Como as correções foram verificadas
 
-Com as correções, os 31 testes passam. Reverter uma correção por vez faz falhar
+Com as correções, os testes passam. Reverter uma correção por vez faz falhar
 exatamente estes.
 
 | Correção revertida | Testes que falham |
 | :--- | :--- |
-| Mapa de leitura do GPIO | em `GPIO.gpio`, `test_registers_read_back_what_was_written`, `test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_an_edge_that_is_not_enabled_raises_nothing` |
-| Corrida do read-to-clear | em `GPIO.gpio`, `test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_masked_pin_raises_nothing`; em `TIMER.timer`, `test_overflow_is_a_sticky_status_cleared_by_reading_it` |
+| Mapa de leitura do GPIO | em `GPIO.gpio`, `test_registers_read_back_what_was_written`, `test_rising_edge_interrupt_is_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_an_edge_that_is_not_enabled_raises_nothing` |
+| Corrida do read-to-clear | em `GPIO.gpio`, `test_rising_edge_interrupt_is_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_masked_pin_raises_nothing`; em `TIMER.timer`, `test_overflow_is_a_sticky_status_cleared_by_reading_it` |
 | Leitura do overflow do TIMER | em `TIMER.timer`, `test_overflow_is_a_sticky_status_cleared_by_reading_it` |
 
 Os dois testes de interrupção do GPIO falham por qualquer um dos dois primeiros

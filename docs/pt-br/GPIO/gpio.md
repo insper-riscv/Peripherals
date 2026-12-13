@@ -13,6 +13,7 @@ Bloco de E/S de uso geral com partição adaptativa. O bloco reúne `pin_count` 
 | `gpio_cell` | Um pino, com direção, saída, entrada sincronizada e interrupção |
 | `gpio_operation_decoder` | Endereço de palavra do grupo em habilitações de escrita e seletor de leitura |
 | `gpio_pkg` | Funções de elaboração que leem as listas dos generics |
+| `gpio_pads` | Acionamento dos pinos físicos, o único ponto de tri-state (seção 8) |
 
 ## 2. Interface do bloco `gpio`
 

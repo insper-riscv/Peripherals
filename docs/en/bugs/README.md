@@ -14,11 +14,12 @@ the tests that catch it.
 
 | Document | Where | Effect |
 | :--- | :--- | :--- |
-| [GPIO_READ_MAP_SHIFTED.md](GPIO_READ_MAP_SHIFTED.md) | `src/GPIO/soc/gpio.vhd` | reading the interrupt status, mask, rising mask or falling mask returned the register after it |
+| [GPIO_READ_MAP_SHIFTED.md](GPIO_READ_MAP_SHIFTED.md) | `src/GPIO/soc/gpio_group.vhd` | reading the interrupt status, mask, rising mask or falling mask returned the register after it |
 | [READ_TO_CLEAR_RACE.md](READ_TO_CLEAR_RACE.md) | `src/GPIO/soc/gpio_cell.vhd`, `src/TIMER/soc/timer.vhd` | a status that clears on read vanished while being read |
 | [TIMER_OVERFLOW_READBACK_LEVEL.md](TIMER_OVERFLOW_READBACK_LEVEL.md) | `src/TIMER/soc/timer.vhd` | the overflow register returned the instantaneous level, not the latched status |
+| [JTAG_UART_RESPOSTA_PERDIDA.md](JTAG_UART_RESPOSTA_PERDIDA.md) | UART over JTAG | bytes lost or repeated, and a command from before the reset run after it |
 
-All three fixes are in one commit (`a206414`, "Fix the read-to-clear statuses and
+The GPIO and TIMER fixes are in one commit (`a206414`, "Fix the read-to-clear statuses and
 the GPIO read map; add the entity tests"), apart from the GHDL compatibility
 change, so they are easy to review or revert. No code in this project used the
 affected registers. The only software that touched a GPIO
@@ -37,13 +38,13 @@ the signals, and the logic is unchanged (commit `56f524b`).
 
 ## 3. How the fixes were verified
 
-With the fixes, all 31 tests pass. Reverting one fix at a time makes exactly
+With the fixes, the tests pass. Reverting one fix at a time makes exactly
 these fail.
 
 | Fix reverted | Tests that fail |
 | :--- | :--- |
-| GPIO read map | in `GPIO.gpio`, `test_registers_read_back_what_was_written`, `test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_an_edge_that_is_not_enabled_raises_nothing` |
-| Read-to-clear race | in `GPIO.gpio`, `test_rising_edge_interrupt_is_read_and_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_masked_pin_raises_nothing`; in `TIMER.timer`, `test_overflow_is_a_sticky_status_cleared_by_reading_it` |
+| GPIO read map | in `GPIO.gpio`, `test_registers_read_back_what_was_written`, `test_rising_edge_interrupt_is_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_an_edge_that_is_not_enabled_raises_nothing` |
+| Read-to-clear race | in `GPIO.gpio`, `test_rising_edge_interrupt_is_cleared_by_reading_the_status`, `test_falling_edge_interrupt`, `test_masked_pin_raises_nothing`; in `TIMER.timer`, `test_overflow_is_a_sticky_status_cleared_by_reading_it` |
 | TIMER overflow readback | in `TIMER.timer`, `test_overflow_is_a_sticky_status_cleared_by_reading_it` |
 
 The two interrupt tests of the GPIO fail for either of the first two bugs, because

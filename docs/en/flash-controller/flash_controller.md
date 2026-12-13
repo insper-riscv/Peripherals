@@ -83,7 +83,7 @@ The `o_irq` output is one while any pending bit is enabled. Software clears an e
 | Port | Direction | Width | Meaning |
 | :--- | :--- | ---: | :--- |
 | `i_clk` | input | 1 | Module clock |
-| `i_rst` | input | 1 | Reset, active at `'1'`; clears `ADDR` and `BUF_PTR` |
+| `i_rst` | input | 1 | Reset, active at `'1'`; clears `ADDR`, `BUF_PTR`, `IRQ_ENABLE` and `IRQ_STATUS` |
 | `i_data_in` | input | `XLEN` (`word_st`) | Write data |
 | `i_address` | input | 3 | Word address |
 | `i_write` | input | 1 | Write pulse |
@@ -103,9 +103,9 @@ The `o_irq` output is one while any pending bit is enabled. Software clears an e
 
 | `tests/python/tests.json` entry | cocotb module | What it covers |
 | :--- | :--- | :--- |
-| `FlashController` | `tests.python.unittests.flash_controller.flash_controller` | Reset values; `ADDR` keeps the whole word and changes only by a write to it; the command pulse with the code and the address, only from a write to `CMD` and only in its cycle; `STATUS` in the eight combinations; `BUF_DATA` with advance and wrap of `BUF_PTR`; `BUF_PTR` set by a write; buffer read one edge later; reset |
+| `FlashController` | `tests.python.unittests.flash_controller.flash_controller` | Reset values; `ADDR` keeps the whole word and changes only by a write to it; the command pulse with the code and the address, only from a write to `CMD` and only in its cycle; `STATUS` in the eight combinations; `BUF_DATA` with advance and wrap of `BUF_PTR`; `BUF_PTR` set by a write; buffer read one edge later; reset; completion and refusal interrupts, with enable and W1C clear |
 
-The formal proof is in `formal/flash_controller_props.sv` (see [formal](../formal/formal.md)), with a 16-byte page and nine mutants of the VHDL.
+The formal proof is in `formal/flash_controller_props.sv` (see [formal](../formal/formal.md)), with a 16-byte page and mutants of the VHDL that it must fail.
 
 ---
 

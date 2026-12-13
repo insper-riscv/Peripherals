@@ -20,7 +20,7 @@ The address is 3 word bits, which gives eight 32-bit registers.
 | `o_irq` | output | Interrupt request, level active at 1 |
 | `o_pwm` | output | PWM output, high impedance (`'Z'`) with the PWM disabled |
 
-The prescaler register is always 32 bits wide.
+The prescaler register is instantiated with a fixed 32 bits, so the block only elaborates with `data_width` equal to 32.
 
 ## 3. Registers
 
