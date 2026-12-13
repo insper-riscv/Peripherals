@@ -1,4 +1,4 @@
-"""Checagens compartilhadas do ponto decimal do seg_display (has_dp).
+"""Checagens compartilhadas do ponto decimal do seg_display (opt_dp).
 
 O bit do ponto do dígito k de um grupo é o bit k da palavra 1 do grupo.
 O o_hex tem 8 bits por dígito e o ponto é o bit 7 de cada dígito; um

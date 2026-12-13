@@ -1,4 +1,4 @@
-"""O display padrão (has_dp falso) não muda.
+"""O display padrão (opt_dp falso) não muda.
 
 o_hex mantém 7 bits por dígito, a palavra 1 de um grupo lê zero e ignora
 escritas, e o_dp fica em zero.

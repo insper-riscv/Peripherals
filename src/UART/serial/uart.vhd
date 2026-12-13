@@ -16,11 +16,11 @@
 --                      7 FRAME_ERROR, 15:8 RX_LEVEL, 23:16 TX_LEVEL,
 --                      24 PARITY_ERROR, 25 CTS_ACTIVE, 26 RTS_ACTIVE
 --                      (CTS_ACTIVE e RTS_ACTIVE só leitura, e só com
---                      has_flow_control; sem ele leem zero)
+--                      opt_flow_control; sem ele leem zero)
 --   3 CONTROL   R/W    bit 0 RX_IRQ_ENABLE, 1 TX_EMPTY_IRQ_ENABLE,
 --                      2 ERROR_IRQ_ENABLE, 3 PARITY_ENABLE, 4 PARITY_ODD,
 --                      5 STOP_BITS_2, 6 LINE_ERROR_IRQ_ENABLE e, só com
---                      has_flow_control, 7 FLOW_ENABLE e 15:8 RTS_THRESHOLD
+--                      opt_flow_control, 7 FLOW_ENABLE e 15:8 RTS_THRESHOLD
 --
 -- A saída o_irq é de nível e vale a soma de quatro causas, cada uma com a sua
 -- habilitação (zero no reset): fila de recepção não vazia (RX_VALID), fila de
@@ -35,7 +35,7 @@
 -- primeiro bit de parada; o byte com erro entra na fila como qualquer outro, e
 -- só as flags registram o erro. O formato só deve mudar com a linha ociosa.
 --
--- Com has_flow_control, FLOW_ENABLE (zero no reset) liga o controle de fluxo
+-- Com opt_flow_control, FLOW_ENABLE (zero no reset) liga o controle de fluxo
 -- por hardware, com as duas linhas de nível baixo ativo. Com i_uart_cts em
 -- nível alto o transmissor não inicia um novo quadro (o quadro em curso
 -- termina e os bytes esperam na fila). o_uart_rts sobe, registrado, enquanto a
@@ -62,7 +62,7 @@ entity uart is
         -- Quantidade de bytes na fila de transmissão.
         tx_fifo_depth : positive := 16;
         -- Inclui o controle de fluxo por hardware (RTS e CTS); falso mantém o comportamento só com RX e TX.
-        has_flow_control : boolean := false
+        opt_flow_control : boolean := false
     );
     port (
         -- Clock do módulo.
@@ -85,9 +85,9 @@ entity uart is
         i_uart_rx  : in    std_logic;
         -- Linha serial de transmissão.
         o_uart_tx  : out   std_logic;
-        -- Clear to send, nível baixo ativo: o outro lado aceita bytes. Ignorada sem has_flow_control.
+        -- Clear to send, nível baixo ativo: o outro lado aceita bytes. Ignorada sem opt_flow_control.
         i_uart_cts : in    std_logic := '0';
-        -- Request to send, nível baixo ativo: há espaço na fila de recepção. Ativa (baixa) sem has_flow_control.
+        -- Request to send, nível baixo ativo: há espaço na fila de recepção. Ativa (baixa) sem opt_flow_control.
         o_uart_rts : out   std_logic
     );
 end entity uart;
@@ -181,7 +181,7 @@ architecture rtl of uart is
     -- Habilitação da interrupção por erro de linha (quadro ou paridade).
     signal line_irq_enable  : std_logic;
 
-    -- Habilitação do controle de fluxo (sempre zero sem has_flow_control).
+    -- Habilitação do controle de fluxo (sempre zero sem opt_flow_control).
     signal flow_enable   : std_logic;
     -- Nível da fila de recepção a partir do qual o_uart_rts fica inativo.
     signal rts_threshold : unsigned(7 downto 0);
@@ -234,7 +234,7 @@ begin
                     when phy_tx_busy = '0' and tx_fifo_empty = '0' and cts_ok = '1' else
                     '0';
 
-    cts_ok <= '1' when (not has_flow_control) or flow_enable = '0' or cts_sync(1) = '0' else '0';
+    cts_ok <= '1' when (not opt_flow_control) or flow_enable = '0' or cts_sync(1) = '0' else '0';
 
     o_uart_rts <= rts_inactive;
 
@@ -331,7 +331,7 @@ begin
             cts_sync        <= (others => '1');
         elsif rising_edge(i_clk) then
             -- Sem o generic, o fluxo fica desligado e o limiar parado no valor do reset.
-            if not has_flow_control then
+            if not opt_flow_control then
                 flow_enable   <= '0';
                 rts_threshold <= to_unsigned(reset_threshold, 8);
             end if;
@@ -345,7 +345,7 @@ begin
                 stop_bits_2     <= i_data_in(5);
                 line_irq_enable <= i_data_in(6);
 
-                if has_flow_control then
+                if opt_flow_control then
                     flow_enable   <= i_data_in(7);
                     rts_threshold <= unsigned(i_data_in(15 downto 8));
                 end if;
@@ -433,7 +433,7 @@ begin
                 value(23 downto 16) := std_logic_vector(to_unsigned(tx_fifo_level, 8));
                 value(24)           := parity_error;
 
-                if has_flow_control then
+                if opt_flow_control then
                     value(25) := not cts_sync(1);
                     value(26) := not rts_inactive;
                 end if;
@@ -448,7 +448,7 @@ begin
                 value(5) := stop_bits_2;
                 value(6) := line_irq_enable;
 
-                if has_flow_control then
+                if opt_flow_control then
                     value(7)           := flow_enable;
                     value(15 downto 8) := std_logic_vector(rts_threshold);
                 end if;

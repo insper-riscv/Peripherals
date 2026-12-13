@@ -12,7 +12,7 @@
 --            pinos sem uso (o_tx em repouso, i_rx ignorado).
 --   "pinos"  uart serial (8N1 até o software configurar o quadro), cuja outra
 --            ponta são os pinos i_rx e o_tx da placa, mais i_cts e o_rts com
---            has_flow_control; as portas do Virtual JTAG ficam sem uso (o_tdo em zero).
+--            opt_flow_control; as portas do Virtual JTAG ficam sem uso (o_tdo em zero).
 --
 -- Os dois blocos têm a mesma forma de palavra no barramento: palavra 0 envia
 -- um byte, palavra 1 recebe um byte nos bits 7:0 e palavra 3 habilita as
@@ -50,7 +50,7 @@ entity console is
         -- Inverte a polaridade do pino de recepção (backend "pinos").
         rx_invert     : boolean  := false;
         -- Inclui as linhas de controle de fluxo RTS e CTS na UART serial (backend "pinos").
-        has_flow_control : boolean := false
+        opt_flow_control : boolean := false
     );
     port (
         -- Clock do módulo.
@@ -76,9 +76,9 @@ entity console is
         -- Linha serial de transmissão (backend "pinos"); em repouso no outro.
         o_tx : out   std_logic;
 
-        -- Clear to send, nível baixo ativo (backend "pinos" com has_flow_control).
+        -- Clear to send, nível baixo ativo (backend "pinos" com opt_flow_control).
         i_cts : in    std_logic := '0';
-        -- Request to send, nível baixo ativo (backend "pinos" com has_flow_control); ativo nos outros casos.
+        -- Request to send, nível baixo ativo (backend "pinos" com opt_flow_control); ativo nos outros casos.
         o_rts : out   std_logic;
 
         -- Clock da cadeia JTAG (backend "jtag").
@@ -152,7 +152,7 @@ begin
                 baud_limit    => baud_limit,
                 rx_fifo_depth => rx_fifo_depth,
                 tx_fifo_depth => tx_fifo_depth,
-                has_flow_control => has_flow_control
+                opt_flow_control => opt_flow_control
             )
             port map (
                 i_clk      => i_clk,

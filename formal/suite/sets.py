@@ -111,7 +111,7 @@ DISPLAY_GEN_C: tuple[str, ...] = (
     "-gmember_count=6",
     "-ggroup_sizes=0000001000000100",
     "-ggroup_members=000001100000010100000011000000100000000100000000",
-    "-ghas_dp=true",
+    "-gopt_dp=true",
 )
 DISPLAY_GEN_D: tuple[str, ...] = (
     "-gdigits=6",
@@ -119,7 +119,7 @@ DISPLAY_GEN_D: tuple[str, ...] = (
     "-gmember_count=1",
     "-ggroup_sizes=00000001",
     "-ggroup_members=00000001",
-    "-ghas_dp=true",
+    "-gopt_dp=true",
 )
 UART_SRCS: tuple[str, ...] = (
     "baudGen",
@@ -176,7 +176,7 @@ UART_FLOW_GEN: tuple[str, ...] = (
     "-gbaud_limit=0",
     "-grx_fifo_depth=3",
     "-gtx_fifo_depth=3",
-    "-ghas_flow_control=true",
+    "-gopt_flow_control=true",
 )
 SD_SRCS: tuple[str, ...] = (
     "config_pkg",
@@ -426,7 +426,7 @@ HDMI_TMDS_GEN: tuple[str, ...] = (
 )
 ADXL_GEN_THREE_WIRE_TRUE: tuple[str, ...] = (*ADXL_GEN, "-gthree_wire=true")
 ADXL_GEN_THREE_WIRE_FALSE: tuple[str, ...] = (*ADXL_GEN, "-gthree_wire=false")
-LCD_REGS_GEN_HAS_RW_FALSE: tuple[str, ...] = (*LCD_REGS_GEN, "-ghas_rw=false")
+LCD_REGS_GEN_OPT_RW_FALSE: tuple[str, ...] = (*LCD_REGS_GEN, "-gopt_rw=false")
 HDMI_TIMING_GEN_POSITIVE: tuple[str, ...] = (
     *HDMI_TIMING_GEN,
     "-gh_sync_positive=true",

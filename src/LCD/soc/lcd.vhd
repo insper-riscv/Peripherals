@@ -41,7 +41,7 @@ entity lcd is
         -- Profundidade da fila de escrita.
         fifo_depth       : positive := 16;
         -- Verdadeiro quando o pino RW da placa é ligado ao periférico.
-        has_rw           : boolean  := true;
+        opt_rw           : boolean  := true;
         -- Liga a sequência de inicialização em hardware depois do reset.
         auto_init        : boolean  := false;
         -- Tempo de setup de RS, RW e dado antes de EN, em nanossegundos.
@@ -84,7 +84,7 @@ entity lcd is
         o_lcd_data_oe : out   std_logic;
         -- Pino LCD_RS.
         o_lcd_rs      : out   std_logic;
-        -- Pino LCD_RW (sempre baixo sem has_rw).
+        -- Pino LCD_RW (sempre baixo sem opt_rw).
         o_lcd_rw      : out   std_logic;
         -- Pino LCD_EN.
         o_lcd_en      : out   std_logic;
@@ -177,7 +177,7 @@ begin
         generic map (
             data_width       => data_width,
             fifo_depth       => fifo_depth,
-            has_rw           => has_rw,
+            opt_rw           => opt_rw,
             delay_reset      => DELAY_RESET,
             delay_long_reset => DELAY_LONG_RESET
         )
@@ -261,7 +261,7 @@ begin
             pulse_cycles   => ns_to_cycles(pulse_ns, clk_freq_hz),
             hold_cycles    => ns_to_cycles(hold_ns, clk_freq_hz),
             timeout_cycles => us_to_cycles(busy_timeout_us, clk_freq_hz),
-            has_rw         => has_rw
+            opt_rw         => opt_rw
         )
         port map (
             i_clk         => i_clk,

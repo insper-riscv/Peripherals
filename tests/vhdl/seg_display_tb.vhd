@@ -21,7 +21,7 @@ entity seg_display_tb is
         -- Partição em texto: índices de dígito separados por vírgula e grupos separados por barra.
         partition  : string                := "0,1,2,3,4,5";
         -- Dígitos de oito segmentos (com o ponto decimal) quando verdadeiro.
-        has_dp     : boolean               := false
+        opt_dp     : boolean               := false
     );
     port (
         -- Clock do core.
@@ -56,8 +56,8 @@ entity seg_display_tb is
         o_fail      : out   std_logic;
         -- Valor guardado, quatro bits por dígito.
         o_value   : out   std_logic_vector(4 * digits - 1 downto 0);
-        -- Segmentos dos dígitos, sete bits por dígito (oito com has_dp, o ponto no bit 7).
-        o_hex     : out   std_logic_vector((7 + boolean'pos(has_dp)) * digits - 1 downto 0);
+        -- Segmentos dos dígitos, sete bits por dígito (oito com opt_dp, o ponto no bit 7).
+        o_hex     : out   std_logic_vector((7 + boolean'pos(opt_dp)) * digits - 1 downto 0);
         -- Bits do ponto decimal guardados, um por dígito.
         o_dp      : out   std_logic_vector(digits - 1 downto 0)
     );
@@ -75,7 +75,7 @@ begin
             member_count  => count_members(partition),
             group_sizes   => encode_sizes(partition),
             group_members => encode_members(partition),
-            has_dp        => has_dp
+            opt_dp        => opt_dp
         )
         port map (
             i_clk       => i_clk,

@@ -3,7 +3,7 @@
 // escritas do core, a leitura de cada endereço, o valor guardado e os segmentos de cada dígito são os do modelo:
 // o dígito k de um grupo ocupa os bits 4k+3 a 4k da palavra 0 do grupo, os outros endereços e os grupos que não
 // existem leem zero e ignoram a escrita, e um dígito fora de todos os grupos fica apagado. Duas partições:
-// A (-DPART_A) e B (-DPART_B). Com -DDP o módulo roda com has_dp verdadeiro: o modelo guarda também o ponto de
+// A (-DPART_A) e B (-DPART_B). Com -DDP o módulo roda com opt_dp verdadeiro: o modelo guarda também o ponto de
 // cada dígito (bit k da palavra 1 do grupo), e o_dp, a leitura da palavra 1 e o bit 7 de cada dígito de o_hex o seguem.
 `ifdef DP
 `define DW 8

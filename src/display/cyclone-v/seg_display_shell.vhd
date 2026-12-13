@@ -31,7 +31,7 @@ entity seg_display_shell is
         -- Índices de dígito de todos os grupos, um campo de 8 bits por membro, na ordem escrita.
         group_members : std_logic_vector                                := DEFAULT_SEG_MEMBERS;
         -- Dígitos com o ponto decimal (oito segmentos) quando verdadeiro.
-        has_dp        : boolean                                         := false
+        opt_dp        : boolean                                         := false
     );
     port (
         -- Clock do módulo.
@@ -47,8 +47,8 @@ entity seg_display_shell is
         -- Dado lido.
         o_rdata   : out   word_st;
         -- Segmentos dos displays, o dígito 0 nos bits 6:0 e o último nos bits mais altos (polaridade de active_low).
-        o_hex     : out   std_logic_vector((7 + boolean'pos(has_dp)) * digits - 1 downto 0);
-        -- Bits do ponto decimal guardados, um por dígito (zero sem has_dp).
+        o_hex     : out   std_logic_vector((7 + boolean'pos(opt_dp)) * digits - 1 downto 0);
+        -- Bits do ponto decimal guardados, um por dígito (zero sem opt_dp).
         o_dp      : out   std_logic_vector(digits - 1 downto 0);
         -- Valor guardado no registrador do display, 4 bits por dígito.
         o_value   : out   std_logic_vector(4 * digits - 1 downto 0);
@@ -103,7 +103,7 @@ begin
             member_count  => member_count,
             group_sizes   => group_sizes,
             group_members => group_members,
-            has_dp        => has_dp
+            opt_dp        => opt_dp
         )
         port map (
             i_clk       => i_clk,

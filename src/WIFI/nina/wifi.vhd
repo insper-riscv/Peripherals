@@ -55,7 +55,7 @@ entity wifi is
         -- Bytes da fila de transmissão da UART.
         uart_tx_fifo_depth : positive := 16;
         -- Inclui o controle de fluxo RTS e CTS na UART.
-        has_flow_control   : boolean  := false
+        opt_flow_control   : boolean  := false
     );
     port (
         -- Clock do sistema.
@@ -198,7 +198,7 @@ begin
             baud_limit       => uart_baud_limit,
             rx_fifo_depth    => uart_rx_fifo_depth,
             tx_fifo_depth    => uart_tx_fifo_depth,
-            has_flow_control => has_flow_control
+            opt_flow_control => opt_flow_control
         )
         port map (
             i_clk      => i_clk,
