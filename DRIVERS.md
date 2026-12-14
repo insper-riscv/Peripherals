@@ -53,7 +53,18 @@ Filas ocupadas, polling limitado, recursos não suportados pelo backend e erros 
 hardware continuam explícitos. Quem chama deve serializar a configuração com os
 tratadores de interrupção e com os outros handles.
 
-## 5. Escopo
+## 5. Uso em C e exemplos
+
+Cada handle é criado por uma função `Rv32XxxNew` (por exemplo `Rv32GpioNew` e `Rv32TimerNew`), sem alocação
+dinâmica. As APIs recebem números de pino, dígito ou fonte, e os endereços e as máscaras ficam na implementação.
+O padrão de uso está descrito no [driver do GPIO](docs/pt-br/GPIO/gpio.md), seção 10.
+
+Cada descritor C também fornece um modelo de exemplo. O SDK gera um projeto C independente em
+`vendor/<DRIVER>/example`, que herda a plataforma e o profile da aplicação. Os exemplos usam construtores, índices
+numéricos e esperas limitadas, e o exemplo da FLASH apenas lê o status. Copie o projeto gerado antes de editar os
+arquivos gerenciados.
+
+## 6. Escopo
 
 Estes são drivers de controlador, não pilhas de rede, de sistema de arquivos ou
 de protocolo de dispositivo. O USB envolve a ponte HPI da FPGA sem depender das
@@ -64,7 +75,7 @@ nível mais alto são específicos de cada aplicação. Os exemplos de fumaça g
 apenas inspecionam o status sem consumi-lo e não provam a operação com o
 dispositivo conectado.
 
-## 6. Reproduzir a validação
+## 7. Reproduzir a validação
 
 Use a imagem de desenvolvimento do CI fixada pelo projeto, com no máximo 8 GiB e
 sem swap. `make driver-test new-driver-test usb-driver-test` executa a compilação

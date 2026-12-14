@@ -50,7 +50,18 @@ that cannot fail after validation return values directly. Busy queues, bounded
 polling, unsupported backend features and hardware errors remain explicit.
 Callers must serialize configuration with interrupt handlers and other handles.
 
-## 5. Scope
+## 5. Use in C and examples
+
+Every handle is created by an `Rv32XxxNew` function (for example `Rv32GpioNew` and `Rv32TimerNew`), without
+dynamic allocation. The APIs take pin, digit or source numbers, and addresses and masks stay in the implementation.
+The usage pattern is described in the [GPIO driver](docs/en/GPIO/gpio.md), section 10.
+
+Each C descriptor also supplies an example template. The SDK generates a standalone C project in
+`vendor/<DRIVER>/example`, which inherits the platform and the profile of the application. The examples use
+constructors, numeric indices and bounded waits, and the FLASH example only reads the status. Copy the generated
+project before editing the managed files.
+
+## 6. Scope
 
 These are controller drivers, not networking, filesystem or device protocol stacks.
 USB wraps the FPGA HPI bridge without relying on the existing unverified BIOS
@@ -59,7 +70,7 @@ and SD exposes the controller. PHY, card, codec and sensor startup and higher
 protocols are application-specific. Generated smoke examples only inspect
 non-consuming status and do not prove attached-device operation.
 
-## 6. Reproduce validation
+## 7. Reproduce validation
 
 Use the project's pinned CI development image, with at most 8 GiB and no swap.
 `make driver-test new-driver-test usb-driver-test` runs strict C compilation,
