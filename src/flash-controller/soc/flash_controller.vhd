@@ -114,6 +114,8 @@ architecture rtl of flash_controller is
     signal page         : page_t                          := (others => (others => '1'));
     -- Endereço de byte do comando.
     signal addr_reg     : addr_st := (others => '0');
+    -- O último valor escrito em ADDR passa de ADDR_BITS bits (sempre '0' com ADDR_BITS igual a XLEN).
+    signal addr_beyond  : std_logic;
     -- Índice da palavra do buffer escrita por BUF_DATA.
     signal ptr          : unsigned(PTR_BITS - 1 downto 0) := (others => '0');
     -- Palavra do buffer lida pelo chip (registrada).
@@ -143,14 +145,36 @@ begin
 
     wr_cmd      <= i_write when i_address = REG_CMD else '0';
     wr_data     <= i_write when i_address = REG_BUF_DATA else '0';
-    o_cmd_valid <= wr_cmd;
+    -- Um comando com o endereço acima de ADDR_BITS não chega ao chip, que o leria cortado: conta como recusado.
+    o_cmd_valid <= wr_cmd and (not addr_beyond);
     o_cmd_op    <= i_data_in(2 downto 0);
     o_cmd_addr  <= addr_reg;
     o_buf_data  <= buf_q;
 
     ev_done    <= busy_prev and not i_busy;
-    ev_refused <= i_refused and not refused_prev;
+    ev_refused <= (i_refused and not refused_prev) or (wr_cmd and addr_beyond);
     o_irq      <= '1' when (irq_status and irq_enable) /= "00" else '0';
+
+    gen_range : if ADDR_BITS < XLEN generate
+
+        proc_range : process (i_clk) is
+        begin
+
+            if rising_edge(i_clk) then
+                if i_rst = '1' then
+                    addr_beyond <= '0';
+                elsif i_write = '1' and i_address = REG_ADDR then
+                    addr_beyond <= to_sl(shift_right(unsigned(i_data_in), ADDR_BITS) /= 0);
+                end if;
+            end if;
+
+        end process proc_range;
+
+    end generate gen_range;
+
+    gen_no_range : if ADDR_BITS >= XLEN generate
+        addr_beyond <= '0';
+    end generate gen_no_range;
 
     proc_events : process (i_clk) is
     begin
@@ -188,7 +212,7 @@ begin
                 ptr      <= (others => '0');
             else
                 if i_write = '1' and i_address = REG_ADDR then
-                    addr_reg <= i_data_in;
+                    addr_reg <= std_logic_vector(resize(unsigned(i_data_in), ADDR_BITS));
                 end if;
                 if i_write = '1' and i_address = REG_BUF_PTR then
                     ptr <= unsigned(i_data_in(PTR_BITS - 1 downto 0));
@@ -204,7 +228,8 @@ begin
 
     end process proc_registers;
 
-    proc_read_mux : process (i_read, i_address, addr_reg, ptr, i_busy, i_wel, i_refused, irq_enable, irq_status) is
+    proc_read_mux : process (i_read, i_address, addr_reg, addr_beyond, ptr, i_busy, i_wel, i_refused, irq_enable,
+                             irq_status) is
     begin
 
         o_data_out <= (others => '0');
@@ -215,13 +240,13 @@ begin
 
                 when REG_ADDR =>
 
-                    o_data_out <= addr_reg;
+                    o_data_out <= std_logic_vector(resize(unsigned(addr_reg), XLEN));
 
                 when REG_STATUS =>
 
                     o_data_out(0) <= i_busy;
                     o_data_out(1) <= i_wel;
-                    o_data_out(2) <= i_refused;
+                    o_data_out(2) <= i_refused or addr_beyond;
 
                 when REG_BUF_PTR =>
 

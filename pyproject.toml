@@ -1,6 +1,6 @@
 [project]
 name = "riscv-peripherals"
-version = "0.18.10"
+version = "0.18.11"
 description = "Memory-mapped peripherals of the RV32 SoC (GPIO, TIMER, CLINT and UART) with per-entity cocotb tests."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
@@ -88,6 +88,8 @@ extend-select = [
 # Estímulo de teste determinístico (semente fixa) e valores de protocolo
 # literais; nada disso é criptografia nem lógica de produção.
 "tests/**" = ["S311", "PLR2004"]
+# O teste elabora o controlador chamando o GHDL com argumentos fixos.
+"tests/python/unittests/flash_controller/narrow_address.py" = ["S603"]
 # O formal chama ghdl e sby, achados no PATH, com argumentos montados aqui.
 "formal/flow/tools.py" = ["S603"]
 
