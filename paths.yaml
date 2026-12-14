@@ -58,7 +58,6 @@ references:
   - {name: ADXL345 documents, paths: [docs/pt-br/ADXL345/adxl345.md, docs/en/ADXL345/adxl345.md, docs/pt-br/ADXL345/adxl345_i2c.md, docs/en/ADXL345/adxl345_i2c.md]}
   - {name: console documents, paths: [docs/pt-br/UART/console.md, docs/en/UART/console.md]}
   - {name: Ethernet documents, paths: [docs/pt-br/ETH/eth.md, docs/en/ETH/eth.md, docs/pt-br/ETH/eth_rgmii.md, docs/en/ETH/eth_rgmii.md]}
-  - {name: repository documents, paths: [docs/pt-br/README.md, docs/en/README.md, docs/pt-br/repository/structure.md, docs/en/repository/structure.md]}
   - {name: JTAG UART documents, paths: [docs/pt-br/UART/jtag_uart.md, docs/en/UART/jtag_uart.md, docs/pt-br/bugs/JTAG_UART_RESPOSTA_PERDIDA.md, docs/en/bugs/JTAG_UART_RESPOSTA_PERDIDA.md]}
 tree:
   coverage:
