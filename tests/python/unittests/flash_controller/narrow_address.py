@@ -34,7 +34,7 @@ COMPACT = (
 async def test_command_above_the_address_width(
     dut: FlashControllerDut,
 ) -> None:
-    """Cheque que o endereço acima de 24 bits é recusado, não cortado."""
+    """Cheque que o endereço acima de 24 bits é recusado."""
     del dut
     ghdl = shutil.which("ghdl")
     check(ghdl is not None, "ghdl not found")
