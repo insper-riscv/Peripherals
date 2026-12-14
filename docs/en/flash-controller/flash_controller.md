@@ -20,7 +20,7 @@ The address is the offset in words inside the peripheral.
 | Word | Name | Read | Write |
 | ---: | :--- | :--- | :--- |
 | 0 | `CMD` | Zero | Delivers to the chip the command in bits 2:0 of the data |
-| 1 | `ADDR` | The byte address of the command | Stores the 32 bits as the address of the command |
+| 1 | `ADDR` | The byte address of the command | Stores the low `ADDR_BITS` bits as the address of the command |
 | 2 | `STATUS` | Bit 0 busy, bit 1 write latch armed, bit 2 last erase or program refused | Ignored |
 | 3 | `BUF_PTR` | Index of the buffer word that the next `BUF_DATA` writes | Sets the index (low bits of the data) |
 | 4 | `BUF_DATA` | Zero | Writes the word into the buffer at `BUF_PTR` and adds one to `BUF_PTR`, which wraps at the end of the page |
@@ -45,6 +45,8 @@ Codes of `CMD`:
 A write to `CMD` raises `o_cmd_valid` in the same cycle, with no register on the path, with `o_cmd_op` equal to bits 2:0 of the data and `o_cmd_addr` equal to the `ADDR` register. The chip accepts the command on the edge that ends that cycle, and `STATUS` already shows busy in the next cycle. A read of `STATUS` right after the write to `CMD` never sees the state from before the command.
 
 The chip ignores a command that arrives with busy at 1. The software waits for `STATUS` with bit 0 at zero before each command.
+
+With `ADDR_BITS` below `XLEN`, a value of `ADDR` with a bit above `ADDR_BITS` is not cut down to another address: the write to `CMD` does not raise `o_cmd_valid`, `STATUS` shows bit 2 at 1 and `IRQ_STATUS` sets `REFUSED`, until a new write to `ADDR` with an address that fits.
 
 ### 3.2. Page buffer
 
@@ -104,6 +106,7 @@ The `o_irq` output is one while any pending bit is enabled. Software clears an e
 | `tests/python/tests.json` entry | cocotb module | What it covers |
 | :--- | :--- | :--- |
 | `FlashController` | `tests.python.unittests.flash_controller.flash_controller` | Reset values; `ADDR` keeps the whole word and changes only by a write to it; the command pulse with the code and the address, only from a write to `CMD` and only in its cycle; `STATUS` in the eight combinations; `BUF_DATA` with advance and wrap of `BUF_PTR`; `BUF_PTR` set by a write; buffer read one edge later; reset; completion and refusal interrupts, with enable and W1C clear |
+| `FlashControllerNarrow` | `tests.python.unittests.flash_controller.narrow_address` | With `ADDR_BITS` 24, the command with the address above the width does not reach the chip and counts as refused |
 
 The formal proof is in `formal/flash_controller_props.sv` (see [formal](../formal/formal.md)), with a 16-byte page and mutants of the VHDL that it must fail.
 
