@@ -149,7 +149,10 @@ STEPS: tuple[Step, ...] = (
         "flash_controller",
         "",
         14,
-        Sub("o_data_out(2) <= i_refused or addr_beyond;", "o_data_out(2) <= '0';"),
+        Sub(
+            "o_data_out(2) <= i_refused or addr_beyond;",
+            "o_data_out(2) <= '0';",
+        ),
     ),
     USB_BRIDGE.mutant(
         "usb_rst_not_inverted",
