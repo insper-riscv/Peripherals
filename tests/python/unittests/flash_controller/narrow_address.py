@@ -21,6 +21,13 @@ SOURCES = (
     "src/flash-controller/soc/flash_controller.vhd",
     "tests/vhdl/flash_controller_addr_tb.vhd",
 )
+# Mapa que cabe nos 24 bits, para o config_pkg que confere os literais.
+COMPACT = (
+    ("INSTR_BASE", "001000"),
+    ("INSTR_END", "008000"),
+    ("DATA_BASE", "008000"),
+    ("DATA_END", "800000"),
+)
 
 
 @cocotb.test()
@@ -37,6 +44,14 @@ async def test_command_above_the_address_width(
         CONFIG.read_text(encoding="utf-8"),
     )
     check(count == 1, "ADDR_BITS not found")
+    for name, value in COMPACT:
+        text, count = re.subn(
+            rf"(constant {name}\s*:\s*map_addr_st := \w+\(unsigned'\(x\")"
+            r"[0-9A-F]+",
+            rf"\g<1>{value}",
+            text,
+        )
+        check(count == 1, f"{name} not found")
     with tempfile.TemporaryDirectory() as work:
         config = Path(work) / "config_pkg.vhd"
         config.write_text(text, encoding="utf-8")
