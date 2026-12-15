@@ -51,7 +51,7 @@ The timing, the dual-port memory and the framebuffer registers are those of the 
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |
-| `clk_freq` | 100000000 | System clock frequency in Hz, the base of the I2C SCL |
+| `clock_hz` | 100000000 | System clock frequency in Hz, the base of the I2C SCL |
 | `fb_width`, `fb_height` | 320, 180 | Framebuffer size; a row must fill a whole number of 32-bit words |
 | `pixel_format` | `"indexed"` | `"indexed"` (8 bits with a 24-bit palette) or `"direct"` (16-bit RGB565) |
 | `scale` | 4 | Magnification in x and in y; the magnified image must fit in the visible area |
@@ -63,12 +63,12 @@ The timing, the dual-port memory and the framebuffer registers are those of the 
 | `h_sync_positive`, `v_sync_positive` | true, true | Pulse polarity, true for a high level during the pulse |
 | `mode_id` | 4 | CEA-861 mode number (VIC), or 0 for a custom mode; informational only |
 | `pixel_clock_khz` | 74250 | Pixel clock of the mode in kHz; informational only, the real clock comes from the PLL |
-| `init_enable` | false | Includes the initialization sequencer of the transmitter |
+| `opt_init` | false | Includes the initialization sequencer of the transmitter |
 | `init_auto_start` | true | The sequence starts by itself after reset |
 | `init_table` | `""` | Initialization table, four hexadecimal digits per entry (section 7) |
 | `audio_init_table` | `""` | Audio table of the transmitter, written after the `init_table`, in the same format (section 7.2) |
 | `i2c_dev_addr` | `0111001` | 7-bit address of the transmitter on the I2C bus |
-| `i2c_freq` | 100000 | SCL frequency in Hz |
+| `scl_hz` | 100000 | SCL frequency in Hz |
 | `int_active_low` | true | The interrupt pin of the transmitter is active low |
 
 ## 3. Interface
@@ -211,7 +211,7 @@ Outside the image the three colors are zero, but DE stays at 1 over the whole vi
 
 ### 7.1. I2C writer
 
-With `init_enable`, the peripheral writes ADV7513 registers with no help from software. The I2C writer is a single-master, write-only master with a 7-bit address, which generates for each pair a transaction of start, slave address with the write bit, register, value and stop, with an acknowledge after each byte. Each bit lasts four quarters of the SCL period, and one quarter lasts $\lfloor clk\_freq / (4 \cdot i2c\_freq) \rfloor$ system cycles. The acknowledge is sampled in the middle of the SCL pulse and, if missing, the transaction goes on to the stop and the write is counted as not acknowledged. Clock stretching by the slave is not handled.
+With `opt_init`, the peripheral writes ADV7513 registers with no help from software. The I2C writer is a single-master, write-only master with a 7-bit address, which generates for each pair a transaction of start, slave address with the write bit, register, value and stop, with an acknowledge after each byte. Each bit lasts four quarters of the SCL period, and one quarter lasts $\lfloor clk\_freq / (4 \cdot i2c\_freq) \rfloor$ system cycles. The acknowledge is sampled in the middle of the SCL pulse and, if missing, the transaction goes on to the stop and the write is counted as not acknowledged. Clock stretching by the slave is not handled.
 
 ### 7.2. Initialization table
 
@@ -230,7 +230,7 @@ The default 7-bit address of the transmitter is `0x39`, the 8-bit write address 
 | 13 | 15:8 | R | Writes without acknowledge since the start, saturated at 255 |
 | 13 | 23:16 | R | Entries of the table |
 
-With `init_auto_start` true the sequence starts by itself after reset. Without `init_enable` the I2C outputs stay released and a write to the control register is ignored, which leaves the pins to a software I2C controller.
+With `init_auto_start` true the sequence starts by itself after reset. Without `opt_init` the I2C outputs stay released and a write to the control register is ignored, which leaves the pins to a software I2C controller.
 
 ## 8. Interrupts
 

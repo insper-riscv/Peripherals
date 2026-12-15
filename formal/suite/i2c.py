@@ -12,7 +12,7 @@ I2C_MASTER = Target(
     "i2c_master",
     "i2c_master_props.sv",
     ("config_pkg", "i2c_consts", "i2c_core", "i2c_master"),
-    ("-gclk_freq=100", "-gscl_freq=5"),
+    ("-gclock_hz=100", "-gscl_hz=5"),
     I2C_EXP,
 )
 I2C_CORE = Target("i2c_core", "i2c_core_props.sv", ("i2c_core",))
@@ -46,7 +46,7 @@ STEPS: tuple[Step, ...] = (
         "i2c_master",
         "i2cm",
         ("config_pkg", "i2c_consts", "i2c_core", "i2c_master"),
-        ("-gclk_freq=100", "-gscl_freq=5"),
+        ("-gclock_hz=100", "-gscl_hz=5"),
         I2C_EXP,
     ),
     I2CM.bmc(

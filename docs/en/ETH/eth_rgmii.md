@@ -56,7 +56,7 @@ If the PHY does not insert the receive delay, the adjustment is made in the cons
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |
-| `clk_freq_hz`, `mdc_freq_hz` | 50 MHz, 2.5 MHz | As in `eth` |
+| `clock_hz`, `mdc_hz` | 50 MHz, 2.5 MHz | As in `eth` |
 | `tx_buffer_addr_bits`, `rx_buffer_addr_bits` | 9 | As in `eth` |
 | `rx_fifo_addr_bits` | 11 | At 1000 Mbit/s the receive queue gets one byte per 125 MHz cycle and the system consumes one per `i_clk` cycle; with 11 bits (2048 bytes) a maximum frame fits even if the system does not consume during the frame. With a system clock of 125 MHz or more, 4 is enough |
 | `sync_stages`, `reset_cycles` | 2, 64 | As in `eth` |

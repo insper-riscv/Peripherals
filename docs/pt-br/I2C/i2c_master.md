@@ -14,8 +14,8 @@ O mestre gera as condições de início, de repetição de início e de parada, 
 
 | Generic | Padrão | Descrição |
 | :--- | ---: | :--- |
-| `clk_freq` | 100000000 | Frequência de `i_clk` em Hz |
-| `scl_freq` | 100000 | Frequência de SCL em Hz que o divisor tem ao sair do reset; 400000 dá o modo rápido |
+| `clock_hz` | 100000000 | Frequência de `i_clk` em Hz |
+| `scl_hz` | 100000 | Frequência de SCL em Hz que o divisor tem ao sair do reset; 400000 dá o modo rápido |
 
 ### 2.2. Portas
 
@@ -77,7 +77,7 @@ Cada bit de SCL dura cinco passos, três com SCL baixo e dois com SCL alto, e um
 
 $$ f_{scl} = \frac{f_{clk}}{5 \cdot (DIVIDER + 1)} $$
 
-Com `clk_freq` de 100 MHz, o divisor de reset vale 199 para 100 kHz e 49 para 400 kHz. A proporção de 3 para 2 entre SCL baixo e alto cumpre os tempos mínimos das duas velocidades. O início e a parada usam mais passos (SCL alto por três passos antes de SDA cair, e depois da parada SDA solto por um passo), o que respeita os tempos de preparação e de retenção do modo padrão.
+Com `clock_hz` de 100 MHz, o divisor de reset vale 199 para 100 kHz e 49 para 400 kHz. A proporção de 3 para 2 entre SCL baixo e alto cumpre os tempos mínimos das duas velocidades. O início e a parada usam mais passos (SCL alto por três passos antes de SDA cair, e depois da parada SDA solto por um passo), o que respeita os tempos de preparação e de retenção do modo padrão.
 
 O divisor mínimo é 2, o que dá três ciclos por passo e deixa a leitura do pino atravessar o sincronizador antes de ser amostrada. Em hardware real, escolha o divisor de modo que um passo seja bem maior que o tempo de subida da linha.
 

@@ -29,7 +29,7 @@ overflow status") and the clear-on-read wiring all describe the latched status.
 
 ## 3. Fix
 
-`src/TIMER/soc/timer.vhd`:
+`src/timer/soc/timer.vhd`:
 
 ```vhdl
 overflow_readback <= (31 downto 1 => '0') & overflow_status;
@@ -40,7 +40,7 @@ returns the pending overflow and clears it.
 
 ## 4. Tests
 
-- `TIMER.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it`: in
+- `timer.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it`: in
   saturate mode the counter reaches `TOP` and stays; several cycles later the
   register still reads 1, and a second read returns 0 (the overflow event
   happened once).

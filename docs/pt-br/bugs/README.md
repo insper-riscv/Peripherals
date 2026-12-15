@@ -2,7 +2,7 @@
 
 🌐 [Português](README.md) · [English](../../en/bugs/README.md)
 
-O GPIO e o TIMER vieram de `insper-riscv/RV32` (`src/GPIO`, `src/TIMER`).
+O GPIO e o TIMER vieram de `insper-riscv/RV32` (`src/GPIO`, `src/timer`).
 Até a mudança para este repositório eles só tinham sido compilados pelo Quartus.
 Não existia testbench e nenhum top de SoC funcional os instanciava (o único top
 que o fazia, o `L2IP` obsoleto, não compila com o core atual). Simular os dois
@@ -15,8 +15,8 @@ os testes que a detectam.
 | Documento | Onde | Efeito |
 | :--- | :--- | :--- |
 | [GPIO_READ_MAP_SHIFTED.md](GPIO_READ_MAP_SHIFTED.md) | `src/GPIO/soc/gpio_group.vhd` | a leitura do status, da máscara, da máscara de subida ou da máscara de descida da interrupção devolvia o registrador seguinte |
-| [READ_TO_CLEAR_RACE.md](READ_TO_CLEAR_RACE.md) | `src/GPIO/soc/gpio_cell.vhd`, `src/TIMER/soc/timer.vhd` | um status que se limpa na leitura sumia enquanto era lido |
-| [TIMER_OVERFLOW_READBACK_LEVEL.md](TIMER_OVERFLOW_READBACK_LEVEL.md) | `src/TIMER/soc/timer.vhd` | o registrador de overflow devolvia o nível instantâneo, não o status travado |
+| [READ_TO_CLEAR_RACE.md](READ_TO_CLEAR_RACE.md) | `src/GPIO/soc/gpio_cell.vhd`, `src/timer/soc/timer.vhd` | um status que se limpa na leitura sumia enquanto era lido |
+| [TIMER_OVERFLOW_READBACK_LEVEL.md](TIMER_OVERFLOW_READBACK_LEVEL.md) | `src/timer/soc/timer.vhd` | o registrador de overflow devolvia o nível instantâneo, não o status travado |
 | [JTAG_UART_RESPOSTA_PERDIDA.md](JTAG_UART_RESPOSTA_PERDIDA.md) | UART sobre JTAG | bytes perdidos ou repetidos, e um comando de antes do reset executado depois dele |
 
 As correções do GPIO e do TIMER estão em um único commit (`a206414`, "Fix the read-to-clear

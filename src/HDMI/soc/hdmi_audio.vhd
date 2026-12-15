@@ -34,7 +34,7 @@ use work.config_pkg.all;
 entity hdmi_audio is
     generic (
         -- Frequência do clock do sistema em Hz (no mínimo o dobro da frequência do MCLK).
-        clk_freq      : positive := 100_000_000;
+        clock_hz      : positive := 100_000_000;
         -- Taxa de amostragem no reset, em Hz: 32000, 44100 ou 48000.
         sample_rate   : positive := 48_000;
         -- Razão MCLK/LRCLK no reset: 128 ou 256.
@@ -46,11 +46,11 @@ entity hdmi_audio is
         -- Inclui o gerador de tom de teste.
         opt_tone      : boolean  := true;
         -- Frequência do tom no reset, em Hz.
-        tone_freq     : positive := 1000;
+        tone_hz     : positive := 1000;
         -- Amplitude do tom no reset, em escala de 16 bits.
         tone_amp      : natural  := 8192;
         -- Reset com clocks, reprodução e tom ligados, para tocar o tom sem software.
-        autostart     : boolean  := false
+        auto_start     : boolean  := false
     );
     port (
         -- Clock do sistema.
@@ -86,7 +86,7 @@ architecture rtl of hdmi_audio is
     constant SLOT_BITS : positive := 32;
 
     -- Frequência do clock mestre no reset, em Hz.
-    constant MCLK_FREQ : positive := mclk_ratio * sample_rate;
+    constant MCLK_HZ : positive := mclk_ratio * sample_rate;
 
 begin
 
@@ -102,8 +102,8 @@ begin
 
     inst_audio : entity work.audio
         generic map (
-            clk_freq      => clk_freq,
-            xck_freq      => MCLK_FREQ,
+            clock_hz      => clock_hz,
+            xck_hz      => MCLK_HZ,
             sample_rate   => sample_rate,
             slot_bits     => SLOT_BITS,
             word_bits     => word_bits,
@@ -111,9 +111,9 @@ begin
             rx_fifo_depth => 2,
             master        => true,
             opt_tone      => opt_tone,
-            tone_freq     => tone_freq,
+            tone_hz     => tone_hz,
             tone_amp      => tone_amp,
-            autostart     => autostart
+            auto_start     => auto_start
         )
         port map (
             i_clk        => i_clk,

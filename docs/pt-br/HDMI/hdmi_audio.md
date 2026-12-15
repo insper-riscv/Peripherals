@@ -47,15 +47,15 @@ A fila e o desserializador de gravação do periférico de áudio ficam sem uso,
 
 | Generic | Padrão | Significado |
 | :--- | :--- | :--- |
-| `clk_freq` | 100000000 | Frequência do clock do sistema em Hz, no mínimo o dobro da frequência do MCLK |
+| `clock_hz` | 100000000 | Frequência do clock do sistema em Hz, no mínimo o dobro da frequência do MCLK |
 | `sample_rate` | 48000 | Taxa de amostragem do reset em Hz: 32000, 44100 ou 48000 |
 | `mclk_ratio` | 256 | Razão MCLK/LRCLK do reset: 128 ou 256 |
 | `word_bits` | 24 | Largura da palavra do reset: 16 ou 24 bits |
 | `tx_fifo_depth` | 32 | Profundidade da fila de reprodução em palavras, no mínimo 2 |
 | `opt_tone` | verdadeiro | Inclui o gerador de tom de teste |
-| `tone_freq` | 1000 | Frequência do tom do reset em Hz |
+| `tone_hz` | 1000 | Frequência do tom do reset em Hz |
 | `tone_amp` | 8192 | Amplitude do tom do reset em escala de 16 bits |
-| `autostart` | falso | O reset já liga os clocks, a reprodução e o tom, para tocar sem software |
+| `auto_start` | falso | O reset já liga os clocks, a reprodução e o tom, para tocar sem software |
 
 Um valor fora das listas acima derruba a elaboração com uma mensagem de erro.
 
@@ -108,13 +108,13 @@ O mapa é o do periférico de áudio, em endereços de palavra de 4 bits (`docs/
 
 | Palavra | Nome | Valor de reset | Uso |
 | :--- | :--- | :--- | :--- |
-| 0 | `CONTROL` | `WORD` com o código de `word_bits` e habilitações em 0 (`TX_EN`, `CLK_EN` e `TONE_EN` em 1 com `autostart`) | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 e 1 = 24 bits) |
+| 0 | `CONTROL` | `WORD` com o código de `word_bits` e habilitações em 0 (`TX_EN`, `CLK_EN` e `TONE_EN` em 1 com `auto_start`) | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 e 1 = 24 bits) |
 | 1 | `STATUS` | `TX_NOT_FULL` e `TX_EMPTY` | Fila de reprodução, subfluxo e escrita descartada |
 | 2 | `LEVELS` | 0 | Nível da fila de reprodução nos bits 15:0 |
 | 3 | `TX_DATA` | | Empilha uma amostra, esquerda e direita alternadas, nos `word_bits` bits baixos |
 | 5 | `IRQ_LEVEL` | `0x0001_0000` | Limiar da interrupção da fila de reprodução, nos bits 15:0 |
 | 6 | `XCK_STEP` | $2 \cdot R \cdot f_s$ | Passo do acumulador do MCLK |
-| 7 | `XCK_MOD` | `clk_freq` | Módulo do acumulador do MCLK |
+| 7 | `XCK_MOD` | `clock_hz` | Módulo do acumulador do MCLK |
 | 8 | `BCLK_DIV` | $R / 64$ | Inversões do MCLK por inversão do SCLK |
 | 9 | `SLOT_BITS` | 32 | Ciclos de SCLK por canal |
 | 10 | `TONE_HALF` | $f_s / (2 \cdot tone\_freq)$ | Quadros por semiciclo do tom |

@@ -10,7 +10,7 @@
 --   "jtag"   (padrão) jtag_uart, cuja outra ponta é o hospedeiro no Virtual
 --            JTAG; usa as portas i_tck a i_state_uir e o_tdo, e deixa os
 --            pinos sem uso (o_tx em repouso, i_rx ignorado).
---   "pinos"  uart serial (8N1 até o software configurar o quadro), cuja outra
+--   "pins"  uart serial (8N1 até o software configurar o quadro), cuja outra
 --            ponta são os pinos i_rx e o_tx da placa, mais i_cts e o_rts com
 --            opt_flow_control; as portas do Virtual JTAG ficam sem uso (o_tdo em zero).
 --
@@ -33,23 +33,23 @@ use work.config_pkg.all;
 
 entity console is
     generic (
-        -- Backend do console: "jtag" ou "pinos".
+        -- Backend do console: "jtag" ou "pins".
         backend       : string   := "jtag";
-        -- Constante de frequência do gerador de baud (backend "pinos").
+        -- Constante de frequência do gerador de baud (backend "pins").
         baud_freq     : natural  := 16#240#;
-        -- Constante de limite do gerador de baud (backend "pinos").
+        -- Constante de limite do gerador de baud (backend "pins").
         baud_limit    : natural  := 16#3AC9#;
-        -- Bytes na fila de recepção (backend "pinos").
+        -- Bytes na fila de recepção (backend "pins").
         rx_fifo_depth : positive := 16;
-        -- Bytes na fila de transmissão (backend "pinos").
+        -- Bytes na fila de transmissão (backend "pins").
         tx_fifo_depth : positive := 16;
         -- Log2 da profundidade de cada fila (backend "jtag").
         log2_depth    : natural  := 6;
-        -- Inverte a polaridade do pino de transmissão (backend "pinos").
+        -- Inverte a polaridade do pino de transmissão (backend "pins").
         tx_invert     : boolean  := false;
-        -- Inverte a polaridade do pino de recepção (backend "pinos").
+        -- Inverte a polaridade do pino de recepção (backend "pins").
         rx_invert     : boolean  := false;
-        -- Inclui as linhas de controle de fluxo RTS e CTS na UART serial (backend "pinos").
+        -- Inclui as linhas de controle de fluxo RTS e CTS na UART serial (backend "pins").
         opt_flow_control : boolean := false
     );
     port (
@@ -58,7 +58,7 @@ entity console is
         -- Reset, ativo em '1'.
         i_rst : in    std_logic;
 
-        -- Endereço de palavra do acesso (o backend "pinos" usa os dois bits baixos).
+        -- Endereço de palavra do acesso (o backend "pins" usa os dois bits baixos).
         i_addr  : in    std_logic_vector(7 downto 0);
         -- Dado de escrita.
         i_wdata : in    word_st;
@@ -71,14 +71,14 @@ entity console is
         -- Requisição de interrupção de nível do console.
         o_irq   : out   std_logic;
 
-        -- Linha serial de recepção (backend "pinos").
+        -- Linha serial de recepção (backend "pins").
         i_rx : in    std_logic := '1';
-        -- Linha serial de transmissão (backend "pinos"); em repouso no outro.
+        -- Linha serial de transmissão (backend "pins"); em repouso no outro.
         o_tx : out   std_logic;
 
-        -- Clear to send, nível baixo ativo (backend "pinos" com opt_flow_control).
+        -- Clear to send, nível baixo ativo (backend "pins" com opt_flow_control).
         i_cts : in    std_logic := '0';
-        -- Request to send, nível baixo ativo (backend "pinos" com opt_flow_control); ativo nos outros casos.
+        -- Request to send, nível baixo ativo (backend "pins" com opt_flow_control); ativo nos outros casos.
         o_rts : out   std_logic;
 
         -- Clock da cadeia JTAG (backend "jtag").
@@ -104,8 +104,8 @@ architecture rtl of console is
 
 begin
 
-    assert backend = "jtag" or backend = "pinos"
-        report "console: backend must be ""jtag"" or ""pinos"""
+    assert backend = "jtag" or backend = "pins"
+        report "console: backend must be ""jtag"" or ""pins"""
         severity failure;
 
     gen_jtag : if backend = "jtag" generate
@@ -139,7 +139,7 @@ begin
         o_rts <= '0';
     end generate gen_jtag;
 
-    gen_pins : if backend = "pinos" generate
+    gen_pins : if backend = "pins" generate
         -- Linha de transmissão do bloco serial antes da polaridade.
         signal uart_tx : std_logic;
         -- Linha de recepção do bloco serial depois da polaridade.

@@ -6,7 +6,7 @@
 -- HD44780: três function sets de acordo, o function set de 8 bits e duas
 -- linhas, display ligado, limpar a tela e entry mode. Cada comando espera um
 -- atraso fixo, pois o flag de ocupado só é confiável depois do function set.
--- Com enabled falso a entidade fica sempre pronta e não envia nada.
+-- Com auto_start falso a entidade fica sempre pronta e não envia nada.
 -- =============================================================================
 
 library ieee;
@@ -19,9 +19,9 @@ use work.lcd_consts.all;
 entity lcd_init is
     generic (
         -- Frequência do clock em hertz.
-        clk_freq_hz  : positive := 50000000;
+        clock_hz  : positive := 50000000;
         -- Liga a sequência; falso deixa o periférico sem inicialização.
-        enabled      : boolean  := true;
+        auto_start      : boolean  := true;
         -- Espera depois do reset antes do primeiro comando, em microssegundos.
         power_up_us  : natural  := 20000;
         -- Espera depois de um comando comum, em microssegundos.
@@ -53,15 +53,15 @@ architecture rtl of lcd_init is
     type state_t is (ST_POWER, ST_SEND, ST_DRAIN, ST_DONE);
 
     -- Ciclos da espera de energização.
-    constant POWER_CYCLES     : positive := us_to_cycles(power_up_us, clk_freq_hz);
+    constant POWER_CYCLES     : positive := us_to_cycles(power_up_us, clock_hz);
     -- Ciclos de espera depois de um comando comum.
-    constant EXEC_CYCLES      : positive := us_to_cycles(exec_us, clk_freq_hz);
+    constant EXEC_CYCLES      : positive := us_to_cycles(exec_us, clock_hz);
     -- Ciclos de espera depois de limpar a tela.
-    constant EXEC_LONG_CYCLES : positive := us_to_cycles(exec_long_us, clk_freq_hz);
+    constant EXEC_LONG_CYCLES : positive := us_to_cycles(exec_long_us, clock_hz);
     -- Ciclos de espera depois do primeiro function set (o datasheet pede mais de 4,1 ms).
-    constant WAKE_FIRST_CYCLES : positive := us_to_cycles(5000, clk_freq_hz);
+    constant WAKE_FIRST_CYCLES : positive := us_to_cycles(5000, clock_hz);
     -- Ciclos de espera depois dos function sets seguintes (o datasheet pede mais de 100 us).
-    constant WAKE_CYCLES       : positive := us_to_cycles(200, clk_freq_hz);
+    constant WAKE_CYCLES       : positive := us_to_cycles(200, clock_hz);
 
     -- Fase atual.
     signal state : state_t;
@@ -115,7 +115,7 @@ begin
         if rising_edge(i_clk) then
             if i_rst = '1' then
                 step <= 0;
-                if enabled then
+                if auto_start then
                     state <= ST_POWER;
                     count <= POWER_CYCLES - 1;
                 else

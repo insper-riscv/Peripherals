@@ -37,8 +37,8 @@ O buffer de envio é uma `eth_dpram` escrita no clock do sistema e lida no `TX_C
 | `gigabit` | `false` | Com `true`, os dados do PHY têm 8 bits (GMII) e o registrador `SPEED` existe, como descrito em `eth_rgmii.md` |
 | `phy_addr` | 16 | Endereço MDIO do PHY consultado pela velocidade automática, usado só com `gigabit` |
 | `poll_cycles` | 50000 | Ciclos do sistema entre duas consultas de velocidade, usado só com `gigabit` |
-| `clk_freq_hz` | 50000000 | Frequência do clock do sistema, para derivar o MDC |
-| `mdc_freq_hz` | 2500000 | Frequência do MDC; o manual da DE2-115 usa 2,5 MHz |
+| `clock_hz` | 50000000 | Frequência do clock do sistema, para derivar o MDC |
+| `mdc_hz` | 2500000 | Frequência do MDC; o manual da DE2-115 usa 2,5 MHz |
 | `tx_buffer_addr_bits` | 9 | O buffer de envio tem $2^n$ palavras (2 KiB com 9) |
 | `rx_buffer_addr_bits` | 9 | O buffer de recepção tem $2^n$ palavras (2 KiB com 9) |
 | `rx_fifo_addr_bits` | 4 | A fila de recepção tem $2^n$ bytes (no mínimo 2) |
@@ -171,7 +171,7 @@ O lado do sistema compara os seis primeiros bytes com o filtro: aceita o endere�
 
 ### 5.3. MDIO
 
-O mestre envia 32 bits de preâmbulo em 1, o início `01`, o código de operação (`01` escrita, `10` leitura), os endereços do PHY e do registrador, a virada de barramento e 16 bits de dado, o bit mais significativo primeiro. Muda `MDIO` na borda de descida de `MDC` e lê o PHY na borda de subida. Na leitura o mestre solta a linha no primeiro bit da virada e o PHY responde `0` no segundo; se esse bit chega em 1, `MDIO_NOACK` sobe e o dado lido vale `0xFFFF`. `MDC` fica em 0 fora das transações. Com 100 MHz de clock e `mdc_freq_hz` de 2,5 MHz, o divisor do meio período é 20, que é o divisor de 40 que o manual indica para o `MDC` de 2,5 MHz.
+O mestre envia 32 bits de preâmbulo em 1, o início `01`, o código de operação (`01` escrita, `10` leitura), os endereços do PHY e do registrador, a virada de barramento e 16 bits de dado, o bit mais significativo primeiro. Muda `MDIO` na borda de descida de `MDC` e lê o PHY na borda de subida. Na leitura o mestre solta a linha no primeiro bit da virada e o PHY responde `0` no segundo; se esse bit chega em 1, `MDIO_NOACK` sobe e o dado lido vale `0xFFFF`. `MDC` fica em 0 fora das transações. Com 100 MHz de clock e `mdc_hz` de 2,5 MHz, o divisor do meio período é 20, que é o divisor de 40 que o manual indica para o `MDC` de 2,5 MHz.
 
 ### 5.4. Domínios de clock e reset
 

@@ -25,8 +25,8 @@ entity usb_bridge is
         pulse_cycles    : natural range 0 to 255 := 6;
         -- Ciclos de recuperação no reset (0 a 255; zero vale um ciclo).
         recovery_cycles : natural range 0 to 255 := 4;
-        -- As interrupções do chip são ativas em nível alto quando verdadeiro.
-        int_active_high : boolean := true
+        -- As interrupções do chip são ativas em nível baixo quando verdadeiro.
+        int_active_low  : boolean := false
     );
     port (
         -- Clock do módulo.
@@ -135,7 +135,7 @@ begin
             setup_cycles    => setup_cycles,
             pulse_cycles    => pulse_cycles,
             recovery_cycles => recovery_cycles,
-            int_active_high => int_active_high
+            int_active_low  => int_active_low
         )
         port map (
             i_clk        => i_clk,

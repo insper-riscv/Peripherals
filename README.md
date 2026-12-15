@@ -13,7 +13,7 @@ Cada nome leva ao documento do periférico. Os que têm driver em C e Rust estã
 
 | Periférico | O que faz |
 | :--- | :--- |
-| [`timer`](docs/pt-br/TIMER/timer.md) | Temporizador com prescaler, interrupção de estouro e saída PWM. |
+| [`timer`](docs/pt-br/timer/timer.md) | Temporizador com prescaler, interrupção de estouro e saída PWM. |
 | [`clint`](docs/pt-br/CLINT/clint.md) | Temporizador de máquina do RISC-V e interrupção de software. |
 | [`plic`](docs/pt-br/PLIC/plic.md) | Controlador que prioriza as interrupções externas e as entrega ao núcleo. |
 

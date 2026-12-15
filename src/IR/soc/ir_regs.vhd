@@ -24,7 +24,7 @@ entity ir_regs is
         -- Profundidade da FIFO de quadros (no máximo 255).
         fifo_depth : positive := 8;
         -- Com falso, as larguras brutas não são guardadas e leem zero.
-        raw_enable : boolean  := true
+        opt_raw : boolean  := true
     );
     port (
         -- Clock do módulo.
@@ -232,7 +232,7 @@ begin
                     overflow_r <= '1';
                 end if;
 
-                if raw_enable and i_event = '1' then
+                if opt_raw and i_event = '1' then
                     raw_new_r <= '1';
 
                     if i_event_mark = '1' then

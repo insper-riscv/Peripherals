@@ -2,7 +2,7 @@
 
 import cocotb
 
-from tests.python.unittests.TIMER.registers import (
+from tests.python.unittests.timer.registers import (
     CONFIG,
     DUTY,
     OVF_STATUS,

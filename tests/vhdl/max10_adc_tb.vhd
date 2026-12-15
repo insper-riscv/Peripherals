@@ -17,9 +17,9 @@ use work.max10_adc_consts.all;
 entity max10_adc_tb is
     generic (
         -- Frequência de i_clk em Hz.
-        clk_freq          : positive := 100_000_000;
+        clock_hz          : positive := 100_000_000;
         -- Frequência de varredura em Hz do período de reset.
-        scan_freq         : positive := 1000;
+        scan_hz         : positive := 1000;
         -- Ciclos de clock de uma conversão do modelo.
         conversion_cycles : positive := 12;
         -- A resposta do modelo sai um ciclo depois do ready.
@@ -86,8 +86,8 @@ begin
 
     inst_dut : entity work.max10_adc
         generic map (
-            clk_freq  => clk_freq,
-            scan_freq => scan_freq
+            clock_hz  => clock_hz,
+            scan_hz => scan_hz
         )
         port map (
             i_clk         => i_clk,

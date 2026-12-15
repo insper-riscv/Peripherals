@@ -12,12 +12,12 @@ Este periférico mede cada pulso e cada espaço da linha em ciclos de clock, rec
 
 | Generic | Padrão | Significado |
 | :--- | :--- | :--- |
-| `clk_freq_hz` | 50000000 | Frequência do clock em Hz, até 178 MHz com o `timeout_us` padrão. Todos os tempos do NEC saem dela |
+| `clock_hz` | 50000000 | Frequência do clock em Hz, até 178 MHz com o `timeout_us` padrão. Todos os tempos do NEC saem dela |
 | `tolerance_percent` | 25 | Tolerância de cada largura em torno do valor nominal, em por cento, de 0 a 30 |
 | `glitch_us` | 20 | Tempo mínimo, em microssegundos, que a linha precisa ficar estável para uma mudança valer |
 | `timeout_us` | 12000 | Tempo máximo, em microssegundos, de um mesmo nível dentro de um quadro, maior que os 9 ms do pulso inicial |
 | `fifo_depth` | 8 | Número de quadros da FIFO, de 1 a 255 |
-| `raw_enable` | `true` | Com `false`, as larguras brutas não são guardadas e os dois registradores leem zero |
+| `opt_raw` | `true` | Com `false`, as larguras brutas não são guardadas e os dois registradores leem zero |
 | `active_low` | `true` | Pulso em nível baixo, como o módulo da placa; com `false` o pulso é o nível alto |
 
 ## 3. Interface

@@ -72,7 +72,7 @@ STEPS: tuple[Step, ...] = (
         "hdmi_audio",
         "-DRATIO=128",
         520,
-        Sub("xck_freq => MCLK_FREQ,", "xck_freq => MCLK_FREQ / 2,"),
+        Sub("xck_hz => MCLK_HZ,", "xck_hz => MCLK_HZ / 2,"),
     ),
     HDMI_AUDIO.mutant(
         "hdmiaud_clocks_swapped",
@@ -88,8 +88,8 @@ STEPS: tuple[Step, ...] = (
         "-DRATIO=256",
         1030,
         Sub(
-            "MCLK_FREQ : positive := mclk_ratio * sample_rate;",
-            "MCLK_FREQ : positive := 128 * sample_rate;",
+            "MCLK_HZ : positive := mclk_ratio * sample_rate;",
+            "MCLK_HZ : positive := 128 * sample_rate;",
         ),
     ),
 )

@@ -1,4 +1,4 @@
-"""Console com o backend "pinos" e os dois pinos invertidos.
+"""Console com o backend "pins" e os dois pinos invertidos.
 
 Roda os testes de ``console_pins`` com a variável de ambiente que
 inverte o nível de repouso esperado e a leitura dos quadros no pino.

@@ -11,7 +11,7 @@ WATCH_CYCLES = 200
 
 @cocotb.test()
 async def stays_idle(dut: LcdInitDut) -> None:
-    """Sem enabled, o_busy fica em zero e o_start nunca sobe."""
+    """Sem auto_start, o_busy fica em zero e o_start nunca sobe."""
     dut.i_phy_ready.value = 1
     await bus.hold_reset(dut)
     for _ in range(WATCH_CYCLES):

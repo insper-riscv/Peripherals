@@ -47,9 +47,9 @@ use work.audio_consts.all;
 entity audio is
     generic (
         -- Frequência do clock do sistema em Hz (módulo do gerador do clock mestre).
-        clk_freq      : positive := 50_000_000;
-        -- Frequência do clock mestre AUD_XCK em Hz (no máximo a metade de clk_freq).
-        xck_freq      : positive := 12_288_000;
+        clock_hz      : positive := 50_000_000;
+        -- Frequência do clock mestre AUD_XCK em Hz (no máximo a metade de clock_hz).
+        xck_hz      : positive := 12_288_000;
         -- Taxa de amostragem em Hz que define o divisor inicial do clock de bit.
         sample_rate   : positive := 48_000;
         -- Ciclos de BCLK por canal no reset (no mínimo a largura da palavra).
@@ -65,11 +65,11 @@ entity audio is
         -- Inclui o gerador de tom de teste.
         opt_tone      : boolean  := true;
         -- Frequência do tom no reset, em Hz.
-        tone_freq     : positive := 1000;
+        tone_hz     : positive := 1000;
         -- Amplitude do tom no reset, em escala de 16 bits.
         tone_amp      : natural  := 8192;
         -- Reset com clocks, reprodução e tom ligados, para provar o caminho sem software.
-        autostart     : boolean  := false
+        auto_start     : boolean  := false
     );
     port (
         -- Clock do sistema.
@@ -150,9 +150,9 @@ architecture rtl of audio is
     end function to_sl;
 
     -- Divisor do clock de bit no reset, em inversões do clock mestre.
-    constant RESET_BCLK_DIV : natural := xck_freq / (sample_rate * 2 * slot_bits);
+    constant RESET_BCLK_DIV : natural := xck_hz / (sample_rate * 2 * slot_bits);
     -- Quadros por semiciclo do tom no reset.
-    constant RESET_TONE_HALF : natural := sample_rate / (2 * tone_freq);
+    constant RESET_TONE_HALF : natural := sample_rate / (2 * tone_hz);
     -- Código do campo WORD no reset.
     constant RESET_WORD : natural := word_code(word_bits);
 
@@ -286,10 +286,10 @@ begin
         report "audio: slot_bits must be at least word_bits"
         severity failure;
     assert RESET_BCLK_DIV >= 1
-        report "audio: xck_freq is too low for sample_rate and slot_bits"
+        report "audio: xck_hz is too low for sample_rate and slot_bits"
         severity failure;
-    assert xck_freq * 2 <= clk_freq
-        report "audio: xck_freq must be at most clk_freq / 2"
+    assert xck_hz * 2 <= clock_hz
+        report "audio: xck_hz must be at most clock_hz / 2"
         severity failure;
 
     -- -------------------------------------------------------------------------
@@ -490,13 +490,13 @@ begin
 
         if rising_edge(i_clk) then
             if i_rst = '1' then
-                clk_en            <= to_sl(autostart);
-                tx_en             <= to_sl(autostart);
+                clk_en            <= to_sl(auto_start);
+                tx_en             <= to_sl(auto_start);
                 rx_en             <= '0';
                 tx_irq_en         <= '0';
                 rx_irq_en         <= '0';
                 err_irq_en        <= '0';
-                tone_en           <= to_sl(autostart and opt_tone);
+                tone_en           <= to_sl(auto_start and opt_tone);
                 word_sel          <= std_logic_vector(to_unsigned(RESET_WORD, 2));
                 tx_underflow_flag <= '0';
                 rx_overflow_flag  <= '0';
@@ -504,8 +504,8 @@ begin
                 rx_frame_ok       <= '0';
                 tx_thr            <= (others => '0');
                 rx_thr            <= x"0001";
-                xck_step          <= std_logic_vector(to_unsigned(2 * xck_freq, 32));
-                xck_mod           <= std_logic_vector(to_unsigned(clk_freq, 32));
+                xck_step          <= std_logic_vector(to_unsigned(2 * xck_hz, 32));
+                xck_mod           <= std_logic_vector(to_unsigned(clock_hz, 32));
                 bclk_div          <= std_logic_vector(to_unsigned(RESET_BCLK_DIV, 16));
                 slot_len          <= std_logic_vector(to_unsigned(slot_bits, 16));
                 tone_half         <= std_logic_vector(to_unsigned(RESET_TONE_HALF, 16));

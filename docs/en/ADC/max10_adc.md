@@ -16,8 +16,8 @@ The converter core is vendor IP, and GHDL has no model of it. The entity tests u
 
 | Generic | Default | Description |
 | :--- | ---: | :--- |
-| `clk_freq` | 100000000 | Frequency of `i_clk` in Hz |
-| `scan_freq` | 1000 | Scan frequency in Hz that the period has coming out of reset |
+| `clock_hz` | 100000000 | Frequency of `i_clk` in Hz |
+| `scan_hz` | 1000 | Scan frequency in Hz that the period has coming out of reset |
 
 ### 2.2. Ports
 
@@ -39,7 +39,7 @@ The address is a 5-bit word address. An address outside the table reads zero and
 | ---: | :--- | :--- | :--- | :--- |
 | 0 | `CTRL` | read and write | 0 | Bit 0 `ENABLE`, bit 1 `CONTINUOUS`, bit 2 `IRQ`; bit 3 `START` is a write pulse and reads as zero |
 | 1 | `MASK` | read and write | 0 | Channels of the scan, one bit per channel, bits 0 to 17 |
-| 2 | `PERIOD` | read and write | `clk_freq / scan_freq` | Cycles of `i_clk` between two scan starts in continuous mode |
+| 2 | `PERIOD` | read and write | `clock_hz / scan_hz` | Cycles of `i_clk` between two scan starts in continuous mode |
 | 3 | `STATUS` | read and write 1 to clear | 0 | State, see the bit table |
 | 8 to 25 | `CH0` to `CH17` | read | 0 | Result of the channel, see the bit table |
 
@@ -101,7 +101,7 @@ With `CONTINUOUS` and `ENABLE` on, a scan starts every `PERIOD` cycles of `i_clk
 
 $$f_{\text{scan}} = \frac{f_{\text{clk}}}{\text{PERIOD}}$$
 
-The first start comes as soon as continuous mode is turned on. With a period shorter than the duration of the scan, scans follow each other with no gap and `LATE` stays on. A `PERIOD` of 0 or 1 has the same effect. The reset period is `clk_freq / scan_freq`, never below 1.
+The first start comes as soon as continuous mode is turned on. With a period shorter than the duration of the scan, scans follow each other with no gap and `LATE` stays on. A `PERIOD` of 0 or 1 has the same effect. The reset period is `clock_hz / scan_hz`, never below 1.
 
 ### 4.4. Interrupt
 
@@ -239,7 +239,7 @@ int main(void) {
 }
 ```
 
-To sample continuously, write `PERIOD` with `clk_freq / frequency` and `CTRL` with `ENABLE`, `CONTINUOUS` and `IRQ`; the interrupt routine reads the channel registers, which clear `VALID`, and writes `ST_DONE` to `STATUS`. To read the chip temperature, set bit 17 in `MASK`; the conversion of the sensor value to degrees Celsius comes from the MAX 10 converter guide, which is not in `Docs` (not confirmed).
+To sample continuously, write `PERIOD` with `clock_hz / frequency` and `CTRL` with `ENABLE`, `CONTINUOUS` and `IRQ`; the interrupt routine reads the channel registers, which clear `VALID`, and writes `ST_DONE` to `STATUS`. To read the chip temperature, set bit 17 in `MASK`; the conversion of the sensor value to degrees Celsius comes from the MAX 10 converter guide, which is not in `Docs` (not confirmed).
 
 ## 8. Verification
 

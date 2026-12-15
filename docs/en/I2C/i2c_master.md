@@ -14,8 +14,8 @@ The master generates the start, repeated start and stop conditions, sends and re
 
 | Generic | Default | Description |
 | :--- | ---: | :--- |
-| `clk_freq` | 100000000 | Frequency of `i_clk` in Hz |
-| `scl_freq` | 100000 | SCL frequency in Hz that the divider has out of reset; 400000 gives fast mode |
+| `clock_hz` | 100000000 | Frequency of `i_clk` in Hz |
+| `scl_hz` | 100000 | SCL frequency in Hz that the divider has out of reset; 400000 gives fast mode |
 
 ### 2.2. Ports
 
@@ -77,7 +77,7 @@ Each SCL bit lasts five steps, three with SCL low and two with SCL high, and one
 
 $$ f_{scl} = \frac{f_{clk}}{5 \cdot (DIVIDER + 1)} $$
 
-With `clk_freq` of 100 MHz, the reset divider is 199 for 100 kHz and 49 for 400 kHz. The 3 to 2 ratio between SCL low and high meets the minimum times of both speeds. Start and stop use more steps (SCL high for three steps before SDA falls, and SDA released for one step after the stop), which respects the setup and hold times of standard mode.
+With `clock_hz` of 100 MHz, the reset divider is 199 for 100 kHz and 49 for 400 kHz. The 3 to 2 ratio between SCL low and high meets the minimum times of both speeds. Start and stop use more steps (SCL high for three steps before SDA falls, and SDA released for one step after the stop), which respects the setup and hold times of standard mode.
 
 The minimum divider is 2, which gives three cycles per step and lets the pin reading cross the synchronizer before it is sampled. On real hardware, choose the divider so that one step is much longer than the rise time of the line.
 

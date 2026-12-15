@@ -47,15 +47,15 @@ The record queue and the deserializer of the audio peripheral stay unused, with 
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |
-| `clk_freq` | 100000000 | System clock frequency in Hz, at least twice the MCLK frequency |
+| `clock_hz` | 100000000 | System clock frequency in Hz, at least twice the MCLK frequency |
 | `sample_rate` | 48000 | Sampling rate at reset in Hz: 32000, 44100 or 48000 |
 | `mclk_ratio` | 256 | MCLK/LRCLK ratio at reset: 128 or 256 |
 | `word_bits` | 24 | Word width at reset: 16 or 24 bits |
 | `tx_fifo_depth` | 32 | Playback queue depth in words, at least 2 |
 | `opt_tone` | true | Includes the test tone generator |
-| `tone_freq` | 1000 | Tone frequency at reset in Hz |
+| `tone_hz` | 1000 | Tone frequency at reset in Hz |
 | `tone_amp` | 8192 | Tone amplitude at reset on a 16-bit scale |
-| `autostart` | false | The reset already turns on the clocks, the playback and the tone, to play without software |
+| `auto_start` | false | The reset already turns on the clocks, the playback and the tone, to play without software |
 
 A value outside the lists above stops the elaboration with an error message.
 
@@ -108,13 +108,13 @@ The map is that of the audio peripheral, in 4-bit word addresses (`docs/en/audio
 
 | Word | Name | Reset value | Use |
 | :--- | :--- | :--- | :--- |
-| 0 | `CONTROL` | `WORD` with the code of `word_bits` and enables at 0 (`TX_EN`, `CLK_EN` and `TONE_EN` at 1 with `autostart`) | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 and 1 = 24 bits) |
+| 0 | `CONTROL` | `WORD` with the code of `word_bits` and enables at 0 (`TX_EN`, `CLK_EN` and `TONE_EN` at 1 with `auto_start`) | `TX_EN` (bit 0), `CLK_EN` (bit 5), `TONE_EN` (bit 6), `WORD` (bits 9:8, 0 = 16 and 1 = 24 bits) |
 | 1 | `STATUS` | `TX_NOT_FULL` and `TX_EMPTY` | Playback queue, underflow and dropped write |
 | 2 | `LEVELS` | 0 | Playback queue level in bits 15:0 |
 | 3 | `TX_DATA` | | Pushes one sample, left and right alternating, in the low `word_bits` bits |
 | 5 | `IRQ_LEVEL` | `0x0001_0000` | Playback queue interrupt threshold, in bits 15:0 |
 | 6 | `XCK_STEP` | $2 \cdot R \cdot f_s$ | Step of the MCLK accumulator |
-| 7 | `XCK_MOD` | `clk_freq` | Modulus of the MCLK accumulator |
+| 7 | `XCK_MOD` | `clock_hz` | Modulus of the MCLK accumulator |
 | 8 | `BCLK_DIV` | $R / 64$ | MCLK flips per SCLK flip |
 | 9 | `SLOT_BITS` | 32 | SCLK cycles per channel |
 | 10 | `TONE_HALF` | $f_s / (2 \cdot tone\_freq)$ | Frames per tone half cycle |

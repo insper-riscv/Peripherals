@@ -12,12 +12,12 @@ This peripheral measures every pulse and every space of the line in clock cycles
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |
-| `clk_freq_hz` | 50000000 | Clock frequency in Hz, up to 178 MHz with the default `timeout_us`. Every NEC time derives from it |
+| `clock_hz` | 50000000 | Clock frequency in Hz, up to 178 MHz with the default `timeout_us`. Every NEC time derives from it |
 | `tolerance_percent` | 25 | Tolerance of each width around its nominal value, in percent, from 0 to 30 |
 | `glitch_us` | 20 | Minimum time, in microseconds, that the line must stay stable for a change to count |
 | `timeout_us` | 12000 | Maximum time, in microseconds, of one level inside a frame, longer than the 9 ms leading pulse |
 | `fifo_depth` | 8 | Number of frames in the FIFO, from 1 to 255 |
-| `raw_enable` | `true` | With `false`, the raw widths are not stored and both registers read zero |
+| `opt_raw` | `true` | With `false`, the raw widths are not stored and both registers read zero |
 | `active_low` | `true` | Pulse at low level, as the board module; with `false` the pulse is the high level |
 
 ## 3. Interface

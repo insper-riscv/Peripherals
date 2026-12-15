@@ -28,7 +28,7 @@ use work.ir_consts.all;
 entity ir_nec_decoder is
     generic (
         -- Frequência do clock em Hz (abaixo de 238 MHz).
-        clk_freq_hz       : positive := 50000000;
+        clock_hz       : positive := 50000000;
         -- Tolerância das larguras, em por cento (de 0 a 30).
         tolerance_percent : natural  := 25
     );
@@ -68,7 +68,7 @@ architecture rtl of ir_nec_decoder is
     type state_t is (S_IDLE, S_LEAD_SPACE, S_BIT_MARK, S_BIT_SPACE, S_STOP_MARK, S_REP_MARK);
 
     -- Unidade do NEC em ciclos.
-    constant UNIT : natural := nec_unit_cycles(clk_freq_hz);
+    constant UNIT : natural := nec_unit_cycles(clock_hz);
 
     -- Limite inferior da faixa de n unidades.
     function lo (n : positive) return unsigned is

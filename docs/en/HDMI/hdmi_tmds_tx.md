@@ -29,7 +29,7 @@ With 720p60 the pixel and serial clocks are 74.25 MHz and 371.25 MHz, and with 4
 
 ### 3.1. Generics
 
-The mode and framebuffer generics have the meaning and the default of `hdmi_tx`. There are no `clk_freq`, `init_*`, `i2c_*` or `int_active_low`, which belong to the sequencer and to the interrupt pin of the ADV7513.
+The mode and framebuffer generics have the meaning and the default of `hdmi_tx`. There are no `clock_hz`, `init_*`, `i2c_*` or `int_active_low`, which belong to the sequencer and to the interrupt pin of the ADV7513.
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |

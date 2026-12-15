@@ -58,7 +58,7 @@ Se o PHY não inserir o atraso de recepção, o ajuste é feito nas restrições
 
 | Generic | Padrão | Significado |
 | :--- | :--- | :--- |
-| `clk_freq_hz`, `mdc_freq_hz` | 50 MHz, 2,5 MHz | Como no `eth` |
+| `clock_hz`, `mdc_hz` | 50 MHz, 2,5 MHz | Como no `eth` |
 | `tx_buffer_addr_bits`, `rx_buffer_addr_bits` | 9 | Como no `eth` |
 | `rx_fifo_addr_bits` | 11 | A 1000 Mbit/s a fila de recepção recebe um byte por ciclo de 125 MHz e o sistema consome um por ciclo de `i_clk`; com 11 bits (2048 bytes) cabe um quadro máximo mesmo que o sistema não consuma durante o quadro. Com sistema de 125 MHz ou mais, 4 basta |
 | `sync_stages`, `reset_cycles` | 2, 64 | Como no `eth` |

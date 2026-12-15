@@ -1,5 +1,5 @@
 // Propriedades do escritor I2C do HDMI (hdmi_i2c_writer), verificadas na netlist Verilog que o GHDL sintetiza
-// do VHDL, com um quarto de bit de dois ciclos (clk_freq 8, i2c_freq 1) para a transação inteira caber no
+// do VHDL, com um quarto de bit de dois ciclos (clock_hz 8, scl_hz 1) para a transação inteira caber no
 // limite da prova. A entrada SDA, o registrador, o valor e o pedido de início são livres.
 //
 // Uma transação de escrita tem 27 pulsos de SCL (três bytes e três confirmações) mais o pulso da condição de

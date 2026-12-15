@@ -260,9 +260,9 @@
     "TimerOperationDecoder": {
         "toplevel": "timer_operation_decoder",
         "sources": [
-            "src/TIMER/soc/timer_operation_decoder.vhd"
+            "src/timer/soc/timer_operation_decoder.vhd"
         ],
-        "test_module": "tests.python.unittests.TIMER.timer_operation_decoder",
+        "test_module": "tests.python.unittests.timer.timer_operation_decoder",
         "build_args": [
             "--std=08"
         ],
@@ -280,13 +280,13 @@
             "src/common/src/mux_8x1.vhd",
             "src/common/src/adder.vhd",
             "src/common/src/tristate_buffer_1bit.vhd",
-            "src/TIMER/soc/alu_ge_unsigned.vhd",
-            "src/TIMER/soc/counter_overflow.vhd",
-            "src/TIMER/soc/clock_prescaler.vhd",
-            "src/TIMER/soc/timer_operation_decoder.vhd",
-            "src/TIMER/soc/timer.vhd"
+            "src/timer/soc/alu_ge_unsigned.vhd",
+            "src/timer/soc/counter_overflow.vhd",
+            "src/timer/soc/clock_prescaler.vhd",
+            "src/timer/soc/timer_operation_decoder.vhd",
+            "src/timer/soc/timer.vhd"
         ],
-        "test_module": "tests.python.unittests.TIMER.timer",
+        "test_module": "tests.python.unittests.timer.timer",
         "build_args": [
             "--std=08"
         ],
@@ -1004,9 +1004,9 @@
     "AluGeUnsigned": {
         "toplevel": "alu_ge_unsigned",
         "sources": [
-            "src/TIMER/soc/alu_ge_unsigned.vhd"
+            "src/timer/soc/alu_ge_unsigned.vhd"
         ],
-        "test_module": "tests.python.unittests.TIMER.alu_ge_unsigned",
+        "test_module": "tests.python.unittests.timer.alu_ge_unsigned",
         "build_args": [
             "--std=08"
         ],
@@ -1017,10 +1017,10 @@
     "CounterOverflow": {
         "toplevel": "counter_overflow",
         "sources": [
-            "src/TIMER/soc/alu_ge_unsigned.vhd",
-            "src/TIMER/soc/counter_overflow.vhd"
+            "src/timer/soc/alu_ge_unsigned.vhd",
+            "src/timer/soc/counter_overflow.vhd"
         ],
-        "test_module": "tests.python.unittests.TIMER.counter_overflow",
+        "test_module": "tests.python.unittests.timer.counter_overflow",
         "build_args": [
             "--std=08"
         ],
@@ -1035,10 +1035,10 @@
             "src/common/src/flip_flop.vhd",
             "src/common/src/generic_register.vhd",
             "src/common/src/clearable_register.vhd",
-            "src/TIMER/soc/alu_ge_unsigned.vhd",
-            "src/TIMER/soc/clock_prescaler.vhd"
+            "src/timer/soc/alu_ge_unsigned.vhd",
+            "src/timer/soc/clock_prescaler.vhd"
         ],
-        "test_module": "tests.python.unittests.TIMER.clock_prescaler",
+        "test_module": "tests.python.unittests.timer.clock_prescaler",
         "build_args": [
             "--std=08"
         ],
@@ -1214,7 +1214,7 @@
         ],
         "test_module": "tests.python.unittests.UART.console_pins",
         "parameters": {
-            "BACKEND": "pinos",
+            "BACKEND": "pins",
             "BAUD_FREQ": "1",
             "BAUD_LIMIT": "0",
             "RX_FIFO_DEPTH": "4",
@@ -1245,7 +1245,7 @@
         ],
         "test_module": "tests.python.unittests.UART.console_pins_inverted",
         "parameters": {
-            "BACKEND": "pinos",
+            "BACKEND": "pins",
             "BAUD_FREQ": "1",
             "BAUD_LIMIT": "0",
             "RX_FIFO_DEPTH": "4",
@@ -1269,7 +1269,7 @@
             "src/common/src/utils_pkg.vhd",
             "src/common/src/config_pkg.vhd",
             "src/common/src/counter64.vhd",
-            "src/TIMER/soc/alu_ge_unsigned.vhd",
+            "src/timer/soc/alu_ge_unsigned.vhd",
             "src/CLINT/soc/clint_consts.vhd",
             "src/CLINT/soc/clint.vhd"
         ],
@@ -1290,7 +1290,7 @@
             "src/common/src/utils_pkg.vhd",
             "src/common/src/config_pkg.vhd",
             "src/common/src/counter64.vhd",
-            "src/TIMER/soc/alu_ge_unsigned.vhd",
+            "src/timer/soc/alu_ge_unsigned.vhd",
             "src/CLINT/soc/clint_consts.vhd",
             "src/CLINT/soc/clint.vhd"
         ],
@@ -1540,7 +1540,7 @@
         ],
         "test_module": "tests.python.unittests.IR.ir_receiver",
         "parameters": {
-            "clk_freq_hz": 1000000
+            "clock_hz": 1000000
         },
         "build_args": [
             "--std=08"
@@ -1564,7 +1564,7 @@
         ],
         "test_module": "tests.python.unittests.IR.ir_overflow",
         "parameters": {
-            "clk_freq_hz": 1000000,
+            "clock_hz": 1000000,
             "fifo_depth": 2
         },
         "build_args": [
@@ -1612,7 +1612,7 @@
         ],
         "test_module": "tests.python.unittests.IR.ir_nec_decoder",
         "parameters": {
-            "clk_freq_hz": 1000000
+            "clock_hz": 1000000
         },
         "build_args": [
             "--std=08"
@@ -2444,7 +2444,7 @@
         ],
         "test_module": "tests.python.unittests.LCD.lcd",
         "parameters": {
-            "clk_freq_hz": 10000000,
+            "clock_hz": 10000000,
             "pulse_ns": 500,
             "fifo_depth": 4
         },
@@ -2469,10 +2469,10 @@
         ],
         "test_module": "tests.python.unittests.LCD.auto_init",
         "parameters": {
-            "clk_freq_hz": 10000000,
+            "clock_hz": 10000000,
             "pulse_ns": 500,
             "fifo_depth": 4,
-            "auto_init": true
+            "auto_start": true
         },
         "build_args": [
             "--std=08"
@@ -2495,7 +2495,7 @@
         ],
         "test_module": "tests.python.unittests.LCD.no_rw",
         "parameters": {
-            "clk_freq_hz": 10000000,
+            "clock_hz": 10000000,
             "pulse_ns": 500,
             "fifo_depth": 4,
             "opt_rw": false
@@ -2521,7 +2521,7 @@
         ],
         "test_module": "tests.python.unittests.LCD.timeout",
         "parameters": {
-            "clk_freq_hz": 10000000,
+            "clock_hz": 10000000,
             "pulse_ns": 500,
             "fifo_depth": 4,
             "busy_timeout_us": 200
@@ -2580,8 +2580,8 @@
         ],
         "test_module": "tests.python.unittests.LCD.init",
         "parameters": {
-            "clk_freq_hz": 1000000,
-            "enabled": true,
+            "clock_hz": 1000000,
+            "auto_start": true,
             "power_up_us": 30,
             "exec_us": 4,
             "exec_long_us": 9
@@ -2601,8 +2601,8 @@
         ],
         "test_module": "tests.python.unittests.LCD.init_disabled",
         "parameters": {
-            "clk_freq_hz": 1000000,
-            "enabled": false
+            "clock_hz": 1000000,
+            "auto_start": false
         },
         "build_args": [
             "--std=08"
@@ -2642,7 +2642,7 @@
             "src/USB/soc/usb_bridge.vhd"
         ],
         "parameters": {
-            "INT_ACTIVE_HIGH": false
+            "INT_ACTIVE_LOW": true
         },
         "test_module": "tests.python.unittests.USB.usb_bridge_active_low",
         "build_args": [
@@ -2920,8 +2920,8 @@
             "tests/vhdl/i2c_master_tb.vhd"
         ],
         "parameters": {
-            "clk_freq": 100000000,
-            "scl_freq": 400000
+            "clock_hz": 100000000,
+            "scl_hz": 400000
         },
         "test_module": "tests.python.unittests.I2C.divider",
         "build_args": [
@@ -2943,8 +2943,8 @@
             "tests/vhdl/i2c_master_tb.vhd"
         ],
         "parameters": {
-            "clk_freq": 1000,
-            "scl_freq": 100000
+            "clock_hz": 1000,
+            "scl_hz": 100000
         },
         "test_module": "tests.python.unittests.I2C.divider",
         "build_args": [
@@ -3082,7 +3082,7 @@
         ],
         "test_module": "tests.python.unittests.audio.audio_autostart",
         "parameters": {
-            "autostart": true
+            "auto_start": true
         },
         "build_args": [
             "--std=08"
@@ -3268,7 +3268,7 @@
             "sample_rate": 44100,
             "mclk_ratio": 256,
             "word_bits": 24,
-            "autostart": true
+            "auto_start": true
         },
         "build_args": [
             "--std=08"
@@ -3353,9 +3353,9 @@
             "mode_id": 0,
             "pixel_clock_khz": 25000,
             "pixel_format": "indexed",
-            "init_enable": true,
+            "opt_init": true,
             "init_table": "98030100",
-            "clk_freq": 4000000,
+            "clock_hz": 4000000,
             "audio_init_table": "1520AF16"
         },
         "build_args": [
@@ -3388,7 +3388,7 @@
         ],
         "test_module": "tests.python.unittests.ETH.frames_tx",
         "parameters": {
-            "clk_freq_hz": 100000000
+            "clock_hz": 100000000
         },
         "build_args": [
             "--std=08"
@@ -3420,7 +3420,7 @@
         ],
         "test_module": "tests.python.unittests.ETH.frames_rx",
         "parameters": {
-            "clk_freq_hz": 100000000
+            "clock_hz": 100000000
         },
         "build_args": [
             "--std=08"
@@ -3452,7 +3452,7 @@
         ],
         "test_module": "tests.python.unittests.ETH.mdio",
         "parameters": {
-            "clk_freq_hz": 100000000
+            "clock_hz": 100000000
         },
         "build_args": [
             "--std=08"
@@ -3484,7 +3484,7 @@
         ],
         "test_module": "tests.python.unittests.ETH.registers_irq",
         "parameters": {
-            "clk_freq_hz": 100000000
+            "clock_hz": 100000000
         },
         "build_args": [
             "--std=08"
@@ -3836,7 +3836,7 @@
         ],
         "test_module": "tests.python.unittests.HDMI.hdmi_i2c_writer",
         "parameters": {
-            "clk_freq": 4000000
+            "clock_hz": 4000000
         },
         "build_args": [
             "--std=08"
@@ -4028,9 +4028,9 @@
             "mode_id": 0,
             "pixel_clock_khz": 25000,
             "pixel_format": "indexed",
-            "init_enable": true,
+            "opt_init": true,
             "init_table": "980301001520AF16",
-            "clk_freq": 4000000
+            "clock_hz": 4000000
         },
         "build_args": [
             "--std=08"

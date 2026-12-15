@@ -14,7 +14,7 @@
 
 | Folder | Contents |
 | :--- | :--- |
-| `src/TIMER/soc/` | Counter with `TOP`, prescaler, duty-cycle comparator, overflow status and interrupt. |
+| `src/timer/soc/` | Counter with `TOP`, prescaler, duty-cycle comparator, overflow status and interrupt. |
 | `src/CLINT/soc/` | 64-bit `mtime` with registered carry, `mtimecmp`, `msip` and the two interrupt outputs. |
 | `src/PLIC/soc/` | Level gateways, priority arbiter with id tie-break, `riscv-plic-1.0.0` registers and `MEIP` output. |
 | `src/GPIO/soc/` | Adaptive groups with direction, output (load, set, clear, toggle), synchronized pins and per-pin interrupts. |
@@ -32,7 +32,7 @@
 | :--- | :--- |
 | `src/UART/serial/` | RX and TX queues, registers and interrupt, with the OpenCores `uart2bus` physical layer brought into the repository. |
 | `src/UART/jtag/` | Bytes between the core and the computer over Virtual JTAG (`jtag_uart`); the board shell is in `cyclone-v/`. |
-| `src/UART/console/` | Selects `jtag` or `pinos` by a generic and applies the pin polarity (`console`). |
+| `src/UART/console/` | Selects `jtag` or `pins` by a generic and applies the pin polarity (`console`). |
 | `src/SPI/master/` | Master (`spi_master`) and top with queues, chip select lines and interrupt (`spi`). |
 | `src/I2C/soc/` | Line state machine (`i2c_core`) and registers with interrupt (`i2c_master`), pins as drive-low and input. |
 | `src/ETH/mac/`, `src/ETH/mdio/` | MII MAC (`eth`): transmitter, receiver, asynchronous FIFO, frame memory, CRC-32 and MDIO master. |

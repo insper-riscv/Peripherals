@@ -160,7 +160,7 @@ inst_uart : entity work.uart
 
 Os sinais `uart_rxd`, `uart_txd`, `uart_cts` e `uart_rts` são as portas do topo ligadas aos pinos da tabela, e os mesmos pinos não entram em nenhum grupo de GPIO do SoC. Sem controle de fluxo o topo omite o generic e as duas portas.
 
-O console da plataforma usa a UART pelo backend `pinos`, que repassa `opt_flow_control`, `i_cts` e `o_rts` (veja `console.md`).
+O console da plataforma usa a UART pelo backend `pins`, que repassa `opt_flow_control`, `i_cts` e `o_rts` (veja `console.md`).
 
 ## 8. Interface para a integração
 

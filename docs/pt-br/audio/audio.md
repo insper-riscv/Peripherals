@@ -34,16 +34,16 @@ Os três pinos bidirecionais seguem o padrão das demais interfaces, em que a ca
 
 | Generic | Padrão | Significado |
 | :--- | :--- | :--- |
-| `clk_freq` | 50 000 000 | Frequência do clock do sistema em Hz |
-| `xck_freq` | 12 288 000 | Frequência de `AUD_XCK` em Hz, no máximo `clk_freq / 2` |
+| `clock_hz` | 50 000 000 | Frequência do clock do sistema em Hz |
+| `xck_hz` | 12 288 000 | Frequência de `AUD_XCK` em Hz, no máximo `clock_hz / 2` |
 | `sample_rate` | 48 000 | Taxa de amostragem em Hz que fixa o divisor do `BCLK` no reset |
 | `slot_bits` | 32 | Ciclos de `BCLK` por canal no reset, no mínimo `word_bits` |
 | `word_bits` | 24 | Largura da palavra no reset (16, 24 ou 32) |
 | `tx_fifo_depth`, `rx_fifo_depth` | 32 | Profundidade das filas em palavras, de 2 a 65535 |
 | `master` | verdadeiro | Modo mestre para `BCLK` e `LRCK` |
 | `opt_tone` | verdadeiro | Inclui o gerador de tom |
-| `tone_freq`, `tone_amp` | 1000 e 8192 | Frequência em Hz e amplitude de 16 bits do tom no reset |
-| `autostart` | falso | Reset com clocks, reprodução e tom ligados |
+| `tone_hz`, `tone_amp` | 1000 e 8192 | Frequência em Hz e amplitude de 16 bits do tom no reset |
+| `auto_start` | falso | Reset com clocks, reprodução e tom ligados |
 
 ## 3. Clocks
 
@@ -75,16 +75,16 @@ Os endereços são de palavra. Todos os campos não listados leem zero.
 | 3 | `TX_DATA` | E | n/a | Empilha uma amostra na fila de reprodução; a leitura devolve zero |
 | 4 | `RX_DATA` | L | n/a | Amostra mais antiga da fila de gravação, removida ao final da leitura |
 | 5 | `IRQ_LEVEL` | L/E | `0x0001_0000` | Bits 15:0 limiar da reprodução, bits 31:16 limiar da gravação |
-| 6 | `XCK_STEP` | L/E | $2 \cdot$ `xck_freq` | Passo do acumulador do clock mestre |
-| 7 | `XCK_MOD` | L/E | `clk_freq` | Módulo do acumulador do clock mestre |
+| 6 | `XCK_STEP` | L/E | $2 \cdot$ `xck_hz` | Passo do acumulador do clock mestre |
+| 7 | `XCK_MOD` | L/E | `clock_hz` | Módulo do acumulador do clock mestre |
 | 8 | `BCLK_DIV` | L/E | $f_{xck} / f_{bclk}$ | Bits 15:0, inversões do clock mestre entre inversões do `BCLK` |
 | 9 | `SLOT_BITS` | L/E | `slot_bits` | Bits 15:0, ciclos de `BCLK` por canal |
-| 10 | `TONE_HALF` | L/E | $f_s / (2 \cdot$ `tone_freq`$)$ | Bits 15:0, quadros por semiciclo do tom |
+| 10 | `TONE_HALF` | L/E | $f_s / (2 \cdot$ `tone_hz`$)$ | Bits 15:0, quadros por semiciclo do tom |
 | 11 | `TONE_AMP` | L/E | `tone_amp` | Bits 15:0, amplitude do tom em escala de 16 bits |
 | 12 | `CONFIG` | L | n/a | Bits 15:0 profundidade da reprodução, bits 31:16 da gravação |
 | 13 | `CAPS` | L | n/a | Bit 0 `MASTER`, bit 1 `OPT_TONE` |
 
-Com `autostart` falso, `CONTROL` zera todas as habilitações e o campo `WORD` vale o código de `word_bits`. Com `autostart` verdadeiro, `TX_EN`, `CLK_EN` e `TONE_EN` valem um.
+Com `auto_start` falso, `CONTROL` zera todas as habilitações e o campo `WORD` vale o código de `word_bits`. Com `auto_start` verdadeiro, `TX_EN`, `CLK_EN` e `TONE_EN` valem um.
 
 | Bits de `CONTROL` | Nome | Significado |
 | :--- | :--- | :--- |
@@ -128,7 +128,7 @@ Com `TONE_EN` em um, o serializador deixa de ler a fila de reprodução e envia 
 
 $$f_{tom} = \frac{f_s}{2 \cdot TONE\_HALF}$$
 
-Com 48 kHz e `TONE_HALF` igual a 24 o tom é de 1 kHz. Com o generic `autostart`, o tom sai do reset sem nenhuma escrita, o que prova o caminho do clock, do serializador e dos pinos sem software.
+Com 48 kHz e `TONE_HALF` igual a 24 o tom é de 1 kHz. Com o generic `auto_start`, o tom sai do reset sem nenhuma escrita, o que prova o caminho do clock, do serializador e dos pinos sem software.
 
 ## 7. Interrupção
 
@@ -221,7 +221,7 @@ int main(void)
 
 ## 10. Verificação
 
-Os testes de entidade usam um modelo do codec que reconstrói as amostras recebidas pelo DAC e alimenta o ADC, nos modos mestre e escravo e com canal justo e com preenchimento. Eles cobrem o estado de reset, a ordem e a largura de 16, 24 e 32 bits na reprodução e na gravação com extensão de sinal, o alinhamento dos canais depois de um subfluxo, o descarte com a fila cheia, as interrupções por limiar e por erro, as taxas de 48 kHz e 44,1 kHz dos clocks e o tom, inclusive com `autostart`. As provas formais cobrem o gerador do clock mestre, os divisores de bit e de canal e o contrato dos registradores, das filas e da interrupção, com mutantes.
+Os testes de entidade usam um modelo do codec que reconstrói as amostras recebidas pelo DAC e alimenta o ADC, nos modos mestre e escravo e com canal justo e com preenchimento. Eles cobrem o estado de reset, a ordem e a largura de 16, 24 e 32 bits na reprodução e na gravação com extensão de sinal, o alinhamento dos canais depois de um subfluxo, o descarte com a fila cheia, as interrupções por limiar e por erro, as taxas de 48 kHz e 44,1 kHz dos clocks e o tom, inclusive com `auto_start`. As provas formais cobrem o gerador do clock mestre, os divisores de bit e de canal e o contrato dos registradores, das filas e da interrupção, com mutantes.
 
 ---
 

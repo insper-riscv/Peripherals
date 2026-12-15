@@ -2,7 +2,7 @@
 
 🌐 [Português](../../pt-br/bugs/README.md) · [English](README.md)
 
-The GPIO and the TIMER came from `insper-riscv/RV32` (`src/GPIO`, `src/TIMER`).
+The GPIO and the TIMER came from `insper-riscv/RV32` (`src/GPIO`, `src/timer`).
 Until the move to this repository they had only been compiled by Quartus. No
 testbench existed and no working SoC top instantiated them (the only top that
 did, the deprecated `L2IP`, does not build against the current core). Simulating
@@ -15,8 +15,8 @@ the tests that catch it.
 | Document | Where | Effect |
 | :--- | :--- | :--- |
 | [GPIO_READ_MAP_SHIFTED.md](GPIO_READ_MAP_SHIFTED.md) | `src/GPIO/soc/gpio_group.vhd` | reading the interrupt status, mask, rising mask or falling mask returned the register after it |
-| [READ_TO_CLEAR_RACE.md](READ_TO_CLEAR_RACE.md) | `src/GPIO/soc/gpio_cell.vhd`, `src/TIMER/soc/timer.vhd` | a status that clears on read vanished while being read |
-| [TIMER_OVERFLOW_READBACK_LEVEL.md](TIMER_OVERFLOW_READBACK_LEVEL.md) | `src/TIMER/soc/timer.vhd` | the overflow register returned the instantaneous level, not the latched status |
+| [READ_TO_CLEAR_RACE.md](READ_TO_CLEAR_RACE.md) | `src/GPIO/soc/gpio_cell.vhd`, `src/timer/soc/timer.vhd` | a status that clears on read vanished while being read |
+| [TIMER_OVERFLOW_READBACK_LEVEL.md](TIMER_OVERFLOW_READBACK_LEVEL.md) | `src/timer/soc/timer.vhd` | the overflow register returned the instantaneous level, not the latched status |
 | [JTAG_UART_RESPOSTA_PERDIDA.md](JTAG_UART_RESPOSTA_PERDIDA.md) | UART over JTAG | bytes lost or repeated, and a command from before the reset run after it |
 
 The GPIO and TIMER fixes are in one commit (`a206414`, "Fix the read-to-clear statuses and

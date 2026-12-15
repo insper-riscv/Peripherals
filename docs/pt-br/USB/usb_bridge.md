@@ -68,7 +68,7 @@ O dado de leitura entra por um sincronizador de dois estágios e é amostrado no
 
 ### 3.3. Interrupções e DMA
 
-As entradas de interrupção do chip e o pedido de DMA passam por sincronizadores de dois estágios. `STATUS` mostra o nível de cada interrupção já normalizado para ativo em um (o generic `int_active_high` informa a polaridade do pino). A saída `o_irq` é de nível e vale um enquanto algum `INTn` estiver ativo com o bit correspondente de `IRQ_MASK` em um. O programa limpa a causa no próprio chip. Uma placa com um só pino de interrupção liga o bit 0 e deixa o bit 1 inativo.
+As entradas de interrupção do chip e o pedido de DMA passam por sincronizadores de dois estágios. `STATUS` mostra o nível de cada interrupção já normalizado para ativo em um (o generic `int_active_low` informa a polaridade do pino). A saída `o_irq` é de nível e vale um enquanto algum `INTn` estiver ativo com o bit correspondente de `IRQ_MASK` em um. O programa limpa a causa no próprio chip. Uma placa com um só pino de interrupção liga o bit 0 e deixa o bit 1 inativo.
 
 ### 3.4. Como o software lê o identificador do chip
 
@@ -118,7 +118,7 @@ uint16_t usb_host_chip_id(uint16_t id_code) {
 | `setup_cycles` | `natural` de 0 a 255 | 2 | Valor de reset da preparação |
 | `pulse_cycles` | `natural` de 0 a 255 | 6 | Valor de reset do pulso |
 | `recovery_cycles` | `natural` de 0 a 255 | 4 | Valor de reset da recuperação |
-| `int_active_high` | `boolean` | `true` | As interrupções do chip são ativas em nível alto |
+| `int_active_low` | `boolean` | `false` | As interrupções do chip são ativas em nível baixo quando verdadeiro |
 
 ### 4.2. Portas
 

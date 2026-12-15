@@ -43,7 +43,7 @@ encerra o limpa.
 ```vhdl
 -- src/GPIO/soc/gpio_cell.vhd
 inst_irq_status : entity work.clearable_register
--- src/TIMER/soc/timer.vhd
+-- src/timer/soc/timer.vhd
 inst_irq_status_reg : entity work.clearable_register
 ```
 
@@ -60,7 +60,7 @@ perde (o clear vence o set).
   que a linha de interrupção fica baixa depois e que uma segunda leitura devolve 0.
 - `GPIO.gpio.test_masked_pin_raises_nothing` verifica que a leitura do status
   devolve só o pino não mascarado.
-- `TIMER.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` e
+- `timer.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` e
   `test_interrupt_needs_the_mask_and_is_cleared_by_reading` verificam
   que a leitura devolve 1, o limpa e derruba a interrupção.
 

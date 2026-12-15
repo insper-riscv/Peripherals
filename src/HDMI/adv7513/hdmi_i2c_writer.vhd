@@ -10,7 +10,7 @@
 -- com o pulso de o_done, e a transação segue até o fim mesmo assim.
 --
 -- Temporização: cada bit dura quatro quartos de período de SCL, e um quarto
--- dura clk_freq / (4 x i2c_freq) ciclos de clock (arredondado para baixo, no
+-- dura clock_hz / (4 x scl_hz) ciclos de clock (arredondado para baixo, no
 -- mínimo um). O barramento é de dreno aberto: o periférico nunca leva SDA nem
 -- SCL a '1', só os libera (o_sda_oe e o_scl_oe em '0'), e a camada de tristate
 -- do topo coloca o pino em alta impedância. O resistor de pull-up da placa
@@ -30,9 +30,9 @@ use work.utils_pkg.all;
 entity hdmi_i2c_writer is
     generic (
         -- Frequência do clock do sistema em Hz.
-        clk_freq : positive                     := 100_000_000;
+        clock_hz : positive                     := 100_000_000;
         -- Frequência de SCL em Hz.
-        i2c_freq : positive                     := 100_000;
+        scl_hz : positive                     := 100_000;
         -- Endereço de 7 bits do escravo.
         dev_addr : std_logic_vector(6 downto 0) := "0111001"
     );
@@ -72,7 +72,7 @@ end entity hdmi_i2c_writer;
 architecture rtl of hdmi_i2c_writer is
 
     -- Ciclos de clock de um quarto de bit de SCL.
-    constant QUARTER : positive := pick(clk_freq / (4 * i2c_freq) > 0, clk_freq / (4 * i2c_freq), 1);
+    constant QUARTER : positive := pick(clock_hz / (4 * scl_hz) > 0, clock_hz / (4 * scl_hz), 1);
 
     -- Estados da transação.
     type state_t is (S_IDLE, S_START, S_DATA, S_STOP);

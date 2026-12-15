@@ -69,7 +69,7 @@ A saída `o_irq` é de nível e vale 1 com a fila vazia, a habilitação ligada 
 
 ### 4.1. Escrita
 
-Cada operação executa as fases abaixo, com as durações dadas por generics em nanossegundos e convertidas em ciclos do clock de `clk_freq_hz`, arredondadas para cima e com no mínimo um ciclo.
+Cada operação executa as fases abaixo, com as durações dadas por generics em nanossegundos e convertidas em ciclos do clock de `clock_hz`, arredondadas para cima e com no mínimo um ciclo.
 
 | Fase | Generic | Padrão | Mínimo do chip |
 | :--- | :--- | ---: | ---: |
@@ -92,7 +92,7 @@ O bit 7 passa por um sincronizador de dois estágios. O pulso de EN deve durar m
 
 ### 4.3. Inicialização em hardware
 
-Com `auto_init` ligado, depois do reset o periférico espera `power_up_us` e envia, com atraso fixo e sem ler o ocupado, os comandos da tabela. Escritas do software durante a sequência esperam na fila e saem depois dela; `INIT_BUSY` vale 1 e a interrupção fica em 0 até o fim.
+Com `auto_start` ligado, depois do reset o periférico espera `power_up_us` e envia, com atraso fixo e sem ler o ocupado, os comandos da tabela. Escritas do software durante a sequência esperam na fila e saem depois dela; `INIT_BUSY` vale 1 e a interrupção fica em 0 até o fim.
 
 | Passo | Byte | Espera depois |
 | ---: | :--- | :--- |
@@ -108,10 +108,10 @@ Com `auto_init` ligado, depois do reset o periférico espera `power_up_us` e env
 | Generic | Padrão | Descrição |
 | :--- | ---: | :--- |
 | `data_width` | 32 | Largura do barramento, no mínimo 24 |
-| `clk_freq_hz` | 50000000 | Frequência do clock |
+| `clock_hz` | 50000000 | Frequência do clock |
 | `fifo_depth` | 16 | Profundidade da fila, até 255 |
 | `opt_rw` | verdadeiro | O pino `LCD_RW` é ligado ao periférico |
-| `auto_init` | falso | Liga a inicialização em hardware |
+| `auto_start` | falso | Liga a inicialização em hardware |
 | `setup_ns`, `pulse_ns`, `hold_ns` | 100, 300, 100 | Tempos do barramento |
 | `power_up_us` | 20000 | Espera de energização antes da inicialização |
 | `exec_us` | 50 | Valor de reset de `DELAY` e espera da inicialização |
@@ -122,7 +122,7 @@ Os tempos do chip citados neste documento (40 ns, 230 ns, 10 ns, 160 ns, ciclo d
 
 ## 6. Sequência de uso
 
-Com `auto_init` desligado, o software espera 20 ms depois da energização e envia a sequência. Em C, com espera pelo ocupado:
+Com `auto_start` desligado, o software espera 20 ms depois da energização e envia a sequência. Em C, com espera pelo ocupado:
 
 ```c
 #define LCD_COMMAND (*(volatile uint32_t *)(LCD_BASE + 0x00))
@@ -149,7 +149,7 @@ void lcd_print(const char *text)
 }
 ```
 
-Com `auto_init` ligado, o laço de `lcd_print` começa direto em `LCD_DATA`, pois as escritas esperam a inicialização na fila.
+Com `auto_start` ligado, o laço de `lcd_print` começa direto em `LCD_DATA`, pois as escritas esperam a inicialização na fila.
 
 ## 7. Verificação
 

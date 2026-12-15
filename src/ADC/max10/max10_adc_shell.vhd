@@ -19,9 +19,9 @@ use work.max10_adc_consts.all;
 entity max10_adc_shell is
     generic (
         -- Frequência de i_clk em Hz.
-        clk_freq  : positive := 100_000_000;
+        clock_hz  : positive := 100_000_000;
         -- Frequência de varredura em Hz que o período tem ao sair do reset.
-        scan_freq : positive := 1000
+        scan_hz : positive := 1000
     );
     port (
         -- Clock do módulo.
@@ -104,8 +104,8 @@ begin
 
     inst_adc : entity work.max10_adc
         generic map (
-            clk_freq  => clk_freq,
-            scan_freq => scan_freq
+            clock_hz  => clock_hz,
+            scan_hz => scan_hz
         )
         port map (
             i_clk         => i_clk,

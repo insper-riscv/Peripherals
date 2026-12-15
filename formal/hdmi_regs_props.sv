@@ -11,7 +11,7 @@
 //   - o_irq é o OU das pendências habilitadas, em nível;
 //   - o pulso de reinício sai só de uma escrita do bit 0 na palavra 12 com o sequenciador presente;
 //   - cada palavra de 8 a 14 lê o que a documentação diz e as outras leem zero, qualquer que seja o dado.
-//   -DINITOFF  sem sequenciador (init_enable falso): o reinício nunca sai
+//   -DINITOFF  sem sequenciador (opt_init falso): o reinício nunca sai
 //   -DCOVER    alcança a interrupção de fim de quadro, a limpeza, o evento do pino e o reinício
 module props (input clk);
   (* anyseq *) wire reset, write, vblank, int_active, busy, done, nack;

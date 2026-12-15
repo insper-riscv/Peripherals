@@ -222,7 +222,7 @@ class JtagUartDut(JtagDut, ResettableDut, Protocol):
 
 
 class ConsolePinsDut(ResettableDut, Protocol):
-    """Sinais do console com o backend de pinos."""
+    """Sinais do console com o backend pins."""
 
     i_rx: LogicObject
     o_tx: LogicObject

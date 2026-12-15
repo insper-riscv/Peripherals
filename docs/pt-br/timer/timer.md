@@ -1,6 +1,6 @@
 # Temporizador e PWM (`timer`)
 
-🌐 [Português](../../pt-br/TIMER/timer.md) · [English](../../en/TIMER/timer.md)
+🌐 [Português](../../pt-br/timer/timer.md) · [English](../../en/timer/timer.md)
 
 ## 1. O que é
 
@@ -89,7 +89,7 @@ A leitura de `PWM` devolve esse valor com o PWM habilitado ou não. O pino `o_pw
 
 ## 7. Drivers
 
-O driver C23 fica em `src/TIMER/soc/driver/c/`, com o descritor `driver.yaml` (janela de 32 bytes, instância `TIMER`), e o driver Rust em `src/TIMER/soc/driver/rust/` (veja o [README do driver Rust](../../../src/TIMER/soc/driver/rust/README.md)). O construtor `Rv32TimerNew` ou `Rv32TimerPlatformNew` não acessa o hardware.
+O driver C23 fica em `src/timer/soc/driver/c/`, com o descritor `driver.yaml` (janela de 32 bytes, instância `TIMER`), e o driver Rust em `src/timer/soc/driver/rust/` (veja o [README do driver Rust](../../../src/timer/soc/driver/rust/README.md)). O construtor `Rv32TimerNew` ou `Rv32TimerPlatformNew` não acessa o hardware.
 
 | Operação em C | Método em Rust | Registrador |
 | :--- | :--- | :--- |
@@ -109,7 +109,7 @@ O driver C23 fica em `src/TIMER/soc/driver/c/`, com o descritor `driver.yaml` (j
 
 ## 8. Verificação
 
-Os testes de entidade em `tests/python/unittests/TIMER/` cobrem o estado de reset, a escrita e a leitura de cada registrador, o contador parado, a volta a zero e a saturação no topo, a carga e o reset do contador, o prescaler, o PWM e a alta impedância do pino, o estouro que persiste até a leitura e a interrupção com a sua máscara. O decodificador, o prescaler, o detector de estouro e o comparador têm testes próprios.
+Os testes de entidade em `tests/python/unittests/timer/` cobrem o estado de reset, a escrita e a leitura de cada registrador, o contador parado, a volta a zero e a saturação no topo, a carga e o reset do contador, o prescaler, o PWM e a alta impedância do pino, o estouro que persiste até a leitura e a interrupção com a sua máscara. O decodificador, o prescaler, o detector de estouro e o comparador têm testes próprios.
 
 A prova formal `formal/timer_props.sv` compara o bloco com um modelo dos registradores e do contador, em conjunto com as provas do prescaler, do detector de estouro e do comparador; o detalhe está em [formal.md](../formal/formal.md). Veja também [bugs](../bugs/README.md), com os defeitos do status de estouro encontrados na primeira simulação.
 

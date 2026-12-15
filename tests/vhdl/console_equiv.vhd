@@ -17,8 +17,8 @@ use work.config_pkg.all;
 
 entity console_equiv is
     generic (
-        -- Backend do console: "jtag" ou "pinos".
-        backend       : string   := "pinos";
+        -- Backend do console: "jtag" ou "pins".
+        backend       : string   := "pins";
         -- Constante de frequência do gerador de baud.
         baud_freq     : natural  := 0;
         -- Constante de limite do gerador de baud.
@@ -110,7 +110,7 @@ begin
             i_state_uir => '0'
         );
 
-    gen_pins : if backend = "pinos" generate
+    gen_pins : if backend = "pins" generate
     begin
         ref_rx <= not i_rx when rx_invert else i_rx;
 

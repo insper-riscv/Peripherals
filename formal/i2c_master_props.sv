@@ -1,5 +1,5 @@
 // Propriedades do i2c_master, verificadas na netlist Verilog que o GHDL sintetiza do VHDL, com o divisor de reset
-// calculado de clk_freq 100 e scl_freq 5 (divisor 3). O barramento, as entradas SCL e SDA e a máquina de linha são
+// calculado de clock_hz 100 e scl_hz 5 (divisor 3). O barramento, as entradas SCL e SDA e a máquina de linha são
 // livres; um modelo de referência segue o que o processador escreve e os eventos da máquina de linha (fim de comando,
 // NACK e arbitragem perdida, expostos como dbg_core_*), e a prova exige que cada registrador, cada leitura e a
 // interrupção sejam os do modelo. O primeiro clock é um reset.

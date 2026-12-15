@@ -103,7 +103,7 @@ architecture rtl of video_regs is
     -- Largura do endereço de palavra do framebuffer.
     constant FB_ADDR_BITS : positive := log2_ceil(FB_DEPTH);
     -- A paleta existe só no formato indexado.
-    constant HAS_PALETTE  : boolean  := is_indexed(pixel_format);
+    constant OPT_PALETTE  : boolean  := is_indexed(pixel_format);
     -- Bytes baixos de uma entrada da paleta (3 x channel_bits bits), todos exigidos na escrita.
     constant PAL_BYTES    : positive := (3 * channel_bits + 7) / 8;
     -- Posição do bit do registrador de formato que vale '1' no formato indexado.
@@ -161,7 +161,7 @@ begin
     space_idx  <= to_integer(unsigned(i_address(REG_SPACE_BITS - 1 downto 0)));
 
     reg_hit     <= '1' when in_space = '1' and space_idx < ADDR_PALETTE else '0';
-    palette_hit <= '1' when in_space = '1' and space_idx >= ADDR_PALETTE and HAS_PALETTE else '0';
+    palette_hit <= '1' when in_space = '1' and space_idx >= ADDR_PALETTE and OPT_PALETTE else '0';
     fb_hit      <= '1' when in_window = '1' and window_idx < FB_DEPTH else '0';
 
     o_enable   <= enable_reg;
@@ -192,7 +192,7 @@ begin
                     o_data_out(7 downto 0)   <= std_logic_vector(to_unsigned(PIXEL_BITS, 8));
                     o_data_out(15 downto 8)  <= std_logic_vector(to_unsigned(scale, 8));
                     o_data_out(23 downto 16) <= std_logic_vector(to_unsigned(channel_bits, 8));
-                    o_data_out(INDEXED_FLAG) <= to_sl(HAS_PALETTE);
+                    o_data_out(INDEXED_FLAG) <= to_sl(OPT_PALETTE);
 
                     if v_scale_num /= 0 then
                         o_data_out(INDEXED_FLAG + V_NUM_BITS downto INDEXED_FLAG + 1) <=

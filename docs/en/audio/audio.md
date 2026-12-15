@@ -34,16 +34,16 @@ The three bidirectional pins follow the pattern of the other interfaces, where t
 
 | Generic | Default | Meaning |
 | :--- | :--- | :--- |
-| `clk_freq` | 50 000 000 | System clock frequency in Hz |
-| `xck_freq` | 12 288 000 | `AUD_XCK` frequency in Hz, at most `clk_freq / 2` |
+| `clock_hz` | 50 000 000 | System clock frequency in Hz |
+| `xck_hz` | 12 288 000 | `AUD_XCK` frequency in Hz, at most `clock_hz / 2` |
 | `sample_rate` | 48 000 | Sampling rate in Hz that sets the `BCLK` divider at reset |
 | `slot_bits` | 32 | `BCLK` cycles per channel at reset, at least `word_bits` |
 | `word_bits` | 24 | Word width at reset (16, 24 or 32) |
 | `tx_fifo_depth`, `rx_fifo_depth` | 32 | Queue depth in words, from 2 to 65535 |
 | `master` | true | Master mode for `BCLK` and `LRCK` |
 | `opt_tone` | true | Includes the tone generator |
-| `tone_freq`, `tone_amp` | 1000 and 8192 | Tone frequency in Hz and 16-bit amplitude at reset |
-| `autostart` | false | Reset with clocks, playback and tone on |
+| `tone_hz`, `tone_amp` | 1000 and 8192 | Tone frequency in Hz and 16-bit amplitude at reset |
+| `auto_start` | false | Reset with clocks, playback and tone on |
 
 ## 3. Clocks
 
@@ -75,16 +75,16 @@ Addresses are word addresses. Every field not listed reads zero.
 | 3 | `TX_DATA` | W | n/a | Pushes a sample into the playback queue; a read returns zero |
 | 4 | `RX_DATA` | R | n/a | Oldest sample of the recording queue, removed at the end of the read |
 | 5 | `IRQ_LEVEL` | R/W | `0x0001_0000` | Bits 15:0 playback threshold, bits 31:16 recording threshold |
-| 6 | `XCK_STEP` | R/W | $2 \cdot$ `xck_freq` | Accumulator step of the master clock |
-| 7 | `XCK_MOD` | R/W | `clk_freq` | Accumulator modulus of the master clock |
+| 6 | `XCK_STEP` | R/W | $2 \cdot$ `xck_hz` | Accumulator step of the master clock |
+| 7 | `XCK_MOD` | R/W | `clock_hz` | Accumulator modulus of the master clock |
 | 8 | `BCLK_DIV` | R/W | $f_{xck} / f_{bclk}$ | Bits 15:0, master clock flips between `BCLK` flips |
 | 9 | `SLOT_BITS` | R/W | `slot_bits` | Bits 15:0, `BCLK` cycles per channel |
-| 10 | `TONE_HALF` | R/W | $f_s / (2 \cdot$ `tone_freq`$)$ | Bits 15:0, frames per tone half-cycle |
+| 10 | `TONE_HALF` | R/W | $f_s / (2 \cdot$ `tone_hz`$)$ | Bits 15:0, frames per tone half-cycle |
 | 11 | `TONE_AMP` | R/W | `tone_amp` | Bits 15:0, tone amplitude on a 16-bit scale |
 | 12 | `CONFIG` | R | n/a | Bits 15:0 playback depth, bits 31:16 recording depth |
 | 13 | `CAPS` | R | n/a | Bit 0 `MASTER`, bit 1 `OPT_TONE` |
 
-With `autostart` false, `CONTROL` clears every enable and the `WORD` field holds the code of `word_bits`. With `autostart` true, `TX_EN`, `CLK_EN` and `TONE_EN` are one.
+With `auto_start` false, `CONTROL` clears every enable and the `WORD` field holds the code of `word_bits`. With `auto_start` true, `TX_EN`, `CLK_EN` and `TONE_EN` are one.
 
 | `CONTROL` bits | Name | Meaning |
 | :--- | :--- | :--- |
@@ -128,7 +128,7 @@ With `TONE_EN` at one, the serializer stops reading the playback queue and sends
 
 $$f_{tone} = \frac{f_s}{2 \cdot TONE\_HALF}$$
 
-With 48 kHz and `TONE_HALF` equal to 24 the tone is 1 kHz. With the `autostart` generic the tone leaves reset with no write at all, which proves the clock, serializer and pin path with no software.
+With 48 kHz and `TONE_HALF` equal to 24 the tone is 1 kHz. With the `auto_start` generic the tone leaves reset with no write at all, which proves the clock, serializer and pin path with no software.
 
 ## 7. Interrupt
 
@@ -221,7 +221,7 @@ int main(void)
 
 ## 10. Verification
 
-The entity tests use a codec model that rebuilds the samples the DAC receives and feeds the ADC, in master and slave modes and with tight and padded channels. They cover the reset state, the order and the 16, 24 and 32-bit widths on playback and on recording with sign extension, channel alignment after an underflow, the drop with a full queue, the threshold and error interrupts, the 48 kHz and 44.1 kHz clock rates and the tone, including `autostart`. The formal proofs cover the master clock generator, the bit and channel dividers and the contract of the registers, queues and interrupt, with mutants.
+The entity tests use a codec model that rebuilds the samples the DAC receives and feeds the ADC, in master and slave modes and with tight and padded channels. They cover the reset state, the order and the 16, 24 and 32-bit widths on playback and on recording with sign extension, channel alignment after an underflow, the drop with a full queue, the threshold and error interrupts, the 48 kHz and 44.1 kHz clock rates and the tone, including `auto_start`. The formal proofs cover the master clock generator, the bit and channel dividers and the contract of the registers, queues and interrupt, with mutants.
 
 ---
 
