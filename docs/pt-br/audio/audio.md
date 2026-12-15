@@ -82,7 +82,7 @@ Os endereços são de palavra. Todos os campos não listados leem zero.
 | 10 | `TONE_HALF` | L/E | $f_s / (2 \cdot$ `tone_freq`$)$ | Bits 15:0, quadros por semiciclo do tom |
 | 11 | `TONE_AMP` | L/E | `tone_amp` | Bits 15:0, amplitude do tom em escala de 16 bits |
 | 12 | `CONFIG` | L | n/a | Bits 15:0 profundidade da reprodução, bits 31:16 da gravação |
-| 13 | `CAPS` | L | n/a | Bit 0 `MASTER`, bit 1 `HAS_TONE` |
+| 13 | `CAPS` | L | n/a | Bit 0 `MASTER`, bit 1 `OPT_TONE` |
 
 Com `autostart` falso, `CONTROL` zera todas as habilitações e o campo `WORD` vale o código de `word_bits`. Com `autostart` verdadeiro, `TX_EN`, `CLK_EN` e `TONE_EN` valem um.
 

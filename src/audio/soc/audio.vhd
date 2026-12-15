@@ -33,7 +33,7 @@
 --  10 TONE_HALF  R/W  bits 15:0, quadros por semiciclo do tom
 --  11 TONE_AMP   R/W  bits 15:0, amplitude do tom em escala de 16 bits
 --  12 CONFIG     R    bits 15:0 profundidade da reprodução e 31:16 da gravação
---  13 CAPS       R    bits 0 MASTER e 1 HAS_TONE
+--  13 CAPS       R    bits 0 MASTER e 1 OPT_TONE
 -- =============================================================================
 
 library ieee;

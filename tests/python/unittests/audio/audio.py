@@ -56,7 +56,7 @@ RESET_IRQ_LEVEL = 0x00010000
 SYSTEM_HZ = 50_000_000
 RESET_TONE_HALF = 24
 RESET_TONE_AMP = 0x2000
-HAS_TONE = 2
+OPT_TONE = 2
 FRAME_WORDS = 2
 TONE_FRAMES = 30
 LEFT_RIGHT = [(0x1234, -0x0765), (-0x7000, 0x4321), (0x0001, -0x0001)]
@@ -106,7 +106,7 @@ async def reset_state(dut: AudioDut) -> None:
     check(status == TX_NOT_FULL | TX_EMPTY, f"estado {status:#x}")
     check(await bus.read(dut, LEVELS) == 0, "níveis zerados")
     check(await bus.read(dut, CONFIG) == DEPTH | (DEPTH << 16), "filas")
-    check(await bus.read(dut, CAPS) & HAS_TONE == HAS_TONE, "tom presente")
+    check(await bus.read(dut, CAPS) & OPT_TONE == OPT_TONE, "tom presente")
     check(await bus.read(dut, IRQ_LEVEL) == RESET_IRQ_LEVEL, "limiares")
     check(await bus.read(dut, XCK_STEP) == 2 * XCK_HZ, "passo")
     check(await bus.read(dut, XCK_MOD) == SYSTEM_HZ, "módulo")
