@@ -82,7 +82,7 @@ Addresses are word addresses. Every field not listed reads zero.
 | 10 | `TONE_HALF` | R/W | $f_s / (2 \cdot$ `tone_freq`$)$ | Bits 15:0, frames per tone half-cycle |
 | 11 | `TONE_AMP` | R/W | `tone_amp` | Bits 15:0, tone amplitude on a 16-bit scale |
 | 12 | `CONFIG` | R | n/a | Bits 15:0 playback depth, bits 31:16 recording depth |
-| 13 | `CAPS` | R | n/a | Bit 0 `MASTER`, bit 1 `HAS_TONE` |
+| 13 | `CAPS` | R | n/a | Bit 0 `MASTER`, bit 1 `OPT_TONE` |
 
 With `autostart` false, `CONTROL` clears every enable and the `WORD` field holds the code of `word_bits`. With `autostart` true, `TX_EN`, `CLK_EN` and `TONE_EN` are one.
 
