@@ -14,7 +14,7 @@
 
 | Pasta | Conteúdo |
 | :--- | :--- |
-| `src/TIMER/soc/` | Contador com `TOP`, prescaler, comparador de ciclo de trabalho, status de estouro e interrupção. |
+| `src/timer/soc/` | Contador com `TOP`, prescaler, comparador de ciclo de trabalho, status de estouro e interrupção. |
 | `src/CLINT/soc/` | `mtime` de 64 bits com vai-um registrado, `mtimecmp`, `msip` e as duas saídas de interrupção. |
 | `src/PLIC/soc/` | Gateways de nível, árbitro por prioridade com desempate por id, registradores do `riscv-plic-1.0.0` e saída `MEIP`. |
 | `src/GPIO/soc/` | Grupos adaptativos com direção, saída (carga, set, clear, toggle), pinos sincronizados e interrupções por pino. |
@@ -32,7 +32,7 @@
 | :--- | :--- |
 | `src/UART/serial/` | Filas de RX e TX, registradores e interrupção, com a camada física `uart2bus` do OpenCores trazida para o repositório. |
 | `src/UART/jtag/` | Bytes entre o núcleo e o computador pelo Virtual JTAG (`jtag_uart`); a casca da placa fica em `cyclone-v/`. |
-| `src/UART/console/` | Escolhe por generic entre `jtag` e `pinos` e aplica a polaridade dos pinos (`console`). |
+| `src/UART/console/` | Escolhe por generic entre `jtag` e `pins` e aplica a polaridade dos pinos (`console`). |
 | `src/SPI/master/` | Mestre (`spi_master`) e topo com filas, linhas de seleção de chip e interrupção (`spi`). |
 | `src/I2C/soc/` | Máquina de linha (`i2c_core`) e registradores com interrupção (`i2c_master`), pinos como saída-baixa e entrada. |
 | `src/ETH/mac/`, `src/ETH/mdio/` | MAC em MII (`eth`): transmissor, receptor, FIFO assíncrona, memória de quadros, CRC-32 e mestre MDIO. |

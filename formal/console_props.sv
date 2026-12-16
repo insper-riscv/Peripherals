@@ -1,5 +1,5 @@
 // Propriedades do console, verificadas na netlist Verilog que o GHDL sintetiza do miter console_equiv: o console
-// e o bloco que ele escolhe (uart para "pinos", jtag_uart para "jtag"), ligados às mesmas entradas livres, têm
+// e o bloco que ele escolhe (uart para "pins", jtag_uart para "jtag"), ligados às mesmas entradas livres, têm
 // saídas iguais em todo ciclo: dado lido, interrupção, linha de transmissão e saída da cadeia JTAG. A polaridade
 // dos pinos, escrita à parte na referência como inversão explícita, também tem de coincidir. O primeiro clock é
 // um reset, como na placa; o reset não volta depois. Com o define COVER, mostra que o miter não é vazio: o

@@ -42,7 +42,7 @@ status during the cycle and the clock edge that ends the read clears it:
 ```vhdl
 -- src/GPIO/soc/gpio_cell.vhd
 inst_irq_status : entity work.clearable_register
--- src/TIMER/soc/timer.vhd
+-- src/timer/soc/timer.vhd
 inst_irq_status_reg : entity work.clearable_register
 ```
 
@@ -58,7 +58,7 @@ the very edge a read clears the status is lost (the clear wins over the set).
   interrupt line is low afterwards, and a second read returns 0.
 - `GPIO.gpio.test_masked_pin_raises_nothing`: the status read returns only the
   unmasked pin.
-- `TIMER.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` and
+- `timer.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` and
   `test_interrupt_needs_the_mask_and_is_cleared_by_reading`: the read
   returns 1, clears it, and drops the interrupt.
 

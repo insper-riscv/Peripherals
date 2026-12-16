@@ -69,7 +69,7 @@ The `o_irq` output is level-triggered and is 1 with an empty queue, the enable o
 
 ### 4.1. Write
 
-Each operation runs the phases below, with durations given by generics in nanoseconds and converted to cycles of the `clk_freq_hz` clock, rounded up with a minimum of one cycle.
+Each operation runs the phases below, with durations given by generics in nanoseconds and converted to cycles of the `clock_hz` clock, rounded up with a minimum of one cycle.
 
 | Phase | Generic | Default | Chip minimum |
 | :--- | :--- | ---: | ---: |
@@ -92,7 +92,7 @@ Bit 7 goes through a two-stage synchronizer. The EN pulse must last longer than 
 
 ### 4.3. Hardware initialization
 
-With `auto_init` on, after reset the peripheral waits `power_up_us` and sends the commands of the table, with fixed delays and without reading the busy flag. Software writes during the sequence wait in the queue and go out after it; `INIT_BUSY` is 1 and the interrupt stays 0 until the end.
+With `auto_start` on, after reset the peripheral waits `power_up_us` and sends the commands of the table, with fixed delays and without reading the busy flag. Software writes during the sequence wait in the queue and go out after it; `INIT_BUSY` is 1 and the interrupt stays 0 until the end.
 
 | Step | Byte | Wait after |
 | ---: | :--- | :--- |
@@ -108,10 +108,10 @@ With `auto_init` on, after reset the peripheral waits `power_up_us` and sends th
 | Generic | Default | Description |
 | :--- | ---: | :--- |
 | `data_width` | 32 | Bus width, at least 24 |
-| `clk_freq_hz` | 50000000 | Clock frequency |
+| `clock_hz` | 50000000 | Clock frequency |
 | `fifo_depth` | 16 | Queue depth, up to 255 |
 | `opt_rw` | true | The `LCD_RW` pin is connected to the peripheral |
-| `auto_init` | false | Turns on the hardware initialization |
+| `auto_start` | false | Turns on the hardware initialization |
 | `setup_ns`, `pulse_ns`, `hold_ns` | 100, 300, 100 | Bus timings |
 | `power_up_us` | 20000 | Power-up wait before the initialization |
 | `exec_us` | 50 | Reset value of `DELAY` and wait of the initialization |
@@ -122,7 +122,7 @@ The chip timings quoted in this document (40 ns, 230 ns, 10 ns, 160 ns, 500 ns c
 
 ## 6. Usage sequence
 
-With `auto_init` off, software waits 20 ms after power-up and sends the sequence. In C, waiting on the busy state:
+With `auto_start` off, software waits 20 ms after power-up and sends the sequence. In C, waiting on the busy state:
 
 ```c
 #define LCD_COMMAND (*(volatile uint32_t *)(LCD_BASE + 0x00))
@@ -149,7 +149,7 @@ void lcd_print(const char *text)
 }
 ```
 
-With `auto_init` on, the loop of `lcd_print` starts directly at `LCD_DATA`, because the writes wait in the queue for the initialization.
+With `auto_start` on, the loop of `lcd_print` starts directly at `LCD_DATA`, because the writes wait in the queue for the initialization.
 
 ## 7. Verification
 

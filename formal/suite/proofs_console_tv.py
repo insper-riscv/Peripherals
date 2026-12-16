@@ -22,7 +22,7 @@ STEPS: tuple[Step, ...] = (
     Build("console_equiv", "console_pins", CONSOLE_SRCS, CONSOLE_GEN_PINS),
     CONSOLE_PINS.bmc(
         (
-            "backend pinos: data read, interrupt, line and JTAG "
+            "backend pins: data read, interrupt, line and JTAG "
             "output equal those of the uart on the same inputs "
             "(bounded, 200 cycles)"
         ),
@@ -31,7 +31,7 @@ STEPS: tuple[Step, ...] = (
         "console_pins",
     ),
     CONSOLE_PINS.cover(
-        ("cover: the pinos console returns data and raises the interrupt"),
+        ("cover: the pins console returns data and raises the interrupt"),
         30,
         "-DCOVER",
         "console_pins_cover",
@@ -39,7 +39,7 @@ STEPS: tuple[Step, ...] = (
     Build("console_equiv", "console_inv", CONSOLE_SRCS, CONSOLE_GEN_INV),
     CONSOLE_INV.bmc(
         (
-            "backend pinos with TX and RX inverted: equal to the "
+            "backend pins with TX and RX inverted: equal to the "
             "uart with an explicit inversion on each pin (bounded, "
             "200 cycles)"
         ),

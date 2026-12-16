@@ -51,7 +51,7 @@ A temporização, a memória de duas portas e os registradores do framebuffer s�
 
 | Generic | Padrão | Significado |
 | :--- | :--- | :--- |
-| `clk_freq` | 100000000 | Frequência do clock do sistema em Hz, base do SCL do I2C |
+| `clock_hz` | 100000000 | Frequência do clock do sistema em Hz, base do SCL do I2C |
 | `fb_width`, `fb_height` | 320, 180 | Dimensões do framebuffer; uma linha deve ocupar um número inteiro de palavras de 32 bits |
 | `pixel_format` | `"indexed"` | `"indexed"` (8 bits com paleta de 24 bits) ou `"direct"` (RGB565 de 16 bits) |
 | `scale` | 4 | Fator de ampliação em x e em y; a imagem ampliada deve caber na área visível |
@@ -63,12 +63,12 @@ A temporização, a memória de duas portas e os registradores do framebuffer s�
 | `h_sync_positive`, `v_sync_positive` | verdadeiro, verdadeiro | Polaridade do pulso, verdadeiro para nível alto durante o pulso |
 | `mode_id` | 4 | Número do modo CEA-861 (VIC), ou 0 para um modo próprio; só informativo |
 | `pixel_clock_khz` | 74250 | Clock de pixel do modo em kHz; só informativo, o clock real vem da PLL |
-| `init_enable` | falso | Inclui o sequenciador de inicialização do transmissor |
+| `opt_init` | falso | Inclui o sequenciador de inicialização do transmissor |
 | `init_auto_start` | verdadeiro | A sequência começa sozinha depois do reset |
 | `init_table` | `""` | Tabela de inicialização, quatro dígitos hexadecimais por entrada (seção 7) |
 | `audio_init_table` | `""` | Tabela de áudio do transmissor, escrita depois da `init_table`, no mesmo formato (seção 7.2) |
 | `i2c_dev_addr` | `0111001` | Endereço de 7 bits do transmissor no I2C |
-| `i2c_freq` | 100000 | Frequência do SCL em Hz |
+| `scl_hz` | 100000 | Frequência do SCL em Hz |
 | `int_active_low` | verdadeiro | O pino de interrupção do transmissor é ativo em nível baixo |
 
 ## 3. Interface
@@ -211,7 +211,7 @@ Fora da imagem as três cores valem zero, mas DE continua em 1 em toda a área v
 
 ### 7.1. Escritor I2C
 
-Com `init_enable`, o periférico escreve registradores do ADV7513 sem ajuda do software. O escritor I2C é um mestre único somente de escrita, de 7 bits de endereço, que gera para cada par uma transação de partida, endereço do escravo com o bit de escrita, registrador, valor e parada, com uma confirmação depois de cada byte. Cada bit dura quatro quartos de período de SCL, e um quarto dura $\lfloor clk\_freq / (4 \cdot i2c\_freq) \rfloor$ ciclos do sistema. A confirmação é amostrada no meio do pulso de SCL e, se faltar, a transação segue até a parada e a escrita é contada como sem confirmação. O alongamento de SCL pelo escravo não é tratado.
+Com `opt_init`, o periférico escreve registradores do ADV7513 sem ajuda do software. O escritor I2C é um mestre único somente de escrita, de 7 bits de endereço, que gera para cada par uma transação de partida, endereço do escravo com o bit de escrita, registrador, valor e parada, com uma confirmação depois de cada byte. Cada bit dura quatro quartos de período de SCL, e um quarto dura $\lfloor clk\_freq / (4 \cdot i2c\_freq) \rfloor$ ciclos do sistema. A confirmação é amostrada no meio do pulso de SCL e, se faltar, a transação segue até a parada e a escrita é contada como sem confirmação. O alongamento de SCL pelo escravo não é tratado.
 
 ### 7.2. Tabela de inicialização
 
@@ -230,7 +230,7 @@ O endereço de 7 bits padrão do transmissor é `0x39`, o endereço de escrita d
 | 13 | 15:8 | L | Escritas sem confirmação desde o início, saturado em 255 |
 | 13 | 23:16 | L | Entradas da tabela |
 
-Com `init_auto_start` verdadeiro a sequência começa sozinha depois do reset. Sem `init_enable`, as saídas do I2C ficam liberadas, e a escrita no registrador de controle é ignorada, o que deixa os pinos para um controlador I2C de software.
+Com `init_auto_start` verdadeiro a sequência começa sozinha depois do reset. Sem `opt_init`, as saídas do I2C ficam liberadas, e a escrita no registrador de controle é ignorada, o que deixa os pinos para um controlador I2C de software.
 
 ## 8. Interrupções
 

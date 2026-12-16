@@ -22,9 +22,9 @@ use ieee.numeric_std.all;
 entity eth_mdio is
     generic (
         -- Frequência do clock i_clk em hertz.
-        clk_freq_hz : positive := 50_000_000;
+        clock_hz : positive := 50_000_000;
         -- Frequência desejada de MDC em hertz.
-        mdc_freq_hz : positive := 2_500_000
+        mdc_hz : positive := 2_500_000
     );
     port (
         -- Clock do módulo.
@@ -63,7 +63,7 @@ end entity eth_mdio;
 architecture rtl of eth_mdio is
 
     -- Ciclos de i_clk em cada meio período de MDC, arredondado para cima.
-    constant HALF_PERIOD : positive := (clk_freq_hz + 2 * mdc_freq_hz - 1) / (2 * mdc_freq_hz);
+    constant HALF_PERIOD : positive := (clock_hz + 2 * mdc_hz - 1) / (2 * mdc_hz);
     -- Bits de preâmbulo.
     constant PREAMBLE_BITS : natural := 32;
     -- Bits do quadro depois do preâmbulo.

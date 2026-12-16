@@ -68,7 +68,7 @@ The read data goes through a two-stage synchronizer and is sampled in the last c
 
 ### 3.3. Interrupts and DMA
 
-The chip interrupt inputs and the DMA request go through two-stage synchronizers. `STATUS` shows the level of each interrupt already normalized to active at one (the `int_active_high` generic gives the pin polarity). The `o_irq` output is level-type and is one while any `INTn` is active with the matching `IRQ_MASK` bit at one. The program clears the cause in the chip itself. A board with a single interrupt pin connects bit 0 and leaves bit 1 inactive.
+The chip interrupt inputs and the DMA request go through two-stage synchronizers. `STATUS` shows the level of each interrupt already normalized to active at one (the `int_active_low` generic gives the pin polarity). The `o_irq` output is level-type and is one while any `INTn` is active with the matching `IRQ_MASK` bit at one. The program clears the cause in the chip itself. A board with a single interrupt pin connects bit 0 and leaves bit 1 inactive.
 
 ### 3.4. How software reads the chip identifier
 
@@ -118,7 +118,7 @@ uint16_t usb_host_chip_id(uint16_t id_code) {
 | `setup_cycles` | `natural` from 0 to 255 | 2 | Reset value of the setup |
 | `pulse_cycles` | `natural` from 0 to 255 | 6 | Reset value of the pulse |
 | `recovery_cycles` | `natural` from 0 to 255 | 4 | Reset value of the recovery |
-| `int_active_high` | `boolean` | `true` | The chip interrupts are active high |
+| `int_active_low` | `boolean` | `false` | The chip interrupts are active low when true |
 
 ### 4.2. Ports
 

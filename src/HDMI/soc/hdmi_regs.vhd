@@ -52,7 +52,7 @@ entity hdmi_regs is
         -- Entradas da tabela de inicialização do transmissor.
         init_entries    : natural  := 0;
         -- O sequenciador de inicialização existe nesta instância.
-        init_enable     : boolean  := true
+        opt_init     : boolean  := true
     );
     port (
         -- Clock do sistema.
@@ -150,7 +150,7 @@ begin
                     o_data_out(STATUS_BUSY_BIT) <= i_seq_busy;
                     o_data_out(STATUS_DONE_BIT) <= i_seq_done;
                     o_data_out(STATUS_NACK_BIT) <= i_seq_nack;
-                    o_data_out(STATUS_INIT_BIT) <= to_sl(init_enable);
+                    o_data_out(STATUS_INIT_BIT) <= to_sl(opt_init);
                 when ADDR_HDMI_IRQ_EN =>
                     o_data_out(IRQ_BITS - 1 downto 0) <= irq_en;
                 when ADDR_HDMI_IRQ_PEND =>
@@ -186,7 +186,7 @@ begin
                     when ADDR_HDMI_IRQ_EN =>
                         irq_en <= i_data_in(IRQ_BITS - 1 downto 0);
                     when ADDR_HDMI_SEQ_CTRL =>
-                        seq_start_q <= to_sl(init_enable) and i_data_in(0);
+                        seq_start_q <= to_sl(opt_init) and i_data_in(0);
                     when others =>
                         null;
                 end case;

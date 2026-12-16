@@ -60,21 +60,21 @@ package ir_consts is
     constant FRAME_EXT    : natural := 25;
 
     -- Converte microssegundos em ciclos de clock, no mínimo 1.
-    function us_to_cycles (clk_freq_hz : positive; us : natural) return positive;
+    function us_to_cycles (clock_hz : positive; us : natural) return positive;
 
     -- Unidade de tempo do NEC (562,5 us) em ciclos de clock.
-    function nec_unit_cycles (clk_freq_hz : positive) return positive;
+    function nec_unit_cycles (clock_hz : positive) return positive;
 
 end package ir_consts;
 
 package body ir_consts is
 
-    function us_to_cycles (clk_freq_hz : positive; us : natural) return positive is
+    function us_to_cycles (clock_hz : positive; us : natural) return positive is
         -- Quantidade de ciclos de clock do intervalo, antes do arredondamento.
         variable cycles : natural;
     begin
 
-        cycles := (clk_freq_hz / 1000) * us / 1000;
+        cycles := (clock_hz / 1000) * us / 1000;
 
         if cycles = 0 then
             return 1;
@@ -84,12 +84,12 @@ package body ir_consts is
 
     end function us_to_cycles;
 
-    function nec_unit_cycles (clk_freq_hz : positive) return positive is
+    function nec_unit_cycles (clock_hz : positive) return positive is
         -- Quantidade de ciclos de clock da unidade de tempo do NEC.
         variable cycles : natural;
     begin
 
-        cycles := clk_freq_hz / 16000 * 9;
+        cycles := clock_hz / 16000 * 9;
 
         if cycles = 0 then
             return 1;

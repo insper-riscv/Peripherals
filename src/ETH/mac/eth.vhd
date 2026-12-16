@@ -38,9 +38,9 @@ entity eth is
         -- Ciclos do sistema entre duas consultas de velocidade ao PHY.
         poll_cycles         : positive := 50_000;
         -- Frequência do clock do sistema em hertz.
-        clk_freq_hz         : positive := 50_000_000;
+        clock_hz         : positive := 50_000_000;
         -- Frequência de MDC em hertz (2,5 MHz é o limite do 88E1111).
-        mdc_freq_hz         : positive := 2_500_000;
+        mdc_hz         : positive := 2_500_000;
         -- Largura do endereço de palavra do buffer de envio (2**n palavras).
         tx_buffer_addr_bits : positive := 9;
         -- Largura do endereço de palavra do buffer de recepção (2**n palavras).
@@ -627,8 +627,8 @@ begin
 
     inst_mdio : entity work.eth_mdio
         generic map (
-            clk_freq_hz => clk_freq_hz,
-            mdc_freq_hz => mdc_freq_hz
+            clock_hz => clock_hz,
+            mdc_hz => mdc_hz
         )
         port map (
             i_clk      => i_clk,

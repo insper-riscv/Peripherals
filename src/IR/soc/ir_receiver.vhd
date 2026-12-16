@@ -19,7 +19,7 @@ use work.ir_consts.all;
 entity ir_receiver is
     generic (
         -- Frequência do clock em Hz (abaixo de 238 MHz).
-        clk_freq_hz       : positive := 50000000;
+        clock_hz       : positive := 50000000;
         -- Tolerância das larguras NEC, em por cento (de 0 a 30).
         tolerance_percent : natural  := 25;
         -- Duração mínima, em microssegundos, de uma mudança da linha para valer.
@@ -29,7 +29,7 @@ entity ir_receiver is
         -- Profundidade da FIFO de quadros (no máximo 255).
         fifo_depth        : positive := 8;
         -- Guarda as larguras brutas do último pulso e do último espaço.
-        raw_enable        : boolean  := true;
+        opt_raw        : boolean  := true;
         -- Pino ativo em nível baixo, como o módulo demodulador da placa.
         active_low        : boolean  := true
     );
@@ -109,8 +109,8 @@ begin
 
     inst_meter : entity work.ir_pulse_meter
         generic map (
-            glitch_cycles  => us_to_cycles(clk_freq_hz, glitch_us),
-            timeout_cycles => us_to_cycles(clk_freq_hz, timeout_us),
+            glitch_cycles  => us_to_cycles(clock_hz, glitch_us),
+            timeout_cycles => us_to_cycles(clock_hz, timeout_us),
             active_low     => active_low
         )
         port map (
@@ -126,7 +126,7 @@ begin
 
     inst_decoder : entity work.ir_nec_decoder
         generic map (
-            clk_freq_hz       => clk_freq_hz,
+            clock_hz       => clock_hz,
             tolerance_percent => tolerance_percent
         )
         port map (
@@ -148,7 +148,7 @@ begin
     inst_regs : entity work.ir_regs
         generic map (
             fifo_depth => fifo_depth,
-            raw_enable => raw_enable
+            opt_raw => opt_raw
         )
         port map (
             i_clk         => i_clk,

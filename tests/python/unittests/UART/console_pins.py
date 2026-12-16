@@ -1,4 +1,4 @@
-"""Console com o backend "pinos": a UART serial atrás da interface.
+"""Console com o backend "pins": a UART serial atrás da interface.
 
 O mesmo teste roda com a polaridade normal e com TX e RX invertidos; o
 sinal ``LINE_IDLE`` lê o nível de repouso que a configuração produz.

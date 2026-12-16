@@ -16,9 +16,9 @@ use work.config_pkg.all;
 entity i2c_master_tb is
     generic (
         -- Frequência de i_clk em Hz.
-        clk_freq : positive := 100_000_000;
+        clock_hz : positive := 100_000_000;
         -- Frequência de SCL em Hz do divisor de reset.
-        scl_freq : positive := 100_000
+        scl_hz : positive := 100_000
     );
     port (
         -- Clock do módulo.
@@ -68,8 +68,8 @@ begin
 
     inst_dut : entity work.i2c_master
         generic map (
-            clk_freq => clk_freq,
-            scl_freq => scl_freq
+            clock_hz => clock_hz,
+            scl_hz => scl_hz
         )
         port map (
             i_clk      => i_clk,

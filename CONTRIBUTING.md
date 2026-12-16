@@ -87,6 +87,10 @@ Todos os identificadores de código devem ser escritos em **inglês**, enquanto 
 | Portas de entrada (`in`) | Prefixo obrigatório `i_` + `snake_case` | `i_clk`, `i_rst`, `i_address`, `i_data_in` |
 | Portas de saída (`out`) | Prefixo obrigatório `o_` + `snake_case` | `o_data_out`, `o_irq`, `o_full` |
 | Generics | `snake_case` descritivo | `data_width`, `baud_freq`, `rx_fifo_depth` |
+| Generics de frequência | `clock_hz` para o clock do módulo e `<nome>_hz` para qualquer outra frequência em hertz | `clock_hz`, `sclk_hz`, `scl_hz`, `mdc_hz` |
+| Generics que incluem ou omitem lógica | Prefixo `opt_` | `opt_tone`, `opt_dp`, `opt_flow_control` |
+| Generics de início automático depois do reset | `auto_start` | `auto_start` |
+| Generics de polaridade | `active_low` e `int_active_low`, com padrão falso quando o nível ativo é alto; `tx_invert` e `rx_invert` nas linhas seriais e `h_sync_positive` e `v_sync_positive` no vídeo, que descrevem o sinal e não um nível ativo | `active_low`, `int_active_low`, `tx_invert` |
 | Constantes (`constant`) | `UPPER_SNAKE_CASE` | `TX_DATA_ADDRESS`, `STATUS_ADDRESS`, `ZERO_VECTOR` |
 | Tipos e subtipos (`type`, `subtype`) | `snake_case` com sufixo `_t` | `dout_array_t` |
 | Sinais e variáveis internas | `snake_case` | `phy_tx_data`, `phy_rx_data` |

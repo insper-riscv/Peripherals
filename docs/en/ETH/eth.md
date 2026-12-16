@@ -37,8 +37,8 @@ The send buffer is an `eth_dpram` written at the system clock and read at `TX_CL
 | `gigabit` | `false` | With `true`, the PHY data is 8 bits wide (GMII) and the `SPEED` register exists, as described in `eth_rgmii.md` |
 | `phy_addr` | 16 | MDIO address of the PHY queried by the automatic speed, used only with `gigabit` |
 | `poll_cycles` | 50000 | System cycles between two speed queries, used only with `gigabit` |
-| `clk_freq_hz` | 50000000 | System clock frequency, used to derive MDC |
-| `mdc_freq_hz` | 2500000 | MDC frequency; the DE2-115 manual uses 2.5 MHz |
+| `clock_hz` | 50000000 | System clock frequency, used to derive MDC |
+| `mdc_hz` | 2500000 | MDC frequency; the DE2-115 manual uses 2.5 MHz |
 | `tx_buffer_addr_bits` | 9 | The send buffer has $2^n$ words (2 KiB with 9) |
 | `rx_buffer_addr_bits` | 9 | The receive buffer has $2^n$ words (2 KiB with 9) |
 | `rx_fifo_addr_bits` | 4 | The receive queue has $2^n$ bytes (at least 2) |
@@ -171,7 +171,7 @@ The system side compares the first six bytes with the filter: it accepts the add
 
 ### 5.3. MDIO
 
-The master sends a 32-bit preamble of ones, the start `01`, the operation code (`01` write, `10` read), the PHY and register addresses, the turnaround and 16 data bits, most significant bit first. It changes `MDIO` on the falling edge of `MDC` and samples the PHY on the rising edge. On a read the master releases the line in the first turnaround bit and the PHY answers `0` in the second; if that bit arrives as 1, `MDIO_NOACK` rises and the data read is `0xFFFF`. `MDC` stays at 0 outside transactions. With a 100 MHz clock and `mdc_freq_hz` of 2.5 MHz the half period divider is 20, which is the divider of 40 that the manual gives for a 2.5 MHz `MDC`.
+The master sends a 32-bit preamble of ones, the start `01`, the operation code (`01` write, `10` read), the PHY and register addresses, the turnaround and 16 data bits, most significant bit first. It changes `MDIO` on the falling edge of `MDC` and samples the PHY on the rising edge. On a read the master releases the line in the first turnaround bit and the PHY answers `0` in the second; if that bit arrives as 1, `MDIO_NOACK` rises and the data read is `0xFFFF`. `MDC` stays at 0 outside transactions. With a 100 MHz clock and `mdc_hz` of 2.5 MHz the half period divider is 20, which is the divider of 40 that the manual gives for a 2.5 MHz `MDC`.
 
 ### 5.4. Clock domains and reset
 

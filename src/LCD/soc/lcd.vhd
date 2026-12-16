@@ -37,13 +37,13 @@ entity lcd is
         -- Largura do barramento de dados em bits.
         data_width       : natural  := 32;
         -- Frequência do clock em hertz.
-        clk_freq_hz      : positive := 50000000;
+        clock_hz      : positive := 50000000;
         -- Profundidade da fila de escrita.
         fifo_depth       : positive := 16;
         -- Verdadeiro quando o pino RW da placa é ligado ao periférico.
         opt_rw           : boolean  := true;
         -- Liga a sequência de inicialização em hardware depois do reset.
-        auto_init        : boolean  := false;
+        auto_start        : boolean  := false;
         -- Tempo de setup de RS, RW e dado antes de EN, em nanossegundos.
         setup_ns         : natural  := 100;
         -- Tempo de EN alto, em nanossegundos.
@@ -98,9 +98,9 @@ end entity lcd;
 architecture rtl of lcd is
 
     -- Atraso de reset de DELAY, em ciclos.
-    constant DELAY_RESET      : positive := us_to_cycles(exec_us, clk_freq_hz);
+    constant DELAY_RESET      : positive := us_to_cycles(exec_us, clock_hz);
     -- Atraso de reset de DELAY_LONG, em ciclos.
-    constant DELAY_LONG_RESET : positive := us_to_cycles(exec_long_us, clk_freq_hz);
+    constant DELAY_LONG_RESET : positive := us_to_cycles(exec_long_us, clock_hz);
 
     -- Pedido de inserção vindo dos registradores.
     signal push            : std_logic;
@@ -227,8 +227,8 @@ begin
 
     inst_init : entity work.lcd_init
         generic map (
-            clk_freq_hz  => clk_freq_hz,
-            enabled      => auto_init,
+            clock_hz  => clock_hz,
+            auto_start   => auto_start,
             power_up_us  => power_up_us,
             exec_us      => exec_us,
             exec_long_us => exec_long_us
@@ -257,10 +257,10 @@ begin
 
     inst_phy : entity work.lcd_phy
         generic map (
-            setup_cycles   => ns_to_cycles(setup_ns, clk_freq_hz),
-            pulse_cycles   => ns_to_cycles(pulse_ns, clk_freq_hz),
-            hold_cycles    => ns_to_cycles(hold_ns, clk_freq_hz),
-            timeout_cycles => us_to_cycles(busy_timeout_us, clk_freq_hz),
+            setup_cycles   => ns_to_cycles(setup_ns, clock_hz),
+            pulse_cycles   => ns_to_cycles(pulse_ns, clock_hz),
+            hold_cycles    => ns_to_cycles(hold_ns, clock_hz),
+            timeout_cycles => us_to_cycles(busy_timeout_us, clock_hz),
             opt_rw         => opt_rw
         )
         port map (

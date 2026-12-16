@@ -32,8 +32,8 @@ def generic(dut: I2cDut, name: str) -> int:
 @cocotb.test()
 async def test_reset_divider_follows_generics(dut: I2cDut) -> None:
     """Confira que o divisor inicia em f_clk / (5 * f_scl) - 1."""
-    clk_freq = generic(dut, "clk_freq")
-    scl_freq = generic(dut, "scl_freq")
+    clock_hz = generic(dut, "clock_hz")
+    scl_hz = generic(dut, "scl_hz")
     await bus.reset(dut)
-    want = max(clk_freq // (STEPS_PER_BIT * scl_freq) - 1, MIN_DIVIDER)
+    want = max(clock_hz // (STEPS_PER_BIT * scl_hz) - 1, MIN_DIVIDER)
     check(await bus.read(dut, DIVIDER) == want)

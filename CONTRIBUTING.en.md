@@ -87,6 +87,10 @@ All code identifiers must be written in **English**, whereas all comments and fi
 | Input ports (`in`) | Mandatory `i_` prefix + `snake_case` | `i_clk`, `i_rst`, `i_address`, `i_data_in` |
 | Output ports (`out`) | Mandatory `o_` prefix + `snake_case` | `o_data_out`, `o_irq`, `o_full` |
 | Generics | Descriptive `snake_case` | `data_width`, `baud_freq`, `rx_fifo_depth` |
+| Frequency generics | `clock_hz` for the module clock and `<name>_hz` for any other frequency in hertz | `clock_hz`, `sclk_hz`, `scl_hz`, `mdc_hz` |
+| Generics that include or omit logic | `opt_` prefix | `opt_tone`, `opt_dp`, `opt_flow_control` |
+| Automatic start after reset generics | `auto_start` | `auto_start` |
+| Polarity generics | `active_low` and `int_active_low`, with a false default when the active level is high; `tx_invert` and `rx_invert` on the serial lines and `h_sync_positive` and `v_sync_positive` on video, which describe the signal and not an active level | `active_low`, `int_active_low`, `tx_invert` |
 | Constants (`constant`) | `UPPER_SNAKE_CASE` | `TX_DATA_ADDRESS`, `STATUS_ADDRESS`, `ZERO_VECTOR` |
 | Types and subtypes (`type`, `subtype`) | `snake_case` with `_t` suffix | `dout_array_t` |
 | Internal signals and variables | `snake_case` | `phy_tx_data`, `phy_rx_data` |

@@ -16,8 +16,8 @@ O núcleo do conversor é IP do fornecedor, e o GHDL não tem o modelo dele. Os 
 
 | Generic | Padrão | Descrição |
 | :--- | ---: | :--- |
-| `clk_freq` | 100000000 | Frequência de `i_clk` em Hz |
-| `scan_freq` | 1000 | Frequência de varredura em Hz que o período tem ao sair do reset |
+| `clock_hz` | 100000000 | Frequência de `i_clk` em Hz |
+| `scan_hz` | 1000 | Frequência de varredura em Hz que o período tem ao sair do reset |
 
 ### 2.2. Portas
 
@@ -39,7 +39,7 @@ O endereço é de palavra, com 5 bits. Um endereço fora da tabela lê zero e ig
 | ---: | :--- | :--- | :--- | :--- |
 | 0 | `CTRL` | leitura e escrita | 0 | Bit 0 `ENABLE`, bit 1 `CONTINUOUS`, bit 2 `IRQ`; o bit 3 `START` é um pulso de escrita e lê como zero |
 | 1 | `MASK` | leitura e escrita | 0 | Canais da varredura, um bit por canal, bits 0 a 17 |
-| 2 | `PERIOD` | leitura e escrita | `clk_freq / scan_freq` | Ciclos de `i_clk` entre dois inícios de varredura no modo contínuo |
+| 2 | `PERIOD` | leitura e escrita | `clock_hz / scan_hz` | Ciclos de `i_clk` entre dois inícios de varredura no modo contínuo |
 | 3 | `STATUS` | leitura e escrita de 1 para limpar | 0 | Estado, ver a tabela de bits |
 | 8 a 25 | `CH0` a `CH17` | leitura | 0 | Resultado do canal, ver a tabela de bits |
 
@@ -101,7 +101,7 @@ Com `CONTINUOUS` e `ENABLE` ligados, uma varredura começa a cada `PERIOD` ciclo
 
 $$f_{\text{varredura}} = \frac{f_{\text{clk}}}{\text{PERIOD}}$$
 
-O primeiro início sai logo que o modo contínuo é ligado. Com um período menor que a duração da varredura, as varreduras se seguem sem intervalo e `LATE` fica ligado. `PERIOD` igual a 0 ou a 1 tem o mesmo efeito. O período de reset é `clk_freq / scan_freq`, nunca menor que 1.
+O primeiro início sai logo que o modo contínuo é ligado. Com um período menor que a duração da varredura, as varreduras se seguem sem intervalo e `LATE` fica ligado. `PERIOD` igual a 0 ou a 1 tem o mesmo efeito. O período de reset é `clock_hz / scan_hz`, nunca menor que 1.
 
 ### 4.4. Interrupção
 
@@ -239,7 +239,7 @@ int main(void) {
 }
 ```
 
-Para amostrar sem parar, grave `PERIOD` com `clk_freq / frequência` e `CTRL` com `ENABLE`, `CONTINUOUS` e `IRQ`; a rotina de interrupção lê os registradores de canal, que limpam o `VALID`, e escreve `ST_DONE` em `STATUS`. Para ler a temperatura do chip, marque o bit 17 em `MASK`; a conversão do valor do sensor em graus Celsius vem do guia do conversor do MAX 10, que não está em `Docs` (não confirmado).
+Para amostrar sem parar, grave `PERIOD` com `clock_hz / frequência` e `CTRL` com `ENABLE`, `CONTINUOUS` e `IRQ`; a rotina de interrupção lê os registradores de canal, que limpam o `VALID`, e escreve `ST_DONE` em `STATUS`. Para ler a temperatura do chip, marque o bit 17 em `MASK`; a conversão do valor do sensor em graus Celsius vem do guia do conversor do MAX 10, que não está em `Docs` (não confirmado).
 
 ## 8. Verificação
 

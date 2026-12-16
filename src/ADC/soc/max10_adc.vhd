@@ -11,7 +11,7 @@
 -- Taxa de varredura: uma varredura nova começa a cada PERIOD ciclos de i_clk
 -- no modo contínuo (f_varredura = f_clk / PERIOD), ou logo que a anterior
 -- termina quando ela dura mais que o período. O período de reset sai de
--- clk_freq / scan_freq.
+-- clock_hz / scan_hz.
 --
 -- Cada canal tem um registrador de resultado: bits 11:0 a amostra, bit 12 um
 -- resultado novo ainda não lido, bit 13 um resultado sobrescrito sem ser lido.
@@ -30,9 +30,9 @@ use work.max10_adc_consts.all;
 entity max10_adc is
     generic (
         -- Frequência de i_clk em Hz.
-        clk_freq  : positive := 100_000_000;
+        clock_hz  : positive := 100_000_000;
         -- Frequência de varredura em Hz que o período tem ao sair do reset.
-        scan_freq : positive := 1000
+        scan_hz : positive := 1000
     );
     port (
         -- Clock do módulo.
@@ -81,7 +81,7 @@ architecture rtl of max10_adc is
         variable v_period : natural;
     begin
 
-        v_period := clk_freq / scan_freq;
+        v_period := clock_hz / scan_hz;
         if v_period < 1 then
             return 1;
         end if;

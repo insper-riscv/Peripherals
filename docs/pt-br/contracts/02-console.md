@@ -9,11 +9,11 @@ O console é o canal de texto entre o programa e o hospedeiro. Este contrato def
 | Backend | Contrato | Quando |
 | :--- | :--- | :--- |
 | `jtag` (padrão) | Periférico UART com um nó de Virtual JTAG ([jtag_uart](../UART/jtag_uart.md)) | Toda placa com cadeia JTAG alcançável pelo Quartus |
-| `pinos` | Periférico UART com `o_tx` e `i_rx` ([serial_uart](../UART/serial_uart.md)) | Placas com UART ou com adaptador em GPIO |
+| `pins` | Periférico UART com `o_tx` e `i_rx` ([serial_uart](../UART/serial_uart.md)) | Placas com UART ou com adaptador em GPIO |
 
 ## 3. Escolha
 
-O `jtag` é o padrão porque nem toda placa tem ponte USB-serial ligada ao FPGA, e a JTAG existe em todas. O `pinos` é opcional: pede os pinos de `o_tx` e `i_rx` na placa, e uma placa que não os oferece não o aceita. O nó de Virtual JTAG é uma primitiva de fornecedor e fica no wrapper de fornecedor, nunca no periférico.
+O `jtag` é o padrão porque nem toda placa tem ponte USB-serial ligada ao FPGA, e a JTAG existe em todas. O `pins` é opcional: pede os pinos de `o_tx` e `i_rx` na placa, e uma placa que não os oferece não o aceita. O nó de Virtual JTAG é uma primitiva de fornecedor e fica no wrapper de fornecedor, nunca no periférico.
 
 ## 4. Cadeia JTAG com processador embutido
 

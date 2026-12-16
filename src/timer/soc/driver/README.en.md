@@ -8,7 +8,7 @@ The drivers live in two folders. The `c/` folder holds the C23 driver and the `d
 
 ## 2. See also
 
-The peripheral, with its registers and behavior, is in [docs/en/TIMER/timer.md](../../../../docs/en/TIMER/timer.md). The selection of the drivers by the platform is in [DRIVERS.en.md](../../../../DRIVERS.en.md).
+The peripheral, with its registers and behavior, is in [docs/en/timer/timer.md](../../../../docs/en/timer/timer.md). The selection of the drivers by the platform is in [DRIVERS.en.md](../../../../DRIVERS.en.md).
 
 ---
 

@@ -160,7 +160,7 @@ inst_uart : entity work.uart
 
 The signals `uart_rxd`, `uart_txd`, `uart_cts`, and `uart_rts` are the top-level ports tied to the pins of the table, and the same pins do not enter any GPIO group of the SoC. Without flow control the top level omits the generic and the two ports.
 
-The platform console uses the UART through the `pinos` backend, which forwards `opt_flow_control`, `i_cts`, and `o_rts` (see `console.md`).
+The platform console uses the UART through the `pins` backend, which forwards `opt_flow_control`, `i_cts`, and `o_rts` (see `console.md`).
 
 ## 8. Integration interface
 

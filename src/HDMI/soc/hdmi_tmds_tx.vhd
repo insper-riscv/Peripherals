@@ -146,7 +146,7 @@ begin
             v_sync_positive => v_sync_positive,
             mode_id         => mode_id,
             pixel_clock_khz => pixel_clock_khz,
-            init_enable     => false,
+            opt_init     => false,
             int_active_low  => false
         )
         port map (

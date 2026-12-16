@@ -13,7 +13,7 @@ Each name links to the document of the peripheral. Those with C and Rust drivers
 
 | Peripheral | What it does |
 | :--- | :--- |
-| [`timer`](docs/en/TIMER/timer.md) | Timer with prescaler, overflow interrupt and PWM output. |
+| [`timer`](docs/en/timer/timer.md) | Timer with prescaler, overflow interrupt and PWM output. |
 | [`clint`](docs/en/CLINT/clint.md) | RISC-V machine timer and software interrupt. |
 | [`plic`](docs/en/PLIC/plic.md) | Controller that prioritizes external interrupts and hands them to the core. |
 

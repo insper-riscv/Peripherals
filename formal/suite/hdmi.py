@@ -7,8 +7,8 @@ from flow.model import After, Build, Heading, Prover, Step, Sub, Target
 from suite.sets import (
     HDMI_INIT_AUDIO_GEN,
     HDMI_REGS_EXP,
-    HDMI_REGS_GEN_INIT_ENABLE_FALSE,
-    HDMI_REGS_GEN_INIT_ENABLE_TRUE,
+    HDMI_REGS_GEN_OPT_INIT_FALSE,
+    HDMI_REGS_GEN_OPT_INIT_TRUE,
     HDMI_TIMING_EXP,
     HDMI_TIMING_GEN,
     HDMI_TIMING_GEN_POSITIVE,
@@ -33,14 +33,14 @@ HDMI_REGS = Target(
     "hdmi_regs",
     "hdmi_regs_props.sv",
     ("video_consts", "hdmi_consts", "hdmi_regs"),
-    HDMI_REGS_GEN_INIT_ENABLE_TRUE,
+    HDMI_REGS_GEN_OPT_INIT_TRUE,
     HDMI_REGS_EXP,
 )
 HDMI_REGS_2 = Target(
     "hdmi_regs",
     "hdmi_regs_props.sv",
     ("video_consts", "hdmi_consts", "hdmi_regs"),
-    HDMI_REGS_GEN_INIT_ENABLE_FALSE,
+    HDMI_REGS_GEN_OPT_INIT_FALSE,
     HDMI_REGS_EXP,
 )
 HDMI_INIT_SEQ = Target(
@@ -53,7 +53,7 @@ HDMI_I2C_WRITER = Target(
     "hdmi_i2c_writer",
     "hdmi_i2c_writer_props.sv",
     ("hdmi_i2c_writer",),
-    ("-gclk_freq=8", "-gi2c_freq=1"),
+    ("-gclock_hz=8", "-gscl_hz=1"),
 )
 HDMI_INIT_SEQ_2 = Target(
     "hdmi_init_seq",
@@ -134,7 +134,7 @@ STEPS: tuple[Step, ...] = (
         "hdmi_regs",
         "hdmiregs",
         ("video_consts", "hdmi_consts", "hdmi_regs"),
-        HDMI_REGS_GEN_INIT_ENABLE_TRUE,
+        HDMI_REGS_GEN_OPT_INIT_TRUE,
         HDMI_REGS_EXP,
     ),
     HDMIREGS.prove(
@@ -160,7 +160,7 @@ STEPS: tuple[Step, ...] = (
         "hdmi_regs",
         "hdmiregs_off",
         ("video_consts", "hdmi_consts", "hdmi_regs"),
-        HDMI_REGS_GEN_INIT_ENABLE_FALSE,
+        HDMI_REGS_GEN_OPT_INIT_FALSE,
         HDMI_REGS_EXP,
     ),
     HDMIREGS_OFF.prove(
@@ -235,7 +235,7 @@ STEPS: tuple[Step, ...] = (
         "hdmi_i2c_writer",
         "hdmii2c",
         ("hdmi_i2c_writer",),
-        ("-gclk_freq=8", "-gi2c_freq=1"),
+        ("-gclock_hz=8", "-gscl_hz=1"),
     ),
     HDMII2C.bmc(
         (
@@ -354,7 +354,7 @@ STEPS: tuple[Step, ...] = (
         "-DINITOFF",
         8,
         Sub(
-            "seq_start_q <= to_sl(init_enable) and i_data_in(0);",
+            "seq_start_q <= to_sl(opt_init) and i_data_in(0);",
             "seq_start_q <= i_data_in(0);",
         ),
     ),

@@ -224,14 +224,14 @@ CONSOLE_SRCS: tuple[str, ...] = (
     "console_equiv",
 )
 CONSOLE_GEN_PINS: tuple[str, ...] = (
-    "-gbackend=pinos",
+    "-gbackend=pins",
     "-gbaud_freq=0",
     "-gbaud_limit=0",
     "-grx_fifo_depth=3",
     "-gtx_fifo_depth=3",
 )
 CONSOLE_GEN_INV: tuple[str, ...] = (
-    "-gbackend=pinos",
+    "-gbackend=pins",
     "-gbaud_freq=0",
     "-gbaud_limit=0",
     "-grx_fifo_depth=3",
@@ -375,20 +375,20 @@ HDMI_AUDIO_SRCS: tuple[str, ...] = (
     "hdmi_audio",
 )
 HDMI_AUDIO_GEN_128: tuple[str, ...] = (
-    "-gclk_freq=8192000",
+    "-gclock_hz=8192000",
     "-gsample_rate=32000",
     "-gmclk_ratio=128",
     "-gword_bits=16",
     "-gtx_fifo_depth=2",
-    "-gautostart=true",
+    "-gauto_start=true",
 )
 HDMI_AUDIO_GEN_256: tuple[str, ...] = (
-    "-gclk_freq=16384000",
+    "-gclock_hz=16384000",
     "-gsample_rate=32000",
     "-gmclk_ratio=256",
     "-gword_bits=16",
     "-gtx_fifo_depth=2",
-    "-gautostart=true",
+    "-gauto_start=true",
 )
 HDMI_TMDS_SRCS: tuple[str, ...] = (
     "config_pkg",
@@ -432,11 +432,11 @@ HDMI_TIMING_GEN_POSITIVE: tuple[str, ...] = (
     "-gh_sync_positive=true",
     "-gv_sync_positive=true",
 )
-HDMI_REGS_GEN_INIT_ENABLE_TRUE: tuple[str, ...] = (
+HDMI_REGS_GEN_OPT_INIT_TRUE: tuple[str, ...] = (
     *HDMI_REGS_GEN,
-    "-ginit_enable=true",
+    "-gopt_init=true",
 )
-HDMI_REGS_GEN_INIT_ENABLE_FALSE: tuple[str, ...] = (
+HDMI_REGS_GEN_OPT_INIT_FALSE: tuple[str, ...] = (
     *HDMI_REGS_GEN,
-    "-ginit_enable=false",
+    "-gopt_init=false",
 )

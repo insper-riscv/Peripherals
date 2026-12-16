@@ -31,7 +31,7 @@ travado.
 
 ## 3. Correção
 
-Em `src/TIMER/soc/timer.vhd`.
+Em `src/timer/soc/timer.vhd`.
 
 ```vhdl
 overflow_readback <= (31 downto 1 => '0') & overflow_status;
@@ -42,7 +42,7 @@ leitura devolve o overflow pendente e o limpa.
 
 ## 4. Testes
 
-- `TIMER.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` verifica
+- `timer.timer.test_overflow_is_a_sticky_status_cleared_by_reading_it` verifica
   que, no modo saturate, o contador chega a `TOP` e permanece; vários ciclos
   depois o registrador ainda lê 1, e uma segunda leitura devolve 0 (o evento de
   overflow aconteceu uma vez).

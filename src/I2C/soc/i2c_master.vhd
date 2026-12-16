@@ -10,7 +10,7 @@
 -- o tristate (linha em 'Z' quando o_*_low vale '0', em '0' quando vale '1').
 --
 -- Frequência de SCL: f_scl = f_clk / (5 * (divisor + 1)). O divisor reinicia
--- em clk_freq / (5 * scl_freq) - 1.
+-- em clock_hz / (5 * scl_hz) - 1.
 -- =============================================================================
 
 library ieee;
@@ -24,9 +24,9 @@ use work.i2c_consts.all;
 entity i2c_master is
     generic (
         -- Frequência de i_clk em Hz.
-        clk_freq : positive := 100_000_000;
+        clock_hz : positive := 100_000_000;
         -- Frequência de SCL em Hz que o divisor tem ao sair do reset (100 kHz padrão, 400 kHz no modo rápido).
-        scl_freq : positive := 100_000
+        scl_hz : positive := 100_000
     );
     port (
         -- Clock do módulo.
@@ -64,7 +64,7 @@ architecture rtl of i2c_master is
         variable v_div : natural;
     begin
 
-        v_div := clk_freq / (5 * scl_freq);
+        v_div := clock_hz / (5 * scl_hz);
         if v_div < MIN_DIVIDER + 1 then
             return MIN_DIVIDER;
         end if;

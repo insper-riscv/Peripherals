@@ -8,7 +8,7 @@ Os drivers ficam em duas pastas. A pasta `c/` traz o driver C23 e o descritor `d
 
 ## 2. Veja também
 
-O periférico, com os registradores e o comportamento, está em [docs/pt-br/TIMER/timer.md](../../../../docs/pt-br/TIMER/timer.md). A seleção dos drivers pela plataforma está em [DRIVERS.md](../../../../DRIVERS.md).
+O periférico, com os registradores e o comportamento, está em [docs/pt-br/timer/timer.md](../../../../docs/pt-br/timer/timer.md). A seleção dos drivers pela plataforma está em [DRIVERS.md](../../../../DRIVERS.md).
 
 ---
 

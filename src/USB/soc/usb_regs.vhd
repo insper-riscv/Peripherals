@@ -27,8 +27,8 @@ entity usb_regs is
         pulse_cycles    : natural range 0 to 255 := 6;
         -- Ciclos de recuperação no reset (0 a 255; zero vale um ciclo).
         recovery_cycles : natural range 0 to 255 := 4;
-        -- As interrupções do chip são ativas em nível alto quando verdadeiro.
-        int_active_high : boolean := true
+        -- As interrupções do chip são ativas em nível baixo quando verdadeiro.
+        int_active_low  : boolean := false
     );
     port (
         -- Clock do módulo.
@@ -113,7 +113,7 @@ begin
     is_port  <= '1' when addr_int < PORT_COUNT else '0';
     request  <= (i_write or i_read) and is_port;
 
-    int_level <= i_int when int_active_high else not i_int;
+    int_level <= not i_int when int_active_low else i_int;
 
     o_start      <= request and not i_busy;
     o_is_read    <= i_read;
