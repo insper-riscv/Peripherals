@@ -29,6 +29,7 @@
 | Document | Subject |
 | :--- | :--- |
 | [timer.md](timer/timer.md) | Timer with prescaler, overflow interrupt and PWM output. |
+| [trace.md](trace/trace.md) | RAM sink, funnel, pins and ATB bridge of the processor trace. |
 | [clint.md](CLINT/clint.md) | RISC-V machine timer and software interrupt. |
 | [plic.md](PLIC/plic.md) | Controller that prioritizes external interrupts and hands them to the core. |
 | [debug.md](debug/debug.md) | Debug Module and JTAG, which connect the debugger to the hart. |

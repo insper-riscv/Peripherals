@@ -1260,6 +1260,230 @@
             "--std=08"
         ]
     },
+    "TraceGate": {
+        "toplevel": "trace_gate",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_gate",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "TraceSyncInsert": {
+        "toplevel": "trace_sync_insert",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_sync_insert.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_sync_insert",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "TraceRamSink": {
+        "toplevel": "trace_ram_sink",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd",
+            "src/trace/soc/trace_sync_insert.vhd",
+            "src/trace/soc/trace_ram_sink.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_ram_sink",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ],
+        "parameters": {
+            "buffer_bytes": 64
+        }
+    },
+    "TraceRamSinkNtrace": {
+        "toplevel": "trace_ram_sink",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd",
+            "src/trace/soc/trace_sync_insert.vhd",
+            "src/trace/soc/trace_ram_sink.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_ram_sink_ntrace",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ],
+        "parameters": {
+            "buffer_bytes": 64,
+            "trace_format": "ntrace"
+        }
+    },
+    "TraceFunnel": {
+        "toplevel": "trace_funnel_tb",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd",
+            "src/trace/soc/trace_funnel.vhd",
+            "tests/vhdl/trace_funnel_tb.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_funnel",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "TraceAtbBridge": {
+        "toplevel": "trace_atb_bridge",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd",
+            "src/trace/soc/trace_sync_insert.vhd",
+            "src/trace/soc/trace_atb_bridge.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_atb_bridge",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "TracePibFifo": {
+        "toplevel": "trace_pib_fifo",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_pib_fifo.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_pib_fifo",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "TracePibSerializer": {
+        "toplevel": "trace_pib_serializer",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_pib_serializer.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_pib_serializer",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "TracePib": {
+        "toplevel": "trace_pib",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd",
+            "src/trace/soc/trace_sync_insert.vhd",
+            "src/trace/soc/trace_pib_fifo.vhd",
+            "src/trace/soc/trace_pib_serializer.vhd",
+            "src/trace/soc/trace_pib.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_pib",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ],
+        "parameters": {
+            "pib_width": 4
+        }
+    },
+    "TracePibWide": {
+        "toplevel": "trace_pib",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd",
+            "src/trace/soc/trace_sync_insert.vhd",
+            "src/trace/soc/trace_pib_fifo.vhd",
+            "src/trace/soc/trace_pib_serializer.vhd",
+            "src/trace/soc/trace_pib.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_pib",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ],
+        "parameters": {
+            "pib_width": 16
+        }
+    },
+    "TracePibNtrace": {
+        "toplevel": "trace_pib",
+        "sources": [
+            "src/common/src/utils_pkg.vhd",
+            "src/common/src/config_pkg.vhd",
+            "src/common/src/trace_stream_pkg.vhd",
+            "src/common/src/trace_control_pkg.vhd",
+            "src/trace/soc/trace_gate.vhd",
+            "src/trace/soc/trace_sync_insert.vhd",
+            "src/trace/soc/trace_pib_fifo.vhd",
+            "src/trace/soc/trace_pib_serializer.vhd",
+            "src/trace/soc/trace_pib.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace.trace_pib_ntrace",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ],
+        "parameters": {
+            "pib_width": 16,
+            "trace_format": "ntrace"
+        }
+    },
     "CLINT": {
         "toplevel": "clint",
         "sources": [

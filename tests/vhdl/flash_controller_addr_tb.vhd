@@ -1,8 +1,8 @@
 -- ============================================================================
--- Testbench do controlador de FLASH com endereço de 24 bits
+-- Testbench do controlador de FLASH com o endereço físico estreito
 -- ============================================================================
--- Roda com uma cópia do config_pkg de ADDR_BITS igual a 24: um comando com o
--- endereço acima de 24 bits não chega ao chip e conta como recusado, e um
+-- Roda com uma cópia do config_pkg de ADDR_BITS igual a 24 ou a 14: um comando
+-- com o endereço acima de ADDR_BITS não chega ao chip e conta como recusado, e um
 -- endereço que cabe é entregue inteiro. Termina sozinho.
 -- ============================================================================
 

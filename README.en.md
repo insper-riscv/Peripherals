@@ -14,6 +14,7 @@ Each name links to the document of the peripheral. Those with C and Rust drivers
 | Peripheral | What it does |
 | :--- | :--- |
 | [`timer`](docs/en/timer/timer.md) | Timer with prescaler, overflow interrupt and PWM output. |
+| [`trace`](docs/en/trace/trace.md) | RAM sink, funnel, pins and ATB bridge of the processor trace. |
 | [`clint`](docs/en/CLINT/clint.md) | RISC-V machine timer and software interrupt. |
 | [`plic`](docs/en/PLIC/plic.md) | Controller that prioritizes external interrupts and hands them to the core. |
 | [`jtag_debug`](docs/en/debug/debug.md) | Debug Module and JTAG, which connect the debugger to the hart. |
