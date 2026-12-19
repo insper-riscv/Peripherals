@@ -17,6 +17,7 @@ Cada nome leva ao documento do periférico. Os que têm driver em C e Rust estã
 | [`trace`](docs/pt-br/trace/trace.md) | Destino em RAM, funil, pinos e ponte ATB do trace do processador. |
 | [`clint`](docs/pt-br/CLINT/clint.md) | Temporizador de máquina do RISC-V e interrupção de software. |
 | [`plic`](docs/pt-br/PLIC/plic.md) | Controlador que prioriza as interrupções externas e as entrega ao núcleo. |
+| [`jtag_debug`](docs/pt-br/debug/debug.md) | Debug Module e JTAG, que ligam o depurador ao hart. |
 
 ### 1.2. Entrada e saída
 

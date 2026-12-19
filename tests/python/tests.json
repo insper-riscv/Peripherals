@@ -5131,5 +5131,120 @@
         "test_args": [
             "--std=08"
         ]
+    },
+    "JTAG_DEBUG": {
+        "toplevel": "jtag_debug",
+        "sources": [
+            "src/common/src/synchronizer.vhd",
+            "src/debug/dtm/dtm_consts.vhd",
+            "src/debug/dtm/jtag_tap.vhd",
+            "src/debug/dtm/dtm_registers.vhd",
+            "src/debug/dtm/dmi_cdc.vhd",
+            "src/debug/dm/dm_consts.vhd",
+            "src/debug/dm/dm_abstract.vhd",
+            "src/debug/dm/debug_module.vhd",
+            "src/debug/debug_scan.vhd",
+            "src/debug/jtag_debug.vhd"
+        ],
+        "test_module": "tests.python.unittests.debug.jtag_debug",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "JTAG_TAP": {
+        "toplevel": "jtag_tap",
+        "sources": [
+            "src/debug/dtm/dtm_consts.vhd",
+            "src/debug/dtm/jtag_tap.vhd"
+        ],
+        "test_module": "tests.python.unittests.debug.jtag_tap",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "DTM_REGISTERS": {
+        "toplevel": "dtm_registers",
+        "sources": [
+            "src/debug/dtm/dtm_consts.vhd",
+            "src/debug/dtm/dtm_registers.vhd"
+        ],
+        "test_module": "tests.python.unittests.debug.dtm_registers",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "DMI_CDC": {
+        "toplevel": "dmi_cdc",
+        "sources": [
+            "src/common/src/synchronizer.vhd",
+            "src/debug/dtm/dtm_consts.vhd",
+            "src/debug/dtm/dmi_cdc.vhd"
+        ],
+        "test_module": "tests.python.unittests.debug.dmi_cdc",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "DM_ABSTRACT": {
+        "toplevel": "dm_abstract",
+        "sources": [
+            "src/debug/dm/dm_consts.vhd",
+            "src/debug/dm/dm_abstract.vhd"
+        ],
+        "test_module": "tests.python.unittests.debug.dm_abstract",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "DEBUG_MODULE": {
+        "toplevel": "debug_module",
+        "sources": [
+            "src/debug/dm/dm_consts.vhd",
+            "src/debug/dm/dm_abstract.vhd",
+            "src/debug/dm/debug_module.vhd"
+        ],
+        "test_module": "tests.python.unittests.debug.debug_module",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "DEBUG_SCAN": {
+        "toplevel": "debug_scan",
+        "sources": [
+            "src/common/src/synchronizer.vhd",
+            "src/debug/dtm/dtm_consts.vhd",
+            "src/debug/dtm/jtag_tap.vhd",
+            "src/debug/dtm/dtm_registers.vhd",
+            "src/debug/dtm/dmi_cdc.vhd",
+            "src/debug/dm/dm_consts.vhd",
+            "src/debug/dm/dm_abstract.vhd",
+            "src/debug/dm/debug_module.vhd",
+            "src/debug/debug_scan.vhd"
+        ],
+        "test_module": "tests.python.unittests.debug.debug_scan",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
     }
 }
