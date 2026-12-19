@@ -35,7 +35,7 @@ Each component takes a 4 KiB block of 32-bit registers. The ports are `i_address
 | `0x028` | `trRamRPLow` | word visible in `trRamData` |
 | `0x040` | `trRamData` | reads the word and advances the read pointer |
 
-The size comes from `ram_bytes`, by default `DBG_TRACE_RAM_KB`. When the sink is disabled, the incomplete word is filled with the idle byte of the protocol. In E-Trace the synchronization interval is $2^{8+n}$ bytes, with $n$ from 1 to 7, and zero is not accepted: the decoder needs the sequences after the pointer wraps.
+The size comes from `buffer_bytes`, by default `DBG_TRACE_RAM_KB`. When the sink is disabled, the incomplete word is filled with the idle byte of the protocol. In E-Trace the synchronization interval is $2^{8+n}$ bytes, with $n$ from 1 to 7, and zero is not accepted: the decoder needs the sequences after the pointer wraps.
 
 ### 3.2. Funnel
 

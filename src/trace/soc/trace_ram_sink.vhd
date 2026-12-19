@@ -2,9 +2,9 @@
 -- Destino de trace em RAM própria
 --
 -- Componente RAM Sink da Trace Control Interface 1.0 no modo SRAM. Guarda o fluxo de trace numa RAM circular de
--- ram_bytes bytes, o primeiro byte nos bits baixos da palavra, e entrega o conteúdo palavra a palavra por trRamData.
+-- buffer_bytes bytes, o primeiro byte nos bits baixos da palavra, e entrega o conteúdo palavra a palavra por trRamData.
 -- O mapa é o do trace_control_pkg num bloco de 4 KiB, com i_address em palavras: trRamControl, trRamImpl,
--- trRamStartLow (zero), trRamLimitLow (ram_bytes - 4), trRamWPLow, trRamRPLow e trRamData.
+-- trRamStartLow (zero), trRamLimitLow (buffer_bytes - 4), trRamWPLow, trRamRPLow e trRamData.
 --
 -- Uma palavra é escrita a cada quatro bytes. Ao desligar (trRamEnable em 0), a palavra incompleta é completada com o
 -- byte de ociosidade do protocolo. Depois de escrever a última palavra o ponteiro volta ao começo e liga trRamWrap; com
@@ -29,7 +29,7 @@ use work.trace_control_pkg.all;
 entity trace_ram_sink is
     generic (
         -- Tamanho da RAM em bytes, uma potência de dois de pelo menos 64.
-        ram_bytes : positive := pick(DBG_TRACE_RAM_KB > 0, DBG_TRACE_RAM_KB, 1) * 1024;
+        buffer_bytes : positive := pick(DBG_TRACE_RAM_KB > 0, DBG_TRACE_RAM_KB, 1) * 1024;
         -- Protocolo do fluxo.
         trace_format : dbg_trace_format_t := DBG_TRACE_FORMAT;
         -- Bytes de carimbo de tempo no envelope de um pacote.
@@ -64,7 +64,7 @@ end entity trace_ram_sink;
 architecture rtl of trace_ram_sink is
 
     -- Palavras da RAM.
-    constant WORDS : positive := ram_bytes / 4;
+    constant WORDS : positive := buffer_bytes / 4;
     -- Bits do índice de palavra.
     constant INDEX_BITS : positive := log2_exact(WORDS);
     -- Intervalo de sincronização depois de ligar o componente.
@@ -141,8 +141,8 @@ architecture rtl of trace_ram_sink is
 
 begin
 
-    assert ram_bytes >= 64 and is_power_of_two(ram_bytes)
-        report "ram_bytes deve ser uma potência de dois de pelo menos 64"
+    assert buffer_bytes >= 64 and is_power_of_two(buffer_bytes)
+        report "buffer_bytes deve ser uma potência de dois de pelo menos 64"
         severity failure;
 
     reg        <= to_integer(unsigned(i_address));
@@ -346,7 +346,7 @@ begin
             data_out <= tr_impl_value(TR_COMP_RAM_SINK);
             data_out(TR_RAM_IMPL_HAS_SRAM_BIT) <= '1';
         elsif reg = REG_LIMIT then
-            data_out <= std_logic_vector(to_unsigned(ram_bytes - 4, 32));
+            data_out <= std_logic_vector(to_unsigned(buffer_bytes - 4, 32));
         elsif reg = REG_WP then
             data_out(INDEX_BITS + 1 downto 2) <= std_logic_vector(wp);
             data_out(TR_RAM_WP_WRAP_BIT) <= wrapped;

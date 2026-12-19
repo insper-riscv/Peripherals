@@ -1313,7 +1313,7 @@
             "--std=08"
         ],
         "parameters": {
-            "ram_bytes": 64
+            "buffer_bytes": 64
         }
     },
     "TraceRamSinkNtrace": {
@@ -1335,7 +1335,7 @@
             "--std=08"
         ],
         "parameters": {
-            "ram_bytes": 64,
+            "buffer_bytes": 64,
             "trace_format": "ntrace"
         }
     },

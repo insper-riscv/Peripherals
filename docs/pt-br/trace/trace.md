@@ -35,7 +35,7 @@ Cada componente ocupa um bloco de 4 KiB de registradores de 32 bits. As portas s
 | `0x028` | `trRamRPLow` | palavra visível em `trRamData` |
 | `0x040` | `trRamData` | lê a palavra e avança o ponteiro de leitura |
 
-O tamanho vem de `ram_bytes`, por padrão `DBG_TRACE_RAM_KB`. Ao desligar o destino, a palavra incompleta é completada com o byte de ociosidade do protocolo. Na E-Trace o intervalo de sincronização é de $2^{8+n}$ bytes, com $n$ de 1 a 7, e não aceita zero: o decodificador precisa das sequências depois que o ponteiro dá a volta.
+O tamanho vem de `buffer_bytes`, por padrão `DBG_TRACE_RAM_KB`. Ao desligar o destino, a palavra incompleta é completada com o byte de ociosidade do protocolo. Na E-Trace o intervalo de sincronização é de $2^{8+n}$ bytes, com $n$ de 1 a 7, e não aceita zero: o decodificador precisa das sequências depois que o ponteiro dá a volta.
 
 ### 3.2. Funil
 
