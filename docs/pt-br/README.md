@@ -31,6 +31,7 @@
 | [timer.md](timer/timer.md) | Temporizador com prescaler, interrupção de estouro e saída PWM. |
 | [clint.md](CLINT/clint.md) | Temporizador de máquina do RISC-V e interrupção de software. |
 | [plic.md](PLIC/plic.md) | Controlador que prioriza as interrupções externas e as entrega ao núcleo. |
+| [trace.md](trace/trace.md) | Destino em RAM, funil, pinos e ponte ATB do trace do processador. |
 
 ### 2.2. Entrada e saída
 

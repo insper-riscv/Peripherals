@@ -31,6 +31,7 @@
 | [timer.md](timer/timer.md) | Timer with prescaler, overflow interrupt and PWM output. |
 | [clint.md](CLINT/clint.md) | RISC-V machine timer and software interrupt. |
 | [plic.md](PLIC/plic.md) | Controller that prioritizes external interrupts and hands them to the core. |
+| [trace.md](trace/trace.md) | RAM sink, funnel, pins and ATB bridge of the processor trace. |
 
 ### 2.2. Input and output
 
