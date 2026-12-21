@@ -183,7 +183,7 @@ RANDOM_CYCLES = 2000
 
 @cocotb.test()
 async def test_random_traffic_matches_model(dut: UartFifoDut) -> None:
-    """Tráfego aleatório de push e pop coincide com uma fila de referência.
+    """Tráfego aleatório de push e pop coincide com o modelo.
 
     A semente vem de ``TEST_SEED`` ou é sorteada, e vai para o log.
     """

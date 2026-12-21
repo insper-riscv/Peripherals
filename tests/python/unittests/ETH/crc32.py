@@ -123,7 +123,7 @@ MAX_RANDOM_LENGTH = 200
 
 @cocotb.test()
 async def test_random_lengths_match_host_crc(dut: Dut) -> None:
-    """Comprimentos e conteúdo aleatórios dão o CRC-32 e o resíduo do host.
+    """Comprimentos e conteúdo aleatórios dão o CRC-32 do host.
 
     A semente vem de ``TEST_SEED`` ou é sorteada, e vai para o log.
     """

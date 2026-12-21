@@ -51,4 +51,4 @@ def session_seed(label: str) -> random.Random:
     logging.getLogger("cocotb.tb").info(
         "%s: %s=%d (repita com %s=%d)", label, SEED_ENV, seed, SEED_ENV, seed
     )
-    return random.Random(seed)  # noqa: S311
+    return random.Random(seed)
