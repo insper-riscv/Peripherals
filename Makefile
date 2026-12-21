@@ -50,6 +50,7 @@ DRIVER_CFLAGS := -std=gnu23 -Wall -Wextra -Werror -Wconversion -Wshadow
 
 driver-test:
 	@mkdir -p build/drivers
+	bash tests/c/check-shared-mmio.sh
 	$(CC) $(DRIVER_CFLAGS) $(DRIVER_INCLUDES) $(DRIVER_SOURCES) tests/c/gpio_driver.c -o build/drivers/gpio_driver
 	@build/drivers/gpio_driver
 	$(CC) $(DRIVER_CFLAGS) $(DRIVER_INCLUDES) $(DRIVER_SOURCES) tests/c/peripheral_drivers.c -o build/drivers/peripheral_drivers
@@ -58,11 +59,13 @@ driver-test:
 # USB driver on the host against the C model of the bridge and the chip (tests/c/usb_hpi.c).
 usb-driver-test:
 	@mkdir -p build/drivers
+	bash tests/c/check-shared-mmio.sh
 	$(CC) $(DRIVER_CFLAGS) -DRV32_USB_MMIO_HOOK -I$(USB_DRIVER_DIR) $(USB_DRIVER_DIR)/rv32_usb.c $(USB_DRIVER_DIR)/rv32_usb_unverified.c tests/c/usb_hpi.c -o build/drivers/usb_hpi
 	@build/drivers/usb_hpi
 
 # Bus-side models cover consuming reads, W1C, buffer boundaries and byte order.
 new-driver-test:
 	@mkdir -p build/drivers
+	bash tests/c/check-shared-mmio.sh
 	$(CC) $(DRIVER_CFLAGS) -DRV32_MMIO_TEST -Itests/c/new_config $(DRIVER_INCLUDES) $(DRIVER_SOURCES) tests/c/new_peripheral_drivers.c -o build/drivers/new_peripheral_drivers
 	@build/drivers/new_peripheral_drivers
