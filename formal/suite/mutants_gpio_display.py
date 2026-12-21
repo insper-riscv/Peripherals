@@ -93,7 +93,30 @@ STEPS: tuple[Step, ...] = (
         "gpio_cell",
         "",
         10,
-        Sub("irq_clear <= i_rst or i_wr_signals(6);", "irq_clear <= i_rst;"),
+        Sub(
+            "irq_clear_write <= i_wr_signals(6) and i_data_in;",
+            "irq_clear_write <= '0';",
+        ),
+    ),
+    GPIO_CELL.mutant(
+        "cell_clear_beats_set",
+        "gpio_cell",
+        "",
+        10,
+        Sub(
+            "irq_set or (irq_status and not irq_clear_write)",
+            "(irq_set or irq_status) and not irq_clear_write",
+        ),
+    ),
+    GPIO_CELL.mutant(
+        "cell_clear_ignores_data",
+        "gpio_cell",
+        "",
+        10,
+        Sub(
+            "irq_clear_write <= i_wr_signals(6) and i_data_in;",
+            "irq_clear_write <= i_wr_signals(6);",
+        ),
     ),
     GPIO_CELL.mutant(
         "cell_level_ignored",

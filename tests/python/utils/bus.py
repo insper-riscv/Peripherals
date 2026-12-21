@@ -2,8 +2,8 @@
 
 Uma escrita é um ciclo com write=1: o registrador muda na borda do
 clock. Uma leitura é um ciclo com read=1: data_out é amostrado antes da
-borda, que é também quando o periférico limpa um status de leitura
-com limpeza.
+borda. A leitura não tem efeito colateral; um status W1C é limpo por
+uma escrita.
 """
 
 import cocotb
@@ -127,7 +127,9 @@ async def drive(
     """
     dut.i_address.value = address
     dut.i_write.value = write_strobe
-    dut.i_read.value = read_strobe
+    read_pin = getattr(dut, "i_read", None)
+    if read_pin is not None:
+        read_pin.value = read_strobe
     await Timer(1, unit="ns")
 
 
@@ -173,6 +175,29 @@ async def read(dut: BusDut, address: int) -> int:
     await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
     _set_read(dut, 0)
+    return value
+
+
+async def read_clear(dut: BusDut, address: int) -> int:
+    """Lê um registrador de status W1C e escreve de volta o que leu.
+
+    Reproduz o "ler e limpar" de um registrador W1C: só os bits vistos
+    na leitura são limpos, e um evento posterior não se perde.
+
+    Parameters
+    ----------
+    dut : BusDut
+        O projeto sob teste.
+    address : int
+        Endereço do registrador de status.
+
+    Returns
+    -------
+    int
+        O valor lido antes da limpeza.
+    """
+    value = await read(dut, address)
+    await write(dut, address, value)
     return value
 
 

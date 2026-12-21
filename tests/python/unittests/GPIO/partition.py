@@ -245,12 +245,12 @@ async def check_group_irq(
     for h in range(count):
         await bus.write(dut, addr(h, IRQ_MASK), WORD_MASK)
         await bus.write(dut, addr(h, RISE_MASK), WORD_MASK)
-    await bus.read(dut, addr(g, IRQ_STAT))
+    await bus.read_clear(dut, addr(g, IRQ_STAT))
     dut.i_pin_drive.value = (1 << pin) ^ idle
     await bus.cycles(dut, SYNC_CYCLES)
     check(int(dut.o_irq.value) == 1, f"group {g}: o_irq")
     for h in range(count):
-        got = await bus.read(dut, addr(h, IRQ_STAT))
+        got = await bus.read_clear(dut, addr(h, IRQ_STAT))
         want = (1 << k) if h == g else 0
         check(got == want, f"group {g}: IRQ_STAT of {h} is {got:#x}")
     check(int(dut.o_irq.value) == 0, f"group {g}: cleared by the read")
@@ -260,7 +260,7 @@ async def check_group_irq(
     dut.i_pin_drive.value = idle
     await bus.cycles(dut, SYNC_CYCLES)
     for h in range(count):
-        await bus.read(dut, addr(h, IRQ_STAT))
+        await bus.read_clear(dut, addr(h, IRQ_STAT))
 
 
 async def check_irq(dut: GpioDut, layout: Layout) -> None:

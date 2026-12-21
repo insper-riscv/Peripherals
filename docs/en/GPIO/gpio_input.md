@@ -39,7 +39,7 @@ The block takes 16 words (a 64-byte window), the same as a `gpio` group, and the
 | 5 | `IRQ_MASK` | Global mask per pin | Sets the mask |
 | 6 | `RISE_MASK` | Rising mask | Sets the mask |
 | 7 | `FALL_MASK` | Falling mask | Sets the mask |
-| 8 | `IRQ_STAT` | Pin with a pending interrupt | The read clears the bits read |
+| 8 | `IRQ_STAT` | Pin with a pending interrupt | W1C: writing 1 to the bit clears it; a read does not change it |
 | 9 | `PINS` | Synchronized pins, with the polarity applied | Ignored |
 | 10 | `LEVEL_MASK` | Level mode per pin | Sets the mode |
 | 11 to 15 | | Zero | Ignored |
@@ -61,7 +61,7 @@ On an active-low pin the conditions apply to the logic level after the inversion
 
 ## 5. Verification
 
-The entity tests cover the read of `DIR`, the synchronization of `PINS`, rising and falling edges on distinct pins, the level mode, the clearing of `IRQ_STAT` by the read and the polarity of active-low pins. The group the block instantiates has the formal proofs of `gpio`.
+The entity tests cover the read of `DIR`, the synchronization of `PINS`, rising and falling edges on distinct pins, the level mode, the clearing of `IRQ_STAT` by writing 1 (W1C) and the polarity of active-low pins. The group the block instantiates has the formal proofs of `gpio`.
 
 ---
 

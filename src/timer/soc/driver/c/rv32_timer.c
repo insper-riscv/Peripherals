@@ -104,9 +104,20 @@ uint32_t Rv32TimerCount(Rv32Timer timer) {
     return Rv32TimerValid(timer) ? *TimerReg(timer, 0x04) : 0;
 }
 
-// Lê e limpa o evento de estouro. A leitura consome o evento.
+// Lê o evento de estouro e, se pendente, o limpa por uma escrita W1C do bit 0.
 bool Rv32TimerOverflowReadClear(Rv32Timer timer) {
-    return Rv32TimerValid(timer) && (*TimerReg(timer, 0x14) & 1) != 0;
+    if (!Rv32TimerValid(timer)) {
+        return false;
+    }
+
+    volatile uint32_t* status = TimerReg(timer, 0x14);
+    const bool pending = (*status & 1) != 0;
+
+    if (pending) {
+        *status = 1;
+    }
+
+    return pending;
 }
 
 // Lê o nível atual da saída PWM.

@@ -42,4 +42,4 @@ async def test_interrupt_on_the_active_level(dut: GpioInputDut) -> None:
     await bus.write(dut, RISE_MASK, PIN_0)
     dut.i_pins.value = ALL_PINS & ~PIN_0
     await bus.cycles(dut, SYNC_CYCLES)
-    check(await bus.read(dut, IRQ_STAT) == PIN_0, "pendência no pino 0")
+    check(await bus.read_clear(dut, IRQ_STAT) == PIN_0, "pendência no pino 0")

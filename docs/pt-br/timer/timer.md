@@ -12,7 +12,6 @@ O endereço tem 3 bits de palavra, o que dá oito registradores de 32 bits.
 
 | Item | Sentido | Função |
 | :--- | :--- | :--- |
-| `data_width` | generic, padrão 32 | Largura do barramento de dados e do contador |
 | `i_clk`, `i_rst` | entrada | Clock e reset, ativo em 1 |
 | `i_data_in`, `i_address` | entrada | Dado de escrita e endereço de palavra de 3 bits |
 | `i_write`, `i_read` | entrada | Pulsos de escrita e de leitura |
@@ -20,7 +19,7 @@ O endereço tem 3 bits de palavra, o que dá oito registradores de 32 bits.
 | `o_irq` | saída | Pedido de interrupção, nível ativo em 1 |
 | `o_pwm` | saída | Saída PWM, em alta impedância (`'Z'`) com o PWM desabilitado |
 
-O registrador do prescaler é instanciado com 32 bits fixos, de modo que o bloco só elabora com `data_width` igual a 32.
+O bloco não tem generics: o barramento de dados, o contador e os registradores têm 32 bits fixos, como o mapa de registradores define.
 
 ## 3. Registradores
 
@@ -33,7 +32,7 @@ Os oito endereços têm registrador. O driver acessa cada palavra em deslocament
 | 2 | `0x08` | `RESET` | Valor atual do contador | Zera o contador (o dado é ignorado) |
 | 3 | `0x0C` | `TOP` | Valor de topo | Grava o valor de topo |
 | 4 | `0x10` | `DUTY` | Ciclo de trabalho | Grava o ciclo de trabalho |
-| 5 | `0x14` | `OVF_STATUS` | Bit 0 com o status de estouro; a leitura o limpa | Ignorada |
+| 5 | `0x14` | `OVF_STATUS` | Bit 0 com o status de estouro | Escrever 1 no bit 0 limpa o status (W1C) |
 | 6 | `0x18` | `PWM` | Bit 0 com o comparador do PWM | Ignorada |
 | 7 | `0x1C` | `PRESCALER` | Valor do prescaler | Grava o prescaler |
 
@@ -69,13 +68,13 @@ Com `MODE` em 0, `TOP` igual a 5 e `PRESCALER` em 0, o contador percorre 0, 1, 2
 
 ## 5. Estouro e interrupção
 
-O estouro é a condição "contador maior ou igual a `TOP`". O status de estouro é um registrador de um bit que liga na borda de subida dessa condição e só desliga de duas formas, pela leitura de `OVF_STATUS` ou pelo reset do sistema. A leitura devolve o valor durante o ciclo de leitura, e a borda de clock que a encerra limpa o bit. Um estouro que chega exatamente nessa borda se perde, porque o clear vence o set.
+O estouro é a condição "contador maior ou igual a `TOP`". O status de estouro é um registrador de um bit que liga na borda de subida dessa condição e só desliga de duas formas, pela escrita de 1 no bit 0 de `OVF_STATUS` (W1C) ou pelo reset do sistema. A leitura não altera o status. Um estouro que chega no mesmo ciclo da limpeza vence a limpeza, então nenhum estouro se perde.
 
 $$
 \mathtt{o\_irq} = \mathtt{IRQ\_MASK} \wedge \mathtt{OVF\_STATUS}
 $$
 
-A interrupção é um nível. Ela sobe no estouro com `IRQ_MASK` ligado, sobe também quando `IRQ_MASK` é ligado depois de um estouro pendente, e cai quando o software lê `OVF_STATUS`. Com `MODE` em 1 o contador fica no topo, o status não liga de novo depois da leitura e a interrupção não se repete.
+A interrupção é um nível. Ela sobe no estouro com `IRQ_MASK` ligado, sobe também quando `IRQ_MASK` é ligado depois de um estouro pendente, e cai quando o software escreve 1 em `OVF_STATUS`. Com `MODE` em 1 o contador fica no topo, o status não liga de novo depois da limpeza e a interrupção não se repete.
 
 ## 6. PWM
 

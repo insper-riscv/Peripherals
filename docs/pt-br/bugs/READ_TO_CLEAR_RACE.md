@@ -67,6 +67,21 @@ perde (o clear vence o set).
 Reverter apenas esta correção faz os três primeiros testes e o teste de status
 persistente do TIMER falharem.
 
+## 5. Limpeza W1C com prioridade de evento
+
+O `clearable_register` dá prioridade ao clear sobre o set, então a correção da
+seção 3 ainda perdia o evento que caía na borda da leitura. Os dois status
+passaram a ser W1C, como o restante dos periféricos: a escrita de 1 no bit
+(`IRQ_STAT` no GPIO e bit 0 de `OVF_STATUS` no TIMER) o limpa, a leitura não tem
+efeito colateral, e o próximo valor do registrador é `evento OU (status E NÃO
+limpeza)`, de modo que o evento vence a limpeza do mesmo ciclo. Os drivers
+`Rv32GpioIrqReadClear` e `Rv32TimerOverflowReadClear` leem o status e escrevem de
+volta só o que leram.
+
+Os testes `GPIO.gpio_cell.test_clear_writes_only_with_the_data_bit_set` e
+`test_event_in_the_clear_cycle_is_not_lost`, `GPIO.gpio.test_status_is_write_one_to_clear_and_a_read_keeps_it`
+e `timer.timer.test_overflow_status_is_write_one_to_clear` falham no RTL anterior.
+
 ---
 
 Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

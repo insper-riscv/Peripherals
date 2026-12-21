@@ -26,6 +26,7 @@ WRITE_BIT = {
     TIMER_RESET: 2,
     TOP: 3,
     DUTY: 4,
+    OVF_STATUS: OVF_CLEAR_BIT,
     PRESCALER: 6,
 }
 RD_SEL = {
@@ -82,17 +83,13 @@ async def test_writes_raise_one_enable(dut: TimerDecoderDut) -> None:
 
 
 @cocotb.test()
-async def test_only_reading_the_status_clears_it(
+async def test_reading_never_raises_an_enable(
     dut: TimerDecoderDut,
 ) -> None:
-    """Confira que só ler o estado de estouro levanta o seu clear."""
+    """Confira que uma leitura não levanta nenhuma habilitação (W1C)."""
     for address in range(ADDRESSES):
         wr_en, _, _ = await _apply(dut, address, 0, 1)
-        want = 1 << OVF_CLEAR_BIT if address == OVF_STATUS else 0
-        check(
-            wr_en == want,
-            f"read {address}: wr_en={wr_en:07b}, expected {want:07b}",
-        )
+        check(wr_en == 0, f"read {address}: wr_en={wr_en:07b}")
 
 
 @cocotb.test()
