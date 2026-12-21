@@ -1,6 +1,5 @@
 #!/bin/bash
-# Testes do formal/aggregate.sh sobre resultados inventados:
-#   bash formal/aggregate_test.sh
+# Testes do formal/aggregate.sh sobre resultados inventados (bash $0).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
