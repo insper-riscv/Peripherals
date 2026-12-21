@@ -54,7 +54,7 @@ async def test_reset_state(dut: TimerDut) -> None:
     check(await bus.read(dut, TOP) == TOP_RESET, "top resets to all ones")
     check(await bus.read(dut, DUTY) == 0)
     check(await bus.read(dut, PRESCALER) == 0)
-    check(await bus.read(dut, OVF_STATUS) == 0)
+    check(await bus.read_clear(dut, OVF_STATUS) == 0)
     check(int(dut.o_irq.value) == 0)
 
 
@@ -170,9 +170,9 @@ async def test_overflow_is_a_sticky_status_cleared_by_reading_it(
     await bus.write(dut, TOP, 3)
     await bus.write(dut, CONFIG, START | MODE_SATURATE)
     await bus.cycles(dut, 8)
-    pending = await bus.read(dut, OVF_STATUS)
+    pending = await bus.read_clear(dut, OVF_STATUS)
     check(pending == 1, "the read returns the pending overflow")
-    cleared = await bus.read(dut, OVF_STATUS)
+    cleared = await bus.read_clear(dut, OVF_STATUS)
     check(cleared == 0, "and clears it (saturated: no new overflow)")
 
 
@@ -188,5 +188,22 @@ async def test_interrupt_needs_the_mask_and_is_cleared_by_reading(
     check(int(dut.o_irq.value) == 0, "overflowed, but masked")
     await bus.write(dut, CONFIG, START | MODE_SATURATE | IRQ_EN)
     check(int(dut.o_irq.value) == 1, "unmasking exposes the overflow")
-    await bus.read(dut, OVF_STATUS)
+    await bus.read_clear(dut, OVF_STATUS)
     check(int(dut.o_irq.value) == 0)
+
+
+@cocotb.test()
+async def test_overflow_status_is_write_one_to_clear(dut: TimerDut) -> None:
+    """Confira que só escrever 1 limpa o estouro; ler não o altera."""
+    await bus.reset(dut)
+    await bus.write(dut, TOP, 3)
+    await bus.write(dut, CONFIG, START | MODE_SATURATE | IRQ_EN)
+    await bus.cycles(dut, 8)
+    check(await bus.read(dut, OVF_STATUS) == 1, "overflow pending")
+    check(await bus.read(dut, OVF_STATUS) == 1, "a read does not clear it")
+    await bus.write(dut, OVF_STATUS, 0)
+    check(await bus.read(dut, OVF_STATUS) == 1, "writing zero keeps it")
+    check(int(dut.o_irq.value) == 1, "the interrupt stays up")
+    await bus.write(dut, OVF_STATUS, 1)
+    check(await bus.read(dut, OVF_STATUS) == 0, "writing one clears it")
+    check(int(dut.o_irq.value) == 0, "and drops the interrupt")
