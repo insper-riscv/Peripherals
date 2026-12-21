@@ -51,6 +51,10 @@ architecture rtl of video_dpram is
 
 begin
 
+    assert depth <= 2 ** addr_width
+        report "video_dpram: depth deve caber em addr_width bits de endereço"
+        severity failure;
+
     gen_lane : for lane in 0 to lanes - 1 generate
 
         -- Matriz de uma faixa, uma palavra de lane_width bits por endereço.
@@ -70,7 +74,8 @@ begin
 
             if rising_edge(i_wclk) then
                 if i_we(lane) = '1' then
-                    mem(to_integer(unsigned(i_waddr))) <= i_wdata(lane * lane_width + lane_width - 1 downto lane * lane_width);
+                    mem(to_integer(unsigned(i_waddr))) <=
+                        i_wdata(lane * lane_width + lane_width - 1 downto lane * lane_width);
                 end if;
             end if;
 
@@ -80,7 +85,8 @@ begin
         begin
 
             if rising_edge(i_rclk) then
-                o_rdata(lane * lane_width + lane_width - 1 downto lane * lane_width) <= mem(to_integer(unsigned(i_raddr)));
+                o_rdata(lane * lane_width + lane_width - 1 downto lane * lane_width) <=
+                    mem(to_integer(unsigned(i_raddr)));
             end if;
 
         end process proc_read;

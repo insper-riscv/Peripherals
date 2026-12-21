@@ -309,7 +309,7 @@ begin
 
     o_xck <= xck;
 
-    g_master : if master generate
+    gen_master : if master generate
 
         inst_frame_clocks : entity work.audio_frame_clocks
             port map (
@@ -333,9 +333,9 @@ begin
         o_daclrck    <= gen_lrck;
         o_daclrck_oe <= '1';
 
-    end generate g_master;
+    end generate gen_master;
 
-    g_slave : if not master generate
+    gen_slave : if not master generate
 
         bclk         <= sync_in(0);
         tx_lrck      <= sync_in(1);
@@ -347,7 +347,7 @@ begin
         o_daclrck    <= '0';
         o_daclrck_oe <= '0';
 
-    end generate g_slave;
+    end generate gen_slave;
 
     inst_input_sync : entity work.synchronizer
         generic map (
@@ -371,7 +371,7 @@ begin
 
     tone_sel <= tone_en;
 
-    g_tone : if opt_tone generate
+    gen_tone : if opt_tone generate
 
         inst_tone : entity work.audio_tone
             port map (
@@ -383,13 +383,13 @@ begin
                 o_level   => tone_level
             );
 
-    end generate g_tone;
+    end generate gen_tone;
 
-    g_no_tone : if not opt_tone generate
+    gen_no_tone : if not opt_tone generate
 
         tone_level <= '0';
 
-    end generate g_no_tone;
+    end generate gen_no_tone;
 
     tone_word <= tone_amp_r & x"0000" when tone_level = '0' else
                  std_logic_vector(unsigned(not tone_amp_r) + 1) & x"0000";

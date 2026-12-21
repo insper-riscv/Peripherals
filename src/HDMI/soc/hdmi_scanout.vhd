@@ -46,7 +46,8 @@ entity hdmi_scanout is
     port (
         -- Clock de pixel.
         i_clk      : in    std_logic;
-        -- Reset síncrono em i_clk, ativo em '1' (leva o vetor de controle ao repouso, para a primeira linha ter o mesmo atraso).
+        -- Reset síncrono em i_clk, ativo em '1' (leva o vetor de controle ao repouso,
+        -- para a primeira linha ter o mesmo atraso).
         i_rst      : in    std_logic;
 
         -- Exibição habilitada, já sincronizada em i_clk ('0' = cores pretas).
@@ -66,7 +67,9 @@ entity hdmi_scanout is
 
         -- Endereço de palavra a ler na memória do framebuffer.
         o_fb_addr  : out   std_logic_vector(
-            log2_ceil(fb_words(fb_width, fb_height, pixel_storage_bits(pixel_format, size_channel_bits(pixel_format)))) - 1
+            log2_ceil(
+                fb_words(fb_width, fb_height, pixel_storage_bits(pixel_format, size_channel_bits(pixel_format)))
+            ) - 1
             downto 0);
         -- Palavra lida da memória do framebuffer (registrada, um ciclo depois de o_fb_addr).
         i_fb_data  : in    std_logic_vector(31 downto 0);

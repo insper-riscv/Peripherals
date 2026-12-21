@@ -191,6 +191,10 @@ architecture rtl of spi_master is
 
 begin
 
+    assert divider_width <= 32
+        report "spi_master: divider_width deve caber em 32 bits"
+        severity failure;
+
     o_busy    <= busy;
     o_done    <= done;
     o_rx_data <= rx_data;

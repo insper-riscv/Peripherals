@@ -34,7 +34,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32SpiTryRead` | Pop one received word, or return no data. |
 | `Rv32SpiTryWrite` | Queue one word without waiting. |
 | `Rv32SpiTryListen` | Clock a word while releasing MOSI. |
-| `Rv32SpiClearEvents` | Clear only DONE, RX_OVERRUN and TX_DROPPED (W1C). |
+| `Rv32SpiClearEvents` | Clear only the DONE, RX_OVERRUN and TX_DROPPED events selected by the `events` mask (W1C). |
 | `Rv32SpiSetDivider` | Set the hardware half-clock divider. |
 | `Rv32SpiReceiveInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |
 | `Rv32SpiEmptyInterrupt` | Enable this interrupt source; CPU interrupt routing is separate. |

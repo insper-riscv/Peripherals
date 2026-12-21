@@ -142,6 +142,10 @@ architecture rtl of max10_adc is
 
 begin
 
+    assert clock_hz >= scan_hz
+        report "max10_adc: clock_hz deve ser pelo menos scan_hz"
+        severity failure;
+
     due          <= '1' when elapsed >= unsigned(period) else '0';
     manual_start <= i_write and i_data_in(CTRL_START_BIT) when i_address = ADDR_CTRL else '0';
 
