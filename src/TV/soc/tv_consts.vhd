@@ -30,7 +30,8 @@ package tv_consts is
     constant TV_ADDR_WIDTH     : natural := 4;
     -- Endereço de palavra do controle (bit 0 inicia, bit 1 e 2 máscaras de interrupção, bit 3 libera o decodificador).
     constant ADDR_CTRL         : natural := 0;
-    -- Endereço de palavra do estado (bit 0 ocupado, bit 1 quadro pronto, bit 2 erro de sincronismo, bit 3 vídeo presente).
+    -- Endereço de palavra do estado (bit 0 ocupado, bit 1 quadro pronto, bit 2 erro de sincronismo,
+    -- bit 3 vídeo presente).
     constant ADDR_STATUS       : natural := 1;
     -- Endereço de palavra do contador de quadros capturados.
     constant ADDR_FRAME_COUNT  : natural := 2;

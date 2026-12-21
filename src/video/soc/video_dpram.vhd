@@ -70,7 +70,8 @@ begin
 
             if rising_edge(i_wclk) then
                 if i_we(lane) = '1' then
-                    mem(to_integer(unsigned(i_waddr))) <= i_wdata(lane * lane_width + lane_width - 1 downto lane * lane_width);
+                    mem(to_integer(unsigned(i_waddr))) <=
+                        i_wdata(lane * lane_width + lane_width - 1 downto lane * lane_width);
                 end if;
             end if;
 
@@ -80,7 +81,8 @@ begin
         begin
 
             if rising_edge(i_rclk) then
-                o_rdata(lane * lane_width + lane_width - 1 downto lane * lane_width) <= mem(to_integer(unsigned(i_raddr)));
+                o_rdata(lane * lane_width + lane_width - 1 downto lane * lane_width) <=
+                    mem(to_integer(unsigned(i_raddr)));
             end if;
 
         end process proc_read;

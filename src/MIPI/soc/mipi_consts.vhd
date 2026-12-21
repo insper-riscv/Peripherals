@@ -12,7 +12,8 @@ use ieee.std_logic_1164.all;
 
 package mipi_consts is
 
-    -- Byte de sincronismo que abre uma rajada em alta velocidade do D-PHY (bits 00011101 enviados do menos significativo).
+    -- Byte de sincronismo que abre uma rajada em alta velocidade do D-PHY (bits 00011101 enviados
+    -- do menos significativo).
     constant SYNC_BYTE      : std_logic_vector(7 downto 0) := x"B8";
     -- Quantidade de bits em zero que precisam preceder o byte de sincronismo (zero de alta velocidade do transmissor).
     constant PREAMBLE_BITS  : natural                      := 8;
@@ -48,9 +49,11 @@ package mipi_consts is
     constant ADDR_RD_ADDR      : natural := 5;
     -- Endereço de palavra do dado da memória do quadro, lido com incremento automático do ponteiro.
     constant ADDR_RD_DATA      : natural := 6;
-    -- Endereço de palavra do resultado do último quadro (linhas guardadas nos bits 15:0, contagem de palavra da última linha nos 31:16).
+    -- Endereço de palavra do resultado do último quadro (linhas guardadas nos bits 15:0,
+    -- contagem de palavra da última linha nos 31:16).
     constant ADDR_LAST_FRAME   : natural := 7;
-    -- Endereço de palavra dos contadores de erro (ECC nos bits 7:0, CRC nos 15:8, linhas ou bytes descartados nos 23:16).
+    -- Endereço de palavra dos contadores de erro (ECC nos bits 7:0, CRC nos 15:8,
+    -- linhas ou bytes descartados nos 23:16).
     constant ADDR_ERRORS       : natural := 8;
     -- Endereço de palavra da informação do receptor (quantidade de lanes nos bits 3:0).
     constant ADDR_INFO         : natural := 9;
@@ -78,7 +81,10 @@ package mipi_consts is
 
     -- Avança o CRC-16 do CSI-2 (polinômio x^16 + x^12 + x^5 + 1, bits do menos significativo) de um byte.
 
-    function csi2_crc_next (crc : std_logic_vector(15 downto 0); data : std_logic_vector(7 downto 0)) return std_logic_vector;
+    function csi2_crc_next (
+        crc  : std_logic_vector(15 downto 0);
+        data : std_logic_vector(7 downto 0)
+    ) return std_logic_vector;
 
     -- Palavras de 32 bits da memória do quadro, com quatro bytes por palavra.
 
@@ -115,7 +121,10 @@ package body mipi_consts is
 
     end function csi2_ecc;
 
-    function csi2_crc_next (crc : std_logic_vector(15 downto 0); data : std_logic_vector(7 downto 0)) return std_logic_vector is
+    function csi2_crc_next (
+        crc  : std_logic_vector(15 downto 0);
+        data : std_logic_vector(7 downto 0)
+    ) return std_logic_vector is
 
         -- Polinômio refletido (0x1021 com os bits invertidos), usado porque os bits entram do menos significativo.
         constant POLY : std_logic_vector(15 downto 0) := x"8408";
