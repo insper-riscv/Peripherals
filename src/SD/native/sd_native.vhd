@@ -65,6 +65,8 @@ entity sd_native is
         -- Prazo inicial de dado e de ocupado, em clocks do cartão.
         default_timeout    : positive := 2_500_000;
         -- Flip-flops em série nas linhas CMD e DAT de entrada (um a mais exige divisor mínimo maior).
+        -- Um estágio basta: as linhas mudam logo após a borda de SD_CLK, que este módulo gera, então a amostra
+        -- vem do relógio do próprio módulo, sem domínio assíncrono. Dois estágios cortariam a taxa pela metade.
         input_sync_stages  : positive := 1
     );
     port (
