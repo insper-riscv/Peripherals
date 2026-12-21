@@ -313,7 +313,8 @@ begin
                         stop_on_wrap <= i_data_in(TR_RAM_CONTROL_STOP_ON_WRAP_BIT);
                         if trace_format = ETRACE then
                             async_freq <= i_data_in(TR_RAM_CONTROL_ASYNC_FREQ_MSB downto TR_RAM_CONTROL_ASYNC_FREQ_LSB);
-                            if i_data_in(TR_RAM_CONTROL_ASYNC_FREQ_MSB downto TR_RAM_CONTROL_ASYNC_FREQ_LSB) = "000" then
+                            if i_data_in(TR_RAM_CONTROL_ASYNC_FREQ_MSB downto
+                                         TR_RAM_CONTROL_ASYNC_FREQ_LSB) = "000" then
                                 async_freq <= ASYNC_RESET;
                             end if;
                         end if;

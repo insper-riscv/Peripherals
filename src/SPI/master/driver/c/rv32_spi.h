@@ -52,8 +52,20 @@ bool Rv32SpiTryWrite(Rv32Spi device, uint32_t value);
 // falso se a fila estiver cheia ou o handle for inválido.
 bool Rv32SpiTryListen(Rv32Spi device, uint32_t value);
 
-// Limpa só DONE, RX_OVERRUN e TX_DROPPED (escrita de 1 para limpar).
-void Rv32SpiClearEvents(Rv32Spi device);
+// Eventos persistentes do STATUS que a escrita de 1 limpa (W1C), combináveis
+// com OU em Rv32SpiClearEvents.
+enum Rv32SpiEvent : uint32_t {
+    kRv32SpiEventDone = UINT32_C(1) << 5,
+    kRv32SpiEventRxOverrun = UINT32_C(1) << 6,
+    kRv32SpiEventTxDropped = UINT32_C(1) << 7,
+    kRv32SpiEventAll = kRv32SpiEventDone | kRv32SpiEventRxOverrun |
+        kRv32SpiEventTxDropped
+};
+
+// Limpa só os eventos pedidos em `events` (kRv32SpiEvent*). Bits fora dos três
+// eventos W1C são ignorados e os eventos não pedidos continuam marcados, então
+// um evento que chega entre a leitura do status e a limpeza não se perde.
+void Rv32SpiClearEvents(Rv32Spi device, uint32_t events);
 
 // Configura o divisor de meio clock do hardware.
 void Rv32SpiSetDivider(Rv32Spi device, uint16_t value);

@@ -197,9 +197,9 @@ begin
         report "spi: fifo depths must fit in the 8-bit level fields"
         severity failure;
 
-    g_cs : for line in 0 to cs_count - 1 generate
+    gen_cs : for line in 0 to cs_count - 1 generate
         o_cs_n(line) <= '0' when cs_assert = '1' and to_integer(unsigned(cs_select)) = line else '1';
-    end generate g_cs;
+    end generate gen_cs;
 
     tx_fifo_push <= '1' when i_write = '1' and (i_address = TX_DATA_ADDRESS or i_address = TX_LISTEN_ADDRESS) else '0';
     tx_listen         <= '1' when i_address = TX_LISTEN_ADDRESS else '0';

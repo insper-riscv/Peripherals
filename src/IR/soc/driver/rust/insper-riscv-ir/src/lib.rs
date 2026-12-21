@@ -223,20 +223,29 @@ impl Ir {
         unsafe { sys::rv32_ir_ready(self.inner) }
     }
 
-    /// Limpa as flags de erro de quadro, estouro e nova medição bruta (W1C).
+    /// Flag FRAME_ERR do STATUS: quadro malformado descartado.
+    pub const EVENT_FRAME_ERROR: u32 = 1 << 2;
+    /// Flag OVERFLOW do STATUS: quadro válido perdido com a FIFO cheia.
+    pub const EVENT_OVERFLOW: u32 = 1 << 3;
+    /// Flag RAW_NEW do STATUS: medida bruta nova.
+    pub const EVENT_RAW_NEW: u32 = 1 << 5;
+
+    /// Limpa só as flags W1C pedidas em `events` (`EVENT_*` combinados com OU).
+    ///
+    /// Bits fora das três flags são ignorados, e as flags não pedidas continuam marcadas.
     ///
     /// ```no_run
     /// use insper_riscv_ir::{Ir, Error};
     /// # fn example() -> Result<(), Error> {
     /// let mut device = Ir::new()?;
-    /// device.clear_events();
+    /// device.clear_events(Ir::EVENT_FRAME_ERROR | Ir::EVENT_OVERFLOW);
     /// # Ok(())
     /// # }
     /// ```
-    pub fn clear_events(&mut self) {
+    pub fn clear_events(&mut self, events: u32) {
         // SAFETY: o handle `self.inner` foi validado em `instance` e `&mut self` impede acesso
         // concorrente a ele; `rv32_ir_clear_events` só acessa o MMIO desse handle.
-        unsafe { sys::rv32_ir_clear_events(self.inner) };
+        unsafe { sys::rv32_ir_clear_events(self.inner, events) };
     }
 
     /// Retira um quadro NEC empacotado; `None` significa que a FIFO está vazia.

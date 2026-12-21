@@ -34,7 +34,7 @@ Os templates `c/examples/main.c.in` e `main.rs.in` viram projetos independentes 
 | `Rv32SpiTryRead` | Retira uma palavra recebida ou retorna sem dados. |
 | `Rv32SpiTryWrite` | Enfileira uma palavra sem esperar. |
 | `Rv32SpiTryListen` | Gera o clock de uma palavra liberando o MOSI. |
-| `Rv32SpiClearEvents` | Limpa somente DONE, RX_OVERRUN e TX_DROPPED (W1C). |
+| `Rv32SpiClearEvents` | Limpa somente os eventos DONE, RX_OVERRUN e TX_DROPPED escolhidos pela máscara `events` (W1C). |
 | `Rv32SpiSetDivider` | Define o divisor de meio clock do hardware. |
 | `Rv32SpiReceiveInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |
 | `Rv32SpiEmptyInterrupt` | Habilita esta fonte de interrupção; o roteamento de interrupções da CPU é separado. |

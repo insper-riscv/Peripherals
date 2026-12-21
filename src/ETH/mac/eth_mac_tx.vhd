@@ -209,7 +209,8 @@ begin
                             end if;
                             count <= count + 1;
                         else
-                            -- Último elemento do SFD (nibble alto ou byte inteiro), e o primeiro byte do quadro é carregado.
+                            -- Último elemento do SFD (nibble alto ou byte inteiro), e o primeiro
+                            -- byte do quadro é carregado.
                             if i_wide = '1' then
                                 txd_reg <= BYTE_SFD;
                             else

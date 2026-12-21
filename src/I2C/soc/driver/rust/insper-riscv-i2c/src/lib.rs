@@ -486,12 +486,11 @@ impl Divider {
     /// Devolve [`Error::OutOfRange`] se o valor for menor que 2.
     ///
     /// ```
-    /// # fn example() -> Result<(), insper_riscv_i2c::Error> {
+    /// # fn main() -> Result<(), insper_riscv_i2c::Error> {
     /// let value = insper_riscv_i2c::Divider::new(2)?;
     /// assert_eq!(value.value(), 2);
     /// # Ok(())
     /// # }
-    /// # example().unwrap();
     /// ```
     pub const fn new(value: u16) -> Result<Self, Error> {
         if value >= 2 {
@@ -504,12 +503,11 @@ impl Divider {
     /// Devolve o valor numérico já validado.
     ///
     /// ```
-    /// # fn example() -> Result<(), insper_riscv_i2c::Error> {
+    /// # fn main() -> Result<(), insper_riscv_i2c::Error> {
     /// let value = insper_riscv_i2c::Divider::new(2)?;
     /// assert_eq!(value.value(), 2);
     /// # Ok(())
     /// # }
-    /// # example().unwrap();
     /// ```
     pub const fn value(self) -> u16 {
         self.0

@@ -70,7 +70,8 @@ package hdmi_consts is
 
     function init_word (table : string; index : natural) return std_logic_vector;
 
-    -- Largura de canal que dimensiona o framebuffer: 8 no indexado (paleta de 24 bits), 5 no direto (16 bits por pixel).
+    -- Largura de canal que dimensiona o framebuffer: 8 no indexado (paleta de 24 bits),
+    -- 5 no direto (16 bits por pixel).
 
     function size_channel_bits (pixel_format : string) return positive;
 

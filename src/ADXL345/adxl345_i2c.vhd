@@ -670,9 +670,9 @@ begin
     end process proc_sequencer;
 
     proc_readback : process (
-                          i_address, axis_x, axis_y, axis_z, state, sample_flag, valid, configured, st_nack, st_arb_lost,
-                          int_sync, enable, irq_enable, range_sel, full_res, use_int, int_pin, rate, period, devid,
-                          divider
+                          i_address, axis_x, axis_y, axis_z, state, sample_flag, valid, configured,
+                          st_nack, st_arb_lost, int_sync, enable, irq_enable, range_sel, full_res,
+                          use_int, int_pin, rate, period, devid, divider
                          ) is
 
         -- Valor montado para o registrador selecionado.

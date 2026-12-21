@@ -263,20 +263,30 @@ impl Spi {
         }
     }
 
-    /// Limpa apenas DONE, RX_OVERRUN e TX_DROPPED (W1C).
+    /// Evento DONE do STATUS: uma palavra terminou com a fila de transmissão vazia.
+    pub const EVENT_DONE: u32 = 1 << 5;
+    /// Evento RX_OVERRUN do STATUS: uma palavra recebida foi descartada.
+    pub const EVENT_RX_OVERRUN: u32 = 1 << 6;
+    /// Evento TX_DROPPED do STATUS: uma escrita foi descartada com a fila cheia.
+    pub const EVENT_TX_DROPPED: u32 = 1 << 7;
+
+    /// Limpa só os eventos W1C pedidos em `events` (`EVENT_*` combinados com OU).
+    ///
+    /// Bits fora de DONE, RX_OVERRUN e TX_DROPPED são ignorados, e os eventos não
+    /// pedidos continuam marcados.
     ///
     /// ```no_run
     /// use insper_riscv_spi::{Spi, Error};
     /// # fn example() -> Result<(), Error> {
     /// let mut device = Spi::new()?;
-    /// device.clear_events();
+    /// device.clear_events(Spi::EVENT_DONE);
     /// # Ok(())
     /// # }
     /// ```
-    pub fn clear_events(&mut self) {
+    pub fn clear_events(&mut self, events: u32) {
         // SAFETY: `inner` veio do construtor validado e `&mut self` impede que outra
         // referência escreva no registrador de eventos durante a chamada.
-        unsafe { sys::rv32_spi_clear_events(self.inner) };
+        unsafe { sys::rv32_spi_clear_events(self.inner, events) };
     }
 
     /// Define o divisor de meio relógio do hardware.
