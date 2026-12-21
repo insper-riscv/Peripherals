@@ -38,7 +38,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32EthMdioBusy` | Read the MDIO busy state without clearing events. |
 | `Rv32EthPhyInterrupt` | Read the PHY interrupt state without clearing events. |
 | `Rv32EthMdioNoAck` | Read the MDIO missing-acknowledge state without clearing events. |
-| `Rv32EthClearEvents` | Acknowledge RX, TX, error and MDIO events; the PHY level is not W1C. |
+| `Rv32EthClearEvents` | Acknowledge only the RX, TX, error and MDIO events selected by the `events` mask; the PHY level is not W1C. |
 | `Rv32EthReceiveInterrupt` | Enable the receive interrupt source. |
 | `Rv32EthTransmitInterrupt` | Enable the transmit interrupt source. |
 | `Rv32EthErrorInterrupt` | Enable the error interrupt source. |

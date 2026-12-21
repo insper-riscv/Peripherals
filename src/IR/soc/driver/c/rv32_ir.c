@@ -96,9 +96,10 @@ bool Rv32IrReady(Rv32Ir device) {
     return (ReadReg(device, 1) & (UINT32_C(1) << 0)) != 0;
 }
 
-// Limpa as flags de erro de quadro, estouro e medida bruta nova (escrita de 1
-// para limpar).
-void Rv32IrClearEvents(Rv32Ir device) { WriteReg(device, 1, UINT32_C(44)); }
+// Limpa só as flags pedidas em `events` (escrita de 1 para limpar).
+void Rv32IrClearEvents(Rv32Ir device, uint32_t events) {
+    WriteReg(device, 1, events & kRv32IrEventAll);
+}
 
 // Retira um quadro NEC empacotado da fila e o grava em `value`. Devolve falso
 // se a fila estiver vazia ou `value` for nulo.

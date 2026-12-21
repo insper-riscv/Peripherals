@@ -305,20 +305,32 @@ impl Ethernet {
         unsafe { sys::rv32_eth_mdio_no_ack(self.inner) }
     }
 
-    /// Reconhece os eventos de RX, TX, erro e MDIO; o nível do PHY não é W1C.
+    /// Evento RX_FRAME do IRQ_STATUS: quadro recebido e entregue ao buffer.
+    pub const EVENT_RX_FRAME: u32 = 1 << 0;
+    /// Evento TX_DONE do IRQ_STATUS: quadro enviado.
+    pub const EVENT_TX_DONE: u32 = 1 << 1;
+    /// Evento ERROR do IRQ_STATUS: quadro com erro ou operação recusada.
+    pub const EVENT_ERROR: u32 = 1 << 2;
+    /// Evento MDIO_DONE do IRQ_STATUS: transação MDIO concluída.
+    pub const EVENT_MDIO_DONE: u32 = 1 << 3;
+
+    /// Reconhece só os eventos W1C pedidos em `events` (`EVENT_*` combinados com OU).
+    ///
+    /// O nível do PHY não é W1C e os bits fora dos quatro eventos são ignorados; os eventos
+    /// não pedidos continuam marcados.
     ///
     /// ```no_run
     /// use insper_riscv_eth::{Ethernet, Error};
     /// # fn example() -> Result<(), Error> {
     /// let mut device = Ethernet::new()?;
-    /// device.clear_events();
+    /// device.clear_events(Ethernet::EVENT_RX_FRAME);
     /// # Ok(())
     /// # }
     /// ```
-    pub fn clear_events(&mut self) {
+    pub fn clear_events(&mut self, events: u32) {
         // SAFETY: `self.inner` veio do construtor validado e `&mut self` serializa a escrita
         // W1C no registrador de status feita por este handle.
-        unsafe { sys::rv32_eth_clear_events(self.inner) };
+        unsafe { sys::rv32_eth_clear_events(self.inner, events) };
     }
 
     /// Habilita esta fonte de interrupção do Ethernet.

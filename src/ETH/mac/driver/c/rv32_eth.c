@@ -138,8 +138,10 @@ bool Rv32EthMdioNoAck(Rv32Eth device) {
     return (ReadReg(device, 1) & (UINT32_C(1) << 4)) != 0;
 }
 
-// Reconhece os eventos de RX, TX, erro e MDIO; o nível da PHY não é W1C.
-void Rv32EthClearEvents(Rv32Eth device) { WriteReg(device, 2, UINT32_C(15)); }
+// Reconhece só os eventos pedidos em `events`; o nível da PHY não é W1C.
+void Rv32EthClearEvents(Rv32Eth device, uint32_t events) {
+    WriteReg(device, 2, events & kRv32EthEventAll);
+}
 
 // Habilita ou desabilita a interrupção de recepção.
 void Rv32EthReceiveInterrupt(Rv32Eth device, bool enabled) {

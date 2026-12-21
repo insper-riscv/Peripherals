@@ -67,8 +67,21 @@ bool Rv32EthPhyInterrupt(Rv32Eth device);
 // eventos.
 bool Rv32EthMdioNoAck(Rv32Eth device);
 
-// Reconhece os eventos de RX, TX, erro e MDIO; o nível da PHY não é W1C.
-void Rv32EthClearEvents(Rv32Eth device);
+// Eventos do IRQ_STATUS que a escrita de 1 limpa (W1C), combináveis com OU em
+// Rv32EthClearEvents. O nível da PHY (bit 4) não é W1C e fica fora do conjunto.
+enum : uint32_t {
+    kRv32EthEventRxFrame = UINT32_C(1) << 0,
+    kRv32EthEventTxDone = UINT32_C(1) << 1,
+    kRv32EthEventError = UINT32_C(1) << 2,
+    kRv32EthEventMdioDone = UINT32_C(1) << 3,
+    kRv32EthEventAll = kRv32EthEventRxFrame | kRv32EthEventTxDone |
+                       kRv32EthEventError | kRv32EthEventMdioDone
+};
+
+// Reconhece só os eventos pedidos em `events` (kRv32EthEvent*). Bits fora dos
+// quatro eventos W1C são ignorados e os não pedidos continuam marcados, então
+// um evento que chega entre a leitura do status e a limpeza não se perde.
+void Rv32EthClearEvents(Rv32Eth device, uint32_t events);
 
 // Habilita ou desabilita a interrupção de recepção.
 void Rv32EthReceiveInterrupt(Rv32Eth device, bool enabled);

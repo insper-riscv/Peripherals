@@ -42,9 +42,20 @@ void Rv32IrFlush(Rv32Ir device);
 // Diz se há um quadro NEC completo na fila.
 bool Rv32IrReady(Rv32Ir device);
 
-// Limpa as flags de erro de quadro, estouro e medida bruta nova (escrita de 1
-// para limpar).
-void Rv32IrClearEvents(Rv32Ir device);
+// Flags persistentes do STATUS que a escrita de 1 limpa (W1C), combináveis com
+// OU em Rv32IrClearEvents.
+enum : uint32_t {
+    kRv32IrEventFrameError = UINT32_C(1) << 2,
+    kRv32IrEventOverflow = UINT32_C(1) << 3,
+    kRv32IrEventRawNew = UINT32_C(1) << 5,
+    kRv32IrEventAll = kRv32IrEventFrameError | kRv32IrEventOverflow |
+                      kRv32IrEventRawNew
+};
+
+// Limpa só as flags pedidas em `events` (kRv32IrEvent*). Bits fora das três
+// flags W1C são ignorados e as não pedidas continuam marcadas, então um evento
+// que chega entre a leitura do status e a limpeza não se perde.
+void Rv32IrClearEvents(Rv32Ir device, uint32_t events);
 
 // Retira um quadro NEC empacotado da fila e o grava em `value`. Devolve falso
 // se a fila estiver vazia ou `value` for nulo.

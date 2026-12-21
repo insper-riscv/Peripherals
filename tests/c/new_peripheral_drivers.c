@@ -169,6 +169,8 @@ void Rv32MmioWrite32(uintptr_t address, uint32_t value) {
         registers[slot][word] &= ~(value & 0xE0u);
     } else if (slot == kSlotIr && word == 1) {
         registers[slot][word] &= ~(value & 0x2Cu);
+    } else if (slot == kSlotEth && word == 2) {
+        registers[slot][word] &= ~(value & 0xFu);
     } else if (slot == kSlotI2c && word == 5) {
         registers[slot][word] &= ~(value & 0x3Cu);
     } else if ((slot == kSlotAdc && word == 9) ||
@@ -273,7 +275,9 @@ static void SerialQueues(void) {
     assert(Rv32SpiSelect(spi, 1, true));
     assert(registers[kSlotSpi][3] == 0x10CE1);
     registers[kSlotSpi][2] = 0xE3;
-    Rv32SpiClearEvents(spi);
+    Rv32SpiClearEvents(spi, kRv32SpiEventRxOverrun);
+    assert(registers[kSlotSpi][2] == 0xA3);
+    Rv32SpiClearEvents(spi, kRv32SpiEventAll | 0x3u);
     assert(registers[kSlotSpi][2] == 3);
 
     Rv32Keyboard keyboard = Rv32KeyboardNew(0);
@@ -346,6 +350,11 @@ static void SamplesAndEvents(void) {
     registers[kSlotIr][2] = 0x035A1234;
     assert(Rv32IrTryRead(ir, &frame) && frame == 0x035A1234);
     assert(!Rv32IrTryRead(ir, &frame));
+    registers[kSlotIr][1] = 0x2Du;
+    Rv32IrClearEvents(ir, kRv32IrEventOverflow);
+    assert(registers[kSlotIr][1] == 0x25u);
+    Rv32IrClearEvents(ir, kRv32IrEventAll | 1u);
+    assert(registers[kSlotIr][1] == 1u);
 
     Rv32Mouse mouse = Rv32MouseNew(0);
 
@@ -477,6 +486,11 @@ static void EthernetFrames(void) {
     assert(!Rv32EthMdioStart(eth, 32, 0, false, 0));
     assert(Rv32EthMdioStart(eth, 16, 3, true, 0x1234));
     assert(registers[kSlotEth][12] == (3u | (16u << 5) | (1u << 10)));
+    registers[kSlotEth][2] = 0x1Fu;
+    Rv32EthClearEvents(eth, kRv32EthEventTxDone);
+    assert(registers[kSlotEth][2] == 0x1Du);
+    Rv32EthClearEvents(eth, kRv32EthEventAll | 0x10u);
+    assert(registers[kSlotEth][2] == 0x10u);
 }
 
 // Roda os contratos de barramento dos periféricos novos; falha aborta por
