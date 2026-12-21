@@ -12,7 +12,6 @@ The address is 3 word bits, which gives eight 32-bit registers.
 
 | Item | Direction | Function |
 | :--- | :--- | :--- |
-| `data_width` | generic, default 32 | Width of the data bus and of the counter |
 | `i_clk`, `i_rst` | input | Clock and reset, active at 1 |
 | `i_data_in`, `i_address` | input | Write data and 3-bit word address |
 | `i_write`, `i_read` | input | Write and read pulses |
@@ -20,7 +19,7 @@ The address is 3 word bits, which gives eight 32-bit registers.
 | `o_irq` | output | Interrupt request, level active at 1 |
 | `o_pwm` | output | PWM output, high impedance (`'Z'`) with the PWM disabled |
 
-The prescaler register is instantiated with a fixed 32 bits, so the block only elaborates with `data_width` equal to 32.
+The block has no generics: the data bus, the counter and the registers are a fixed 32 bits, as the register map defines.
 
 ## 3. Registers
 
@@ -33,7 +32,7 @@ All eight addresses have a register. The driver accesses each word at 4-byte off
 | 2 | `0x08` | `RESET` | Current counter value | Clears the counter (the data is ignored) |
 | 3 | `0x0C` | `TOP` | Top value | Writes the top value |
 | 4 | `0x10` | `DUTY` | Duty cycle | Writes the duty cycle |
-| 5 | `0x14` | `OVF_STATUS` | Bit 0 with the overflow status; the read clears it | Ignored |
+| 5 | `0x14` | `OVF_STATUS` | Bit 0 with the overflow status | Writing 1 to bit 0 clears the status (W1C) |
 | 6 | `0x18` | `PWM` | Bit 0 with the PWM comparator | Ignored |
 | 7 | `0x1C` | `PRESCALER` | Prescaler value | Writes the prescaler |
 
@@ -69,13 +68,13 @@ With `MODE` at 0, `TOP` equal to 5 and `PRESCALER` at 0, the counter goes throug
 
 ## 5. Overflow and interrupt
 
-Overflow is the condition "counter greater than or equal to `TOP`". The overflow status is a one-bit register that turns on at the rising edge of that condition and turns off in only two ways, by reading `OVF_STATUS` or by the system reset. The read returns the value during the read cycle, and the clock edge that ends it clears the bit. An overflow that arrives exactly on that edge is lost, because the clear wins over the set.
+Overflow is the condition "counter greater than or equal to `TOP`". The overflow status is a one-bit register that turns on at the rising edge of that condition and turns off in only two ways, by writing 1 to bit 0 of `OVF_STATUS` (W1C) or by the system reset. A read does not change the status. An overflow in the same cycle as the clear wins over the clear, so no overflow is lost.
 
 $$
 \mathtt{o\_irq} = \mathtt{IRQ\_MASK} \wedge \mathtt{OVF\_STATUS}
 $$
 
-The interrupt is a level. It rises on overflow with `IRQ_MASK` on, also rises when `IRQ_MASK` is turned on after a pending overflow, and falls when software reads `OVF_STATUS`. With `MODE` at 1 the counter stays at the top, the status does not turn on again after the read, and the interrupt does not repeat.
+The interrupt is a level. It rises on overflow with `IRQ_MASK` on, also rises when `IRQ_MASK` is turned on after a pending overflow, and falls when software writes 1 to `OVF_STATUS`. With `MODE` at 1 the counter stays at the top, the status does not turn on again after the clear, and the interrupt does not repeat.
 
 ## 6. PWM
 
