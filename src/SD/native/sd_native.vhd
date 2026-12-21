@@ -554,8 +554,8 @@ begin
 
     proc_readback : process (
                           i_address, response, errors_v, cmd_word_v, cmd_busy_v, data_busy_v, cmd_done_flag_v,
-                          data_done_flag_v, bypass_q, bypass_data, clk_enable, wide_bus, cmd_irq_en, data_irq_en, err_irq_en, divider,
-                          timeout, buf_rdata, ptr, arg_reg, dat_q, cmd_q, write_token
+                          data_done_flag_v, bypass_q, bypass_data, clk_enable, wide_bus, cmd_irq_en,
+                          data_irq_en, err_irq_en, divider, timeout, buf_rdata, ptr, arg_reg, dat_q, cmd_q, write_token
                          ) is
 
         -- Valor montado para o registrador selecionado.
