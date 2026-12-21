@@ -91,7 +91,7 @@ git clone --recurse-submodules https://github.com/insper-riscv/Peripherals.git
 cd Peripherals
 docker run --rm -v "$PWD:/workspace" -w /workspace ghcr.io/insper-riscv/ci-vhdl:latest \
   bash -c "git config --global --add safe.directory /workspace &&
-           uv sync && make check && make test TEST=GPIO && make paths"
+           uv sync --locked && make check && make test TEST=GPIO && make paths"
 ```
 
 `make test` without `TEST` runs every test, and `make formal` runs the formal proofs, which take over an hour.
