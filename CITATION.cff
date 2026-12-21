@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Se você usar este software, cite-o com os metadados abaixo. / If you use this software, please cite it using the metadata below."
 type: software
 title: "Peripherals: periféricos mapeados em memória do SoC RISC-V RV32"
-version: "0.20.1"
+version: "0.21.0"
 date-released: "2026-12-21"
 abstract: >-
   Periféricos mapeados em memória do SoC RISC-V RV32 em VHDL-2008 (GPIO,
