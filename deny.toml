@@ -1,0 +1,42 @@
+# Política do cargo-deny para os workspaces de driver Rust de src/*/driver/rust/.
+# Roda em tests/c/check-rust-drivers.sh: cargo deny --manifest-path <Cargo.toml> check
+# Dependências de build (bindgen, cc) e de teste entram na mesma conferência.
+
+[graph]
+# Os drivers são bare-metal; os alvos do build são os dois perfis RV32 e o host dos testes.
+targets = [
+  "riscv32i-unknown-none-elf",
+  "riscv32im-unknown-none-elf",
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+]
+
+[advisories]
+# Vulnerabilidades e crates sem manutenção, conforme o banco RustSec.
+version = 2
+yanked = "deny"
+unmaintained = "workspace"
+
+[licenses]
+version = 2
+# Licenças permissivas compatíveis com a Apache-2.0 do repositório.
+allow = [
+  "Apache-2.0",
+  "MIT",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+]
+
+[bans]
+# Versões duplicadas só avisam, porque bindgen e cc trazem árvores próprias.
+multiple-versions = "warn"
+wildcards = "deny"
+# Dependências por caminho entre os crates do próprio workspace não trazem versão.
+allow-wildcard-paths = true
+
+[sources]
+# Só o índice sparse do crates.io; nenhuma dependência por git ou registro alheio.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
