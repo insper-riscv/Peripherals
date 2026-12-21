@@ -17,7 +17,9 @@
 //! | Nome em C | Nome em Rust |
 //! | :--- | :--- |
 //! | `Rv32UartClearErrors` | `rv32_uart_clear_errors` |
+//! | `Rv32UartFlowConfigure` | `rv32_uart_flow_configure` |
 //! | `Rv32UartIrqConfigure` | `rv32_uart_irq_configure` |
+//! | `Rv32UartLineConfigure` | `rv32_uart_line_configure` |
 //! | `Rv32UartNew` | `rv32_uart_new` |
 //! | `Rv32UartPlatformNew` | `rv32_uart_platform_new` |
 //! | `Rv32UartStatusRead` | `rv32_uart_status_read` |
@@ -29,6 +31,9 @@
 //! | `kRv32UartDefaultInstance` | `RV32_UART_DEFAULT_INSTANCE` |
 //! | `kRv32UartJtag` | `RV32_UART_JTAG` |
 //! | `kRv32UartJtagInstance` | `RV32_UART_JTAG_INSTANCE` |
+//! | `kRv32UartParityEven` | `RV32_UART_PARITY_EVEN` |
+//! | `kRv32UartParityNone` | `RV32_UART_PARITY_NONE` |
+//! | `kRv32UartParityOdd` | `RV32_UART_PARITY_ODD` |
 //! | `kRv32UartSerial` | `RV32_UART_SERIAL` |
 //! | `kRv32UartSerialInstance` | `RV32_UART_SERIAL_INSTANCE` |
 //!
