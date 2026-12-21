@@ -8,9 +8,9 @@ WDIR  := build/ghdl
 # The files of an altera/ folder wrap the megafunctions of Intel, which the toolchain image does not carry, and
 # stand in the board build for the model of the sibling sim/ folder. The asic/ folders redeclare entities of the
 # soc/ ones for the ASIC target, so they are analyzed apart.
-VHDL      := $(shell find src tests/vhdl -name '*.vhd' -not -path 'src/common/*' -not -path '*/cyclone-v/*' -not -path '*/max10/*' -not -path '*/altera/*' -not -path '*/asic/*' | sort) $(sort $(wildcard src/common/src/*.vhd))
+VHDL      := $(shell find src tests/vhdl -name '*.vhd' -not -path 'src/common/*' -not -path '*/cyclone-v/*' -not -path '*/max10/*' -not -path '*/altera/*' -not -path '*/asic/*' -not -path 'tests/vhdl/vendor/*' | sort) $(sort $(wildcard src/common/src/*.vhd))
 
-.PHONY: check test driver-test new-driver-test usb-driver-test paths formal clean
+.PHONY: check check-shells test driver-test new-driver-test usb-driver-test paths formal clean
 
 # GHDL syntax check of every source, in dependency order (riscv-tools vhdl-sort).
 check:
@@ -18,7 +18,12 @@ check:
 	@$(GHDL) -a $(STD) --work=work --workdir=$(WDIR) $$(riscv-tools vhdl-sort $(VHDL))
 	@mkdir -p $(WDIR)/asic
 	@$(GHDL) -a $(STD) --work=work --workdir=$(WDIR)/asic src/GPIO/asic/sim/io_pad_bidir.vhd src/GPIO/asic/gpio_pads.vhd
+	@$(MAKE) --no-print-directory check-shells
 	@echo "VHDL syntax check passed"
+
+# Shells and wrappers of the board vendor (Intel megafunctions), analyzed against the stub package of tests/vhdl/vendor.
+check-shells:
+	tests/quartus/check_vendor_shells.sh
 
 # Per-entity cocotb tests; `make test TEST=GPIO` for one entry of tests/python/tests.json.
 test: driver-test new-driver-test usb-driver-test

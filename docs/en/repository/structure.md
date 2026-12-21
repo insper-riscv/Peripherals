@@ -113,7 +113,7 @@ The `ghcr.io/insper-riscv/ci-vhdl:latest` image, from the [Infra](https://github
 
 ```bash
 uv sync
-make check    # VHDL syntax of every source, in dependency order
+make check    # VHDL syntax of every source, in dependency order, and of the board shells (Intel megafunctions replaced by minimal declarations)
 make test     # per-entity cocotb tests (make test TEST=GPIO for one target)
 make paths    # paths of paths.yaml and repository tree
 make formal   # formal proofs, with the engine of FORMAL_ENGINE (default bitwuzla)

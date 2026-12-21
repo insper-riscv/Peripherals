@@ -113,7 +113,7 @@ A imagem `ghcr.io/insper-riscv/ci-vhdl:latest`, do repositório [Infra](https://
 
 ```bash
 uv sync
-make check    # sintaxe VHDL de todos os fontes, em ordem de dependência
+make check    # sintaxe VHDL de todos os fontes, em ordem de dependência, e dos shells de placa (megafunções da Intel substituídas por declarações mínimas)
 make test     # testes cocotb por entidade (make test TEST=GPIO para um alvo)
 make paths    # caminhos do paths.yaml e árvore do repositório
 make formal   # provas formais, com o engine de FORMAL_ENGINE (padrão bitwuzla)
