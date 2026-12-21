@@ -105,23 +105,89 @@ bool Rv32UartTxIdle(Rv32Uart uart) {
                                          : (status & 0x40) != 0;
 }
 
+// Campos do CONTROL (0x0c) e dos erros retidos do STATUS (0x08) da serial.
+enum {
+    kControlOffset = 0x0c,
+    kStatusOffset = 0x08,
+    kControlRxIrq = 1u << 0,
+    kControlTxIrq = 1u << 1,
+    kControlErrorIrq = 1u << 2,
+    kControlIrqMask = kControlRxIrq | kControlTxIrq | kControlErrorIrq,
+    kControlParityEnable = 1u << 3,
+    kControlParityOdd = 1u << 4,
+    kControlStopBits2 = 1u << 5,
+    kControlLineIrq = 1u << 6,
+    kControlLineMask = kControlParityEnable | kControlParityOdd |
+                       kControlStopBits2 | kControlLineIrq,
+    kControlFlowEnable = 1u << 7,
+    kControlThresholdShift = 8,
+    kControlFlowMask = kControlFlowEnable | (0xffu << kControlThresholdShift),
+    kStatusRxOverrun = 1u << 2,
+    kStatusTxDropped = 1u << 3,
+    kStatusFrameError = 1u << 7,
+    kStatusParityError = 1u << 24,
+    kStatusErrorMask = kStatusRxOverrun | kStatusTxDropped | kStatusFrameError |
+                       kStatusParityError
+};
+
+// Troca só os bits de `mask` do CONTROL por `value`, preservando o resto.
+// No JTAG o CONTROL só guarda as interrupções, então se escreve a palavra.
+static void UartControlUpdate(Rv32Uart uart, uint32_t mask, uint32_t value) {
+    if (!Rv32UartValid(uart)) {
+        return;
+    }
+
+    volatile uint32_t* control = UartReg(uart, kControlOffset);
+
+    *control = uart.backend == kRv32UartSerial ? (*control & ~mask) | value
+                                               : value;
+}
+
 // Escreve a máscara de interrupções: recepção, TX vazio e erro.
 void Rv32UartIrqConfigure(Rv32Uart uart, bool receive, bool transmit_empty,
                           bool errors) {
-    if (Rv32UartValid(uart)) {
-        *UartReg(uart, 0x0c) = (receive ? 1u : 0u) |
-                               (transmit_empty ? 2u : 0u) | (errors ? 4u : 0u);
-    }
+    UartControlUpdate(uart, kControlIrqMask,
+                      (receive ? kControlRxIrq : 0u) |
+                          (transmit_empty ? kControlTxIrq : 0u) |
+                          (errors ? kControlErrorIrq : 0u));
 }
 
-// Na serial escreve 1 nos bits de erro (W1C); no JTAG basta ler o status.
+// Configura paridade, bits de parada e interrupção de erro de linha; só na
+// serial, sem efeito no JTAG.
+void Rv32UartLineConfigure(Rv32Uart uart, Rv32UartParity parity,
+                           bool two_stop_bits, bool line_errors) {
+    if (uart.backend != kRv32UartSerial) {
+        return;
+    }
+
+    UartControlUpdate(
+        uart, kControlLineMask,
+        (parity != kRv32UartParityNone ? kControlParityEnable : 0u) |
+            (parity == kRv32UartParityOdd ? kControlParityOdd : 0u) |
+            (two_stop_bits ? kControlStopBits2 : 0u) |
+            (line_errors ? kControlLineIrq : 0u));
+}
+
+// Liga o controle de fluxo e fixa o limiar de RTS; só na serial. O RTL ignora
+// os dois campos quando não foi instanciado com `opt_flow_control`.
+void Rv32UartFlowConfigure(Rv32Uart uart, bool enable, uint8_t rts_threshold) {
+    if (uart.backend != kRv32UartSerial) {
+        return;
+    }
+
+    UartControlUpdate(uart, kControlFlowMask,
+                      (enable ? kControlFlowEnable : 0u) |
+                          ((uint32_t)rts_threshold << kControlThresholdShift));
+}
+
+// Na serial escreve 1 nos quatro bits de erro (W1C); no JTAG basta ler o status.
 void Rv32UartClearErrors(Rv32Uart uart) {
     if (!Rv32UartValid(uart)) {
         return;
     }
 
     if (uart.backend == kRv32UartSerial) {
-        *UartReg(uart, 0x08) = 0x0c;
+        *UartReg(uart, kStatusOffset) = kStatusErrorMask;
     } else {
         (void)Rv32UartStatusRead(uart);
     }

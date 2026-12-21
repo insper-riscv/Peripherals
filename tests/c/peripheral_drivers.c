@@ -146,6 +146,19 @@ static void TestUart(void) {
     Rv32UartIrqConfigure(serial, true, false, true);
     assert(words[3] == 0x0a7d);
 
+    // Linha e fluxo mudam só os próprios campos.
+    words[3] = 0x0107;
+    Rv32UartLineConfigure(serial, kRv32UartParityOdd, true, true);
+    assert(words[3] == 0x017f);
+    Rv32UartLineConfigure(serial, kRv32UartParityEven, false, false);
+    assert(words[3] == 0x010f);
+    Rv32UartLineConfigure(serial, kRv32UartParityNone, false, false);
+    assert(words[3] == 0x0107);
+    Rv32UartFlowConfigure(serial, true, 12);
+    assert(words[3] == 0x0c87);
+    Rv32UartFlowConfigure(serial, false, 0);
+    assert(words[3] == 0x0007);
+
     words[2] = 1;
     assert(Rv32UartTryWrite(jtag, 'J'));
     words[1] = 0x15a;
