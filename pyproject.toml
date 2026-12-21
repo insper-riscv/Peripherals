@@ -1,6 +1,6 @@
 [project]
 name = "riscv-peripherals"
-version = "0.20.0"
+version = "0.20.1"
 description = "Memory-mapped peripherals of the RV32 SoC (25 peripherals in VHDL-2008 with C and Rust drivers) with per-entity cocotb tests and formal proofs."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
