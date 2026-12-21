@@ -56,7 +56,7 @@ module props (input clk);
     m_rise <= reset ? 1'b0 : (ws[4] ? d : m_rise);
     m_fall <= reset ? 1'b0 : (ws[5] ? d : m_fall);
     m_level <= reset ? 1'b0 : (ws[7] ? d : m_level);
-    m_stat <= (reset || ws[6]) ? 1'b0 : ((intr && m_mask) ? 1'b1 : m_stat);
+    m_stat <= reset ? 1'b0 : ((intr && m_mask) ? 1'b1 : ((ws[6] && d) ? 1'b0 : m_stat));
     h1 <= lpin;
     h2 <= h1;
     prev <= h2;
@@ -82,7 +82,7 @@ module props (input clk);
     // 3. A leitura do pino é o pino de dois ciclos atrás, e portanto reflete o pino estável quando é entrada.
     assert (q[2] == h2);
     if (!q[0] && h1 == h2 && h2 == lpin) assert (q[2] == lext);
-    // 4. Status (limpeza síncrona): sobe numa borda selecionada pelas máscaras e só desce por leitura ou reset.
+    // 4. Status W1C: sobe numa borda ou nível selecionado pelas máscaras, e só desce por escrita de 1 ou reset; um evento no ciclo da limpeza vence a limpeza.
     assert (q[6] == m_stat);
     // 5. Com a saída ligada e estável, a leitura e a saída não divergem (o reset limpa o registrador de saída no mesmo ciclo, e a leitura só o acompanha dois ciclos depois).
     if (steady == 2'd3 && q[0] && !reset) assert (q[2] == q[1]);

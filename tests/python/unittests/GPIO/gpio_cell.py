@@ -167,7 +167,7 @@ async def test_rising_edge_sets_the_status(dut: GpioCellDut) -> None:
     check(read_bit(dut, R_STAT) == 1, "status after a rising edge")
     await bus.cycles(dut, SYNC_CYCLES)
     check(read_bit(dut, R_STAT) == 1, "status is sticky")
-    await write_cell(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 1)
     check(read_bit(dut, R_STAT) == 0, "status cleared by the clear strobe")
 
 
@@ -186,7 +186,7 @@ async def test_falling_edge_sets_the_status(dut: GpioCellDut) -> None:
     await write_cell(dut, FALL, 1)
     dut.i_pin_drive.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
-    await write_cell(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 1)
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
     check(read_bit(dut, R_STAT) == 1, "falling edge with the fall mask")
@@ -218,12 +218,12 @@ async def test_level_mode_follows_the_pin_level(dut: GpioCellDut) -> None:
     dut.i_pin_drive.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
     check(read_bit(dut, R_STAT) == 1, "high level raises the status")
-    await write_cell(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 1)
     await bus.cycles(dut, SYNC_CYCLES)
     check(read_bit(dut, R_STAT) == 1, "the level still holds: it rises again")
     dut.i_pin_drive.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    await write_cell(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 1)
     await bus.cycles(dut, SYNC_CYCLES)
     check(read_bit(dut, R_STAT) == 0, "level gone, the clear holds")
 
@@ -241,7 +241,7 @@ async def test_level_mode_low_level_and_global_mask(dut: GpioCellDut) -> None:
     check(read_bit(dut, R_STAT) == 1, "pin low with the global mask on")
     dut.i_pin_drive.value = 1
     await bus.cycles(dut, SYNC_CYCLES)
-    await write_cell(dut, IRQ_CLR, 0)
+    await write_cell(dut, IRQ_CLR, 1)
     await bus.cycles(dut, SYNC_CYCLES)
     check(read_bit(dut, R_STAT) == 0, "pin high, no low level")
     await write_cell(dut, LEVEL, 0)
@@ -251,3 +251,37 @@ async def test_level_mode_low_level_and_global_mask(dut: GpioCellDut) -> None:
     check(
         read_bit(dut, R_STAT) == 1, "edge mode: the falling edge still counts"
     )
+
+
+@cocotb.test()
+async def test_clear_writes_only_with_the_data_bit_set(
+    dut: GpioCellDut,
+) -> None:
+    """A limpeza é W1C: escrever zero no status não o apaga."""
+    await setup_cell(dut)
+    await write_cell(dut, IRQ_MASK, 1)
+    await write_cell(dut, RISE, 1)
+    dut.i_pin_drive.value = 1
+    await bus.cycles(dut, SYNC_CYCLES)
+    check(read_bit(dut, R_STAT) == 1, "status after a rising edge")
+    await write_cell(dut, IRQ_CLR, 0)
+    check(read_bit(dut, R_STAT) == 1, "writing zero keeps the status")
+    await write_cell(dut, IRQ_CLR, 1)
+    check(read_bit(dut, R_STAT) == 0, "writing one clears the status")
+
+
+@cocotb.test()
+async def test_event_in_the_clear_cycle_is_not_lost(
+    dut: GpioCellDut,
+) -> None:
+    """Um evento no ciclo da limpeza vence: o set tem prioridade."""
+    await setup_cell(dut)
+    await write_cell(dut, IRQ_MASK, 1)
+    await write_cell(dut, LEVEL, 1)
+    await write_cell(dut, RISE, 1)
+    dut.i_pin_drive.value = 1
+    await bus.cycles(dut, SYNC_CYCLES)
+    check(read_bit(dut, R_STAT) == 1, "level raised the status")
+    # O nível ainda vale no ciclo da limpeza: o evento chega junto dela.
+    await write_cell(dut, IRQ_CLR, 1)
+    check(read_bit(dut, R_STAT) == 1, "the event of the clear cycle survives")

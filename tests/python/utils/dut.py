@@ -125,7 +125,6 @@ class DecoderDut(Protocol):
 
     i_address: LogicArrayObject
     i_write: LogicObject
-    i_read: LogicObject
     o_wr_en: LogicArrayObject
     o_rd_sel: LogicArrayObject
 
