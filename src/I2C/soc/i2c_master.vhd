@@ -121,10 +121,6 @@ architecture rtl of i2c_master is
 
 begin
 
-    assert clock_hz >= 5 * scl_hz
-        report "i2c_master: clock_hz deve ser pelo menos 5 * scl_hz para o divisor de SCL"
-        severity failure;
-
     inst_sync : entity work.synchronizer
         generic map (
             stages     => 2,

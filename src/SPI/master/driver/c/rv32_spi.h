@@ -54,12 +54,12 @@ bool Rv32SpiTryListen(Rv32Spi device, uint32_t value);
 
 // Eventos persistentes do STATUS que a escrita de 1 limpa (W1C), combináveis
 // com OU em Rv32SpiClearEvents.
-enum : uint32_t {
+enum Rv32SpiEvent : uint32_t {
     kRv32SpiEventDone = UINT32_C(1) << 5,
     kRv32SpiEventRxOverrun = UINT32_C(1) << 6,
     kRv32SpiEventTxDropped = UINT32_C(1) << 7,
     kRv32SpiEventAll = kRv32SpiEventDone | kRv32SpiEventRxOverrun |
-                       kRv32SpiEventTxDropped
+        kRv32SpiEventTxDropped
 };
 
 // Limpa só os eventos pedidos em `events` (kRv32SpiEvent*). Bits fora dos três

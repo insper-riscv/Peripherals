@@ -44,12 +44,12 @@ bool Rv32IrReady(Rv32Ir device);
 
 // Flags persistentes do STATUS que a escrita de 1 limpa (W1C), combináveis com
 // OU em Rv32IrClearEvents.
-enum : uint32_t {
+enum Rv32IrEvent : uint32_t {
     kRv32IrEventFrameError = UINT32_C(1) << 2,
     kRv32IrEventOverflow = UINT32_C(1) << 3,
     kRv32IrEventRawNew = UINT32_C(1) << 5,
     kRv32IrEventAll = kRv32IrEventFrameError | kRv32IrEventOverflow |
-                      kRv32IrEventRawNew
+        kRv32IrEventRawNew
 };
 
 // Limpa só as flags pedidas em `events` (kRv32IrEvent*). Bits fora das três
