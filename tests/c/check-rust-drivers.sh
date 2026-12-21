@@ -5,6 +5,8 @@
 # nas duas ABIs bare-metal suportadas (riscv32i e riscv32im). O compilador, o
 # clippy, o rustfmt e os dois alvos RV32 vêm do rust-toolchain.toml da raiz
 # (o rustup os instala na primeira chamada). Exige também clang e libclang.
+# Todo comando do cargo usa --locked, de modo que o Cargo.lock versionado
+# vale, e o cargo deny confere avisos, licenças e fontes de deny.toml.
 set -euo pipefail
 
 readonly TARGETS=(riscv32i-unknown-none-elf riscv32im-unknown-none-elf)
@@ -16,11 +18,12 @@ readonly TARGETS=(riscv32i-unknown-none-elf riscv32im-unknown-none-elf)
 check_workspace() {
   local manifest="$1" target
   cargo fmt --all --manifest-path "${manifest}" -- --check
-  cargo test --workspace --manifest-path "${manifest}"
-  cargo clippy --workspace --all-targets --manifest-path "${manifest}" \
-    -- -D warnings
+  cargo deny --locked --manifest-path "${manifest}" check
+  cargo test --locked --workspace --manifest-path "${manifest}"
+  cargo clippy --locked --workspace --all-targets \
+    --manifest-path "${manifest}" -- -D warnings
   for target in "${TARGETS[@]}"; do
-    cargo build --workspace --release --target "${target}" \
+    cargo build --locked --workspace --release --target "${target}" \
       --manifest-path "${manifest}"
   done
 }
