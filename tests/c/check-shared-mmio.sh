@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Confere que todo rv32_mmio.h de driver é idêntico ao canônico em
 # src/driver-common/rv32_mmio.h. Cada driver mantém a própria cópia porque o
-# driver.yaml lista o cabeçalho ao lado do fonte, mas a fonte única é a canônica.
-# Com --fix, regrava as cópias a partir da canônica.
+# driver.yaml lista o cabeçalho ao lado do fonte, mas a fonte única é a
+# canônica. Com --fix, regrava as cópias a partir da canônica.
 set -euo pipefail
 
 readonly CANONICAL="src/driver-common/rv32_mmio.h"
@@ -25,7 +25,8 @@ main() {
       echo "${copy} diverge de ${CANONICAL}" >&2
       status=1
     fi
-  done < <(find src -name rv32_mmio.h -not -path "${CANONICAL}" -print0 | sort -z)
+  done < <(find src -name rv32_mmio.h -not -path "${CANONICAL}" \
+    -print0 | sort -z)
   exit "${status}"
 }
 
