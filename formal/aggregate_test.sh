@@ -39,7 +39,8 @@ result() {
   mkdir -p "${dir}"
   for spec in "$@"; do
     IFS=: read -r id wanted got <<<"${spec}"
-    printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' "${id}" "${wanted}" "${got}" "${id}"
+    printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' \
+      "${id}" "${wanted}" "${got}" "${id}"
   done >"${dir}/result-${engine}.tsv"
 }
 
