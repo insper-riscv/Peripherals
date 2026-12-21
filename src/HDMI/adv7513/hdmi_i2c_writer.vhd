@@ -100,6 +100,10 @@ architecture rtl of hdmi_i2c_writer is
 
 begin
 
+    assert clock_hz >= 4 * scl_hz
+        report "hdmi_i2c_writer: clock_hz deve ser pelo menos 4 * scl_hz"
+        severity failure;
+
     o_busy    <= to_sl(state /= S_IDLE);
     o_done    <= done_q;
     o_nack    <= nack_q;

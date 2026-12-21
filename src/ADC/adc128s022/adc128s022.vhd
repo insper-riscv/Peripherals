@@ -98,6 +98,10 @@ architecture rtl of adc128s022 is
 
 begin
 
+    assert clock_hz >= 2 * sclk_hz
+        report "adc128s022: clock_hz deve ser pelo menos 2 * sclk_hz"
+        severity failure;
+
     o_adc_cs_n <= cs_n;
 
     inst_sweep : entity work.adc_sweep

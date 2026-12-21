@@ -51,6 +51,10 @@ architecture rtl of video_dpram is
 
 begin
 
+    assert depth <= 2 ** addr_width
+        report "video_dpram: depth deve caber em addr_width bits de endereço"
+        severity failure;
+
     gen_lane : for lane in 0 to lanes - 1 generate
 
         -- Matriz de uma faixa, uma palavra de lane_width bits por endereço.

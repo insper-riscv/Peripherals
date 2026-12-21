@@ -98,6 +98,10 @@ architecture rtl of eth_mdio is
 
 begin
 
+    assert clock_hz >= 2 * mdc_hz
+        report "eth_mdio: clock_hz deve ser pelo menos 2 * mdc_hz"
+        severity failure;
+
     inst_sync : entity work.synchronizer
         generic map (
             stages     => 2,
