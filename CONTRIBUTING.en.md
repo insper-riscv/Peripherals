@@ -2,9 +2,11 @@
 
 🌐 [Português](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 
-This document defines the mandatory coding (VHDL, C, and Python), structural organization, documentation, and verification rules for any contribution to the `Peripherals` repository.
+This document defines the mandatory coding (VHDL, C, Rust, and Python), structural organization, documentation, and verification rules for any contribution to the `Peripherals` repository.
 
 The per-language rules live in the [organization contribution guides](https://github.com/insper-riscv/.github/blob/main/contributing/en/) (`insper-riscv/.github`), which apply to every repository; this document holds only what is specific to `Peripherals`.
+
+The Rust driver code follows the [organization Rust guide](https://github.com/insper-riscv/.github/blob/main/contributing/en/rust.md).
 
 ## 1. VHDL-2008 Standard and Synthesis Compatibility
 
