@@ -46,6 +46,10 @@ architecture rtl of clock_prescaler is
 
 begin
 
+    assert data_width >= 1
+        report "clock_prescaler: data_width deve ser no mínimo 1"
+        severity failure;
+
     counter_clear <= i_rst or comp_result;
 
     ---------------------------------------------------------------------------

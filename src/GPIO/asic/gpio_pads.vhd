@@ -49,6 +49,10 @@ architecture rtl of gpio_pads is
 
 begin
 
+    assert pin_count >= 1
+        report "gpio_pads: pin_count deve ser no mínimo 1"
+        severity failure;
+
     inst_pads : component io_pad_bidir
         generic map (
             width => pin_count

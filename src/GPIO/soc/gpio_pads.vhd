@@ -30,6 +30,10 @@ architecture rtl of gpio_pads is
 
 begin
 
+    assert pin_count >= 1
+        report "gpio_pads: pin_count deve ser no mínimo 1"
+        severity failure;
+
     o_data <= io_pins;
 
     gen_pins : for k in 0 to pin_count - 1 generate
