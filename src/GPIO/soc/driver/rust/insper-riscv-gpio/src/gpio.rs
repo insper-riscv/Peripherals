@@ -185,9 +185,10 @@ impl GPIO {
         Ok(Pin::new(pin_idx, self))
     }
 
-    /// Lê e limpa TODOS os eventos pendentes de uma só vez. Inspecione este
-    /// instantâneo para cada pino. Uma condição de nível persistente pode
-    /// acionar um novo evento imediatamente.
+    /// Lê os eventos pendentes e limpa só os bits lidos, por uma escrita W1C do
+    /// valor lido. Inspecione este instantâneo para cada pino. Um evento que
+    /// chega depois da leitura continua pendente, e uma condição de nível
+    /// persistente pode acionar um novo evento imediatamente.
     ///
     /// ```no_run
     /// use insper_riscv_gpio::{GPIO, GPIOError, Instance, Direction, InterruptMode};
@@ -200,14 +201,14 @@ impl GPIO {
     pub fn take_interrupts(&self) -> Interrupts {
         Interrupts::new(
             // SAFETY: o handle vem de um construtor validado e não é Send nem Sync,
-            // então a leitura que limpa os eventos não corre com outra thread.
+            // então a leitura com limpeza W1C dos eventos não corre com outra thread.
             unsafe { sys::rv32_gpio_irq_read_clear(self.inner) },
             self.pin_count,
         )
     }
 }
 
-/// Uma cópia, sem efeitos colaterais, do estado de interrupção que é limpo na leitura.
+/// Uma cópia, sem efeitos colaterais, do estado de interrupção lido por `take_interrupts`.
 #[derive(Clone, Copy, Debug)]
 pub struct Interrupts {
     bits: u32,
@@ -313,7 +314,7 @@ mod tests {
         assert_eq!(registers[0], 0);
         registers[8] = (1 << 31) | 1;
         let pending = gpio.take_interrupts();
-        assert_eq!(registers[8], (1 << 31) | 1); // A RAM não limpa na leitura.
+        assert_eq!(registers[8], (1 << 31) | 1); // A RAM recebe o valor lido de volta (W1C).
         assert!(pending.contains(31).unwrap());
         assert!(pending.contains(0).unwrap());
         assert!(!pending.contains(1).unwrap());
