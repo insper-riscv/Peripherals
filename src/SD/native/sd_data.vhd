@@ -189,7 +189,7 @@ begin
                   else "0000";
     crc_bit    <= i_dat when state = S_RD_DATA else tx_bits;
 
-    g_crc : for line in 0 to 3 generate
+    gen_crc : for line in 0 to 3 generate
 
         inst_crc16 : entity work.sd_crc16
             port map (
@@ -201,7 +201,7 @@ begin
                 o_crc    => crc_value(line)
             );
 
-    end generate g_crc;
+    end generate gen_crc;
 
     proc_control : process (i_clk) is
 

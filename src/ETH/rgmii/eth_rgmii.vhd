@@ -153,7 +153,7 @@ begin
             o_q      => tx_q
         );
 
-    g_txc_shifted : if shifted_txc generate
+    gen_txc_shifted : if shifted_txc generate
 
         -- Com TXC deslocado, os níveis passam por um registrador do clock deslocado, que os recebe 90 graus
         -- depois de lançados por i_tx_clk e os entrega ao registrador DDR um ciclo de TXC depois.
@@ -170,7 +170,7 @@ begin
 
         txc_pair <= txc_high_h & txc_high_l;
 
-    end generate g_txc_shifted;
+    end generate gen_txc_shifted;
 
     inst_txc_ddr : entity work.eth_ddr_out
         generic map (
