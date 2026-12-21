@@ -6,6 +6,7 @@ from cocotb.triggers import RisingEdge, Timer
 from tests.python.utils import bus
 from tests.python.utils.check import check
 from tests.python.utils.dut import UartFifoDut
+from tests.python.utils.rng import session_seed
 
 DEPTH = 4
 WORD_OLDEST = 0x10
@@ -175,3 +176,35 @@ async def test_simultaneous_push_and_pop_boundaries(
     check(int(dut.o_level.value) == DEPTH)
     values = [await pop_value(dut) for _ in range(DEPTH)]
     check(values == [0x41, 0x42, 0x43, 0x44])
+
+
+RANDOM_CYCLES = 2000
+
+
+@cocotb.test()
+async def test_random_traffic_matches_model(dut: UartFifoDut) -> None:
+    """Tráfego aleatório de push e pop coincide com o modelo.
+
+    A semente vem de ``TEST_SEED`` ou é sorteada, e vai para o log.
+    """
+    rng = session_seed("UART_FIFO random")
+    await setup(dut)
+    model: list[int] = []
+    for _ in range(RANDOM_CYCLES):
+        push = rng.random() < rng.choice((0.2, 0.5, 0.8))
+        pop = rng.random() < rng.choice((0.2, 0.5, 0.8))
+        value = rng.getrandbits(8)
+        accept_push, accept_pop, popped = await request(
+            dut, push=push, value=value, pop=pop
+        )
+        expect_pop = pop and bool(model)
+        expect_push = push and (len(model) < DEPTH or expect_pop)
+        check(accept_pop == int(expect_pop))
+        check(accept_push == int(expect_push))
+        if expect_pop:
+            check(popped == model.pop(0))
+        if expect_push:
+            model.append(value)
+        check(int(dut.o_level.value) == len(model))
+        check(int(dut.o_empty.value) == int(not model))
+        check(int(dut.o_full.value) == int(len(model) == DEPTH))
