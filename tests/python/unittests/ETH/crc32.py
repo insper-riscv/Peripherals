@@ -10,7 +10,7 @@ from tests.python.unittests.checks import check_equal
 from tests.python.unittests.dut import Dut
 from tests.python.unittests.ETH.driver import pulse, reset_edges
 from tests.python.unittests.ETH.model import fcs, to_nibbles
-from tests.python.utils.rng import seeded
+from tests.python.utils.rng import seeded, session_seed
 
 CLOCK_NS = 10
 FINAL_XOR = 0xFFFFFFFF
@@ -115,3 +115,28 @@ async def test_wide_matches_host_crc(dut: Dut) -> None:
         await absorb_bytes(dut, data[:half])
         await absorb(dut, data[half:])
         check_equal(int(dut.o_crc.value) ^ FINAL_XOR, zlib.crc32(data))
+
+
+RANDOM_MESSAGES = 60
+MAX_RANDOM_LENGTH = 200
+
+
+@cocotb.test()
+async def test_random_lengths_match_host_crc(dut: Dut) -> None:
+    """Comprimentos e conteúdo aleatórios dão o CRC-32 do host.
+
+    A semente vem de ``TEST_SEED`` ou é sorteada, e vai para o log.
+    """
+    rng = session_seed("EthCrc32 random")
+    cocotb.start_soon(Clock(dut.i_clk, CLOCK_NS, unit="ns").start())
+    for name in WIDE_INPUTS:
+        getattr(dut, name).value = 0
+    await reset_edges(dut, 1)
+    await Timer(1, unit="ns")
+    for _ in range(RANDOM_MESSAGES):
+        data = rng.randbytes(rng.randint(1, MAX_RANDOM_LENGTH))
+        await clear(dut)
+        await absorb(dut, data)
+        check_equal(int(dut.o_crc.value) ^ FINAL_XOR, zlib.crc32(data))
+        await absorb(dut, fcs(data))
+        check_equal(int(dut.o_crc.value), RESIDUE)
