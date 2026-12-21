@@ -69,6 +69,6 @@ fn pin_indices_reach_the_c_driver_and_link_real_symbols() {
         let snapshot = gpio::rv32_gpio_irq_read_clear(handle);
 
         assert!(gpio::rv32_gpio_irq_contains(snapshot, 3));
-        assert_eq!(registers[8], 8); // A RAM não modela a limpeza na leitura.
+        assert_eq!(registers[8], 8); // A RAM guarda o valor escrito de volta (W1C).
     }
 }

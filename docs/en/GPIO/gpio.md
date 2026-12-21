@@ -105,7 +105,7 @@ Each group has 16 words. The bits above the size of the group read zero and igno
 | 5 | `IRQ_MASK` | Global mask per pin | Sets the mask |
 | 6 | `RISE_MASK` | Rising-edge mask per pin | Sets the mask |
 | 7 | `FALL_MASK` | Falling-edge mask per pin | Sets the mask |
-| 8 | `IRQ_STAT` | Pin with a pending interrupt | The read clears the bits read |
+| 8 | `IRQ_STAT` | Pin with a pending interrupt | W1C: writing 1 to the bit clears it; a read does not change it |
 | 9 | `PINS` | Synchronized pins | Ignored |
 | 10 | `LEVEL_MASK` | Level mode per pin | Sets the mode |
 | 11 to 15 | | Zero | Ignored |
@@ -121,7 +121,7 @@ A pin that is in the list of no group is off, with no register, no read and no i
 
 ## 6. Interrupt
 
-Each pin has its pending bit in `IRQ_STAT`, which turns on when the condition of the pin holds and `IRQ_MASK` is on. `o_irq` is 1 while any pending bit of any group is on. Reading `IRQ_STAT` of a group clears only the bits of that group. The events of a pin depend on its bit in `LEVEL_MASK`.
+Each pin has its pending bit in `IRQ_STAT`, which turns on when the condition of the pin holds and `IRQ_MASK` is on. `o_irq` is 1 while any pending bit of any group is on. Writing 1 to a bit of `IRQ_STAT` clears that bit (W1C), and a read does not change the status. An event in the same cycle as the clear wins over the clear, so no event is lost. The events of a pin depend on its bit in `LEVEL_MASK`.
 
 | `LEVEL_MASK` | `RISE_MASK` | `FALL_MASK` | Condition of the pin |
 | :--- | :--- | :--- | :--- |
@@ -132,7 +132,7 @@ Each pin has its pending bit in `IRQ_STAT`, which turns on when the condition of
 | 1 | 0 | 1 | Low level |
 | 1 | 1 | 1 | Always (any level) |
 
-In level mode the pending bit turns on again every cycle while the level holds, so reading `IRQ_STAT` does not end the cause. Software disables the mask of the pin or removes the level at its source. All the mask registers and the mode are zero after reset.
+In level mode the pending bit turns on again every cycle while the level holds, so clearing `IRQ_STAT` does not end the cause. Software disables the mask of the pin or removes the level at its source. All the mask registers and the mode are zero after reset.
 
 ## 7. Polarity and fixed direction
 
@@ -180,7 +180,7 @@ In the block with several groups, each group has its own 64-byte register file, 
 
 Pin reads return the currently synchronized value without waiting. Tests that
 write and observe a pin use bounded condition polling, not arbitrary `settle()`
-delays in every operation. Reading IRQ status clears ALL instance events;
+delays in every operation. `Rv32GpioIrqReadClear` reads the status and writes the value read back (W1C), so only the events seen are cleared;
 `Rv32GpioIrqContains(snapshot, pin)` interprets that snapshot without exposing
 masks to application code. Persistent level conditions can raise another event.
 
@@ -195,7 +195,7 @@ requires the actual backend and TX capacity. FLASH uses buffer word indices,
 named commands and W1C IRQ acknowledgement. Each header documents side effects.
 
 Run `make driver-test` for RAM-backed MMIO and `make test` for RTL behavior.
-RAM does not model read-to-clear, W1C, FIFO state or pin propagation.
+RAM does not model W1C, FIFO state or pin propagation.
 
 Use `.clang-format`: four-space indentation, multiline functions, one statement
 per line and blank lines between functions and logical blocks.

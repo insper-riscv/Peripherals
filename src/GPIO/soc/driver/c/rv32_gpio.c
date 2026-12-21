@@ -94,9 +94,17 @@ void Rv32GpioIrqConfigure(Rv32Gpio gpio, uint32_t enabled, uint32_t rising,
     Rv32GpioIrqEnable(gpio, enabled);
 }
 
-// Lê o status, o que limpa os eventos pendentes no RTL atual.
+// Lê o status e escreve de volta os bits lidos (W1C): só os eventos vistos
+// são limpos, e um evento que chega depois da leitura continua pendente.
 uint32_t Rv32GpioIrqReadClear(Rv32Gpio gpio) {
-    return *RegAt(gpio, kRv32GpioIrqStatus);
+    volatile uint32_t* status = RegAt(gpio, kRv32GpioIrqStatus);
+    const uint32_t pending = *status;
+
+    if (pending != 0) {
+        *status = pending;
+    }
+
+    return pending;
 }
 
 // Valida base, alinhamento e largura; argumento inválido dá alça zerada.

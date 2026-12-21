@@ -52,5 +52,5 @@ async def test_pins_read_and_interrupt(dut: GpioGroupDut) -> None:
     await bus.cycles(dut, SYNC_CYCLES)
     check(int(dut.o_irq.value) == 1)
     check(await bus.read(dut, PINS) == 1 << 31)
-    check(await bus.read(dut, IRQ_STAT) == 1 << 31)
+    check(await bus.read_clear(dut, IRQ_STAT) == 1 << 31)
     check(int(dut.o_irq.value) == 0)

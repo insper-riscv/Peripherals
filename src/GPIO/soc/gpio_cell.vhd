@@ -3,8 +3,9 @@
 --
 -- Liga o processador a um pino bidirecional, com controle de direção, operações
 -- de saída (carregar, ligar, limpar e inverter) e configuração de interrupção
--- (máscaras, detecção de borda e limpeza escrevendo 1). Oferece ao processador um
--- multiplexador de leitura do estado interno.
+-- (máscaras, detecção de borda e nível). O status de interrupção é W1C: escrever 1
+-- o limpa, a leitura não o altera, e um evento no ciclo da limpeza vence a limpeza.
+-- Oferece ao processador um multiplexador de leitura do estado interno.
 -- =============================================================================
 
 library ieee;
@@ -14,7 +15,8 @@ library work;
 
 entity gpio_cell is
     generic (
-        -- Direção do pino: 0 livre (registrador DIR), 1 fixa em entrada, 2 fixa em saída. Num pino fixo, DIR lê o valor fixo e ignora a escrita.
+        -- Direção do pino: 0 livre (registrador DIR), 1 fixa em entrada, 2 fixa em saída.
+        -- Num pino fixo, DIR lê o valor fixo e ignora a escrita.
         dir_mode   : natural range 0 to 2 := 0;
         -- Polaridade do pino: '1' faz o pino valer o oposto do que o programa vê (ativo em nível baixo).
         active_low : boolean := false
@@ -82,10 +84,14 @@ architecture rtl of gpio_cell is
     signal   toggle_vector    : std_logic_vector(0 downto 0);
     -- Habilita a escrita do registrador de saída.
     signal   out_enable       : std_logic;
-    -- Limpa o status de interrupção (reset ou escrita de 1).
+    -- Limpa o status de interrupção (reset).
     signal   irq_clear        : std_logic;
+    -- Pedido de limpeza do status: escrita de 1 no registrador de status (W1C).
+    signal   irq_clear_write  : std_logic;
     -- Liga o status de interrupção (borda detectada com a máscara ligada).
     signal   irq_set          : std_logic;
+    -- Próximo valor do status: o evento tem prioridade sobre a limpeza.
+    signal   irq_next_vector  : std_logic_vector(0 downto 0);
     -- Valor lógico do pino, com a polaridade do generic já aplicada (o que o programa vê).
     signal   pin_logic        : std_logic;
     -- Valor lógico que a célula dirige ao pino, antes da polaridade.
@@ -96,10 +102,12 @@ architecture rtl of gpio_cell is
     constant CLEAR_VECTOR     : std_logic_vector(0 downto 0) := "0";
     -- Saída de 1 bit do registrador de status, em formato de vetor.
     signal   irq_status_q     : std_logic_vector(0 downto 0);
-    -- Dado de 1 bit com valor '1', entrada do registrador de status.
-    constant ONE_BIT          : std_logic_vector(0 downto 0) := "1";
 
 begin
+
+    assert dir_mode <= 2
+        report "gpio_cell: dir_mode vale " & integer'image(dir_mode) & " e deve estar entre 0 e 2"
+        severity failure;
 
     -- A polaridade fica só aqui: o programa vê e escreve sempre ativo em '1', e o pino inverte os dois sentidos.
     pin_logic   <= not i_pin when active_low else i_pin;
@@ -108,8 +116,11 @@ begin
     load_vector   <= (0 => i_data_in);
     toggle_vector <= (0 => not out_reg);
     out_enable    <= i_wr_signals(1) or (i_wr_signals(2) and i_data_in);
-    irq_clear     <= i_rst or i_wr_signals(6);
+    irq_clear     <= i_rst;
     irq_set       <= interrupt_logic and irq_mask;
+
+    irq_clear_write <= i_wr_signals(6) and i_data_in;
+    irq_next_vector <= (0 => irq_set or (irq_status and not irq_clear_write));
 
     -----------------------------------------------------------------------------
     -- Registrador de direção: controla se o pino é entrada ou saída.
@@ -261,8 +272,9 @@ begin
     ----------------------------------------------------------------------------
     -- Registrador de status de interrupção desta célula.
     -- Com irq_status = '1' houve uma interrupção; com '0', nenhuma.
-    -- O status é limpo quando o processador escreve '1' no registrador (W1C).
+    -- O status é limpo quando o processador escreve '1' no registrador (W1C), e a leitura não o altera.
     -- O status liga quando a lógica de interrupção está em '1' e a máscara está habilitada.
+    -- Evento e limpeza no mesmo ciclo: o evento vence e o status continua ligado.
     ----------------------------------------------------------------------------
     inst_irq_status : entity work.clearable_register
         generic map (
@@ -271,8 +283,8 @@ begin
         port map (
             i_clk    => i_clk,
             i_clear  => irq_clear,
-            i_enable => irq_set,
-            i_d      => ONE_BIT,
+            i_enable => '1',
+            i_d      => irq_next_vector,
             o_d      => irq_status_q
         );
 

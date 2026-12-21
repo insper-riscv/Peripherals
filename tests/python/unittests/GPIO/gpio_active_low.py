@@ -73,5 +73,5 @@ async def test_falling_pin_is_a_rising_edge_for_the_program(
     dut.i_pin_drive.value = 0b011
     await bus.cycles(dut, EDGE_CYCLES)
     check(int(dut.o_irq.value) == 1)
-    pending = await bus.read(dut, IRQ_STAT)
+    pending = await bus.read_clear(dut, IRQ_STAT)
     check(pending == RISING_PIN, f"pending {pending:#x}")

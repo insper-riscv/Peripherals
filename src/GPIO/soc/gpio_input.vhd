@@ -81,6 +81,11 @@ architecture rtl of gpio_input is
 
 begin
 
+    assert active_low'length >= width
+        report "gpio_input: active_low tem " & integer'image(active_low'length) & " bits, e width pede " &
+               integer'image(width)
+        severity failure;
+
     inst_group : entity work.gpio_group
         generic map (
             width      => width,

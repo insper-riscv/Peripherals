@@ -105,7 +105,7 @@ Cada grupo tem 16 palavras. Os bits acima do tamanho do grupo leem zero e ignora
 | 5 | `IRQ_MASK` | Máscara global por pino | Define a máscara |
 | 6 | `RISE_MASK` | Máscara de subida por pino | Define a máscara |
 | 7 | `FALL_MASK` | Máscara de descida por pino | Define a máscara |
-| 8 | `IRQ_STAT` | Pino com interrupção pendente | A leitura limpa os bits lidos |
+| 8 | `IRQ_STAT` | Pino com interrupção pendente | W1C: escrever 1 no bit o limpa; a leitura não altera |
 | 9 | `PINS` | Pinos sincronizados | Ignorada |
 | 10 | `LEVEL_MASK` | Modo de nível por pino | Define o modo |
 | 11 a 15 | | Zero | Ignorada |
@@ -121,7 +121,7 @@ Um pino que não está na lista de nenhum grupo fica desligado, sem registrador,
 
 ## 6. Interrupção
 
-Cada pino tem seu bit de pendência em `IRQ_STAT`, que liga quando a condição do pino vale e `IRQ_MASK` está ligada. `o_irq` vale 1 enquanto algum bit de pendência de qualquer grupo estiver ligado. A leitura de `IRQ_STAT` de um grupo limpa só os bits desse grupo. Os eventos de um pino dependem do seu bit em `LEVEL_MASK`.
+Cada pino tem seu bit de pendência em `IRQ_STAT`, que liga quando a condição do pino vale e `IRQ_MASK` está ligada. `o_irq` vale 1 enquanto algum bit de pendência de qualquer grupo estiver ligado. A escrita de 1 em um bit de `IRQ_STAT` limpa esse bit (W1C), e a leitura não altera o status. Um evento no mesmo ciclo da limpeza vence a limpeza, então nenhum evento se perde. Os eventos de um pino dependem do seu bit em `LEVEL_MASK`.
 
 | `LEVEL_MASK` | `RISE_MASK` | `FALL_MASK` | Condição do pino |
 | :--- | :--- | :--- | :--- |
@@ -132,7 +132,7 @@ Cada pino tem seu bit de pendência em `IRQ_STAT`, que liga quando a condição 
 | 1 | 0 | 1 | Nível baixo |
 | 1 | 1 | 1 | Sempre (qualquer nível) |
 
-No modo de nível a pendência religa a cada ciclo enquanto o nível valer, então a leitura de `IRQ_STAT` não encerra a causa. O software desabilita a máscara do pino ou remove o nível na origem. Todos os registradores de máscara e o modo valem zero no reset.
+No modo de nível a pendência religa a cada ciclo enquanto o nível valer, então a limpeza de `IRQ_STAT` não encerra a causa. O software desabilita a máscara do pino ou remove o nível na origem. Todos os registradores de máscara e o modo valem zero no reset.
 
 ## 7. Polaridade e direção fixa
 
@@ -181,7 +181,7 @@ No bloco com vários grupos, cada grupo tem o seu arquivo de registradores de 64
 A leitura de pino retorna o valor sincronizado disponível naquele momento. Ela
 não espera propagação. Um teste que escreve e verifica o pino deve fazer polling
 com limite de tentativas; não use um `settle()` arbitrário em toda operação.
-A leitura de IRQ limpa TODOS os eventos da instância. Use
+`Rv32GpioIrqReadClear` lê o status e escreve de volta o valor lido (W1C), de modo que só os eventos vistos são limpos. Use
 `Rv32GpioIrqContains(snapshot, pin)` para interpretar a captura sem máscaras
 na aplicação; uma condição de nível persistente pode gerar outro evento.
 
@@ -197,7 +197,7 @@ FLASH usa índice de palavra no buffer, comandos nomeados e confirmação W1C de
 Os headers de cada driver documentam limites e efeitos colaterais.
 
 Execute `make driver-test` para MMIO em RAM e `make test` para os efeitos do RTL.
-RAM não emula read-to-clear, W1C, FIFOs ou propagação dos pinos.
+RAM não emula o W1C, FIFOs ou propagação dos pinos.
 
 Use `.clang-format`: quatro espaços de indentação, funções em múltiplas linhas,
 uma instrução por linha e linhas vazias entre funções e blocos lógicos.

@@ -15,25 +15,21 @@ use ieee.numeric_std.all;
 library work;
 
 entity timer is
-    generic (
-        -- Largura do barramento de dados em bits.
-        data_width : integer := 32
-    );
     port (
         -- Clock do módulo.
         i_clk      : in    std_logic;
         -- Reset, ativo em '1'.
         i_rst      : in    std_logic;
         -- Dado de escrita vindo do processador.
-        i_data_in  : in    std_logic_vector(data_width - 1 downto 0);
+        i_data_in  : in    std_logic_vector(31 downto 0);
         -- Endereço de palavra de 3 bits vindo do processador.
         i_address  : in    std_logic_vector(2 downto 0);
         -- Pulso de escrita do processador ('1' = escreve).
         i_write    : in    std_logic;
-        -- Pulso de leitura do processador ('1' = lê).
+        -- Pulso de leitura do processador ('1' = lê). Faz parte do contrato do barramento e não altera o estado.
         i_read     : in    std_logic;
         -- Dado de leitura para o processador.
-        o_data_out : out   std_logic_vector(data_width - 1 downto 0);
+        o_data_out : out   std_logic_vector(31 downto 0);
         -- Requisição de interrupção, ativa em '1'.
         o_irq      : out   std_logic;
         -- Saída PWM.
@@ -43,6 +39,9 @@ end entity timer;
 
 architecture rtl of timer is
 
+    -- Largura do barramento de dados e dos registradores, fixa em 32 bits pelo mapa de registradores.
+    constant DATA_WIDTH : positive := 32;
+
     -- Habilitações de escrita dos registradores.
     signal wr_en   : std_logic_vector(6 downto 0);
     -- Seletor da entrada do contador.
@@ -51,11 +50,11 @@ architecture rtl of timer is
     signal rd_sel  : std_logic_vector(2 downto 0);
 
     -- Registrador do valor de topo.
-    signal top_reg       : std_logic_vector(data_width - 1 downto 0);
+    signal top_reg       : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Registrador do ciclo de trabalho.
-    signal duty_reg      : std_logic_vector(data_width - 1 downto 0);
+    signal duty_reg      : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Registrador do prescaler.
-    signal prescaler_reg : std_logic_vector(data_width - 1 downto 0);
+    signal prescaler_reg : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Registrador de configuração de 4 bits.
     signal config_reg    : std_logic_vector(3 downto 0);
 
@@ -73,7 +72,7 @@ architecture rtl of timer is
     signal overflow_pulse  : std_logic;
     -- Máscara de interrupção do overflow.
     signal irq_mask        : std_logic;
-    -- Status de overflow, limpo ao ler o registrador.
+    -- Status de overflow, limpo ao escrever 1 no registrador (W1C).
     signal overflow_status : std_logic;
     -- Resultado da comparação do PWM (contador contra ciclo de trabalho).
     signal pwm_alu         : std_logic;
@@ -83,27 +82,31 @@ architecture rtl of timer is
     signal tick            : std_logic;
 
     -- Entrada do contador escolhida por cnt_sel.
-    signal mux_cnt           : std_logic_vector(data_width - 1 downto 0);
+    signal mux_cnt           : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Dado de leitura escolhido por rd_sel.
-    signal mux_out           : std_logic_vector(data_width - 1 downto 0);
+    signal mux_out           : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Leitura do registrador de configuração.
-    signal configs_readback  : std_logic_vector(data_width - 1 downto 0);
+    signal configs_readback  : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Leitura do estado do PWM.
-    signal pwm_readback      : std_logic_vector(data_width - 1 downto 0);
+    signal pwm_readback      : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Leitura do status de overflow.
-    signal overflow_readback : std_logic_vector(data_width - 1 downto 0);
+    signal overflow_readback : std_logic_vector(DATA_WIDTH - 1 downto 0);
 
     -- Valor do contador.
-    signal counter      : std_logic_vector(data_width - 1 downto 0);
+    signal counter      : std_logic_vector(DATA_WIDTH - 1 downto 0);
     -- Valor seguinte do contador.
-    signal next_counter : std_logic_vector(data_width - 1 downto 0);
+    signal next_counter : std_logic_vector(DATA_WIDTH - 1 downto 0);
 
     -- Zera o contador.
     signal   counter_clear    : std_logic;
     -- Habilita o contador a contar.
     signal   counter_enable   : std_logic;
-    -- Limpa o status de overflow.
+    -- Limpa o status de overflow (reset).
     signal   ovf_clear        : std_logic;
+    -- Pedido de limpeza do status: escrita de 1 no bit 0 do registrador de status (W1C).
+    signal   ovf_clear_write  : std_logic;
+    -- Próximo valor do status: o overflow tem prioridade sobre a limpeza.
+    signal   ovf_next_vector  : std_logic_vector(0 downto 0);
     -- Operando de 1 bit que desliga a interrupção.
     signal   irq_disabled     : std_logic_vector(0 downto 0);
     -- Operando de 1 bit que liga a interrupção.
@@ -111,21 +114,21 @@ architecture rtl of timer is
     -- Saída do comparador invertida.
     signal   pwm_inverted     : std_logic;
     -- Constante 1, segundo operando do somador do contador.
-    constant ADDER_ONE        : std_logic_vector(data_width - 1 downto 0) :=
-        std_logic_vector(to_unsigned(1, data_width));
+    constant ADDER_ONE        : std_logic_vector(DATA_WIDTH - 1 downto 0) :=
+        std_logic_vector(to_unsigned(1, DATA_WIDTH));
     -- Saída de 1 bit do registrador de status, em formato de vetor.
     signal   irq_status_reg_q : std_logic_vector(0 downto 0);
-    -- Dado de 1 bit com valor '1'.
-    constant ONE_BIT          : std_logic_vector(0 downto 0)              := "1";
 
     -- Palavra de zeros.
-    constant ZERO_WORD : std_logic_vector(data_width - 1 downto 0) := (others => '0');
+    constant ZERO_WORD : std_logic_vector(DATA_WIDTH - 1 downto 0) := (others => '0');
 
 begin
 
     counter_clear  <= i_rst or wr_en(2) or (overflow and not mode_signal);
     counter_enable <= wr_en(1) or (start_signal and tick and not (overflow and mode_signal));
-    ovf_clear      <= i_rst or wr_en(5);
+    ovf_clear      <= i_rst;
+    ovf_clear_write <= wr_en(5) and i_data_in(0);
+    ovf_next_vector <= (0 => overflow_pulse or (overflow_status and not ovf_clear_write));
     irq_disabled   <= (0 => '0');
     irq_enabled    <= (0 => overflow_status);
     pwm_inverted   <= not pwm_alu;
@@ -137,7 +140,6 @@ begin
         port map (
             i_address => i_address,
             i_write   => i_write,
-            i_read    => i_read,
             o_wr_en   => wr_en,
             o_cnt_sel => cnt_sel,
             o_rd_sel  => rd_sel
@@ -153,7 +155,7 @@ begin
     -------------------------------------------------------------------------------
     inst_prescaler_reg : entity work.clearable_register
         generic map (
-            data_width => 32
+            data_width => DATA_WIDTH
         )
         port map (
             i_clk    => i_clk,
@@ -172,7 +174,7 @@ begin
     -------------------------------------------------------------------------------
     inst_clock_prescaler : entity work.clock_prescaler
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_clk          => i_clk,
@@ -221,7 +223,7 @@ begin
     ---------------------------------------------------------------------------
     inst_mux_cnt_sel : entity work.mux_2x1
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_d0  => next_counter,
@@ -239,7 +241,7 @@ begin
     ------------------------------------------------------------------------------
     inst_counter_reg : entity work.clearable_register
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_clk    => i_clk,
@@ -255,7 +257,7 @@ begin
     ------------------------------------------------------------------------------
     inst_constant_adder : entity work.adder
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_a => counter,
@@ -270,7 +272,7 @@ begin
     --------------------------------------------------------------------------
     inst_top_reg : entity work.clearable_register
         generic map (
-            data_width  => data_width,
+            data_width  => DATA_WIDTH,
             clear_value => '1'
         )
         port map (
@@ -287,7 +289,7 @@ begin
     ---------------------------------------------------------------------------
     inst_counter_overflow : entity work.counter_overflow
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_counter_value => counter,
@@ -311,7 +313,8 @@ begin
     ---------------------------------------------------------------------------
     -- Registrador de status de overflow
     -- Guarda o status de overflow do temporizador.
-    -- É limpo na leitura.
+    -- É limpo escrevendo 1 no bit 0 (W1C), e a leitura não o altera.
+    -- Overflow e limpeza no mesmo ciclo: o overflow vence e o status continua ligado.
     ---------------------------------------------------------------------------
     inst_irq_status_reg : entity work.clearable_register
         generic map (
@@ -320,8 +323,8 @@ begin
         port map (
             i_clk    => i_clk,
             i_clear  => ovf_clear,
-            i_enable => overflow_pulse,
-            i_d      => ONE_BIT,
+            i_enable => '1',
+            i_d      => ovf_next_vector,
             o_d      => irq_status_reg_q
         );
 
@@ -355,7 +358,7 @@ begin
     ---------------------------------------------------------------------------
     inst_duty_reg : entity work.clearable_register
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_clk    => i_clk,
@@ -373,7 +376,7 @@ begin
     ---------------------------------------------------------------------------
     inst_pwm_alu : entity work.alu_ge_unsigned
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_source_1 => counter,
@@ -401,15 +404,15 @@ begin
     -- Com leitura em '0', a saída é escolhida por cnt_sel.
     ---------------------------------------------------------------------------
     -- Concatena os registradores para o multiplexador.
-    configs_readback  <= (data_width - 1 downto 4 => '0') & (irq_mask & pwm_en & mode_signal & start_signal);
+    configs_readback  <= (DATA_WIDTH - 1 downto 4 => '0') & (irq_mask & pwm_en & mode_signal & start_signal);
     -- Concatena o comparador do PWM para o multiplexador, com ou sem o PWM habilitado.
-    pwm_readback      <= (data_width - 1 downto 1 => '0') & pwm_inverted;
+    pwm_readback      <= (DATA_WIDTH - 1 downto 1 => '0') & pwm_inverted;
     -- Concatena o status de overflow para o multiplexador.
-    overflow_readback <= (data_width - 1 downto 1 => '0') & overflow_status;
+    overflow_readback <= (DATA_WIDTH - 1 downto 1 => '0') & overflow_status;
 
     inst_mux_out_sel : entity work.mux_8x1
         generic map (
-            data_width => data_width
+            data_width => DATA_WIDTH
         )
         port map (
             i_d0  => counter,

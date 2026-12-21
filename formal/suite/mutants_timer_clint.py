@@ -130,7 +130,30 @@ STEPS: tuple[Step, ...] = (
         "timer",
         "",
         8,
-        Sub("ovf_clear <= i_rst or wr_en(5);", "ovf_clear <= i_rst;"),
+        Sub(
+            "ovf_clear_write <= wr_en(5) and i_data_in(0);",
+            "ovf_clear_write <= '0';",
+        ),
+    ),
+    TIMER.mutant(
+        "timer_clear_beats_set",
+        "timer",
+        "",
+        8,
+        Sub(
+            "overflow_pulse or (overflow_status and not ovf_clear_write)",
+            "(overflow_pulse or overflow_status) and not ovf_clear_write",
+        ),
+    ),
+    TIMER.mutant(
+        "timer_clear_ignores_data",
+        "timer",
+        "",
+        8,
+        Sub(
+            "ovf_clear_write <= wr_en(5) and i_data_in(0);",
+            "ovf_clear_write <= wr_en(5);",
+        ),
     ),
     TIMER.mutant(
         "timer_level_not_edge",

@@ -31,6 +31,10 @@ architecture rtl of counter_overflow is
 
 begin
 
+    assert data_width >= 1
+        report "counter_overflow: data_width deve ser no mínimo 1"
+        severity failure;
+
     -----------------------------------------------------------------------------
     -- Comparador maior ou igual
     -----------------------------------------------------------------------------

@@ -52,7 +52,7 @@ e a frequência do clock do cartão é
 
 $$ f_{SD\_CLK} = \frac{\text{clock\_hz}}{2 \cdot (\text{DIVIDER} + 1)} $$
 
-Com `clock_hz` de 50 MHz, o divisor 0 dá os 25 MHz do modo de velocidade padrão. A leitura das linhas de entrada usa um único estágio de registro, porque o cartão muda os dados logo depois da borda de subida de `SD_CLK` e o periférico os amostra na borda de subida seguinte, mais de meio período depois. Com `input_sync_stages` igual a $n$, o divisor mínimo passa a ser $n - 1$.
+Com `clock_hz` de 50 MHz, o divisor 0 dá os 25 MHz do modo de velocidade padrão. A leitura das linhas de entrada usa um único estágio de registro, porque o cartão muda os dados logo depois da borda de subida de `SD_CLK` e o periférico os amostra na borda de subida seguinte, mais de meio período depois. Um estágio basta porque `SD_CLK` nasce neste módulo e as linhas do cartão são síncronas a ele, de modo que a amostra não cruza um domínio assíncrono e o `synchronizer` do Common-Components, de dois estágios, só reduziria a taxa. Com `input_sync_stages` igual a $n$, o divisor mínimo passa a ser $n - 1$.
 
 As portas do barramento são `i_clk`, `i_rst` (síncrono, nível alto), `i_write`, `i_read`, `i_address` (4 bits, endereço de palavra), `i_data_in`, `o_data_out` e `o_irq`, mais as portas de pino da seção 2. Os registradores têm 32 bits e a janela do bloco ocupa 13 palavras.
 

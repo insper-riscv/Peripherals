@@ -3,7 +3,7 @@
 O bloco é o grupo do GPIO com todos os pinos fixos em entrada e sem
 porta de saída. O teste confere que a escrita em DIR não tem efeito,
 que PINS é a entrada sincronizada, que a interrupção sai pelas bordas
-e pelo nível e que a leitura de IRQ_STAT limpa as pendências.
+e pelo nível e que a escrita de 1 em IRQ_STAT limpa as pendências (W1C).
 """
 
 import cocotb
@@ -64,11 +64,11 @@ async def test_edges_raise_the_interrupt(dut: GpioInputDut) -> None:
     await bus.write(dut, FALL_MASK, PIN_B)
     dut.i_pins.value = PIN_A | PIN_B
     await bus.cycles(dut, SYNC_CYCLES)
-    check(await bus.read(dut, IRQ_STAT) == PIN_A, "só a subida de A")
+    check(await bus.read_clear(dut, IRQ_STAT) == PIN_A, "só a subida de A")
     check(int(dut.o_irq.value) == 0, "a leitura limpou")
     dut.i_pins.value = PIN_A
     await bus.cycles(dut, SYNC_CYCLES)
-    check(await bus.read(dut, IRQ_STAT) == PIN_B, "só a descida de B")
+    check(await bus.read_clear(dut, IRQ_STAT) == PIN_B, "só a descida de B")
     check(int(dut.o_irq.value) == 0, "a leitura limpou de novo")
 
 
@@ -81,11 +81,11 @@ async def test_level_mode(dut: GpioInputDut) -> None:
     await bus.write(dut, LEVEL_MASK, PIN_A)
     dut.i_pins.value = PIN_A
     await bus.cycles(dut, SYNC_CYCLES)
-    check(await bus.read(dut, IRQ_STAT) == PIN_A, "nível alto pendente")
+    check(await bus.read_clear(dut, IRQ_STAT) == PIN_A, "nível alto pendente")
     await bus.cycles(dut, 1)
     check(int(dut.o_irq.value) == 1, "religa com o nível")
     dut.i_pins.value = 0
     await bus.cycles(dut, SYNC_CYCLES)
-    await bus.read(dut, IRQ_STAT)
+    await bus.read_clear(dut, IRQ_STAT)
     await bus.cycles(dut, 1)
     check(int(dut.o_irq.value) == 0, "sem nível, sem pendência")

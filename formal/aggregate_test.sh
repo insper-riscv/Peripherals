@@ -1,6 +1,5 @@
 #!/bin/bash
-# Testes do formal/aggregate.sh sobre resultados inventados:
-#   bash formal/aggregate_test.sh
+# Testes do formal/aggregate.sh sobre resultados inventados (bash $0).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -34,12 +33,13 @@ check() {
 #   $2: nome do engine.
 #   $3...: linhas no formato id:esperado:alcançado (coluna 6 = rótulo).
 result() {
-  local dir="$1" engine="$2" spec id want got
+  local dir="$1" engine="$2" spec id wanted got
   shift 2
   mkdir -p "${dir}"
   for spec in "$@"; do
-    IFS=: read -r id want got <<<"${spec}"
-    printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' "${id}" "${want}" "${got}" "${id}"
+    IFS=: read -r id wanted got <<<"${spec}"
+    printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' \
+      "${id}" "${wanted}" "${got}" "${id}"
   done >"${dir}/result-${engine}.tsv"
 }
 
