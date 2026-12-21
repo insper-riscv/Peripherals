@@ -138,7 +138,26 @@ static void TestUart(void) {
     words[2] = 0x40;
     assert(Rv32UartTxIdle(serial));
     Rv32UartClearErrors(serial);
-    assert(words[2] == 0x0c);
+    // Os quatro erros retidos (bits 2, 3, 7 e 24) são limpos por W1C.
+    assert(words[2] == 0x0100008c);
+
+    // Configurar interrupções preserva paridade, parada, fluxo e limiar.
+    words[3] = 0x0a78;
+    Rv32UartIrqConfigure(serial, true, false, true);
+    assert(words[3] == 0x0a7d);
+
+    // Linha e fluxo mudam só os próprios campos.
+    words[3] = 0x0107;
+    Rv32UartLineConfigure(serial, kRv32UartParityOdd, true, true);
+    assert(words[3] == 0x017f);
+    Rv32UartLineConfigure(serial, kRv32UartParityEven, false, false);
+    assert(words[3] == 0x010f);
+    Rv32UartLineConfigure(serial, kRv32UartParityNone, false, false);
+    assert(words[3] == 0x0107);
+    Rv32UartFlowConfigure(serial, true, 12);
+    assert(words[3] == 0x0c87);
+    Rv32UartFlowConfigure(serial, false, 0);
+    assert(words[3] == 0x0007);
 
     words[2] = 1;
     assert(Rv32UartTryWrite(jtag, 'J'));

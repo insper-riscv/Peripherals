@@ -32,6 +32,17 @@ pub struct Uart {
     _single_thread: PhantomData<*mut ()>,
 }
 
+/// Paridade do quadro serial.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Parity {
+    /// Sem bit de paridade.
+    None,
+    /// Paridade par.
+    Even,
+    /// Paridade ímpar.
+    Odd,
+}
+
 /// Instância de UART que a plataforma pode oferecer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instance {
@@ -185,6 +196,43 @@ impl Uart {
         // evita configurações concorrentes pelo mesmo handle.
         unsafe { sys::rv32_uart_irq_configure(self.inner, receive, transmit_empty, errors) };
     }
+    /// Configura paridade, bits de parada e a interrupção por erro de quadro ou de paridade,
+    /// sem alterar as demais interrupções nem o fluxo. Só tem efeito na serial.
+    ///
+    /// ```no_run
+    /// use insper_riscv_uart::{Uart, Error, Parity};
+    /// # fn example() -> Result<(), Error> {
+    /// let mut uart = Uart::new()?;
+    /// uart.configure_line(Parity::Even, true, true);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn configure_line(&mut self, parity: Parity, two_stop_bits: bool, line_errors: bool) {
+        let parity = match parity {
+            Parity::None => sys::RV32_UART_PARITY_NONE,
+            Parity::Even => sys::RV32_UART_PARITY_EVEN,
+            Parity::Odd => sys::RV32_UART_PARITY_ODD,
+        };
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // evita configurações concorrentes pelo mesmo handle.
+        unsafe { sys::rv32_uart_line_configure(self.inner, parity, two_stop_bits, line_errors) };
+    }
+    /// Liga o controle de fluxo RTS/CTS e fixa o limiar de RTS em bytes, sem alterar o resto da
+    /// configuração. Só tem efeito na serial instanciada com controle de fluxo.
+    ///
+    /// ```no_run
+    /// use insper_riscv_uart::{Uart, Error};
+    /// # fn example() -> Result<(), Error> {
+    /// let mut uart = Uart::new()?;
+    /// uart.configure_flow(true, 12);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn configure_flow(&mut self, enable: bool, rts_threshold: u8) {
+        // SAFETY: `self.inner` vem de um construtor que validou o descritor e o `&mut self`
+        // evita configurações concorrentes pelo mesmo handle.
+        unsafe { sys::rv32_uart_flow_configure(self.inner, enable, rts_threshold) };
+    }
     /// Confirma os erros persistentes (W1C na serial; leitura do status na JTAG).
     ///
     /// ```no_run
@@ -232,6 +280,10 @@ pub struct Status {
     pub host_attached: Option<bool>,
     /// Houve perda de byte recebido por sobrecarga; só existe na serial.
     pub receive_overrun: bool,
+    /// O bit de parada de um quadro recebido veio em zero; só existe na serial.
+    pub frame_error: bool,
+    /// A paridade de um quadro recebido não confere; só existe na serial.
+    pub parity_error: bool,
 }
 
 impl Status {
@@ -244,6 +296,8 @@ impl Status {
                 transmit_dropped: bits & (1 << 16) != 0,
                 host_attached: Some(bits & (1 << 17) != 0),
                 receive_overrun: false,
+                frame_error: false,
+                parity_error: false,
             }
         } else {
             Self {
@@ -252,6 +306,8 @@ impl Status {
                 transmit_dropped: bits & 8 != 0,
                 host_attached: None,
                 receive_overrun: bits & 4 != 0,
+                frame_error: bits & (1 << 7) != 0,
+                parity_error: bits & (1 << 24) != 0,
             }
         }
     }
@@ -289,7 +345,22 @@ mod tests {
         assert!(status.transmit_dropped);
         assert_eq!(status.host_attached, None);
         uart.clear_errors();
-        assert_eq!(words[2], 12);
+        assert_eq!(words[2], 0x0100_008c);
+        words[3] = 0x0a78;
+        uart.configure_interrupts(true, false, true);
+        assert_eq!(words[3], 0x0a7d);
+        words[3] = 0x0107;
+        uart.configure_line(Parity::Odd, true, true);
+        assert_eq!(words[3], 0x017f);
+        uart.configure_flow(true, 12);
+        assert_eq!(words[3], 0x0cff);
+        uart.configure_line(Parity::None, false, false);
+        uart.configure_flow(false, 0);
+        assert_eq!(words[3], 0x0007);
+        words[2] = (1 << 7) | (1 << 24);
+        let status = uart.status();
+        assert!(status.frame_error && status.parity_error);
+        words[3] = 0;
         uart.configure_interrupts(true, false, true);
         assert_eq!(words[3], 5);
         uart.inner.backend = sys::RV32_UART_JTAG;
