@@ -1,5 +1,5 @@
 # Quem revisa cada parte do repositório; o ruleset da branch padrão pode exigir a revisão do dono.
-*                @Peng1104
-/formal/         @Peng1104
-/tests/          @Peng1104
-/src/            @Peng1104
+*                @insper-riscv/maintainers
+/formal/         @insper-riscv/maintainers
+/tests/          @insper-riscv/maintainers
+/src/            @insper-riscv/maintainers
