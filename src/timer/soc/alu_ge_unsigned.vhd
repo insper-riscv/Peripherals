@@ -37,6 +37,10 @@ architecture rtl of alu_ge_unsigned is
 
 begin
 
+    assert data_width >= 1
+        report "alu_ge_unsigned: data_width deve ser no mínimo 1"
+        severity failure;
+
     -----------------------------------------------------------------------------
     -- Inverte B e semeia carry(0) = 1 para formar A + (¬B) + 1 (complemento de dois)
     -----------------------------------------------------------------------------

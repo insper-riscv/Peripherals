@@ -132,8 +132,10 @@ bool Rv32SpiTryListen(Rv32Spi device, uint32_t value) {
     return true;
 }
 
-// Limpa só DONE, RX_OVERRUN e TX_DROPPED (escrita de 1 para limpar).
-void Rv32SpiClearEvents(Rv32Spi device) { WriteReg(device, 2, UINT32_C(224)); }
+// Limpa só os eventos pedidos em `events` (escrita de 1 para limpar).
+void Rv32SpiClearEvents(Rv32Spi device, uint32_t events) {
+    WriteReg(device, 2, events & kRv32SpiEventAll);
+}
 
 // Configura o divisor de meio clock do hardware.
 void Rv32SpiSetDivider(Rv32Spi device, uint16_t value) {

@@ -44,7 +44,7 @@ entity gpio_group is
         -- Pulso de escrita do processador ('1' = escreve).
         i_write : in    std_logic;
 
-        -- Pulso de leitura do processador ('1' = lê).
+        -- Pulso de leitura do processador ('1' = lê). Faz parte do contrato do barramento e não altera o estado.
         i_read : in    std_logic;
 
         -- Dado de leitura para o processador.
@@ -133,7 +133,6 @@ begin
         port map (
             i_address  => i_address,
             i_write    => i_write,
-            i_read     => i_read,
             o_wr_en    => wr_en,
             o_wr_op    => wr_op,
             o_rd_sel   => rd_sel,

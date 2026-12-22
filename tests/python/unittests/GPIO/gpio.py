@@ -153,10 +153,10 @@ async def test_rising_edge_interrupt_is_cleared_by_reading_the_status(
     await setup(dut)
     await _edge(dut, 0b000, 0b100, {IRQ_MASK: ALL_PINS, RISE_MASK: ALL_PINS})
     check(int(dut.o_irq.value) == 1)
-    pending = await bus.read(dut, IRQ_STAT)
+    pending = await bus.read_clear(dut, IRQ_STAT)
     check(pending == RISING_PIN, "the read returns the pending bit")
     check(int(dut.o_irq.value) == 0, "and clears it")
-    check(await bus.read(dut, IRQ_STAT) == 0)
+    check(await bus.read_clear(dut, IRQ_STAT) == 0)
 
 
 @cocotb.test()
@@ -165,7 +165,7 @@ async def test_falling_edge_interrupt(dut: GpioDut) -> None:
     await setup(dut)
     await _edge(dut, 0b010, 0b000, {IRQ_MASK: ALL_PINS, FALL_MASK: ALL_PINS})
     check(int(dut.o_irq.value) == 1)
-    check(await bus.read(dut, IRQ_STAT) == FALLING_PIN)
+    check(await bus.read_clear(dut, IRQ_STAT) == FALLING_PIN)
 
 
 @cocotb.test()
@@ -176,7 +176,7 @@ async def test_an_edge_that_is_not_enabled_raises_nothing(
     await setup(dut)
     await _edge(dut, 0b000, 0b100, {IRQ_MASK: ALL_PINS, FALL_MASK: ALL_PINS})
     check(int(dut.o_irq.value) == 0)
-    check(await bus.read(dut, IRQ_STAT) == 0)
+    check(await bus.read_clear(dut, IRQ_STAT) == 0)
 
 
 @cocotb.test()
@@ -184,7 +184,7 @@ async def test_masked_pin_raises_nothing(dut: GpioDut) -> None:
     """Só o pino sem máscara informa uma borda."""
     await setup(dut)
     await _edge(dut, 0b000, 0b110, {IRQ_MASK: 0b010, RISE_MASK: ALL_PINS})
-    pending = await bus.read(dut, IRQ_STAT)
+    pending = await bus.read_clear(dut, IRQ_STAT)
     check(pending == UNMASKED_PIN, "only the unmasked pin")
 
 
@@ -207,16 +207,33 @@ async def test_level_mode_is_per_pin_and_o_irq_is_a_level(
     check(int(dut.o_irq.value) == 1, "pin 1 is low and wants the low level")
     dut.i_pin_drive.value = 0b0000_0010
     await bus.cycles(dut, EDGE_CYCLES)
-    await bus.read(dut, IRQ_STAT)
+    await bus.read_clear(dut, IRQ_STAT)
     await bus.cycles(dut, EDGE_CYCLES)
     check(int(dut.o_irq.value) == 0, "no pin meets its level")
     dut.i_pin_drive.value = 0b0000_0110
     await bus.cycles(dut, EDGE_CYCLES)
-    pending = await bus.read(dut, IRQ_STAT)
+    pending = await bus.read_clear(dut, IRQ_STAT)
     check(pending == HIGH_LEVEL_PIN, f"only pin 2 (high level): {pending:#x}")
     await bus.cycles(dut, EDGE_CYCLES)
     check(int(dut.o_irq.value) == 1, "the high level still holds")
     await bus.write(dut, RISE_MASK, 0)
-    await bus.read(dut, IRQ_STAT)
+    await bus.read_clear(dut, IRQ_STAT)
     await bus.cycles(dut, EDGE_CYCLES)
     check(int(dut.o_irq.value) == 0, "mask off, the line drops")
+
+
+@cocotb.test()
+async def test_status_is_write_one_to_clear_and_a_read_keeps_it(
+    dut: GpioDut,
+) -> None:
+    """Ler o status não o limpa; só escrever 1 no bit o limpa."""
+    await setup(dut)
+    await _edge(dut, 0b000, 0b100, {IRQ_MASK: ALL_PINS, RISE_MASK: ALL_PINS})
+    check(await bus.read(dut, IRQ_STAT) == RISING_PIN, "pending")
+    check(await bus.read(dut, IRQ_STAT) == RISING_PIN, "a read keeps it")
+    await bus.write(dut, IRQ_STAT, ALL_PINS & ~RISING_PIN)
+    check(await bus.read(dut, IRQ_STAT) == RISING_PIN, "other bits keep it")
+    check(int(dut.o_irq.value) == 1, "the interrupt stays up")
+    await bus.write(dut, IRQ_STAT, RISING_PIN)
+    check(await bus.read(dut, IRQ_STAT) == 0, "writing one clears it")
+    check(int(dut.o_irq.value) == 0, "and drops the interrupt")

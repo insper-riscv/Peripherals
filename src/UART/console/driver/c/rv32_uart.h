@@ -37,13 +37,30 @@ size_t Rv32UartWrite(Rv32Uart uart, const uint8_t* data, size_t length,
 // No JTAG, a fila do hospedeiro está vazia. Na serial, a fila está vazia E o
 // último bit de parada já saiu.
 bool Rv32UartTxIdle(Rv32Uart uart);
-// Habilita as interrupções de recepção, de transmissão vazia e de erro.
+// Habilita as interrupções de recepção, de transmissão vazia e de erro,
+// preservando a configuração de linha e de fluxo do CONTROL.
 void Rv32UartIrqConfigure(Rv32Uart uart, bool receive, bool transmit_empty,
                           bool errors);
+// Paridade do quadro serial.
+typedef enum {
+    kRv32UartParityNone,
+    kRv32UartParityEven,
+    kRv32UartParityOdd
+} Rv32UartParity;
+
+// Configura paridade, dois bits de parada na transmissão e a interrupção por
+// erro de quadro ou de paridade, sem alterar interrupções nem fluxo. Só tem
+// efeito na serial.
+void Rv32UartLineConfigure(Rv32Uart uart, Rv32UartParity parity,
+                           bool two_stop_bits, bool line_errors);
+// Liga o controle de fluxo RTS/CTS e fixa o limiar de RTS em bytes, sem
+// alterar o resto do CONTROL. Só tem efeito na serial com `opt_flow_control`.
+void Rv32UartFlowConfigure(Rv32Uart uart, bool enable, uint8_t rts_threshold);
 // Lê o STATUS. No JTAG, a leitura limpa a flag de perda; na serial não há esse
 // efeito colateral.
 uint32_t Rv32UartStatusRead(Rv32Uart uart);
-// Na serial, limpa os dois erros retidos (W1C); no JTAG, o reconhecimento se
+// Na serial, limpa os quatro erros retidos (W1C): sobrecarga de RX, descarte
+// de TX, erro de quadro e erro de paridade; no JTAG, o reconhecimento se
 // faz pela leitura do status.
 void Rv32UartClearErrors(Rv32Uart uart);
 

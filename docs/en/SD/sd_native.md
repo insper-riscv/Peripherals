@@ -52,7 +52,7 @@ and the card clock frequency is
 
 $$ f_{SD\_CLK} = \frac{\text{clock\_hz}}{2 \cdot (\text{DIVIDER} + 1)} $$
 
-With a 50 MHz `clock_hz`, divider 0 gives the 25 MHz of the default speed mode. The input lines are read through a single register stage, because the card changes the data right after the rising edge of `SD_CLK` and the peripheral samples it at the next rising edge, more than half a period later. With `input_sync_stages` equal to $n$, the minimum divider becomes $n - 1$.
+With a 50 MHz `clock_hz`, divider 0 gives the 25 MHz of the default speed mode. The input lines are read through a single register stage, because the card changes the data right after the rising edge of `SD_CLK` and the peripheral samples it at the next rising edge, more than half a period later. One stage is enough because `SD_CLK` is born in this module and the card lines are synchronous to it, so the sample does not cross an asynchronous domain, and the two-stage `synchronizer` of Common-Components would only lower the rate. With `input_sync_stages` equal to $n$, the minimum divider becomes $n - 1$.
 
 The bus ports are `i_clk`, `i_rst` (synchronous, active high), `i_write`, `i_read`, `i_address` (4 bits, word address), `i_data_in`, `o_data_out` and `o_irq`, plus the pin ports of section 2. The registers are 32 bits wide and the block window spans 13 words.
 

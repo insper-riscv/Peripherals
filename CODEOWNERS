@@ -1,0 +1,5 @@
+# Quem revisa cada parte do repositório; o ruleset da branch padrão pode exigir a revisão do dono.
+*                @insper-riscv/maintainers
+/formal/         @insper-riscv/maintainers
+/tests/          @insper-riscv/maintainers
+/src/            @insper-riscv/maintainers

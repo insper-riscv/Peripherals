@@ -182,7 +182,8 @@ begin
     o_vblank  <= vblank_q;
 
     -- Os contadores de coluna e de linha avançam a cada pixel; as coordenadas do framebuffer reiniciam na
-    -- coluna (ou linha) anterior ao início da imagem; x avança uma unidade a cada scale pixels e y pelo acumulador de erro.
+    -- coluna (ou linha) anterior ao início da imagem; x avança uma unidade a cada scale pixels
+    -- e y pelo acumulador de erro.
     proc_count : process (i_clk) is
 
         -- Coluna que o contador assume na próxima borda.

@@ -187,7 +187,8 @@ begin
                 when ADDR_FRAME_COUNT =>
                     o_data_out <= std_logic_vector(frame_count);
                 when ADDR_GEOMETRY =>
-                    o_data_out <= std_logic_vector(to_unsigned(fb_height, 16)) & std_logic_vector(to_unsigned(fb_width, 16));
+                    o_data_out <= std_logic_vector(to_unsigned(fb_height, 16))
+                                  & std_logic_vector(to_unsigned(fb_width, 16));
                 when ADDR_FORMAT =>
                     o_data_out(7 downto 0)   <= std_logic_vector(to_unsigned(PIXEL_BITS, 8));
                     o_data_out(15 downto 8)  <= std_logic_vector(to_unsigned(scale, 8));

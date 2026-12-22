@@ -1,6 +1,5 @@
 #!/bin/bash
-# Testes do formal/aggregate.sh sobre resultados inventados:
-#   bash formal/aggregate_test.sh
+# Testes do formal/aggregate.sh sobre resultados inventados (bash $0).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -39,7 +38,8 @@ result() {
   mkdir -p "${dir}"
   for spec in "$@"; do
     IFS=: read -r id wanted got <<<"${spec}"
-    printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' "${id}" "${wanted}" "${got}" "${id}"
+    printf '%s\t%s\t%s\t0\t10\tlabel of %s\n' \
+      "${id}" "${wanted}" "${got}" "${id}"
   done >"${dir}/result-${engine}.tsv"
 }
 

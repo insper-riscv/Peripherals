@@ -4,7 +4,7 @@
 // O barramento é livre. O modelo guarda cada registrador como o contrato da documentação o descreve.
 //
 // Mapa de endereços: 0 configuração (start, mode, pwm, irq_mask), 1 carga do contador, 2 zera o contador,
-// 3 topo, 4 ciclo de trabalho, 5 status de overflow (a leitura limpa), 6 PWM, 7 prescaler.
+// 3 topo, 4 ciclo de trabalho, 5 status de overflow (W1C no bit 0), 6 PWM, 7 prescaler.
 module props (input clk);
   (* anyseq *) wire reset, write, read;
   (* anyseq *) wire [2:0] addr;
@@ -34,7 +34,7 @@ module props (input clk);
   wire wr_top  = write && addr == 3'd3;
   wire wr_duty = write && addr == 3'd4;
   wire wr_pres = write && addr == 3'd7;
-  wire rd_ovf  = read && addr == 3'd5;
+  wire wr_ovf  = write && addr == 3'd5 && wdata[0];
 
   wire start = m_config[0], mode = m_config[1], pwm_en = m_config[2], irq_mask = m_config[3];
   wire ovf = m_cnt >= m_top;
@@ -49,7 +49,7 @@ module props (input clk);
     m_presc  <= reset ? 32'h0 : (wr_pres ? wdata : m_presc);
     m_cnt    <= clear ? 32'h0 : (count ? (wr_load ? wdata : m_cnt + 32'd1) : m_cnt);
     m_prev   <= reset ? 1'b0 : ovf;
-    m_status <= (reset || rd_ovf) ? 1'b0 : ((ovf && !m_prev) ? 1'b1 : m_status);
+    m_status <= reset ? 1'b0 : ((ovf && !m_prev) ? 1'b1 : (wr_ovf ? 1'b0 : m_status));
   end
 
   always @(posedge clk) if (f_past) begin
@@ -61,8 +61,8 @@ module props (input clk);
     // 2. O contador só zera, carrega ou avança um por tick com a partida ligada; no modo de parada ele
     //    não passa do topo, e no de reinício zera ao alcançá-lo.
     assert (d_counter == m_cnt);
-    // 3. A interrupção sobe uma vez por estouro (borda de subida do alcance do topo), nenhum se perde, e a
-    //    leitura do status a limpa; a máscara decide se o status chega a o_irq.
+    // 3. A interrupção sobe uma vez por estouro (borda de subida do alcance do topo), nenhum se perde (vence a
+    //    limpeza do mesmo ciclo), e a escrita de 1 no status o limpa; a máscara decide se o status chega a o_irq.
     assert (d_status == m_status);
     assert (d_prev == (reset ? 1'b0 : m_prev));
     assert (irq == (irq_mask && m_status));
@@ -86,7 +86,7 @@ module props (input clk);
   reg p_irq = 0;
   always @(posedge clk) begin
     p_irq <= irq;
-    // Um estouro sobe a interrupção, e a leitura do status a limpa.
+    // Um estouro sobe a interrupção, e a escrita de 1 no status a limpa.
     cover (f_past && irq && !p_irq);
     cover (f_past && p_irq && !irq && !reset);
     // O contador avança um por tick.

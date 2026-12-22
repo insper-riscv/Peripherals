@@ -65,6 +65,8 @@ entity sd_native is
         -- Prazo inicial de dado e de ocupado, em clocks do cartão.
         default_timeout    : positive := 2_500_000;
         -- Flip-flops em série nas linhas CMD e DAT de entrada (um a mais exige divisor mínimo maior).
+        -- Um estágio basta: as linhas mudam logo após a borda de SD_CLK, que este módulo gera, então a amostra
+        -- vem do relógio do próprio módulo, sem domínio assíncrono. Dois estágios cortariam a taxa pela metade.
         input_sync_stages  : positive := 1
     );
     port (
@@ -552,8 +554,8 @@ begin
 
     proc_readback : process (
                           i_address, response, errors_v, cmd_word_v, cmd_busy_v, data_busy_v, cmd_done_flag_v,
-                          data_done_flag_v, bypass_q, bypass_data, clk_enable, wide_bus, cmd_irq_en, data_irq_en, err_irq_en, divider,
-                          timeout, buf_rdata, ptr, arg_reg, dat_q, cmd_q, write_token
+                          data_done_flag_v, bypass_q, bypass_data, clk_enable, wide_bus, cmd_irq_en,
+                          data_irq_en, err_irq_en, divider, timeout, buf_rdata, ptr, arg_reg, dat_q, cmd_q, write_token
                          ) is
 
         -- Valor montado para o registrador selecionado.

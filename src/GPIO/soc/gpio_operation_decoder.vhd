@@ -1,8 +1,9 @@
 -- =============================================================================
 -- Decodificador de operações de um periférico GPIO mapeado em memória
 --
--- Decodifica leituras e escritas em habilitações de escrita dos registradores, o
--- seletor da operação de saída e o seletor do multiplexador de leitura.
+-- Decodifica as escritas em habilitações de escrita dos registradores e gera o
+-- seletor da operação de saída e o seletor do multiplexador de leitura. A leitura
+-- não tem efeito colateral: o status de interrupção é W1C.
 --
 -- Mapa de bits do vetor de habilitações de escrita (wr_en):
 --
@@ -12,7 +13,7 @@
 --   bit 3  máscara global de interrupção
 --   bit 4  máscara de interrupção por borda de subida
 --   bit 5  máscara de interrupção por borda de descida
---   bit 6  limpeza do status de interrupção na leitura do registrador de IRQ
+--   bit 6  escrita do status de interrupção (cada bit escrito em 1 o limpa)
 --   bit 7  modo de nível da interrupção por pino
 -- =============================================================================
 
@@ -25,8 +26,6 @@ entity gpio_operation_decoder is
         i_address : in    std_logic_vector(3 downto 0);
         -- Pulso de escrita ('1' = escreve).
         i_write   : in    std_logic;
-        -- Pulso de leitura ('1' = lê).
-        i_read    : in    std_logic;
 
         -- Habilitações de escrita dos registradores (mapa de bits no cabeçalho).
         o_wr_en : out   std_logic_vector(7 downto 0);
@@ -44,18 +43,18 @@ end entity gpio_operation_decoder;
 architecture rtl of gpio_operation_decoder is
 
     -- ===========================================================================
-    -- WRITE‑ENABLE VECTOR BIT MAP  (wr_en)
+    -- Mapa de bits do vetor de habilitações de escrita (wr_en)
     -- ===========================================================================
-    --   Bit : Purpose
+    --   Bit : Finalidade
     --   ----+------------------------------------------------------------
-    --    0  | WR_DIR        – Direction register
-    --    1  | WR_LOAD_OUT   – OUTPUT register (LOAD whole word)
-    --    2  | WR_BIT_OUT    – OUTPUT register (SET / CLEAR / TOGGLE bits)
-    --    3  | WR_IRQ_MASK   – Global interrupt‑enable mask
-    --    4  | WR_RISE_MASK  – Rising‑edge interrupt mask
-    --    5  | WR_FALL_MASK  – Falling‑edge interrupt mask
-    --    6  | IRQ_STATUS_CLR    – Reset interrupt status on IRQ Register read
-    --    7  | WR_LEVEL_MASK  – Level-mode mask (rise = high level, fall = low level)
+    --    0  | WR_DIR_I        registrador de direção
+    --    1  | WR_LOAD_OUT_I   registrador de saída (carrega a palavra)
+    --    2  | WR_BIT_OUT_I    registrador de saída (liga, limpa ou inverte bits)
+    --    3  | WR_IRQ_MASK_I   máscara global de interrupção
+    --    4  | WR_RISE_MASK_I  máscara de borda de subida
+    --    5  | WR_FALL_MASK_I  máscara de borda de descida
+    --    6  | IRQ_CLR_I       escrita do status de interrupção (W1C)
+    --    7  | WR_LEVEL_MASK_I modo de nível da interrupção
     -- ===========================================================================
     -- Posição, no vetor de habilitações, da escrita da direção.
     constant WR_DIR_I        : integer := 0;
@@ -69,19 +68,13 @@ architecture rtl of gpio_operation_decoder is
     constant WR_RISE_MASK_I  : integer := 4;
     -- Posição da escrita da máscara de borda de descida.
     constant WR_FALL_MASK_I  : integer := 5;
-    -- Posição da limpeza do status de interrupção na leitura do registrador de IRQ.
+    -- Posição da escrita do status de interrupção, que o limpa nos bits escritos em um (W1C).
     constant IRQ_CLR_I       : integer := 6;
     -- Posição da escrita do modo de nível.
     constant WR_LEVEL_MASK_I : integer := 7;
 
-    -- ===========================================================================
-    -- Direction Register
-    -- ===========================================================================
     -- Endereço do registrador de direção.
     constant ADDR_DIR       : std_logic_vector(3 downto 0) := "0000";
-    -- ===========================================================================
-    -- Output Register
-    -- ===========================================================================
     -- Endereço que carrega o registrador de saída.
     constant ADDR_OUT_LOAD  : std_logic_vector(3 downto 0) := "0001";
     -- Endereço que liga bits do registrador de saída.
@@ -90,35 +83,16 @@ architecture rtl of gpio_operation_decoder is
     constant ADDR_OUT_CLR   : std_logic_vector(3 downto 0) := "0011";
     -- Endereço que inverte bits do registrador de saída.
     constant ADDR_OUT_TGL   : std_logic_vector(3 downto 0) := "0100";
-    -- ===========================================================================
-    -- IRQ MASK Register
-    -- ===========================================================================
     -- Endereço da máscara global de interrupção.
     constant ADDR_IRQ_MASK  : std_logic_vector(3 downto 0) := "0101";
-    -- ===========================================================================
-    -- IRQ Rising Edge Register
-    -- ===========================================================================
     -- Endereço da máscara de borda de subida.
     constant ADDR_RISE_MASK : std_logic_vector(3 downto 0) := "0110";
-    -- ===========================================================================
-    -- IRQ Falling Edge Register
-    -- ===========================================================================
     -- Endereço da máscara de borda de descida.
     constant ADDR_FALL_MASK : std_logic_vector(3 downto 0) := "0111";
-    -- ===========================================================================
-    -- IRQ Status Register
-    -- ===========================================================================
     -- Endereço do status de interrupção.
     constant ADDR_IRQ_STAT  : std_logic_vector(3 downto 0) := "1000";
-    -- ===========================================================================
-    -- Read Synchronized Pins
-    -- ===========================================================================
     -- Endereço da leitura dos pinos sincronizados.
     constant ADDR_PINS      : std_logic_vector(3 downto 0) := "1001";
-
-    -- ===========================================================================
-    -- IRQ Level Mode Register
-    -- ===========================================================================
     -- Endereço do modo de nível da interrupção.
     constant ADDR_LEVEL_MASK : std_logic_vector(3 downto 0) := "1010";
 
@@ -139,7 +113,7 @@ begin
     o_wr_en(WR_IRQ_MASK_I)   <= i_write when i_address = ADDR_IRQ_MASK else '0';
     o_wr_en(WR_RISE_MASK_I)  <= i_write when i_address = ADDR_RISE_MASK else '0';
     o_wr_en(WR_FALL_MASK_I)  <= i_write when i_address = ADDR_FALL_MASK else '0';
-    o_wr_en(IRQ_CLR_I)       <= i_read when i_address = ADDR_IRQ_STAT else '0';
+    o_wr_en(IRQ_CLR_I)       <= i_write when i_address = ADDR_IRQ_STAT else '0';
     o_wr_en(WR_LEVEL_MASK_I) <= i_write when i_address = ADDR_LEVEL_MASK else '0';
     o_rd_level               <= '1' when i_address = ADDR_LEVEL_MASK else '0';
 

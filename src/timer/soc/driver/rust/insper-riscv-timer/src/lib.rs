@@ -235,7 +235,7 @@ impl Timer {
         // leitura do registrador do contador feita por este handle.
         unsafe { sys::rv32_timer_count(self.inner) }
     }
-    /// Lê e limpa o evento de estouro pendente.
+    /// Lê o evento de estouro pendente e o limpa por escrita W1C.
     ///
     /// ```no_run
     /// use insper_riscv_timer::{Timer, Error};

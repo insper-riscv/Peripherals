@@ -38,7 +38,7 @@ Os modelos `c/examples/main.c.in` e `main.rs.in` viram projetos independentes em
 | `Rv32EthMdioBusy` | Lê o estado de MDIO ocupado sem limpar eventos. |
 | `Rv32EthPhyInterrupt` | Lê o estado de interrupção do PHY sem limpar eventos. |
 | `Rv32EthMdioNoAck` | Lê o estado de falta de reconhecimento do MDIO sem limpar eventos. |
-| `Rv32EthClearEvents` | Reconhece eventos de RX, TX, erro e MDIO; o nível do PHY não é W1C. |
+| `Rv32EthClearEvents` | Reconhece somente os eventos de RX, TX, erro e MDIO escolhidos pela máscara `events`; o nível do PHY não é W1C. |
 | `Rv32EthReceiveInterrupt` | Habilita a fonte de interrupção de recepção. |
 | `Rv32EthTransmitInterrupt` | Habilita a fonte de interrupção de transmissão. |
 | `Rv32EthErrorInterrupt` | Habilita a fonte de interrupção de erro. |

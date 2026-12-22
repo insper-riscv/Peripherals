@@ -42,7 +42,8 @@ void Rv32TimerLoad(Rv32Timer timer, uint32_t ticks);
 void Rv32TimerReset(Rv32Timer timer);
 // Lê o valor atual do contador.
 uint32_t Rv32TimerCount(Rv32Timer timer);
-// Lê e limpa o evento de estouro. A leitura consome o evento.
+// Lê o evento de estouro e o limpa por escrita W1C. Um estouro posterior à
+// leitura continua pendente.
 bool Rv32TimerOverflowReadClear(Rv32Timer timer);
 // Lê o nível atual da saída PWM.
 bool Rv32TimerPwmRead(Rv32Timer timer);

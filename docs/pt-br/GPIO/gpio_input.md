@@ -39,7 +39,7 @@ O bloco ocupa 16 palavras (janela de 64 bytes), as mesmas do grupo do `gpio`, e 
 | 5 | `IRQ_MASK` | Máscara global por pino | Define a máscara |
 | 6 | `RISE_MASK` | Máscara de subida | Define a máscara |
 | 7 | `FALL_MASK` | Máscara de descida | Define a máscara |
-| 8 | `IRQ_STAT` | Pino com interrupção pendente | A leitura limpa os bits lidos |
+| 8 | `IRQ_STAT` | Pino com interrupção pendente | W1C: escrever 1 no bit o limpa; a leitura não altera |
 | 9 | `PINS` | Pinos sincronizados, com a polaridade aplicada | Ignorada |
 | 10 | `LEVEL_MASK` | Modo de nível por pino | Define o modo |
 | 11 a 15 | | Zero | Ignorada |
@@ -61,7 +61,7 @@ Num pino ativo em nível baixo as condições valem para o nível lógico depois
 
 ## 5. Verificação
 
-Os testes de entidade cobrem a leitura de `DIR`, a sincronização de `PINS`, as bordas de subida e de descida em pinos distintos, o modo de nível, a limpeza de `IRQ_STAT` pela leitura e a polaridade dos pinos ativos em nível baixo. O grupo que o bloco instancia tem as provas formais do `gpio`.
+Os testes de entidade cobrem a leitura de `DIR`, a sincronização de `PINS`, as bordas de subida e de descida em pinos distintos, o modo de nível, a limpeza de `IRQ_STAT` por escrita de 1 (W1C) e a polaridade dos pinos ativos em nível baixo. O grupo que o bloco instancia tem as provas formais do `gpio`.
 
 ---
 

@@ -112,8 +112,8 @@ The GPIO, the `timer` and the PS/2 mouse also have an `*_operation_decoder` enti
 The `ghcr.io/insper-riscv/ci-vhdl:latest` image, from the [Infra](https://github.com/insper-riscv/Infra) repository, has GHDL, Yosys, SymbiYosys, the Yices and Bitwuzla solvers, `uv`, Python 3.14 and cocotb.
 
 ```bash
-uv sync
-make check    # VHDL syntax of every source, in dependency order
+uv sync --locked
+make check    # VHDL syntax of every source, in dependency order, and of the board shells (Intel megafunctions replaced by minimal declarations)
 make test     # per-entity cocotb tests (make test TEST=GPIO for one target)
 make paths    # paths of paths.yaml and repository tree
 make formal   # formal proofs, with the engine of FORMAL_ENGINE (default bitwuzla)

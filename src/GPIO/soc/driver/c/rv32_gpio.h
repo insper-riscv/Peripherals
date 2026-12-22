@@ -105,9 +105,9 @@ void Rv32GpioIrqConfigure(Rv32Gpio gpio, uint32_t enabled, uint32_t rising,
                           uint32_t falling, uint32_t level);
 // Escreve a máscara de habilitação de interrupção por pino.
 void Rv32GpioIrqEnable(Rv32Gpio gpio, uint32_t mask);
-// Retorna e limpa TODOS os eventos pendentes dessa instância em uma leitura.
-// Não há leitura sem efeito colateral nem escrita W1C no RTL atual. Uma
-// condição de nível persistente pode levantar o status novamente.
+// Retorna os eventos pendentes e limpa só os bits lidos, por uma escrita W1C do
+// valor lido: um evento posterior à leitura não se perde. Uma condição de
+// nível persistente pode levantar o status novamente.
 uint32_t Rv32GpioIrqReadClear(Rv32Gpio gpio);
 
 #endif

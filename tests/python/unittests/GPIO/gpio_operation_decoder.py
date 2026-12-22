@@ -7,7 +7,7 @@ from tests.python.utils.check import check
 from tests.python.utils.dut import GpioDecoderDut
 
 # Bits de wr_en: 0 DIR, 1 LOAD_OUT, 2 BIT_OUT, 3 IRQ_MASK, 4 RISE_MASK,
-# 5 FALL_MASK, 6 IRQ_CLR (leitura), 7 LEVEL_MASK.
+# 5 FALL_MASK, 6 IRQ_CLR (escrita W1C), 7 LEVEL_MASK.
 DIR, OUT_LOAD, OUT_SET, OUT_CLR, OUT_TGL = 0, 1, 2, 3, 4
 IRQ_MASK, RISE_MASK, FALL_MASK, IRQ_STAT, PINS, LEVEL_MASK = 5, 6, 7, 8, 9, 10
 IRQ_CLEAR_BIT = 6
@@ -22,6 +22,7 @@ WRITE_BIT = {
     IRQ_MASK: 3,
     RISE_MASK: 4,
     FALL_MASK: 5,
+    IRQ_STAT: IRQ_CLEAR_BIT,
     LEVEL_MASK: 7,
 }
 WR_OP = {OUT_LOAD: 0b00, OUT_SET: 0b01, OUT_CLR: 0b10, OUT_TGL: 0b11}
@@ -95,17 +96,13 @@ async def test_no_write_no_enable(dut: GpioDecoderDut) -> None:
 
 
 @cocotb.test()
-async def test_only_reading_the_status_clears_it(
+async def test_reading_never_raises_an_enable(
     dut: GpioDecoderDut,
 ) -> None:
-    """Só a leitura do status da IRQ levanta o enable de limpeza."""
+    """Uma leitura não levanta nenhuma habilitação (o status é W1C)."""
     for address in range(ADDRESSES):
         wr_en, _, _ = await _apply(dut, address, 0, 1)
-        want = 1 << IRQ_CLEAR_BIT if address == IRQ_STAT else 0
-        check(
-            wr_en == want,
-            f"read {address}: wr_en={wr_en:08b}, expected {want:08b}",
-        )
+        check(wr_en == 0, f"read {address}: wr_en={wr_en:08b}")
 
 
 @cocotb.test()

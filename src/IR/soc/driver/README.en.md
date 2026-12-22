@@ -33,7 +33,7 @@ The `c/examples/main.c.in` and `main.rs.in` templates become independent project
 | `Rv32IrRawInterrupt` | Enable raw timing measurement interrupts. |
 | `Rv32IrFlush` | Discard queued frames without altering enables. |
 | `Rv32IrReady` | Whether a complete NEC frame is queued. |
-| `Rv32IrClearEvents` | Clear frame error, overflow and raw-new flags (W1C). |
+| `Rv32IrClearEvents` | Clear only the frame error, overflow and raw-new flags selected by the `events` mask (W1C). |
 | `Rv32IrTryRead` | Pop one packed NEC frame; returns false with an empty FIFO. |
 | `Rv32IrRawMarkCycles` | Duration of the most recent infrared mark. |
 | `Rv32IrRawSpaceCycles` | Duration of the most recent infrared space. |

@@ -528,7 +528,7 @@ begin
 
     rx_data8 <= std_logic_vector(resize(unsigned(i_mii_rxd), rx_data8'length));
 
-    g_speed : if gigabit generate
+    gen_speed : if gigabit generate
 
         inst_speed : entity work.eth_speed
             generic map (
@@ -619,7 +619,7 @@ begin
         mdio_done     <= m_done;
         mdio_no_ack   <= m_no_ack;
 
-    end generate g_speed;
+    end generate gen_speed;
 
     -----------------------------------------------------------------------------
     -- MDIO e pinos de gerenciamento do PHY
